@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockout.stockout.dao.IStockoutConfirmDao">
+    
+	<!-- 下架确认resultMap -->
+	<resultMap type="java.util.HashMap" id="findStockOutConfirm">
+	    <result column="picklistcode" property="pickListCode" />
+	    <result column="picklistid" property="pickListId" />
+	    <result column="orderid" property="orderId" />
+	    <result column="customerid" property="customerId" />
+		<result column="receiverid" property="receiverId" />
+		<result column="orderdate" property="orderDate" />
+		<result column="sendaddress" property="sendaddress" />
+		<result column="contactor" property="contactor" />
+		<result column="contactorphone" property="contactorPhone" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="totalvolume" property="totalVolume" />
+	</resultMap>
+	
+	<!-- 下架确认详情resultMap -->
+	<resultMap type="java.util.HashMap" id="findStockOutConfirmDetailMap">
+	    <result column="warehousecode" property="warehouseCode" />
+	    <result column="tenantid" property="tenantId" />
+		<result column="goodsid" property="goodsId" />
+		<result column="seqno" property="seqNo" />
+		<result column="goodscode" property="goodsCode" />
+		<result column="goodsname" property="goodsName" />
+	    <result column="suppliername" property="supplierName" />
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="packagetypeid" property="packageTypeId" />
+		<result column="unitvolume" property="unitVolume" />
+		<result column="stockdetailid" property="stockDetailId" />
+	</resultMap>
+	  
+	<!-- 查询下架确认清单信息 start-->
+	<select id="findStockOutConfirmDetail" resultMap="findStockOutConfirm" parameterType="java.util.HashMap">
+	    SELECT	p.picklistcode,p.picklistid,o.orderid, o.customerid, o.receiverid, o.orderdate,o.sendaddress,o.totalquantity,o.totalvolume,o.contactor,o.contactorphone
+		FROM out_picklist p
+		LEFT JOIN (SELECT DISTINCT picklistid,orderid,tenantid FROM out_picklistdetail) d ON p.picklistid=d.picklistid AND p.tenantid=d.tenantid
+		LEFT JOIN out_stockoutorder o ON d.orderid=o.orderid AND o.tenantid=d.tenantid
+	    where p.tenantid = #{tenantId}
+	    AND p.branchcode = #{branchCode}
+	    AND o.state = #{state}
+       <if test="pickListCodes != null">
+           AND p.picklistcode in 
+	        <foreach collection="pickListCodes" index="index" item="item" open="(" separator="," close=")">
+	          		#{item}
+	      	</foreach>
+       </if>
+       <if test="customerId != null">
+			AND o.customerid = #{customerId}
+	   </if>
+		<if test="receiverId != null">
+			AND o.receiverid = #{receiverId}
+		</if>				
+		<if test="sendAddress != null and sendAddress != ''">
+		    AND o.sendaddress LIKE CONCAT(#{'%',sendAddress}, '%')
+		</if>
+		<if test="startTime != null">
+			<![CDATA[ AND o.orderdate >= #{startTime} ]]>
+		</if>
+		<if test="endTime != null">
+			<![CDATA[ AND o.orderdate <= #{endTime} ]]>
+		</if>
+	</select>
+	<!-- 查询下架确认清单信息 end-->
+	
+	<!-- 根据出库单ID查询拣货清单数据列表-->
+	<select id="findPickListGoodsByOrderId" resultMap="findStockOutConfirmDetailMap" parameterType="Object">
+	    SELECT p.warehousecode,p.goodsid,p.seqno,g.goodscode,g.goodsname,g.suppliername,g.goodstypeid,g.packagetypeid,ROUND(IFNULL(pp.length * pp.width * pp.height, 0),2) as unitvolume,p.stockdetailid 
+		FROM out_picklistdetail p 
+		LEFT JOIN pub_goods g ON p.goodsid=g.goodsid AND p.tenantid=g.tenantid
+		LEFT JOIN pub_packagetype pp ON g.packagetypeid=pp.packagetypeid AND pp.tenantid=g.tenantid
+		WHERE p.picklistid=#{pickListId}
+		AND p.tenantid=#{tenantId}
+		ORDER BY p.goodsid
+    </select>
+	
+	<!-- 根据出库单ID查询PDA下架扫描清单数据列表-->
+	<select id="findPdaScanListGoodsByOrderId" resultMap="findStockOutConfirmDetailMap" parameterType="java.util.HashMap">
+	    SELECT p.warehousecode,p.goodsid,p.seqno,g.goodscode,g.goodsname,g.suppliername,g.goodstypeid,g.packagetypeid,ROUND(IFNULL(pp.length * pp.width * pp.height, 0),2) as unitvolume
+		FROM out_pickupscan p 
+		LEFT JOIN pub_goods g ON p.goodsid=g.goodsid AND p.tenantid=g.tenantid
+		LEFT JOIN pub_packagetype pp ON g.packagetypeid=pp.packagetypeid AND pp.tenantid=g.tenantid
+		WHERE p.picklistid=#{pickListId}
+		AND p.tenantid=#{tenantId}
+		ORDER BY p.goodsid
+    </select>
+    
+	<delete id="deleteStockDetailByPickListGoods" parameterType="java.util.HashMap">
+	    DELETE FROM st_stockdetail 
+	    WHERE warehousecode=#{warehouseCode} AND seqno=#{seqNo} 
+	    AND goodsid=#{goodsId} AND tenantid=#{tenantId} AND branchcode=#{branchCode}
+	</delete>
+	
+	<update id="updateStockOutOrderConfirm" parameterType="Object">
+	    UPDATE out_stockoutorder o SET o.state=#{state}
+	    WHERE o.orderid IN 
+	    (SELECT DISTINCT p.orderid FROM out_picklistdetail p WHERE p.picklistid=#{pickListId})
+	    AND o.tenantid=#{tenantId}
+	</update>
+    
+	
+	<select id="findStockDetailGoodsForWarehouseCodes" resultMap="findStockOutConfirmDetailMap" parameterType="java.util.HashMap">
+	    SELECT stockdetailid,warehousecode,seqno,goodsid,tenantId 
+	    FROM st_stockdetail 
+	    WHERE warehousecode IN 
+	    <foreach collection="warehouseCodes" index="index" item="item" open="(" separator="," close=")">
+          	#{item}
+      	</foreach>
+	    AND branchcode=#{branchCode} AND tenantid=#{tenantId}
+	    ORDER BY warehousecode ASC,seqno ASC
+	</select>
+	
+	<update id="updateStockDetailSeqNo" parameterType="Object">
+	    UPDATE st_stockdetail 
+	    SET seqno=#{seqNo} 
+	    WHERE stockdetailid=#{stockDetailId}
+	    AND tenantid=#{tenantId}
+	</update>
+	
+</mapper>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>回单查询</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<style type="text/css">
+	.jl-radiogroup td{
+	padding-right: 0;
+	padding-bottom: 10px;
+	text-align: center;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+		  		<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+					<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+				</div>
+		  </div>
+		  <div class="panel-body form-horizontal" data-jslet="dataset:'dsCriteria'">
+		    <div class="form-group fn-mt5">
+		    <div class="col-sm-12">
+		    		<div class="col-sm-1">
+		    			<div data-jslet='type:"DBRadioGroup",field:"queryType",columnCount:1' style="border:0!important;-webkit-box-shadow:none;box-shadow:none"></div>
+		    		</div>
+					<div  class="col-sm-3 col-billno-strict">
+						<textarea style="height: 95px!important" data-jslet='type:"DBTextArea",field:"billNo"' ></textarea>
+					</div>
+
+					<div class="col-sm-8 col-xxs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:2,onlySpecifiedFields: true,
+							  fields: [							  		
+							  		{field: 'senderCustomer'},
+							  		{field: 'dispatchBranch'},							  									  		
+							  		{field: 'signer'},
+							  		{field: 'receiverDestination'},
+							  		
+							  ]">
+						</div>
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [
+						  		{field: 'orderTime'},
+						  ]">
+						</div>
+					</div>
+					</div>
+				</div>
+			</div>
+		  </div>
+		</div>
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			  <div class="btn-group btn-group-sm fn-abs-right">
+			  	<button id="btnExports" type="button" class="btn btn-default btm-sm"><i class="fa fa-download"></i> 导出</button>
+			  </div>
+		  </div>
+		  <div class="panel-body">
+		  	<div class="form-group-sm result" data-jslet="backbillTblCfg" ></div>
+		  </div>
+		</div>	
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("backbillquery");</script>
+</body>
+</html>

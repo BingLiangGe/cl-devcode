@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.permission.function.dao.IRoleDao">
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.paas.permission.function.entity.Role">
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="roleid" property="roleId" />
+		<result column="rolename" property="roleName" />
+		<result column="remark" property="remark" />
+		<result column="createtime" property="createtime" />
+		<result column="state" property="state" />
+		<result column="creator" property="creator" />
+		<result column="delflag" property="delFlag" />
+	</resultMap>
+	
+	<!-- 基础查询字段 -->
+	<sql id="BaseColumns">
+	    <![CDATA[
+	    	tenantid,branchcode, roleid, rolename, remark, createtime, state, creator,delflag
+	      ]]>
+	</sql>
+	
+	<!-- 新增角色  -->
+	<insert id="insert" useGeneratedKeys="true"
+			keyProperty="roleId" parameterType="com.chenlai.cloud.paas.permission.function.entity.Role">
+			INSERT INTO auth_role
+				(tenantid,branchcode, roleid, rolename, remark, createtime, state, creator,delflag)
+			VALUES
+				(#{tenantId}, #{branchCode},#{roleId}, #{roleName}, #{remark}, now(),#{state},#{creator},#{delFlag})
+	</insert>
+	
+	<!-- 更新角色  -->
+	<update id="update" parameterType="com.chenlai.cloud.paas.permission.function.entity.Role">
+		UPDATE auth_role 
+		SET
+			branchcode = #{branchCode} , 
+			rolename =  #{roleName} , 
+			remark =  #{remark} , 
+			state = #{state} 
+		WHERE tenantid = #{tenantId} AND roleid = #{roleId}
+	</update>
+
+	<!-- 删除角色  -->
+	<delete id="delete">
+		UPDATE auth_role SET delflag = 1 WHERE roleid = #{roleId} AND tenantid = #{tenantId}
+	</delete>
+	
+	<!-- 根据网点编号查询角色列表  -->
+	<select id="findRoleByBranch" resultMap="BaseResultMap">
+	    select  tenantid,branchcode, roleid, rolename, remark, createtime, state, creator,delflag  
+	    FROM  auth_role  
+	    WHERE delflag = 0 AND tenantid = #{tenantId} AND branchcode = #{branchCode}
+	</select>
+	
+	<!-- 根据角色id批量查询角色列表 -->
+	<select id="findByRoleIds" resultMap="BaseResultMap">
+	    select  roleid, rolename, remark
+	    FROM  	auth_role  
+	    WHERE 	delflag = 0 AND tenantid = #{tenantId}
+		AND roleid in 
+		<foreach item="item" index="index" collection="roleIds" open="(" separator="," close=")">  
+		  #{item} 
+		</foreach>
+	</select>
+	
+</mapper>

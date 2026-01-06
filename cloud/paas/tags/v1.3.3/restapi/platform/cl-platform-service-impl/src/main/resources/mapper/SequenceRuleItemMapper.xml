@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.paas.sequencerule.dao.ISequenceRuleItemDao">
+    
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.paas.sequencerule.entity.SequenceRuleItem">
+	    <result column="ruleitemid" property="ruleItemId" />
+	    <result column="tenantid" 	property="tenantId" />
+		<result column="ruleid" 	property="ruleId" />
+		<result column="ruleitem" 	property="ruleItem" />
+		<result column="itemarg" 	property="itemArg" />
+		<result column="itemorder" 	property="itemOrder" />
+		
+		<result column="fieldname" 	property="fieldName" />
+		<result column="boname" 	property="boName" />
+	</resultMap>
+	
+	
+	<delete id="deleteRuleItem">
+		delete from bo_sequenceruleitem where tenantid = #{tenantId} AND ruleitemid = #{ruleItemId}
+	</delete>
+	
+	<!-- 新增对象 -->
+	<insert id="addSequenceRuleItem" parameterType="com.chenlai.cloud.paas.sequencerule.entity.SequenceRuleItem">
+	    INSERT INTO bo_sequenceruleitem(tenantid,ruleid,ruleitem,itemarg,itemorder)
+	    VALUES
+	    (#{tenantId},#{ruleId},#{ruleItem},#{itemArg},#{itemOrder})
+	</insert>
+	
+	<select id="find" resultMap="BaseResultMap">
+	    SELECT b.ruleitem,b.itemarg,b.itemorder FROM bo_sequencerule t LEFT JOIN  bo_sequenceruleitem b ON t.ruleid=b.ruleid
+		
+		WHERE t.bocode=#{boCode} AND t.fieldcode = #{fieldCode}
+		
+		AND t.tenantid = #{tenantId} ORDER BY b.itemorder
+	</select>
+	
+	<select id="findCheckCodeExp" resultMap="BaseResultMap">
+	    SELECT b.ruleitem,b.itemarg,b.itemorder FROM bo_sequencerule t LEFT JOIN  bo_sequenceruleitem b ON t.ruleid=b.ruleid
+		
+		WHERE t.bocode=#{boCode} AND t.fieldcode = #{fieldCode}
+		
+		AND t.tenantid = #{tenantId} AND b.ruleitem = 'C'
+	</select>
+	
+	<select id="findAll" resultMap="BaseResultMap">
+	    SELECT 	s.tenantid,s.ruleitemid,s.ruleid,s.itemorder,s.ruleitem,s.itemarg,m.bocode,m.fieldcode,
+	    bfd.fieldname,bo.boname
+		
+		FROM bo_sequenceruleitem s
+		
+		LEFT JOIN bo_sequencerule m ON s.ruleid = m.ruleid AND s.tenantid = m.tenantid
+		LEFT JOIN bo_bizfieldmeta bfd ON bfd.bocode = m.bocode AND bfd.fieldcode = m.fieldcode AND bfd.tenantid = m.tenantid
+		LEFT JOIN bo_bizobjectmeta bo ON bo.bocode = m.bocode AND bo.tenantid = m.tenantid
+		
+		WHERE s.tenantid = #{tenantId} ORDER BY s.ruleid,s.itemorder ASC 
+	</select>
+	
+</mapper>

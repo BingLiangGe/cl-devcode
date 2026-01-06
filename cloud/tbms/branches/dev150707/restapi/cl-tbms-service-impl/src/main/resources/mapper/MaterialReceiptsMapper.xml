@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.tms.material.IMaterialReceiptsDao">
+    
+    <!-- 入库查询BaseResultMap -->
+    <resultMap type="com.chenlai.cloud.tms.material.CustomerMaterialReceipts" id="BaseResultMap">
+        <result column="receiptsid"  property="receiptsId"/>
+        <result column="tenantid"  property="tenantId"/>
+        <result column="receiptsno"  property="receiptsNo"/>
+        <result column="branchcode"  property="branchCode"/>
+        <result column="receiptdate"  property="receiptDate"/>
+        <result column="materialid"  property="materialId"/>
+        <result column="packquantity"  property="packQuantity"/>
+        <result column="quantity"  property="quantity"/>
+        <result column="needpay" property="needPay"/>
+        <result column="supplier"  property="supplier"/>
+        <result column="paystate"  property="payState"/>
+        <result column="startno"  property="startNo"/>
+        <result column="endno"  property="endNo"/>
+        <result column="operator"  property="operator"/>
+        <result column="operatebranch"  property="operateBranch"/>
+        <result column="operatetime"  property="operateTime"/>
+        <result column="remark"  property="remark"/>
+    </resultMap>
+    <!-- 入库查询 -->
+    <select id="findMaterialReceipts" resultMap="BaseResultMap">
+      SELECT
+		mar.receiptsid,
+		mar.tenantid,
+		mar.receiptsno,
+		mar.branchcode,
+		mar.receiptdate,
+		mar.materialid,
+		mar.packquantity,
+		mar.quantity,
+		mar.needpay,
+		mar.supplier,
+		mar.paystate,
+		mar.startno,
+		mar.endno,
+		mar.operator,
+		mar.operatebranch,
+		mar.operatetime,
+		mar.remark
+ FROM
+	ma_materialreceipts mar
+	WHERE  mar.tenantid = #{tenantId}
+	   <if test="branchCode != null and branchCode != ''">
+		  AND mar.branchcode = #{branchCode}		
+	   </if>
+	   <if test="branchCodes != null and branchCodes.size()>0">
+		  AND  mar.branchcode IN
+		  <foreach collection="branchCodes" open="(" close=")" item="s" separator=",">
+		      #{s}
+		  </foreach>
+	   </if>
+       <if test="materialId != null and materialId != 0 ">
+		  AND mar.materialid = #{materialId}
+	   </if>
+	   <if test = "supplier != null and supplier != ''" >
+	       AND mar.supplier = #{supplier}
+	   </if> 
+	   <if test="startTime != null">
+			<![CDATA[ AND mar.operatetime >= #{startTime} ]]>
+	   </if>
+	   <if test="endTime != null">
+		  <![CDATA[ AND mar.operatetime <= #{endTime} ]]>
+	   </if>
+	    <if test="(payState != null and payState != '') or payState == 0">
+            AND mar.paystate = #{payState}
+	   </if> 
+	    <if test = "operateBranch != null and operateBranch != ''">
+	        AND mar.operatebranch = #{operateBranch}
+	    </if>
+	    <if test="receiptsNos != null and receiptsNos.size() > 0">
+	        AND (
+	        <foreach collection="receiptsNos" index="index" item="item" open="(" separator=" OR" close=")">
+	          	#{item} BETWEEN mar.startno AND mar.endno 
+	          	<![CDATA[ AND length(mar.startno) <= length(#{item}) AND length(#{item}) <= length(mar.endno) ]]> 
+	      	</foreach>
+	      	)
+        </if>
+    </select>
+    
+    <!-- 修改入库单信息 -->
+    <update id="updateMaterialReceipts" parameterType="com.chenlai.cloud.tms.material.CustomerMaterialReceipts" >
+        UPDATE ma_materialreceipts mar 
+        SET 
+        mar.paystate = #{payState},
+        mar.packquantity = #{packQuantity}, 
+        mar.quantity = #{quantity},
+        mar.needpay = #{needPay},
+        mar.supplier = #{supplier},
+        mar.startno = #{startNo},
+        mar.endno = #{endNo}, 
+        mar.operatetime = #{operateTime},
+        mar.remark = #{remark} 
+        WHERE  
+       	mar.receiptsid = #{receiptsId}
+        AND mar.tenantid = #{tenantId}
+    </update>
+
+    <!-- 删除入库记录 -->
+    <delete id="deleteMaterialReceiptsInfo" parameterType="com.chenlai.cloud.tms.material.CustomerMaterialReceipts">
+        DELETE FROM ma_materialreceipts  WHERE receiptsid = #{receiptsId} AND tenantid= #{tenantId}
+    </delete>
+</mapper>

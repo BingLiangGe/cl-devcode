@@ -1,0 +1,10 @@
+{
+    "name": "warehouse",
+    "family": "wbms",
+    "description": "库位管理",
+    "author": "gavin.zhou",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["warehousemanage.js"]
+    }
+}

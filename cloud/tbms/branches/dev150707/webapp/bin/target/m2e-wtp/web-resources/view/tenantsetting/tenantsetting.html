@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>租户参数设置</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+
+<div class="container-fluid">
+	
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 租户参数设置
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnQuery"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnEdit"><i class="fa fa-edit"></i> 编辑</button>
+				<button class="btn btn-sm btn-default" id="btnSave"><i class="fa fa-check"></i> 提交</button>
+			</div>
+		</div>
+				  
+		<div class="panel-body">
+			<div class="clui-display">
+				<div class="result"  data-jslet="type:'DBTable',dataset:'tenantsettingDs'"></div>
+			</div>
+		</div>
+		
+		<div class="panel panel-default">
+			<div id="editPanel" class="form-horizontal panel-body fn-prl10" data-jslet='type:"DBEditPanel",dataset:"tenantsettingDs"'></div>
+		  </div>
+		  
+	</div>
+</div>
+
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("tenantsetting");
+	</script>
+</body>
+</html>

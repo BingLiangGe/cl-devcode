@@ -1,0 +1,10 @@
+{
+    "name": "presort",
+    "family": "dbms",
+    "description": "客户用费结算",
+    "author": "swing.luo",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["customerfreight.js","accountsheetaudit.js"]
+    }
+}

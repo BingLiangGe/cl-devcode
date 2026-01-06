@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.material.IMaterialApplicationAuditDao">
+
+	<resultMap type="java.util.HashMap" id="materialApplicationMap">
+	    <result column="applicationId" property="applicationId"/>
+	    <result column="tenantId" property="tenantId"/>
+	    <result column="materialCode" property="materialCode"/>
+	    <result column="materialName" property="materialName"/>
+	    <result column="applyPacks" property="applyPacks"/>
+	    <result column="applyQuantity" property="applyQuantity"/>
+	    <result column="payMethod" property="payMethod"/>
+	    <result column="remark" property="remark"/>
+	    <result column="applyBranch" property="applyBranch"/>
+	    <result column="applicant" property="applicant"/>
+	    <result column="applyTime" property="applyTime"/>
+	    <result column="auditState" property="auditState"/>
+	    <result column="auditor" property="auditor"/>
+   	    <result column="auditBranch" property="auditBranch"/>
+	    <result column="auditTime" property="auditTime"/>
+        <result column="applicationNo" property="applicationNo"/>
+        <result column="sellPrice" property="sellPrice"/>    
+        <result column="materialPackUnitId" property="materialPackUnitId"/>
+        <result column="shouldPay" property="shouldPay"/>
+        <result column="auditRemark" property="auditRemark"/>
+        <result column="materialUnitId" property="materialUnitId"/>
+        <result column="releaseState" property="releaseState"/>
+	</resultMap>    
+    
+	<select id="findMaterialApplication" resultMap="materialApplicationMap">
+	    SELECT 
+		    m.applicationId,
+		    m.applicationNo,
+	    	m.tenantId,
+	        m.materialId as materialCode,
+	        m.materialId as materialName,
+	        p.sellPrice,
+	        m.applyPacks,
+	        p.materialPackUnitId,
+	        m.applyQuantity,
+	        m.shouldPay,
+	        m.payMethod,
+	        m.auditRemark,
+	        p.materialUnitId,
+	        m.applyBranch,
+	        m.applicant,
+	        m.applyTime,
+	        m.remark,
+	        m.auditState,
+	        m.auditor,
+	        m.auditBranch,
+	        m.auditTime,
+	        m.releaseState
+	    FROM ma_materialapplication m
+	    left join pub_material p on p.tenantId = m.tenantId and p.materialId = m.materialId
+		WHERE
+		m.tenantId = #{tenantId}
+		<if test="auditState != null and auditState != ''">
+		   AND m.auditstate = #{auditState}
+		</if>
+		<if test="materialId != null and materialId !=''">
+		   AND m.materialid = #{materialId}
+		</if>
+		<if test="payMethod != null and payMethod !=''">
+		   AND m.paymethod = #{payMethod}
+		</if> 
+		<if test="branchCodes != null and branchCodes.size()>0">
+		  AND m.applybranch IN  
+		    <foreach collection="branchCodes" open="(" close=")" separator="," item="s">
+		        #{s}
+		    </foreach>
+		</if>
+		<if test="startTime != null and startTime !=''">
+		   AND m.applytime >= #{startTime}
+		</if>
+		<if test="endTime != null and endTime !=''">
+		   <![CDATA[ AND m.applytime <= #{endTime} ]]>
+		</if> 
+	</select>
+	
+	<update id="updateMaterialApplication">
+	    UPDATE ma_materialapplication
+	    SET
+	     		auditbranch = #{updateBranchCode},
+		        auditor = #{userId},
+		        audittime = #{updateTime},
+		        shouldpay = #{shouldPay},
+		        paymethod = #{payMethod},
+		        auditremark = #{auditRemark},
+        <choose>
+            <when test="optType == 1">
+                auditstate = 1
+            </when>
+            <when test="optType == 2">
+                auditstate = 3
+            </when>
+            <when test="optType == 3">
+                auditstate = 2
+            </when>
+        </choose>
+		WHERE
+			tenantid = #{tenantId} AND applicationid = #{applicationId}
+	</update>
+</mapper>

@@ -1,0 +1,569 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockin.order.dao.IStockInOrderGoodsDao">
+    
+    <resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stockin.order.entity.StockInOrderGoods" >
+		<result column="ordergoodsid" property="orderGoodsId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="orderid" property="orderId" />
+		<result column="goodsid" property="goodsId" />
+		<result column="quantity" property="quantity" />
+		<result column="lotno" property="lotNo" />
+    </resultMap>
+    
+    <resultMap id="orderGoodsResultMap"  extends="baseResultMap" type="com.chenlai.cloud.wms.goods.entity.OrderGoods">
+		<result column="goodscode" property="goodsCode" />
+		<result column="goodsname" property="goodsName" />
+		<result column="branchcode" property="branchCode" />
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="goodstypename" property="goodsTypeName" />
+		<result column="packagetypeid" property="packageTypeId" />
+		<result column="packagetypename" property="packageTypeName" />
+		<result column="unitweight" property="unitWeight" />
+		<result column="unitvolume" property="unitVolume" />
+		<result column="remark" property="remark" />
+		<result column="length" property="length" />
+		<result column="width" property="width" />
+		<result column="height" property="height" />
+		<result column="warehousecodes" property="warehouseCodes" />
+		<result column="suppliername" property="supplierName" />
+		<result column="color" property="color" />
+		<result column="size" property="size" />
+		<result column="customerid" property="customerId" />
+		<result column="ext1" property="ext1" />
+		<result column="ext2" property="ext2" />
+		<result column="ext3" property="ext3" />
+		<result column="ext4" property="ext4" />
+		<result column="ext5" property="ext5" />
+		<result column="ext6" property="ext6" />
+		<result column="ext7" property="ext7" />
+		<result column="ext8" property="ext8" />
+		<result column="ext9" property="ext9" />
+		<result column="ext10" property="ext10" />
+		<result column="packlength" property="packLength" />
+		<result column="packwidth" property="packWidth" />
+		<result column="packheight" property="packHeight" />
+		<result column="totalpackagevolume" property="totalPackageVolume" />
+		<result column="quantityin" property="quantityIn" />
+		<result column="volumein" property="volumeIn" />
+		<result column="packagevolumestr" property="packageVolumeStr" />
+		<result column="goodsnos" property="goodsNos" />
+		<result column="brand" property="brand" />
+		<result column="barcode" property="barCode" />
+		<result column="imgurl" property="imgUrl" />
+		<result column="prefixcode" property="prefixCode" />
+		<result column="warehousevolume" property="warehouseVolume" />
+		<result column="goodsvolumeratio" property="goodsVolumeRatio" />
+		<result column="totalpackageheight" property="totalPackageHeight" />
+		<result column="warehouseheight" property="warehouseHeight" />
+		<result column="totalquantity" property="totalQuantity" />
+    </resultMap>
+
+    
+    <!-- 查询入库订单详细信息 -->
+    <select id="getStockInOrderGoodsById" resultMap="baseResultMap">
+		SELECT 	tenantid, ordergoodsid, orderid, goodsid, quantity, lotno 
+		FROM in_stockinordergoods 
+		WHERE orderid = #{orderId} and tenantid=#{tenantId}
+    </select>
+    
+	<insert id="insertList" parameterType="java.util.List">
+ 		INSERT INTO in_stockinordergoods(tenantid,orderid,goodsid,quantity,lotno,packagetypeid) VALUES
+ 		<foreach collection="list" item="item" index="index" separator=",">
+ 			(#{item.tenantId},#{item.orderId},#{item.goodsId},#{item.quantity},#{item.lotNo},#{item.packageTypeId})
+ 		</foreach>
+ 	</insert>
+ 	
+	<!-- 入库订单明细删除  -->
+	<delete id="deleteByOrderId">
+	    delete from in_stockinordergoods
+	    where orderId=#{orderId} and tenantid = #{tenantId}
+	</delete>
+ 	
+	<!-- 根据订单来查询商品信息 -->
+	<select id="findGoodsByCriteria" resultMap="orderGoodsResultMap">
+		SELECT 
+		    so.orderid,
+		    so.branchcode,
+		    so.customerid,
+		    g.goodsid,
+		    g.goodscode,
+		    g.goodsname,
+		    g.suppliername,
+		    sg.quantity,
+		    GROUP_CONCAT(std.warehousecode) warehousecodes,
+		    g.goodstypeid,
+		    g.packagetypeid,
+		    g.unitWeight,
+		    g.length,
+		    g.width,
+		    g.height,
+		    g.unitvolume,
+		    g.lotno,
+		    p.length packlength,
+		    p.width packwidth,
+		    p.height packheight,
+		    ROUND(p.length * p.width * p.height * sg.quantity,
+		            2) totalpackagevolume,
+		    sg.quantity - IFNULL(SUM(std.quantity), 0) quantityin,
+			ROUND(
+				(p.length * p.width * p.height) * (
+					sg.quantity - IFNULL(SUM(std.quantity), 0)
+				),
+				2
+			) volumein
+		FROM
+		    in_stockinordergoods sg
+		        LEFT JOIN
+		    in_stockinorder so ON so.orderid = sg.orderid
+		        LEFT JOIN
+		    pub_goods g ON g.goodsid = sg.goodsid
+		        LEFT JOIN
+		    pub_packagetype p ON g.packagetypeid = p.packagetypeid
+		        LEFT JOIN
+		    st_stockdetail std ON std.orderid = so.orderid
+		        AND std.goodsid = sg.goodsid
+		<where>
+		    <if test="orderId != null and orderId != 0">
+		        AND so.orderid = #{orderId}
+		    </if>
+		    <if test="goodsId != null and goodsId != 0">
+		        AND g.goodsid = #{goodsId}
+		    </if>
+		    <if test="tenantId!=null">
+		       AND sg.tenantid = #{tenantId}
+		    </if>
+		    AND (
+				std.state = 1
+				OR std.state = 2
+				OR std.state = 3
+				OR std.state = 4
+			)
+		</where>
+		GROUP BY so.orderid , so.branchcode , so.customerid , g.goodsid , g.goodscode , g.goodsname , g.suppliername , sg.quantity , g.goodstypeid , g.packagetypeid , g.unitWeight , g.length , g.width , g.height , g.unitvolume , g.lotno , p.length , p.width , p.height
+	</select>
+	
+	
+	<select id="findByTenantOrderGoodsId" resultMap="orderGoodsResultMap">		    
+ 		SELECT 
+			g.tenantid,
+            sg.orderid,
+			g.goodsid,
+		    g.goodscode,
+		    g.goodsname,
+		    g.suppliername,
+		    sg.quantity,
+		    g.goodstypeid,
+		    (select goodstypename from pub_goodstype where goodstypeid=g.goodstypeid) goodstypename,
+		    g.packagetypeid,
+		    (select packagetypename from pub_packagetype where packagetypeid = g.packagetypeid) packagetypename,
+		    g.unitWeight,
+		    g.length,
+		    g.width,
+		    g.height,
+		    g.unitvolume,
+            (select customerid from in_stockinorder where orderid=sg.orderid) customerid
+		FROM
+		    pub_goods g
+		        LEFT JOIN
+		    in_stockinordergoods sg ON g.goodsid = sg.goodsid
+		where g.goodsid=#{goodsId} and g.tenantid=#{tenantId} and sg.orderid=#{orderId};			    
+	</select>
+	
+	
+	<!-- 入库订单查询模块  明细操作功能 （根据订单编号查询该订单的明细数据 ）   @author arvin.yang -->
+	<resultMap id="stockInOrderGoodsResultMap"  extends="baseResultMap" type="com.chenlai.cloud.wms.stockin.order.entity.StockInOrderGoods">
+	    <result column="ordergoodsid" property="orderGoodsId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="orderid" property="orderId" />
+		<result column="goodsid" property="goodsId" />
+		<result column="quantity" property="quantity" />
+		<result column="lotno" property="lotNo" />
+		
+		<result column="goodscode" property="goodsCode" />
+		<result column="goodsname" property="goodsName" />
+		<result column="branchcode" property="branchCode" />
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="packagetypeid" property="packageTypeId" />
+		<result column="unitweight" property="unitWeight" />
+		<result column="unitvolume" property="unitVolume" />
+		<result column="remark" property="remark" />
+		<result column="length" property="length" />
+		<result column="width" property="width" />
+		<result column="height" property="height" />
+		<result column="suppliername" property="supplierName" />
+		<result column="color" property="color" />
+		<result column="size" property="size" />
+		<result column="customerid" property="customerId" />
+		<result column="ext1" property="ext1" />
+		<result column="ext2" property="ext2" />
+		<result column="ext3" property="ext3" />
+		<result column="ext4" property="ext4" />
+		<result column="ext5" property="ext5" />
+	</resultMap>
+	
+	<select id="findStockInOrderGoodsByOrderId" resultMap="stockInOrderGoodsResultMap" parameterType="String">
+	    SELECT * FROM in_stockinordergoods g LEFT JOIN pub_goods p ON g.goodsid = p.goodsid where g.orderid = #{orderId} and g.tenantid=#{tenantId}
+	</select>
+	
+	
+	<!-- 商品在仓库中的位置返回结果（定位到排、列、层） -->
+	<resultMap id="goodsForWarehouse" type="java.util.HashMap">
+		<result column="warehouseid" property="warehouseId" />
+		<result column="warehousecode" property="warehouseCode" />
+		<result column="prefixcode" property="prefixCode" />
+		<result column="rowno" property="rowNo" />
+	</resultMap>
+	
+	<!-- 商品的占有率 -->
+	<resultMap id="goodsOccupancyForWarehouse" type="java.util.HashMap">
+		<result column="warehousecode" property="warehouseCode" />
+		<result column="prefixcode" property="prefixCode" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="totalpackageheight" property="totalPackageHeight" />
+		<result column="totalpackagevolume" property="totalPackageVolume" />
+		<result column="goodsvolumeratio" property="goodsVolumeRatio" />
+		<result column="warehousevolume" property="warehouseVolume" />
+		<result column="rowno" property="rowNo" />
+		<result column="columnno" property="columnNo" />
+		<result column="layerno" property="layerNo" />
+		<result column="seqnos" property="seqNos" /><!-- 库位中商品摆放的顺序 -->
+	</resultMap>
+	
+	<!-- 查询指定排库位中商品的体积占有率 -->
+	<select id="findWarehouseOccupancyByWholeCodeAndRowNo" resultMap="goodsOccupancyForWarehouse">
+	    SELECT 
+		    sd.warehousecode,
+		    sd.prefixcode,
+		    SUM(sd.quantity) totalquantity,
+		    SUM(ROUND(IFNULL(p.height, 0), 2)) totalpackageheight,
+		    SUM(ROUND(IFNULL(sd.quantity * (p.length * p.width * p.height),
+		                    0),
+		            2)) totalpackagevolume,
+		    IFNULL(ROUND(SUM(ROUND(IFNULL(sd.quantity * (p.length * p.width * p.height),
+		                                    0),
+		                            2)) / ROUND(IFNULL(w.length * w.width * w.height, 0),
+		                            2),
+		                    1),
+		            0) goodsvolumeratio,
+		    ROUND(IFNULL(w.length * w.width * w.height, 0),
+		            2) warehousevolume,
+		    GROUP_CONCAT(sd.seqno) seqnos,
+		    sd.rowno,
+		    sd.columnno,
+		    sd.layerno
+		FROM
+		    st_stockdetail sd
+		        LEFT JOIN
+		    pub_goods g ON sd.goodsid = g.goodsid
+		        LEFT JOIN
+		    pub_packagetype p ON g.goodstypeid = p.goodstypeid
+		        LEFT JOIN
+		    pub_warehouse w ON sd.prefixcode = w.wholecode
+		WHERE
+		    w.wholecode = #{wholeCode} AND sd.rowno = #{rowNo}
+		    AND (
+				(
+					sd.state = 1
+					OR sd.state = 2
+					OR sd.state = 3
+					OR sd.state = 4
+				)
+				OR sd.state IS NULL
+			)
+		GROUP BY sd.warehousecode , sd.prefixcode
+	</select>
+	
+
+	<!-- 二期修改点Start -->
+	<!-- 查询仓位中货物体积占库位体积的比例
+	infi.wang 2015-06-17根据wms二期需求修改 -->
+	<select id="findGoodsVolumeRatioByWarehouseCode" resultMap="orderGoodsResultMap">
+			SELECT
+				UPPER(sd.warehousecode) warehousecode,
+				sd.prefixcode,
+				SUM(sd.quantity) totalquantity,
+				SUM(
+					ROUND(
+						sd.quantity * pack.length * pack.width * pack.height,
+						2
+					)
+				) totalpackagevolume,
+				ROUND(
+					w.length * w.width * w.height,
+					2
+				) warehousevolume,
+				SUM(
+					ROUND(
+						(
+							sd.quantity * pack.length * pack.width * pack.height
+						) / (w.length * w.width * w.height),
+						3
+					)
+				) goodsvolumeratio,
+				SUM(ROUND(pack.height, 2)) totalpackageheight,
+				ROUND(w.height, 2) warehouseheight,
+				sd.rowno,
+				sd.columnno,
+				sd.layerno
+			FROM
+				st_stockdetail sd
+				LEFT JOIN pub_packagetype pack ON pack.tenantid = sd.tenantid
+					AND pack.packagetypeid = sd.packagetypeid
+				LEFT JOIN pub_warehouse w ON w.tenantid = sd.tenantid
+					AND w.wholecode = sd.prefixcode
+			WHERE
+				sd.prefixcode = #{prefixCode}
+				AND sd.rowno = #{rowNo}
+				AND sd.tenantid = #{tenantId}
+				AND (
+					(
+						sd.state = 1
+						OR sd.state = 2
+						OR sd.state = 3
+						OR sd.state = 4
+					)
+					OR sd.state IS NULL
+				)
+			GROUP BY
+				sd.warehousecode,
+				sd.prefixcode
+	</select>
+	
+	<!-- 根据库位号查询货物明细  infi.wang根据二期需求添加-->
+	<select id="findGoodsDetailByWarehouse" resultMap="orderGoodsResultMap">
+	    SELECT
+			UPPER(sd.warehousecode) warehousecode,
+			sd.prefixcode,
+			sd.quantity totalquantity,
+			ROUND(
+				sd.quantity * pack.length * pack.width * pack.height,
+				2
+			) totalpackagevolume,
+			ROUND(
+				w.length * w.width * w.height,
+				2
+			) warehousevolume,
+			ROUND(
+				(
+					sd.quantity * pack.length * pack.width * pack.height
+				) / (w.length * w.width * w.height),
+				3
+			) goodsvolumeratio,
+			ROUND(pack.height, 2) totalpackageheight,
+			ROUND(w.height, 2) warehouseheight,
+			sd.rowno,
+			sd.columnno,
+			sd.layerno,
+			g.barcode,
+			g.goodsname,
+			g.customerid,
+			g.goodscode,
+			g.brand,
+			g.suppliername,
+			pack.packagetypename,
+			gt.goodstypeid,
+			g.ext1,
+			g.ext2,
+			g.ext3,
+			g.ext4,
+			g.ext5,
+			g.ext6,
+			g.ext7,
+			g.ext8,
+			g.ext9,
+			g.ext10
+		FROM
+			st_stockdetail sd
+			LEFT JOIN pub_goods g ON sd.tenantid = g.tenantid
+				AND sd.goodsid = g.goodsid
+			LEFT JOIN pub_goodstype gt ON g.tenantid = gt.tenantid
+				AND g.goodstypeid = gt.goodstypeid
+			LEFT JOIN pub_packagetype pack ON pack.tenantid = sd.tenantid
+				AND pack.packagetypeid = sd.packagetypeid
+			LEFT JOIN pub_warehouse w ON w.tenantid = sd.tenantid
+				AND w.wholecode = sd.prefixcode
+		WHERE
+			sd.prefixcode = #{prefixCode}
+			AND sd.rowno = #{rowNo}
+			AND sd.tenantid = #{tenantId}
+			AND (
+				(
+					sd.state = 1
+					OR sd.state = 2
+					OR sd.state = 3
+					OR sd.state = 4
+				)
+				OR sd.state IS NULL
+			)
+	</select>
+	
+	<!-- 二期修改点end -->
+	
+	
+	
+	<!-- 货物类型resultMap -->
+	<resultMap id="goodsTypeResultMap" type="com.chenlai.cloud.wms.goods.entity.GoodsType">
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="goodstypecode" property="goodsTypeCode" />
+		<result column="goodstypename" property="goodsTypeName" />
+		<result column="extprop1" property="extprop1" />
+		<result column="extprop2" property="extprop2" />
+		<result column="extprop3" property="extprop3" />
+		<result column="extprop4" property="extprop4" />
+		<result column="extprop5" property="extprop5" />
+		<result column="extprop6" property="extprop6" />
+		<result column="extprop7" property="extprop7" />
+		<result column="extprop8" property="extprop8" />
+		<result column="extprop9" property="extprop9" />
+		<result column="extprop10" property="extprop10" />
+		<result column="remark" property="remark" />
+	</resultMap>
+
+	<!-- 货物类型扩展实体 -->
+	<resultMap id="goodsTypeExtendResultMap" extends="goodsTypeResultMap" type="com.chenlai.cloud.wms.goods.entity.GoodsTypeExtend">
+	    <result column="ext1" property="ext1" />
+		<result column="ext2" property="ext2" />
+		<result column="ext3" property="ext3" />
+		<result column="ext4" property="ext4" />
+		<result column="ext5" property="ext5" />
+		<result column="ext6" property="ext6" />
+		<result column="ext7" property="ext7" />
+		<result column="ext8" property="ext8" />
+		<result column="ext9" property="ext9" />
+		<result column="ext10" property="ext10" />
+	</resultMap>
+	<!-- 查询货物的扩展属性 -->
+	<select id="findGoodsTypeExtprop" resultMap="goodsTypeExtendResultMap">
+			SELECT  
+				gt.goodstypeid,
+				gt.goodstypename,
+				gt.extprop1 ext1,
+				gt.extprop2 ext2,
+				gt.extprop3 ext3,
+				gt.extprop4 ext4,
+				gt.extprop5 ext5,
+				gt.extprop6 ext6,
+				gt.extprop7 ext7,
+				gt.extprop8 ext8,
+				gt.extprop9 ext9,
+				gt.extprop10 ext10
+			 FROM pub_goodstype gt
+			WHERE gt.tenantId = #{tenantId}
+			<if test="orderId != null and orderId != 0">
+				AND EXISTS (
+					SELECT 1 FROM in_stockinordergoods sog , pub_goods g  WHERE sog.goodsid = g.goodsid AND sog.tenantid = gt.tenantid
+					AND  g.goodstypeid  =  gt.goodstypeid AND  sog.orderid = #{orderId}  AND gt.tenantid =  #{tenantId}
+				)
+			</if>
+	</select>
+	
+	
+	<!-- 查询货物的扩展属性 -->
+	<select id="findGoodsTypeByIds" resultMap="goodsTypeExtendResultMap">
+			SELECT
+				gt.goodstypeid,
+				gt.goodstypename,
+				gt.extprop1 ext1,
+				gt.extprop2 ext2,
+				gt.extprop3 ext3,
+				gt.extprop4 ext4,
+				gt.extprop5 ext5,
+				gt.extprop6 ext6,
+				gt.extprop7 ext7,
+				gt.extprop8 ext8,
+				gt.extprop9 ext9,
+				gt.extprop10 ext10
+			 FROM pub_goodstype gt
+			WHERE gt.tenantId = #{tenantId}
+			<if test="goodsTypeIds != null">
+				AND EXISTS (
+					SELECT 1 FROM pub_goods g  WHERE  g.tenantid =  #{tenantId} AND  g.goodstypeid = gt.goodstypeid 
+					AND g.goodsid IN  
+					<foreach item="item" index="index" collection="goodsTypeIds" open="(" separator="," close=")">  
+						#{item}
+					</foreach>
+				)
+			</if>
+	</select>
+	
+	<!-- 商品明细数据 -->
+	<select id="findGoodsFromStockInOrder" resultMap="orderGoodsResultMap">
+	    SELECT
+	    	gt.goodstypeid,
+			g.goodsid,
+			g.goodscode,
+			g.goodsname,
+			g.barcode,
+			sog.quantity,
+			g.brand,
+			g.suppliername,
+			pack.packagetypeid,
+			pack.packagetypename,
+			g.unitweight,
+			CONCAT(
+				pack.length,
+				'*',
+				pack.width,
+				'*',
+				pack.height
+			) packagevolumestr,
+			GROUP_CONCAT(sd.goodsno) goodsnos,
+			g.ext1,
+			g.ext2,
+			g.ext3,
+			g.ext4,
+			g.ext5,
+			g.ext6,
+			g.ext7,
+			g.ext8,
+			g.ext9,
+			g.ext10,
+			g.imgurl
+		FROM
+			in_stockinordergoods sog
+			LEFT JOIN pub_goods g ON sog.tenantid = g.tenantid
+				AND sog.goodsid = g.goodsid
+			LEFT JOIN pub_goodstype gt ON g.tenantid = gt.tenantid
+				AND g.goodstypeid = gt.goodstypeid
+			LEFT JOIN pub_packagetype pack ON pack.tenantid = sog.tenantid
+				AND pack.packagetypeid = sog.packagetypeid
+			LEFT JOIN st_stockdetail sd ON sog.tenantid = sd.tenantid
+				AND sog.goodsid = sd.goodsid
+				AND sog.orderid = sd.orderid
+		<where>
+		    <if test="tenantId != null and tenantId != 0">
+			    AND g.tenantId = #{tenantId}
+			</if>
+		    <if test="orderId != null and orderId != 0">
+		        AND sog.orderid = #{orderId}
+		    </if>
+		    AND (
+				(
+					sd.state = 1
+					OR sd.state = 2
+					OR sd.state = 3
+					OR sd.state = 4
+				)
+				OR sd.state IS NULL
+			)
+		</where>
+		GROUP BY
+			sog.orderid,
+			g.goodsid,
+			g.goodscode,
+			g.goodsname,
+			g.barcode,
+			sog.quantity,
+			g.brand,
+			g.suppliername,
+			g.unitweight,
+			pack.packagetypeid,
+			pack.packagetypename,
+			pack.length,
+			pack.width,
+			pack.height
+	</select>
+</mapper>

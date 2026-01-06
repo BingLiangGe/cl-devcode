@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.biz.IBizCacheRecordVersionDao">
+	
+	<resultMap id="BizCacheRecordVersionMap" type="com.chenlai.cloud.ems.biz.BizCacheRecordVersion">
+		<result column="tenantid"  property="tenantId" />
+		<result column="boid" property="boId" />
+		<result column="keyfield" property="keyField" />
+		<result column="keyvalue" property="keyValue" />
+		<result column="version" property="version" />
+		<result column="deleted" property="deleted" />
+	</resultMap>
+	
+	<select id="findUniqueBizCacheRecordVersion" resultMap="BizCacheRecordVersionMap">
+		SELECT tenantid,boid,keyfield,keyvalue,version,deleted FROM bo_bizcacherecordversion WHERE 1=1 
+		<if test="tenantId !=null">
+			AND tenantid=#{tenantId} 
+		</if>
+		<if test="keyField !=null and keyField !=''">
+		    AND keyfield =#{keyField} 
+		</if>
+		<if test="keyValue !=null">
+		    AND keyvalue =#{keyValue} 
+		</if>
+		<if test="boId !=null">
+			AND boid=#{boId}
+		</if>
+	</select>
+	
+	<select id="findBizCacheRecordVersionList" resultMap="BizCacheRecordVersionMap">
+		SELECT tenantid,boid,keyfield,keyvalue,version,deleted FROM bo_bizcacherecordversion WHERE 1=1 
+		<if test="tenantId !=null">
+			AND tenantid=#{tenantId} 
+		</if>
+		<if test="boId !=null">
+			AND boid=#{boId}
+		</if>
+		<if test="keyField !=null and keyField !=''">
+		    AND keyfield =#{keyField} 
+		</if>
+	</select>
+	
+	<insert id="addBizCacheRecordVersion" parameterType="com.chenlai.cloud.ems.biz.BizCacheRecordVersion">
+	    INSERT INTO bo_bizcacherecordversion (tenantid,boid,keyfield,keyvalue,version,deleted) VALUES(#{tenantId},#{boId},#{keyField},#{keyValue},#{version},#{deleted})
+	</insert>
+	
+	<update id="updateBizCacheRecordVersion" parameterType="com.chenlai.cloud.ems.biz.BizCacheRecordVersion">
+	    UPDATE bo_bizcacherecordversion SET version=#{version},deleted=#{deleted} WHERE tenantid=#{tenantId} AND boid=#{boId} AND keyfield=#{keyField} AND keyvalue =#{keyValue} 
+	</update>
+	
+</mapper>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	 xmlns:context="http://www.springframework.org/schema/context"
+	 xmlns:tx="http://www.springframework.org/schema/tx"
+	 xmlns:p="http://www.springframework.org/schema/p"
+	 xmlns:aop="http://www.springframework.org/schema/aop"
+	 xmlns:util="http://www.springframework.org/schema/util"
+	 xsi:schemaLocation="http://www.springframework.org/schema/beans  http://www.springframework.org/schema/beans/spring-beans.xsd
+	   http://www.springframework.org/schema/context  http://www.springframework.org/schema/context/spring-context.xsd
+	   http://www.springframework.org/schema/tx  http://www.springframework.org/schema/tx/spring-tx.xsd  
+	   http://www.springframework.org/schema/aop  http://www.springframework.org/schema/aop/spring-aop.xsd
+	   http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd">
+	  
+    <import resource="classpath:net/bull/javamelody/monitoring-spring-aspectj.xml" />
+   	<beans profile="development">
+		<context:property-placeholder location="file:d:/devcode/project/dbms/conf/**/*-holder.properties"/> 
+    	<util:properties id="properties" location="file:d:/devcode/project/dbms/conf/**/*-holder.properties"/>
+    	<bean class="com.chenlai.cloud.paas.common.support.logback.LogbackConfigLoader" p:location="file:d:/devcode/project/dbms/conf/logback.xml"/>
+    	<bean id= "facadeMonitoringAdvisor" class="net.bull.javamelody.MonitoringSpringAdvisor" >
+	         <property name ="pointcut" >
+	                 <bean class="org.springframework.aop.support.JdkRegexpMethodPointcut" >
+	                         <property name ="pattern" value="com.chenlai.cloud..*Service.*(..)" />
+	                 </bean>
+	         </property>
+		</bean>
+    </beans>
+   	<beans profile="production">
+		<context:property-placeholder location="file:/data/conf/cl_dms/**/*-holder.properties"/> 
+    	<util:properties id="properties" location="file:/data/conf/cl_dms/**/*-holder.properties"/>
+    	<bean class="com.chenlai.cloud.paas.common.support.logback.LogbackConfigLoader" p:location="file:/data/conf/cl_dms/logback.xml"/>
+    	<bean id= "facadeMonitoringAdvisor" class="net.bull.javamelody.MonitoringSpringAdvisor" >
+	         <property name ="pointcut" >
+	                 <bean class="org.springframework.aop.support.JdkRegexpMethodPointcut" >
+	                         <property name ="pattern" value="com.chenlai.cloud..*Service.*(..)" />
+	                 </bean>
+	         </property>
+		</bean>
+    </beans>
+    
+</beans>

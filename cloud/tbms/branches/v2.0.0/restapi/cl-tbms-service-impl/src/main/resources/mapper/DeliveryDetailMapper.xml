@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.tms.delivery.detail.IDeliveryDetailDao">
+    
+    <!-- 送货登记明细map -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.tms.delivery.detail.DeliveryDetail">
+		<result column="tenantid" property="tenantId" />
+		<result column="deliveryno" property="deliveryNo" />
+		<result column="waybillno" property="wayBillNo" />
+		<result column="billdetailid" property="billDetailId" />
+		<result column="quantity" property="quantity" />
+		<result column="volume" property="volume" />
+		<result column="weight" property="weight" />
+	</resultMap>
+	
+	<resultMap type="com.chenlai.cloud.tms.delivery.detail.DeliveryDetail" id="extMap" extends="BaseResultMap">
+	    <result column="vehiclesupplierid" property="vehicleSupplierId" />
+		<result column="driver" property="driver" />
+		<result column="vehicleno" property="vehicleNo" />
+		<result column="drivertel" property="driverTel" />
+		<result column="deliverytime" property="deliveryTime" />
+		
+		<result column="receivercustomerid" property="receiverCustomerId" />
+		<result column="receivercustomer" property="receiverCustomer" />
+		<result column="receiver" property="receiver" />
+		<result column="receivertel" property="receiverTel" />
+		<result column="receiverprovince" property="receiverProvince" />
+		<result column="receivercity" property="receiverCity" />
+		<result column="receiveraddress" property="receiverAddress" />
+		<result column="sendercustomerid" property="senderCustomerId" />
+		<result column="receiverdestination" property="receiverDestination" />
+		<result column="sendercustomer" property="senderCustomer" />
+		<result column="sender" property="sender" />
+		<result column="sendertel" property="senderTel" />
+		<result column="senderprovince" property="senderProvince" />
+		<result column="sendercity" property="senderCity" />
+		<result column="senderbranch" property="senderBranch" />
+		<result column="pickupaddress" property="pickupAddress" />
+		<result column="state" property="state" />
+		<result column="sendertime" property="senderTime" />
+		<result column="goodspayment" property="goodsPayment" />
+		<result column="collectamount" property="collectAmount" />
+		<result column="totalamount"  	property="totalAmount" />
+		<result column="backbillno" property="backBillNo" />
+		<result column="backbillremark" property="backBillRemark" />
+		
+		<result column="goodsname" property="goodsName" />
+		<result column="packagetype"  	property="packageType" />
+		<result column="currstock"  	property="currStock" />
+		
+    </resultMap>
+    
+	<select id="findDeliveryGoods" resultMap="extMap">
+	    SELECT 
+	    
+	   	st.tenantid,st.deliveryno,st.waybillno,st.billdetailid,st.quantity currstock,st.volume,st.weight,
+	    
+	    s.deliveryno,s.vehiclesupplierid,s.vehiclesupplier,s.driver,s.vehicleno,s.drivertel,
+	    s.deliverytime,s.backbilltime,s.branchcode,s.remark,s.creator,s.createtime,
+	    
+	    wb.tenantid, wb.waybillno, wb.orderno, wb.senderbranch, wb.sendercustomerid, wb.sendercustomer, wb.sender, wb.sendertel,
+	 	wb.senderprovince, wb.sendercity, wb.pickupaddress, wb.pickupuserid, wb.receiverbranch, wb.receivercustomerid, wb.receivercustomer,
+		wb.receiver, wb.receivertel, wb.receiverprovince, wb.receivercity, wb.receiveraddress, wb.prepaidamount, wb.prepaidpaymethod,
+		wb.collectamount, wb.backpaidamount, wb.totalamount, wb.transporttypeid, wb.shippingmethodid,
+		wb.pickupmethodid, wb.goodspayment, wb.releasecondition, wb.smsmobileno, wb.deliverypwd, wb.backbillno, wb.backbillremark,
+		wb.totalquantity, wb.totalweight, wb.totalvolume, wb.totalgoodsvalue, wb.totalfreight, wb.otherfee, wb.remark, wb.branchcode, 
+		wb.creator, wb.createtime sendertime, wb.state,wb.receiverdestination,
+		
+		wbd.goodsname,wbd.quantity,
+		gr.operatetime goodsarrivaldate,
+	    pt.packagetypename packagetype
+	    
+	    FROM st_deliverydetail st 
+
+		LEFT JOIN st_delivery s ON st.deliveryno = s.deliveryno AND st.tenantid = s.tenantid
+		
+		LEFT JOIN wb_waybill wb ON st.waybillno = wb.waybillno AND st.tenantid = wb.tenantid
+		LEFT JOIN wb_waybillgoods wbd ON st.billdetailid = wbd.billdetailid AND st.tenantid = wbd.tenantid
+		LEFT JOIN st_goodsarrival gr ON gr.waybillno = st.waybillno AND gr.tenantid = st.tenantid AND gr.billdetailid = wbd.billdetailid AND gr.branchcode = s.branchcode
+		LEFT JOIN pub_packagetype pt ON wbd.packagetypeid = pt.packagetypeid AND wbd.tenantid = pt.tenantid
+		
+		WHERE 
+		
+		st.tenantid = #{tenantId}
+		AND 
+		s.branchcode = #{branchCode}
+		
+		<choose>
+		    <when test="state != null">
+		        AND wb.state = #{state}
+		    </when>
+		    <otherwise>
+		        AND (wb.state = 40 or wb.state = 50)
+		    </otherwise>
+		</choose>
+		
+		<choose>
+		    <when test="wayBillNos != null">
+		        AND st.waybillno in 
+		        <foreach collection="wayBillNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    
+		    <otherwise>
+		        
+		        <if test="vehicleNo != null and vehicleNo != ''">
+		             AND s.vehicleno = #{vehicleNo}
+		        </if>
+		        
+		        <if test="deliveryNo != null and deliveryNo != ''">
+		             AND st.deliveryno = #{deliveryNo}
+		        </if>
+		        
+		        <if test="deliveryTimeStart != null and deliveryTimeEnd != ''">
+					AND s.deliverytime &gt;= #{deliveryTimeStart} AND s.deliverytime &lt;= #{deliveryTimeEnd}
+				</if>
+		    </otherwise>
+	     </choose>
+	</select>
+	
+	<insert id="addDeliveryDetail">
+	    INSERT INTO st_deliverydetail
+		(tenantid,deliveryno,waybillno,billdetailid,quantity,volume,weight)
+		VALUES
+		(#{tenantId},#{deliveryNo},#{wayBillNo},#{billDetailId},#{quantity},#{volume},#{weight})
+	</insert>
+
+	<select id="find" resultMap="BaseResultMap">
+	    SELECT tenantid,deliveryno,waybillno,billdetailid,quantity,volume,weight
+	    FROM st_deliverydetail 
+	    WHERE tenantid = #{tenantId} AND deliveryno = #{deliveryNo}
+	   <if test="wayBillNo != null and wayBillNo != ''">
+	        AND waybillno=#{wayBillNo}
+	    </if>
+	</select>
+	
+	<delete id="deleteDeliveryDetail">
+	    DELETE FROM st_deliverydetail 
+	    WHERE 
+	    tenantid = #{tenantId} 
+	    AND deliveryno = #{deliveryNo}
+	</delete>
+</mapper>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.boss.problemfeedback.dao.IProblemDao">
+	<!-- 问题map -->
+	<resultMap id="ProblemMap" type="com.chenlai.cloud.boss.problemfeedback.entity.Problem">
+		<result column="questionId" property="questionId"/>
+		<result column="tenantId"  property="tenantId" />
+		<result column="productCode"  property="productCode" />
+		<result column="menuCode"  property="menuCode" />
+		<result column="questionType"  property="questionType" />
+		<result column="questionContent"  property="questionContent" />
+		<result column="questioner"  property="questioner" />
+		<result column="proposeTime"  property="proposeTime" />
+		<result column="questionerTel"  property="questionerTel" />
+		<result column="booker"  property="booker" />
+		<result column="bookTime"  property="bookTime" />
+		<result column="state"  property="state" />
+		<result column="currHandler"  property="currHandler" />
+	</resultMap>
+	
+	<!-- 添加问题反馈信息 -->
+	<insert id="addProblem" parameterType="com.chenlai.cloud.boss.problemfeedback.entity.Problem">
+		INSERT INTO problem_register(tenantid, productcode, topmenucode, menucode, questiontype, questioncontent, 
+			questioner, proposetime, questionertel, booker, booktime, state, currhandler) 
+		VALUES(#{tenantId}, #{productCode}, #{topMenuCode}, #{menuCode}, #{questionType}, #{questionContent}, 
+			#{questioner}, #{proposeTime}, #{questionerTel}, #{booker}, #{bookTime}, #{state}, #{currHandler})
+	</insert>
+	
+	<!-- 更新问题反馈信息 -->
+	<update id="updateProblem" parameterType="com.chenlai.cloud.boss.problemfeedback.entity.Problem">
+		UPDATE problem_register
+		<set>
+		    <if test="tenantId != null and tenantId != ''">
+				tenantid = #{tenantId},
+			</if>
+			<if test="tenantId != null and tenantId != ''">
+				tenantid = #{tenantId},
+			</if>
+			<if test="productCode != null and productCode != ''">
+				productcode = #{productCode},
+			</if>
+			<if test="topMenuCode != null and topMenuCode != ''">
+				topmenucode = #{topMenuCode},
+			</if>
+			<if test="menuCode != null and menuCode != ''">
+				menucode = #{menuCode},
+			</if>
+			<if test="questionType != null and questionType != ''">
+				questiontype = #{questionType},
+			</if>
+			<if test="questionContent != null and questionContent != ''">
+				questioncontent = #{questionContent},
+			</if>
+			<if test="questioner != null and questioner != ''">
+				questioner = #{questioner} ,
+			</if>
+			<if test="proposeTime != null and proposeTime != ''">
+				proposetime= #{proposeTime} ,
+			</if>
+			<if test="questionerTel != null and questionerTel != ''">
+				questionertel = #{questionerTel},
+			</if>
+			<if test="state != null">
+				state = #{state},
+			</if>
+			<if test="currHandler != null">
+				currhandler = #{currHandler}
+			</if>
+		</set>
+		WHERE questionid = #{questionId}
+	</update>
+	
+	<!-- 删除问题反馈信息 -->
+	<delete id="deleteProblem" parameterType="com.chenlai.cloud.boss.problemfeedback.entity.Problem">
+	    DELETE 
+	    FROM  problem_register
+	    WHERE questionid = #{questionId}
+	</delete>
+	
+	<!-- 查询问题信息 -->
+	<select id="queryProblem" resultMap="ProblemMap">
+	    SELECT questionid, tenantid, productcode, topmenucode, menucode, questiontype, questioncontent, 
+	    	   questioner, proposetime, questionertel, booker, booktime, state, currhandler
+	    FROM problem_register
+	    WHERE 1=1 
+	    <if test="tenantId != null and tenantId != ''">
+	        AND tenantid = #{tenantId}
+	    </if>
+	    <if test="productCode != null and productCode != ''">
+	        AND productcode = #{productCode}
+	    </if>
+	    <if test="topMenuCode != null and topMenuCode != ''">
+	        AND topmenucode = #{topMenuCode}
+	    </if>
+	    <if test="menuCode != null and menuCode != ''">
+	        AND menucode = #{menuCode}
+	    </if>
+	    <if test="questionType != null and questionType != ''">
+	        AND questiontype = #{questionType}
+	    </if>
+	    <if test="state != null and state != ''">
+	        AND state = #{state}
+	    </if>
+	    <if test="startTime != null">
+	        <![CDATA[ AND booktime >= #{startTime} ]]>
+	    </if>
+	    <if test="endTime != null">
+	        <![CDATA[ AND booktime <= #{endTime} ]]>
+	    </if>
+	    ORDER BY questionid desc
+	</select>
+</mapper>

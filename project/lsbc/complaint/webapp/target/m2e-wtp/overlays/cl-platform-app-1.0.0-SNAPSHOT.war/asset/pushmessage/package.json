@@ -1,0 +1,10 @@
+{
+    "name": "pushmessage",
+    "family": "wbms",
+    "description": "消息推送",
+    "author": "gavin.zhou",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["pushmanage.js","pushmanage-ds.js"]
+    }
+}

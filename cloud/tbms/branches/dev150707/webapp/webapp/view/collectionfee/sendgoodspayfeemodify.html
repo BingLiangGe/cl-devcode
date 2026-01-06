@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>货款修改</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<style>
+#billNo textarea{
+	height:75px!important;
+}
+</style>
+</head>
+<body>
+	<div id="table" class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+				<button class="btn btn-sm btn-default" id="btnCancle"><i class="fa fa-trash-o"></i> 清 空</button>
+			</div>
+		  </div>
+		  <div class="panel-body form-horizontal">
+		    <div class="form-group fn-mt5">
+				<div class="col-sm-4 col-billno-strict" id="billNo">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'waybillNo'}]">
+					</div>
+				</div>
+				<div class="col-sm-8 col-xxs">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:2,onlySpecifiedFields: true,
+						  fields: [{field: 'senderBranch'},{field: 'receiverBranch'},
+						  		   {field: 'paymentState'},{field: 'state'},
+						  		   					  		  
+						  ]">
+					</div>
+					<div class="form-horizontal" data-jslet='dataset:"dsCriteria"'  style="margin:0">
+						<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"createTime"'></label>
+								<div class="col-sm-7">
+								    <div data-jslet='type:"DBBetweenEdit",field:"createTime"' ></div>
+								</div>
+						</div>
+				</div>
+			</div>		
+		  </div>
+		</div>
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			  <div class="btn-group btn-group-sm fn-abs-right">
+			  	<button class="btn btn-sm btn-default" id="btnSave"><i class="fa fa-check"></i> 保 存</button>
+			  </div>
+		  </div>
+		  <div class="panel-body">
+		  		<div class="result form-group-sm" id="tblField" data-jslet="goodspayTblCfg"></div>
+		  		
+		  </div>
+		</div>	
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("sendgoodspayfeemodify");</script>
+</body>
+</html>
+    <!-- <div class="result form-group-sm" data-jslet="type:'DBTable',dataset:'dsTable',readOnly:false,fixedCols:0">		 -->  

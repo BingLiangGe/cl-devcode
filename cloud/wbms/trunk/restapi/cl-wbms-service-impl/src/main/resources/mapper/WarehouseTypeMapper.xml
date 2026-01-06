@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.chenlai.cloud.wms.warehouse.dao.IWarehouseTypeDao" >
+<resultMap id="BaseResultMap" type="com.chenlai.cloud.wms.warehouse.entity.WarehouseType" >
+    <id column="warehousetypeid" property="warehouseTypeId" jdbcType="INTEGER" />
+    <result column="tenantid" property="tenantId" jdbcType="INTEGER" />
+    <result column="warehousetypecode" property="warehouseTypeCode" jdbcType="VARCHAR" />
+    <result column="warehousetypename" property="warehouseTypeName" jdbcType="VARCHAR" />
+    <result column="parentid" property="parentId" jdbcType="INTEGER" />
+    <result column="selfcontain" property="selfcontain" jdbcType="TINYINT" />
+    <result column="remark" property="remark" jdbcType="VARCHAR" />
+    <result column="length" property="length" jdbcType="INTEGER" />
+    <result column="validchars" property="validchars" jdbcType="INTEGER" />    
+  </resultMap>
+  <sql id="Base_Column_List" >
+    warehousetypeid, tenantid, warehousetypecode, warehousetypename, parentid, selfcontain, 
+    remark,length,validchars
+  </sql>
+  <select id="findWarehouseTypeByTenantId" resultMap="BaseResultMap" parameterType="java.lang.Integer">
+      select 
+    <include refid="Base_Column_List" />
+    from pub_warehousetype
+     where tenantid = #{tenantId,jdbcType=INTEGER} 
+  </select> 
+</mapper>

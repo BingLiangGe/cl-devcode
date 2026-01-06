@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>月结单生成</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+    
+</head>
+<body>
+
+<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+				<div class="btn-group btn-group-sm fn-abs-right">
+						<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+						<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+				</div>
+		    </div>
+		  	<div class="panel-body">
+				<div class="col-sm-12">
+					 <div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsDataCriteria', columnCount:2"></div>
+				</div> 
+		  	</div>
+		</div>
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+					<div class="btn-group btn-group-sm fn-abs-right">
+						<button class="btn btn-sm btn-default" id="btnSubmit" title="生成月结单"><i class="fa fa-check"></i> <font style="color: #556B2F">生成月结单</font></button>
+					</div>
+		    </div>
+		  	<div class="panel-body">
+		  		<div class="result" id="tblField" data-jslet="type:'DBTable',dataset:'dsWayBill', readOnly:true,fixedCols:0, hasSelectCol:true, hasSeqCol:true"></div>
+		  	</div>
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-calculator"></i> 已勾选合计</div>
+			<div class="panel-body">
+				<label class="col-sm-1"></label>
+				<label class="col-sm-2 control-label">月结金额合计 :</label>
+				<label class="col-sm-4" id="monthlyAmount"><font style="color: blue">0</font></label>
+				<label class="col-sm-2" id="volumeSumLab"></label>
+			</div>
+	   	</div> 
+		
+		<!-- <fieldset data-jslet='type: "FieldSet", caption: " 已勾选合计 "' style="width: 200px; margin-left: 20px">
+     			<div style="height: 50px">
+				<label class="col-sm-2 control-label"></label>
+				<label class="col-sm-6 control-label">月结金额合计 :</label>
+				<label class="col-sm-2" id="monthlyAmount"><font style="color: blue">0</font></label>
+     			</div>
+		</fieldset> -->
+	</div>
+</div>		
+
+		
+	
+	<!-- dialog dom -->
+<!-- 	<div id="dialogMonthlyBill" class="fn-hide">
+			<div class="col-sm-12" style="margin-top: 20px">
+				<div class="col-xs-12 fn-tc fn-mt80"><label class="control-label" style="font-size: 20px"><strong>月结单生成成功!</strong></label></div>
+				<div class="col-xs-12 fn-tc"><label class="control-label" id="monthlyAmount" style="color: black;font-size: 20px"><strong>月结单号：</strong><i id="monthlyBillNo" style="color: blue"></i></label></div>
+				<div class="col-xs-12 fn-tc">
+					<div class="btn-group btn-group-sm fn-mt15">
+						<button class="btn btn-sm btn-default" id="btnexport"><i class="fa fa-download"></i> 导 出</button>
+						<button class="btn btn-sm btn-default" id="btnPrint" style="margin-left: 20px"><i class="fa fa-print"></i> 打 印</button>
+					</div>
+				</div>
+		</div>
+	</div> -->
+	
+	<div id="confirmDialog" class="fn-hide">
+		<div class="col-xs-12" style="margin-top: 10px">
+			<div class="col-xs-12 fn-tc fn-mt50"><label class="control-label" style="font-size: 20px"><strong>是否确认生成以下月结单？</strong></label></div>
+			<div id="content" style="padding-top: 20px;"></div>
+		</div>
+		<div class="col-xs-12 fn-tc">
+			<div class="btn-group btn-group-sm fn-mt15">
+				<button class="btn btn-sm btn-default" id="btnDialogConfirm"><i class="fa"></i> 确认</button>
+				<button class="btn btn-sm btn-default" id="btnDialogCancel" style="margin-left: 20px"><i class="fa"></i> 取消</button>
+			</div>
+		</div>
+	</div>
+	
+	<div id="hiderow" hidden="true">
+		<div class="col-xs-12 fn-tc"><label class="control-label" style="color: black;font-size: 20px"><strong>客户名称：</strong><i name="customerName" style="color: blue"></i></label></div>
+		<div class="col-xs-12 fn-tc"><label class="control-label" style="color: black;font-size: 20px"><strong>月结金额合计：</strong><i name="monthlyAmountTotal" style="color: blue"></i></label></div>
+	</div>
+	
+	<div id="successDialog" class="fn-hide">
+		<div class="col-xs-12" style="margin-top: 10px">
+			<div class="col-xs-12 fn-tc fn-mt50"><label class="control-label" style="font-size: 20px"><strong>月结单生成成功!</strong></label></div>
+			<div id="successContent" style="padding-top: 20px;"></div>
+			<div class="col-xs-12 fn-tc">
+				<div class="btn-group btn-group-sm fn-mt15">
+					<button class="btn btn-sm btn-default" id="btnexport"><i class="fa fa-download"></i> 导 出</button>
+					<button class="btn btn-sm btn-default" id="btnPrint" style="margin-left: 20px"><i class="fa fa-print"></i> 打 印</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div id="successhiderow" hidden="true">
+		<div class="col-xs-12 fn-tc"><label class="control-label" style="color: black;font-size: 20px"><strong>客户名称：</strong><i name="customerName" style="color: blue"></i></label></div>
+		<div class="col-xs-12 fn-tc"><label class="control-label" style="color: black;font-size: 20px"><strong>月结单号为：</strong><i name="monthlyBillNo" style="color: blue"></i></label></div>
+	</div>
+	
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>seajs.use('createmonthlybill');</script>
+</body>
+</html>

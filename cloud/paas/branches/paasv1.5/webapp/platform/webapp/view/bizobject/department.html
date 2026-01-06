@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>基础资料-部门（网点）-页面</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<div class="container-fluid">
+	<div class="form-group">
+		<div class="col-sm-3">
+			<div class="panel panel-default">
+				<div class="panel-heading"><i class="fa fa-search"></i> 部门组织结构</div>
+				<div class="panel-body">
+					<div id="trvRegion" data-jslet="treeCfg" style="height: 430px;"></div>
+				</div>
+			</div>
+		</div>
+		<div class="col-sm-9">
+			<div class="panel panel-default">
+				  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+					<div class="btn-group btn-group-sm fn-abs-right">
+						<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+						<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+					</div>
+				  </div>
+				  <div class="panel-body col-xs">
+				    	<div data-jslet="type:'DBEditPanel',dataset:'criteriaDs',columnCount:3"></div>
+				  </div>
+			 </div>	
+			 
+			<!-- 树形结构表格现在不用显示 -->
+			<!--  <div class="panel panel-default">
+			 	<div class="panel-heading"><i class="fa"></i>数据结果
+			 	 <div class="btn-group btn-group-sm fn-abs-right">
+							<button class="btn btn-sm btn-default" id="btnexport"><i class="fa fa-download"></i> 导 出</button>
+					</div>
+			 	 </div>
+			 	 <div class="panel-body form-horizontal">
+			 	  	<div id="destination" class="result form-horizontal" data-jslet='type:"DBTable",dataset:"deptTableDs"' role="form"></div>
+			 	 </div>
+			 </div> -->
+			 
+			 <div class="panel panel-default">
+			 	 <div class="panel-heading"><i class="fa"></i>数据维护
+				 	 <div class="btn-group btn-group-sm fn-abs-right">
+							<!-- <button class="btn btn-sm btn-default" id="btnAdd"><i class="fa fa-plus"></i> 新 增</button> -->
+							<button class="btn btn-sm btn-default" id="btnAddEqual"><i class="fa fa-plus"></i> 新增同级</button>
+							<button class="btn btn-sm btn-default" id="btnAddChildren"><i class="fa fa-plus"></i> 新增下级</button>
+							<button class="btn btn-sm btn-default" id="btnUpdate"><i class="fa fa-pencil"></i> 编 辑</button>
+							<button class="btn btn-sm btn-default" id="btnCancelEdit"><i class="fa fa-undo"></i> 取 消</button>
+							<button class="btn btn-sm btn-default"  id="btnDelete" disabled="disabled"><i class="fa fa-trash-o"></i>删 除</button>
+					 	 	<button class="btn btn-sm btn-default" id="btnSubmit"  disabled="disabled"><i class="fa fa-check"></i> 保 存</button>
+					 	 	<button class="btn btn-sm btn-default" id="btnexport" ><i class="fa fa-download"></i> 导出</button>
+					 </div>
+			 	 </div>
+			 	  <div class="panel-body col-xs">
+			 	     <div class="form-horizontal" data-jslet='dataset:"deptTableDs"' role="form">
+			 	  		  <div class="form-group form-group-sm">
+			           	   	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"deptCode"' ></label>
+					            <div class="col-sm-5">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"deptCode"'></input>
+					            </div>
+					            
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"deptName"' ></label>
+					            <div class="col-sm-5">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"deptName"'></input>
+					            </div>
+			              </div>
+			 	  	
+			 	  		   <div class="form-group form-group-sm">
+			           	   	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"branchCode"' ></label>
+					            <div class="col-sm-5">
+					            	<input data-jslet='type:"DBAutoComplete",field:"branchCode", "onGetFilterField": "doGetBranchFilterField"'></input>
+					            </div>
+					            
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"tel"' ></label>
+					            <div class="col-sm-5">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"tel"'></input>
+					            </div>
+			              </div>
+			              
+			              <div class="form-group form-group-sm">
+			           	   	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"chief"' ></label>
+					            <div class="col-sm-5">
+					                <input id="dlgDepartment" data-jslet='type:"DBAutoComplete",field:"chief"'></input>
+					            </div>
+					            
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"parentId"' ></label>
+					            <div class="col-sm-5">
+					            	<select data-jslet='type:"DBSelect",field:"parentId"'></select>
+					            </div>
+			              </div>
+			              
+			              <div class="form-group form-group-sm">
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"remark"' ></label>
+					            <div class="col-sm-5">
+					                <textarea id="dlgDepartment" data-jslet='type:"DBTextArea",field:"remark"' style="height:45px!important"></textarea>
+					            </div>
+			              </div>
+			 	  	</div>
+			 	 </div> 
+			 </div>
+		 </div>
+	 </div>
+ </div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/paas/sea-config.js"></script>
+	<script>
+	    seajs.use("department");
+	</script>
+</body>
+</html>

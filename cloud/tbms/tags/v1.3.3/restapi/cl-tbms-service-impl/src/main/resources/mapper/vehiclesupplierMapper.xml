@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.vehiclesupplier.IVehiclesupplierDao">
+	<!-- 车辆供应商map -->
+	<resultMap id="VehiclesupplierMap"
+		type="com.chenlai.cloud.tms.vehiclesupplier.Vehiclesupplier">
+		<result column="supplierid" property="supplierId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="suppliername" property="supplierName" />
+		<result column="tel" property="tel" />
+		<result column="chief" property="chief" />
+		<result column="settlementperiod" property="settlementPeriod" />
+		<result column="bankaccount" property="bankAccount" />
+		<result column="areacode" property="areaCode" />
+		<result column="address" property="address" />
+		<result column="remark" property="remark" />
+	</resultMap>
+
+	<!-- 查询车辆供应商List -->
+	<select id="getVehiclesupplieList" resultMap="VehiclesupplierMap">
+		SELECT
+		supplierId,tenantid,branchcode,suppliername,suppliername,tel,chief,settlementperiod,bankaccount,areacode,address,
+		remark
+		FROM
+		pub_vehiclesupplier
+		WHERE
+		tenantid=#{tenantId} and branchcode=#{branchCode}
+	</select>
+</mapper>

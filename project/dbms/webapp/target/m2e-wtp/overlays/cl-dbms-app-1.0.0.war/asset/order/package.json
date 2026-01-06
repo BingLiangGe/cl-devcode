@@ -1,0 +1,10 @@
+{
+    "name": "order",
+    "family": "dms",
+    "description": "订单模块",
+    "author": "Vincent",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["order.js"]
+    }
+}

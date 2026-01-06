@@ -1,0 +1,10 @@
+{
+    "name": "report",
+    "family": "wms",
+    "description": "报表统计",
+    "author": "swing.luo",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["stocktransationreport.js"]
+    }
+}

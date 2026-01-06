@@ -1,0 +1,10 @@
+{
+    "name": "goodstrack",
+    "family": "tms",
+    "description": "货物跟踪",
+    "author": "wolf.lang",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["goodstrackmodify.js","goodstrackquery.js"]
+    }
+}

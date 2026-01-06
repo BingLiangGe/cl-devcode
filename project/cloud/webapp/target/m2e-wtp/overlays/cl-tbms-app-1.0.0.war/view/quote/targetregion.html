@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>目的区域维护</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+
+<div class="container-fluid">
+
+		<div class="panel panel-default">
+			   <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			  </div>
+			  
+			  <div class="panel-body">
+					<div class="col-sm-4 col-xxs">
+					     <div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:' destinationQueryDs',columnCount:1,onlySpecifiedFields: true,
+							  fields: [
+							  {field: ' destination'}
+							  ]">
+					  	</div>
+			  		</div>
+			  		<div class="col-sm-2 fn-tc">
+			  			<div class="btn-group btn-group-sm">
+							<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+						</div>
+			  		</div>
+			  </div>
+		</div>
+		
+		<div class="panel panel-default">
+			 <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			 </div>
+				  
+		 	 <div class="panel-body">
+		 	 	<div class="form-group">
+		 	 		<div id="region_fix"  class="result"  data-jslet="childFldCfg" role="form"></div> 
+		 	 	</div>
+		 	 </div>
+		</div>
+		
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-list"></i> 数据维护
+				 <div class="btn-group btn-group-sm fn-abs-right">
+				 	 	<button class="btn btn-sm btn-default" id="btnAdd"><i class="fa fa-plus"></i> 添加区域</button>
+					 	<button class="btn btn-sm btn-default" type="button" id="btnDelete" disabled="disabled"><i class="fa fa-trash-o"></i> 删 除</button>
+				 	 	<button class="btn btn-sm btn-default" type="button" id="btnSubmit"  disabled="disabled"><i class="fa fa-check"></i> 保 存</button>
+				 </div>
+			</div>
+			<div class="panel-body">
+			 	 <div class="form-horizontal" data-jslet='dataset:"regionDs"' role="form">
+			 	 	<div class="form-group form-group-sm">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"regionName"'></label>
+						<div class="col-sm-3">
+							<input type="text" data-jslet='type:"DBText",field:"regionName"'></input>
+						</div>
+						
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"destinationCode"'></label>
+						<div class="col-sm-7">
+							<div id="dlgDepartment" data-jslet='type:"DBComboSelect",field:"destinationCode",textReadOnly:true'></div>
+						</div>
+					</div>
+					
+					<div class="form-group form-group">
+						<label class="col-sm-1" ></label>
+						<div class="col-sm-3">
+						<i id="info" class="" style="font-size:10px;color:red"></i>
+						</div>
+					
+						<label class="col-sm-1" ></label>
+						<div class="col-sm-7">
+						 <textarea data-jslet="type:'DBTextArea',field:'destination'"  rows="2" ></textarea>
+						</div>
+					</div>
+					
+			 	 </div>
+        	 </div> 
+      	 </div>	 	
+		
+</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("targetregion");
+	</script>
+</body>
+</html>

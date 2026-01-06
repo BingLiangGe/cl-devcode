@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.arrive.vehiclearrive.IVehicleArriveDao">
+	<!-- Result Map -->
+	<resultMap id="VehicleArriveDetailMap" type="com.chenlai.cloud.tms.arrive.vehiclearrive.VehicleArriveDetail">
+		<result column="vehiclearrivalid" property="vehicleArrivalId"/>
+		<result column="tenantid" property="tenantId"/>
+		<result column="stowageno"  property="stowageNo" />
+		<result column="prestowageno"  property="preStowageNo" />
+		<result column="stowagetype"  property="stowagetype" />
+		<result column="jobtype"  property="jobType" />
+		<result column="transportjobno"  property="transportJobNo" />
+		<result column="etd"  property="etd" />
+		<result column="eta"  property="eta" />
+		<result column="depaturebranch"  property="depatureBranch" />
+		<result column="viabranch"  property="viaBranch" />
+		<result column="targetbranch"  property="targetBranch" />
+		<result column="vehiclesupplierid"  property="vehicleSupplierId" />
+		<result column="contactor"  property="contactor" />
+		<result column="tel"  property="tel" />
+		<result column="vehicleno"  property="vehicleNo" />
+		<result column="vehiclelicense"  property="vehicleLicense" />
+		<result column="vehiclelicenseaattach"  property="vehicleLicenseaAttach" />
+		<result column="driver"  property="driver" />
+		<result column="drivinglicense"  property="drivingLicense" />
+		<result column="drivinglicenseattach"  property="drivingLicenseAttach" />
+		<result column="branchcode"  property="branchCode" />
+		<result column="remark"  property="remark" />
+		<result column="creator"  property="creator" />
+		<result column="createtime"  property="createTime" />
+		<result column="arrivalstate"  property="arrivalState" />
+		<result column="arrivaltime"  property="arrivalTime" />
+		<result column="operator"  property="operator" />
+		<result column="operatetime"  property="operateTime" />
+	</resultMap>
+	
+	<!-- 添加一条车辆未到达车辆记录 -->
+	<insert id="insertVehicleArrive" parameterType="Object">
+		INSERT INTO st_vehiclearrival 
+		(tenantid,branchcode,stowageno,arrivaltime,arrivalstate,operator,operatetime,remark,creator,createtime) 
+		VALUES(#{tenantId},#{branchCode},#{stowageNo},#{arrivalTime},#{arrivalState},#{operator},#{operateTime},#{remark},#{creator},#{createTime})
+	</insert>
+	
+	<!--更新未到达车辆状态 -->
+	<update id="updateVehicleArrive" parameterType="Object">
+		UPDATE st_vehiclearrival
+		SET
+		branchcode=#{branchCode},
+		stowageno=#{stowageNo},
+		arrivaltime=#{arrivalTime},
+		arrivalstate=#{arrivalState},
+		operator=#{operator},
+		operatetime=#{operateTime},
+		remark=#{remark},
+		creator=#{creator},
+		createtime=#{createTime}
+		WHERE
+		vehiclearrivalid=#{vehicleArrivalId} AND tenantid=#{tenantId}
+	</update>
+	
+	<!-- 根据id查询  -->
+	<select id="findById" resultMap="VehicleArriveDetailMap" parameterType="Object">
+		SELECT 
+			vehiclearrivalid,tenantid,branchcode,stowageno,arrivaltime,arrivalstate,operator,operatetime,remark,creator,createtime
+		FROM st_vehiclearrival 
+		WHERE vehiclearrivalid = #{vehicleArrivalId} AND tenantid=#{tenantId} 
+	</select>
+	
+	<select id="findVehicleArriveDetail" resultMap="VehicleArriveDetailMap" parameterType="Object">
+		SELECT 
+		va.vehicleArrivalId,
+		stg.tenantId,stg.stowageNo,stg.preStowageNo,stg.stowagetype,stg.jobType,
+		stg.transportJobNo,stg.etd,stg.eta,stg.depatureBranch,stg.viaBranch,stg.targetBranch,
+		stg.vehicleSupplierId,stg.contactor,stg.tel,stg.vehicleNo,stg.vehicleLicense,stg.vehicleLicenseAttach,
+		stg.driver,stg.drivingLicense,stg.drivingLicenseAttach,stg.branchCode,stg.remark,stg.creator,stg.createtime,
+		va.arrivalState,va.arrivalTime
+		
+		FROM st_vehiclearrival va
+		
+		left join sw_stowage stg on stg.stowageNo = va.stowageNo and stg.tenantId = va.tenantId
+		
+		<include refid="VehicleArrive_Query_Where_Clause"/>
+	</select>
+	
+	<sql id="VehicleArrive_Query_Where_Clause">
+		where va.tenantId=#{tenantId} AND va.branchcode = #{branchCode}
+		<trim suffixOverrides=",">
+		    
+			<choose>
+			    <when test="stowageNos != null">
+			        AND stg.stowageNo in 
+			        <foreach collection="stowageNos" index="index" item="item" open="(" separator="," close=")">
+	            		#{item}
+	        		</foreach>
+			    </when>
+		    
+		    	<otherwise>
+		    	    
+		    	    <if test="stowageNo != null and stowageNo!= ''">
+		    	        AND stg.stowageno=#{stowageNo}
+		    	    </if>
+		    	    
+		    	    <if test="vehicleNo != null and vehicleNo != ''">
+						AND vehicleNo like CONCAT('%',#{vehicleNo},'%')
+					</if>
+					
+					<if test="arrivalState != null">
+			        	AND va.arrivalState = #{arrivalState}
+			    	</if>
+				    	
+					<if test="timeType != null and timeType != '' ">
+					   <choose>
+				    		<when test="timeType == 1">
+				    		    <if test="etdStart != null and etdEnd != null">
+									AND stg.etd &gt;= #{etdStart} AND stg.etd &lt;= #{etdEnd}
+								</if>
+				    		</when>
+				    		<when test="timeType == 2">
+				    		    <if test="etdStart != null and etdEnd != null">
+									AND stg.eta &gt;= #{etdStart} AND stg.eta &lt;= #{etdEnd}
+								</if>
+				    		</when>
+			    		</choose>
+					</if>
+		        </otherwise>
+	        </choose>
+		</trim>
+	</sql>
+	
+	<!-- 车辆到达预报查询 -->
+	<resultMap type="java.util.HashMap" id="forecastVehicelArrivalMap">
+	    <result column="stowageno" property="stowageNo"/>
+	    <result column="vehiclesupplier" property="vehicleSupplier"/>
+	    <result column="vehicleno" property="vehicleNo"/>
+	    <result column="contactor" property="contactor"/>
+	    <result column="tel" property="tel"/>
+	    <result column="etd" property="etd"/>
+	    <result column="depaturebranch" property="depatureBranch"/>
+	    <result column="targetbranch" property="targetBranch"/>
+	    <result column="viabranch" property="viaBranch"/>
+	    <result column="needpay" property="needPay"/>
+	    <result column="eta" property="eta"/>
+	    <result column="driver" property="driver"/>
+	    <result column="drivinglicense" property="drivingLicense"/>
+	    <result column="vehiclelicense" property="vehicleLicense"/>
+	</resultMap>
+	<select id="findForecastVehicelArrival" resultMap="forecastVehicelArrivalMap">
+	SELECT 
+	    e.stowageno,
+	    e.vehiclesupplier,
+	    e.vehicleno,
+	    e.contactor,
+	    e.tel,
+	    e.etd,
+	    e.depaturebranch,
+	    e.targetbranch,
+	    e.viabranch,
+	    (select SUM(t.needpay) from sw_stowageviaroutes t WHERE e.stowageno = t.stowageno) as needpay,
+	    e.eta,
+	    e.driver,
+	    e.drivinglicense,
+	    e.vehiclelicense
+	FROM
+	    sw_stowage e	LEFT JOIN	st_vehiclearrival t ON e.stowageno=t.stowageno  AND t.branchcode=#{branchCode}  
+	WHERE
+		e.tenantid=#{tenantId}
+	AND	(e.targetbranch=#{branchCode} OR (CONCAT(e.viabranch,',') LIKE CONCAT('%',#{branchCode},',%')))
+	AND t.arrivalstate != 1	
+	<if test="vehicleno!=null">
+		AND	e.vehicleno LIKE CONCAT('%',#{vehicleno},'%')
+	</if>
+	<if test="depaturebranch!=null">
+		AND	e.depaturebranch = #{depaturebranch}    
+	</if>
+	<if test="startetd!=null">
+		AND	e.etd >= #{startetd}    
+	</if>
+	<if test="endetd!=null">
+		<![CDATA[ AND	e.etd <= #{endetd} ]]>  
+	</if>
+	<if test="stowageno!=null">
+	    AND	e.stowageno IN
+	    <foreach collection="stowageno" item="item" open="(" close=")" separator=",">
+	        #{item}
+	    </foreach>
+	</if>
+	</select>
+	
+	<!-- 查询运单货物信息 -->
+	<resultMap type="java.util.HashMap" id="waybillGoodsMap">
+	    <result column="waybillno" property="waybillNo"/>
+	    <result column="goodsname" property="goodsName"/>
+	    <result column="quantity" property="quantity"/>
+	    <result column="weight" property="weight"/>
+	    <result column="length" property="length"/>
+	    <result column="width" property="width"/>
+	    <result column="height" property="height"/>
+	    <result column="volume" property="volume"/>
+	    <result column="calfeemode" property="calFeeMode"/>
+	    <result column="goodsvalue" property="goodsValue"/>
+	    <result column="freight" property="freight"/>
+	    <result column="insurance" property="insurance"/>
+	    <result column="transferfee" property="transferFee"/>
+	    <result column="deliveryfee" property="deliveryFee"/>
+	    <result column="packagetypeid" property="packageTypeId"/>
+	    <result column="goodstypeid" property="goodsTypeId"/>
+	</resultMap>
+	<select id="findWayBillGoods" resultMap="waybillGoodsMap">
+		SELECT 
+		    e.waybillno,
+		    e.goodsname,
+		    e.quantity,
+		    e.weight,
+		    e.length,
+		    e.width,
+		    e.height,
+		    e.volume,
+		    e.calfeemode,
+		    e.goodsvalue,
+		    e.freight,
+		    e.insurance,
+		    e.transferfee,
+		    e.deliveryfee,
+		    e.packagetypeid,
+		    e.goodstypeid
+		FROM
+		    wb_waybillgoods e 
+			RIGHT JOIN (SELECT	st.waybillno FROM  sw_stowagedetail st	
+							WHERE	st.tenantid=#{tenantId}
+							AND st.stowageno=#{stowageNo}) tt on tt.waybillno=e.waybillno
+		WHERE e.tenantid=#{tenantId}
+		ORDER BY e.waybillno
+	</select>
+	
+	<delete id="deleteByStowageNo">
+	    DELETE FROM st_vehiclearrival WHERE tenantid = #{tenantId} AND stowageno = #{stowageNo}
+	</delete>
+	
+	<select id="validateArriveByStowageNo" resultType="int">
+	    SELECT count(1) FROM st_vehiclearrival WHERE tenantid = #{tenantId} AND stowageno=#{stowageNo} AND arrivalstate=1;
+	</select>
+</mapper>

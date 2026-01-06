@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.dataimport.dao.IImportTemplateDao">
+	
+	<!-- 导入配置表map -->
+	<resultMap id="ExcelHeadMap" type="java.util.HashMap">
+	    <result column="importid"  property="importId" />
+		<result column="tenantid"  property="tenantId" />
+		<result column="bocode"  property="boCode" />
+		<result column="fieldcode"  property="fieldCode" />
+		<result column="importheader"  property="importHeader" />
+		<result column="converter"  property="converter" />
+		<result column="converterargs"  property="converterArgs" />
+	</resultMap>
+	
+	<!-- 查询导入项目模板的表头（原始Excel模版 ） infi.wang 2015-09-29修改-->
+	<select id="findImportTemplate" parameterType="java.util.HashMap" resultMap="ExcelHeadMap">
+		SELECT
+			it.importid,
+			it.tenantid,
+			it.bocode,
+			im.fieldcode,
+			im.importheader,
+			im.converter,
+			im.converterargs
+		FROM dx_importmapper im INNER JOIN dx_importtemplate it ON it.tenantid = im.tenantid AND it.importid = im.importid
+		WHERE it.tenantid = #{tenantId} AND it.bocode = #{boCode}
+			
+		<!-- addfield0不为空表示不是默认模板 -->
+		<if test="addfield0 != null and addfield0 != ''">
+		   	AND it.addfield0 = #{addfield0}
+		</if>
+		
+		<!-- addfield0不为空表示:默认模板 -->
+		<if test="addfield0 == null or addfield0 == ''">
+			AND (it.addfield0 IS NULL or it.addfield0 = '')
+		</if>
+		
+		<if test="addfield1 != null">
+		   	AND it.addfield1 = #{addfield1}
+		</if>
+		
+		<if test="addfield2 != null">
+		   	AND it.addfield2 = #{addfield2}
+		</if>
+	</select>
+	
+	<!-- 根据附加字段（客户ID）与业务编码删除原始的记录 -->
+	<delete id="deleteImportTemplate">
+		DELETE FROM dx_importtemplate
+		WHERE tenantid = #{tenantId} AND bocode = #{boCode} 
+		<if test="addfield0 != null">
+		   AND addfield0 = #{addfield0}
+		</if>
+		<if test="addfield1 != null">
+		   AND addfield1 = #{addfield1}
+		</if>
+		<if test="addfield2 != null">
+		   AND addfield2 = #{addfield2}
+		</if>
+	</delete>
+	
+	<!-- 根据模版ID删除原始记录 -->
+	<delete id="deleteImportMapper">
+		DELETE FROM dx_importmapper
+		WHERE tenantid = #{tenantId} AND importid = #{importId}
+	</delete>
+	
+	<!-- 保存importtemplate信息 -->   
+    <insert id="insertImportTemplate">	
+	INSERT INTO dx_importtemplate
+		 (tenantid,bocode, addfield0,addfield1, addfield2)
+	 VALUES	 	   
+		(#{tenantId},#{boCode},#{addfield0},#{addfield1},#{addfield2})	 	
+	</insert>
+	
+	<!-- 保存importmapper信息 -->  
+    <insert id="insertImportMapper">	
+	INSERT INTO dx_importmapper
+		 (tenantid, importid,fieldcode,importheader,converter,converterargs)
+	 VALUES	 	   
+		(#{tenantId},#{importId},#{fieldCode},#{importHeader},#{converter},#{converterArgs})	 	
+	</insert>
+	
+    <!-- 查询导入模板id infi.wang 2015-09-29 -->
+	<select id="findImportTemplateId" resultType="java.lang.Integer">
+	    SELECT
+	   		it.importId
+		FROM
+			 dx_importtemplate it
+		WHERE 
+			it.tenantid = #{tenantId}
+		AND
+			it.bocode = #{boCode}
+		<!-- addfield0不为空表示不是默认模板 -->
+		<if test="addfield0 != null and addfield0 != ''">
+		   	AND it.addfield0 = #{addfield0}
+		</if>
+		<!-- addfield0不为空表示:默认模板 -->
+		<if test="addfield0 == null or addfield0 == ''">
+			AND (it.addfield0 IS NULL or it.addfield0 ='')
+		</if>
+		<if test="addfield1 != null">
+		   	AND it.addfield1 = #{addfield1}
+		</if>
+		<if test="addfield2 != null">
+		   	AND it.addfield2 = #{addfield2}
+		</if>
+		ORDER BY importid  LIMIT 1
+	</select>
+	<!-- 查询模板所有列头信息 infi.wang 2015-09-29 -->
+	<select id="findImportFieldCodes" resultType="java.util.HashMap">
+	    SELECT
+			fieldname headerName
+		FROM
+			bo_bizfieldmeta
+		WHERE
+			tenantid = #{tenantId}
+		AND bocode = #{boCode}
+		ORDER BY
+			displayorder
+	</select>
+	
+	<!-- 查询该租户下的所有模板数据  infi.wang 2015-09-30-->
+	<select id="findImportTemplateAll" resultType="java.util.HashMap">
+	    SELECT
+			importId,
+			(
+				CASE
+				WHEN (
+					addfield0 IS NULL
+					OR addfield0 = ''
+				) THEN
+					- 1
+				ELSE
+					addfield0
+				END
+			) addField0,
+			addField1,
+			addField2
+		FROM
+			dx_importtemplate
+		WHERE
+			tenantid = #{tenantId}
+		AND bocode = #{boCode}
+		ORDER BY addfield0
+	</select>
+</mapper>

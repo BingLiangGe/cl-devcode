@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.advancepay.IAdvanceAccountDao">
+    
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.advancepay.AdvanceGeneralStage">
+	    <result column="generalstageid" property="generalStageId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="accountfeetypeid" property="accountFeeTypeId" />
+		<result column="generalstage" property="generalStage" />
+		<result column="generalcondition" property="generalCondition" />
+		<result column="generalaction" property="generalAction" />
+	</resultMap>
+
+	<insert id="addGeneralStage">
+	    INSERT INTO fin_advancegeneralstage(tenantid,accountfeetypeid,generalstage,generalcondition,generalaction) 
+	    VALUES
+	    (#{tenantId},#{accountFeeTypeId},#{generalStage},#{generalCondition},#{generalAction})
+	</insert>
+	
+	<update id="updateGeneralStage">
+	    UPDATE fin_advancegeneralstage set accountfeetypeid=#{accountFeeTypeId},generalstage=#{generalStage},
+	    generalcondition=#{generalCondition},generalaction=#{generalAction}
+	    WHERE tenantid = #{tenantId} AND generalstageid = #{generalStageId}
+	</update>
+	
+	<select id="findGeneralStage">
+	    
+	</select>
+	
+</mapper>

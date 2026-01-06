@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.destination.IDestinationDao">
+	<!-- PDA设备map -->
+	<resultMap id="DestinationMap" type="com.chenlai.cloud.ems.destination.Destination">
+	    <result column="destinationid"  property="destinationId" />
+		<result column="destinationcode"  property="destinationCode" />
+		<result column="destinationname"  property="destinationName" />
+		<result column="tenantid"  property="tenantId" />
+		<result column="siteid"  property="siteId" />
+		<result column="province"  property="province" />
+		<result column="city"  property="city" />
+		<result column="sitename"  property="siteName" />
+		<result column="tenantName"  property="tenantName" />
+		
+		<result column="arrivemoney"  property="arriveMoney" />
+		<result column="goodsmax"  property="goodsMax" />
+		<result column="signbills"  property="signbills" />
+		<result column="modifytime"  property="modifyTime" />
+		<!-- 基础资料需要的字段 -->
+		<result column="syntime" property="synTime" />
+		<result column="deleteflag" property="deleteFlag" />		
+	</resultMap>
+	<sql id="BASIC_COLUMN_SQL">
+	 	destinationid, destinationcode, destinationname, tenantid, sitecode, province, city,arrivemoney,goodsmax,signbills,modifytime,syntime,deleteflag
+	</sql>
+	
+	<!-- 目的地查询 -->
+	<select id="findAllDestinationsByDestinationNameAndTenantId" resultMap="DestinationMap">
+	    SELECT 
+	    	d.destinationid, d.destinationcode, d.destinationname, d.tenantid, d.siteid, d.province, d.city,
+			s.sitename ,
+			t.tenantname
+		FROM destination d 
+		LEFT JOIN ( site s ) ON (d.sitecode=s.sitecode) 
+		LEFT JOIN tenant t ON  t.tenantid = d.tenantid
+		WHERE 1=1
+	    <if test="destinationName!=null and destinationName != ''">
+	        AND ( destinationcode like UPPER(CONCAT('%', #{destinationName}, '%')) or d.destinationname like UPPER(CONCAT('%', #{destinationName}, '%')))
+	    </if>
+	    <if test="tenantId!=null">
+	    	AND d.tenantid= #{tenantId}
+	    </if>
+	</select>
+	<!-- 根据code批量删除数据 -->
+	<delete id="deleteDestinationByCodes">
+	     delete from destination where destinationcode in 
+	     <foreach collection="codes" index="index" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+	</delete>
+    <!-- 查询表中是否有数据 -->
+	<select id="queryByDestinationcode" resultType="java.lang.Integer">
+	    select count(destinationcode) from destination
+	</select>
+	 <!-- 获取最后同步时间 -->
+	<select id="getDestLastSynTime" resultType="java.lang.String">
+	    SELECT MAX(syntime) AS syntime FROM destination
+	</select>
+	<!-- 添加或更新数据 -->
+	<insert id="saveOrUpdateDestinations">
+	     INSERT INTO destination
+           (tenantid,destinationcode,destinationname,sitecode,province,city,arrivemoney,goodsmax,signbills,modifytime,syntime,deleteflag)
+         VALUES
+          <foreach collection="destinations" item="item" index="index" separator=",">
+	    	  (#{item.tenantId},#{item.destinationCode},#{item.destinationName},#{item.siteCode},#{item.province},#{item.city},#{item.ArriveMoney},#{item.goodsMax},#{item.Signbills},#{item.ModifyTime},#{item.synTime},#{item.deleteFlag})
+	      </foreach>
+	      ON DUPLICATE KEY UPDATE destinationcode=values(destinationcode),destinationname=values(destinationname),sitecode=values(sitecode),province=values(province),city=values(city)
+	                              ,arrivemoney=values(arrivemoney),goodsmax=values(goodsmax),signbills=values(signbills),modifytime=values(modifytime),syntime=values(syntime)
+	                              ,deleteflag=values(deleteflag)
+	</insert>
+	
+	<!-- 获取更新的用户数据 -->
+	<select id="getDestinationUpdateRecords" parameterType="Object" resultMap="DestinationMap">
+		SELECT 
+			<include refid="BASIC_COLUMN_SQL"></include> 
+		FROM destination
+		WHERE 1=1
+		<if test="tenantId != null">
+			AND tenantid=#{tenantId}  
+		</if>
+		<choose>
+			<!--  时间为空则，则查询所有可用未删除的记录  -->
+			<when test="synTime != null">AND syntime > #{synTime}  </when>
+			<otherwise>AND deleteFlag = 0 </otherwise>
+		</choose>
+	</select>
+</mapper>

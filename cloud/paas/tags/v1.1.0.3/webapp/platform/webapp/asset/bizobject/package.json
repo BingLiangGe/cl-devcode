@@ -1,0 +1,10 @@
+{
+    "name": "bizobject",
+    "family": "tms",
+    "description": "业务对象定制模块",
+    "author": "Terry.Zhong",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["bizobjectmeta.js", "template.js", "cacheconfig.js","destination.js", "masterplate.js","companyarea.js","department.js","destination.js","branchquery.js","branch.js"]
+    }
+}

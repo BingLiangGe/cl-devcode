@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="renderer" content="webkit">
+<title>发货管理</title>
+<link rel="stylesheet"
+	href="/jslib/asset/common/1.0.0/base.css" />
+	<style>
+#orderCode textarea{
+	height:100px!important;
+}
+</style>
+</head>
+<body>
+<div class="container-fluid">
+		<div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			  		<div class="btn-toolbar fn-abs-right">
+						<div class="btn-group btn-group-sm">
+							<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+							<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+						</div>
+				 	</div>
+			  </div>
+			  <div class="panel-body form-horizontal">
+			    <div class="form-group fn-mt5">
+					<div class="col-sm-4 col-billno-strict">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsDataCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [{field: 'orderCode'}]">
+						</div>
+					</div>
+					<div class="col-sm-7 col-xs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsDataCriteria',columnCount:2,onlySpecifiedFields: true,
+							  fields: [{field: 'customerId'},{field: 'receiverName'}]">
+						</div>
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-sm-10 col-billno">
+						<div style="margin-left:26.5%;margin-top: -30.5px;" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsDataCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [{field: 'orderDate'}]">
+						</div>
+					</div>
+				</div>
+			  </div>
+		</div>
+		
+		<div class="panel panel-default">
+  			<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+  				<div class="btn-toolbar fn-abs-right">
+					<div class="btn-group btn-group-sm">
+						<button class="btn btn-sm btn-default" id="btnOrderExport"><i class="fa fa-download"></i>导出</button>
+					</div>
+			 	</div>
+  			</div>
+  			<div class="panel-body">
+  				<div class="result" data-jslet="tblCfg"></div>
+  			</div>
+  		</div>	
+</div>
+<!-- dialog送货商品详细信息 -->
+<div id="dialogDeliveryGoods" class="fn-hide">
+	<div class="panel panel-default" id="deliveryForm">
+		  <div class="panel-heading"><i class="fa fa-pencil-square-o"></i> 货物信息录入
+		  		<div class="btn-toolbar fn-abs-right">
+					<div class="btn-group btn-group-sm">
+						<button class="btn btn-sm btn-default" id="btnSave" title="保存"><i class="fa fa-check"></i>保存</button>
+						<button class="btn btn-sm btn-default" id="btnEmpty" title="取消"><i class="fa fa-trash-o"></i>取消</button>
+						<button class="btn btn-sm btn-default" id="btnPrint" title="打印"><i class="fa fa-print"></i>打印</button>
+						<!-- <button class="btn btn-sm btn-default" id="btnExport" title="导出"><i class="fa fa-download"></i>导出</button> -->
+					</div>
+			 	</div>
+		  </div>
+		  <div class="panel-body form-horizontal">
+		    <div class="form-group fn-mt5">
+				<div class="col-sm-12 col-xs">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsDataDelivery',columnCount:4,onlySpecifiedFields: true,
+						  fields: [{field: 'sendOrderCode'},{field: 'receiverCompany'},{field: 'contactor'},{field: 'contactorPhone'},
+						  {field: 'sendCompany'},{field: 'senderName'},{field: 'senderTel'},{field: 'sendCompanyOrderId'},{field: 'sendFee'}]">
+					</div>
+				</div>
+			</div>
+			<div class="form-group">
+				<div class="col-sm-9 col-billno">
+					<div style="margin-left:28.3%;margin-top: -29px;" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsDataDelivery',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'sendAddress'}]">
+					</div>
+				</div>
+			</div>
+		  </div>
+	</div>
+	<div class="panel panel-default">
+		<div id="goodsDetailWin"></div>
+	</div>
+</div>
+
+<script src="/jslib/seajs/sea.js"></script>
+	<script src="/wbms/sea-config.js"></script>
+	<script>
+		seajs.use("deliverymanage");
+	</script>
+</body>
+</html>

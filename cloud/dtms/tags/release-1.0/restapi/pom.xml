@@ -1,0 +1,119 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	 <parent>
+		  <groupId>com.chenlai.cloud</groupId>
+		  <artifactId>cl-dtms-trunk</artifactId>
+		  <version>1.0.0</version>
+	 </parent>
+	<artifactId>cl-dtms</artifactId>
+	<packaging>pom</packaging>
+	<name>cl-dtms</name>
+	<modules>
+		<module>cl-dtms-service</module>
+		<module>cl-dtms-service-impl</module>
+		<module>cl-dtms-web</module>
+	</modules>
+
+	<properties>
+		<findbugs.version>2.3.1</findbugs.version>
+		<findbugs.exclude>exclude.xml</findbugs.exclude>
+		<findbugs.threshold>Low</findbugs.threshold>
+	</properties>
+
+	<build>
+		<resources>
+			<resource>
+				<directory>src/main/java</directory>
+				<includes>
+					<include>**/*.xml</include>
+				</includes>
+			</resource>
+			<resource>
+				<directory>src/main/resources/</directory>
+				<includes>
+					<include>**/*.*</include>
+				</includes>
+			</resource>
+		</resources>
+
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>2.3.2</version>
+				<configuration>
+					<source>1.7</source>
+					<target>1.7</target>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>findbugs-maven-plugin</artifactId>
+				<version>${findbugs.version}</version>
+				<configuration>
+					<threshold>${findbugs.threshold}</threshold>
+					<excludeFilterFile>${findbugs.exclude}</excludeFilterFile>
+					<findbugsXmlOutput>true</findbugsXmlOutput>
+					<findbugsXmlWithMessages>true</findbugsXmlWithMessages>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+	<reporting>
+		<plugins>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>findbugs-maven-plugin</artifactId>
+				<version>${findbugs.version}</version>
+				<configuration>
+					<threshold>${findbugs.threshold}</threshold>
+					<excludeFilterFile>${findbugs.exclude}</excludeFilterFile>
+				</configuration>
+			</plugin>
+		</plugins>
+	</reporting>
+
+	<repositories>
+		<repository>
+			<id>central</id>
+			<name>Maven Repository Switchboard</name>
+			<layout>default</layout>
+			<url>http://repo1.maven.org/maven2</url>
+			<snapshots>
+				<enabled>false</enabled>
+			</snapshots>
+		</repository>
+
+		<repository>
+			<id>MavenRepository1</id>
+			<name>MavenRepository1</name>
+			<url>http://mvnrepository.com/</url>
+		</repository>
+		<repository>
+			<id>MavenRepository2</id>
+			<name>MavenRepository2</name>
+			<url>http://search.maven.org/</url>
+		</repository>
+		<repository>
+			<id>java.net</id>
+			<name>Maven Repository java.net</name>
+			<layout>default</layout>
+			<url>http://download.java.net/maven/2/</url>
+			<snapshots>
+				<enabled>false</enabled>
+			</snapshots>
+		</repository>
+		<repository>
+			<id>jboss repository</id>
+			<name>Jboss Repository</name>
+			<layout>default</layout>
+			<url>http://repository.jboss.org/maven2/</url>
+			<snapshots>
+				<enabled>false</enabled>
+			</snapshots>
+		</repository>
+	</repositories>
+</project>

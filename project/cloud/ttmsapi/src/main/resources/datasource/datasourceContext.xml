@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:tx="http://www.springframework.org/schema/tx" xmlns:p="http://www.springframework.org/schema/p"
+	xmlns:aop="http://www.springframework.org/schema/aop" xmlns:util="http://www.springframework.org/schema/util"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans  http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+	   http://www.springframework.org/schema/context  http://www.springframework.org/schema/context/spring-context-3.0.xsd
+	   http://www.springframework.org/schema/tx  http://www.springframework.org/schema/tx/spring-tx-3.0.xsd  
+	   http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd 
+	   http://www.springframework.org/schema/aop  http://www.springframework.org/schema/aop/spring-aop-3.0.xsd">
+	
+    <!-- 启用Aop AspectJ注解 -->
+	<aop:aspectj-autoproxy proxy-target-class="true"/>  
+
+	<!-- PASS数据源 -->
+    <bean id="PAAS" class="com.alibaba.druid.pool.DruidDataSource"
+       p:driverClassName="${jdbc.paas.driverClassName}"
+	   p:url="${jdbc.paas.url}"
+	   p:username="${jdbc.paas.username}"
+	   p:password="${jdbc.paas.password}">
+
+		<property name="maxActive" value="${jdbc.paas.maxActive}" />
+		<property name="initialSize" value="${jdbc.paas.initialPoolSize}" />
+
+		<property name="maxWait">
+			<value>${jdbc.paas.maxWait}</value>
+		</property>
+		<property name="minIdle">
+			<value>${jdbc.paas.maxIdle}</value>
+		</property>
+
+		<property name="timeBetweenEvictionRunsMillis">
+			<value>60000</value>
+		</property>
+		<property name="minEvictableIdleTimeMillis">
+			<value>300000</value>
+		</property>
+				
+		<property name="validationQuery">
+			<value>SELECT 1</value>
+		</property>
+		<property name="testWhileIdle">
+			<value>true</value>
+		</property>
+		<property name="testOnBorrow">
+			<value>false</value>
+		</property>
+		<property name="testOnReturn">
+			<value>false</value>
+		</property>
+		
+		<!-- 以下配置是Druid用于记录和监控SQL用的，有需要的可以打开以下配置-->
+		<!-- 同时还需打开Web.xml的相关配置 -->
+		<!-- 监控页面url:http://<ip>:<port>/cl-restapi/druid/index.html -->
+		<!-- 
+        <property name="proxyFilters">
+            <list>
+                <ref bean="log-filter"/>
+                <ref bean="stat-filter"/>
+                <ref bean="wall-filter"/>
+               
+            </list>
+        </property>
+	    <property name="removeAbandoned" value="true" /> 
+	    <property name="removeAbandonedTimeout" value="180" /> 
+	    <property name="logAbandoned" value="true" />
+	   	-->
+	</bean>
+	
+	<!-- TMS数据源 -->
+    <bean id="TMS" class="com.alibaba.druid.pool.DruidDataSource"
+       p:driverClassName="${jdbc.tms.driverClassName}"
+	   p:url="${jdbc.tms.url}"
+	   p:username="${jdbc.tms.username}"
+	   p:password="${jdbc.tms.password}">
+
+		<property name="maxActive" value="${jdbc.tms.maxActive}" />
+		<property name="initialSize" value="${jdbc.tms.initialPoolSize}" />
+
+		<property name="maxWait">
+			<value>${jdbc.tms.maxWait}</value>
+		</property>
+		<property name="minIdle">
+			<value>${jdbc.tms.maxIdle}</value>
+		</property>
+
+		<property name="timeBetweenEvictionRunsMillis">
+			<value>60000</value>
+		</property>
+		<property name="minEvictableIdleTimeMillis">
+			<value>300000</value>
+		</property>
+				
+		<property name="validationQuery">
+			<value>SELECT 1</value>
+		</property>
+		<property name="testWhileIdle">
+			<value>true</value>
+		</property>
+		<property name="testOnBorrow">
+			<value>false</value>
+		</property>
+		<property name="testOnReturn">
+			<value>false</value>
+		</property>
+		
+		<!-- 以下配置是Druid用于记录和监控SQL用的，有需要的可以打开以下配置-->
+		<!-- 同时还需打开Web.xml的相关配置 -->
+		<!-- 监控页面url:http://<ip>:<port>/cl-restapi/druid/index.html -->
+		<!-- 
+        <property name="proxyFilters">
+            <list>
+                <ref bean="log-filter"/>
+                <ref bean="stat-filter"/>
+                <ref bean="wall-filter"/>
+               
+            </list>
+        </property>
+	    <property name="removeAbandoned" value="true" /> 
+	    <property name="removeAbandonedTimeout" value="180" /> 
+	    <property name="logAbandoned" value="true" />
+	   	-->
+	</bean>
+	
+    
+    <!-- TTMS数据源 -->
+    <bean id="TTMS" class="com.alibaba.druid.pool.DruidDataSource"
+       p:driverClassName="${jdbc.ttms.driverClassName}"
+	   p:url="${jdbc.ttms.url}"
+	   p:username="${jdbc.ttms.username}"
+	   p:password="${jdbc.ttms.password}">
+
+		<property name="maxActive" value="${jdbc.ttms.maxActive}" />
+		<property name="initialSize" value="${jdbc.ttms.initialPoolSize}" />
+
+		<property name="maxWait">
+			<value>${jdbc.ttms.maxWait}</value>
+		</property>
+		<property name="minIdle">
+			<value>${jdbc.ttms.maxIdle}</value>
+		</property>
+
+		<property name="timeBetweenEvictionRunsMillis">
+			<value>60000</value>
+		</property>
+		<property name="minEvictableIdleTimeMillis">
+			<value>300000</value>
+		</property>
+				
+		<property name="validationQuery">
+			<value>SELECT 1</value>
+		</property>
+		<property name="testWhileIdle">
+			<value>true</value>
+		</property>
+		<property name="testOnBorrow">
+			<value>false</value>
+		</property>
+		<property name="testOnReturn">
+			<value>false</value>
+		</property>
+	</bean>
+   
+    <!-- 配置多数据源映射关系 -->
+    <bean id="dataSource" class="com.chenlai.cloud.paas.common.datasource.DynamicDataSource">
+    </bean>
+    
+   <bean id="log-filter" class="com.alibaba.druid.filter.logging.Slf4jLogFilter">
+        <property name="resultSetLogEnabled" value="true" />
+        <property name="statementExecutableSqlLogEnable" value="true" />
+    </bean>
+
+    <bean id="stat-filter" class="com.alibaba.druid.filter.stat.StatFilter">
+        <property name="slowSqlMillis" value="30000" />
+        <property name="logSlowSql" value="true" />
+        <property name="mergeSql" value="true" />
+    </bean>
+
+    <bean id="wall-filter" class="com.alibaba.druid.wall.WallFilter"></bean>
+		
+	<!-- 事务管理器，注入dataSource  -->
+	<bean id="transactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+		<property name="dataSource" ref="dataSource"></property>
+	</bean>
+    
+	<!-- 配置那些类、方法纳入到事务的管理 -->
+	<aop:config proxy-target-class="true">
+		<aop:pointcut id="service" expression="execution(* com.chenlai.cloud..*Service.*(..))" />
+		<aop:advisor advice-ref="txAdvice" pointcut-ref="service" order="2" />
+	</aop:config>
+
+	<!-- 配置事务的传播特性 -->
+	<tx:advice id="txAdvice" transaction-manager="transactionManager">
+		<tx:attributes>
+			<tx:method name="get*" propagation="SUPPORTS" read-only="true" />
+			<tx:method name="count*" propagation="SUPPORTS" read-only="true" />
+			<tx:method name="find*" propagation="SUPPORTS" read-only="true" />
+			<tx:method name="query*" propagation="SUPPORTS" read-only="true" />
+			<tx:method name="has*" propagation="SUPPORTS" read-only="true" />
+			<tx:method name="locate*" propagation="SUPPORTS" read-only="true" />
+			<tx:method name="list*" propagation="SUPPORTS" read-only="true" />
+			<tx:method name="*" propagation="REQUIRED" rollback-for="Exception" />
+		</tx:attributes>
+	</tx:advice>
+
+	<!-- 动态保存所使用的数据源 -->
+	<bean id="jdbcTemplate" class="org.springframework.jdbc.core.JdbcTemplate" p:dataSource-ref="dataSource" />
+</beans>

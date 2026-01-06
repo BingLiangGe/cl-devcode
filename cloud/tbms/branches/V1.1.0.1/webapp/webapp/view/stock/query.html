@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>库存查询</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+	<div class="container-fluid" >
+	
+		<!--  展示区域  start -->
+		<div class="clui-tabs">
+	        <ul>
+	            <li class="clui-tab-item"><a href="javascript:void(0)">寄货库存查询</a></li>
+	            <li class="clui-tab-item"><a href="javascript:void(0)">到货库存查询</a></li>
+	        </ul>
+    	</div>
+    	
+    	<!-- 寄货库存查询-tab -->
+    	<div class="clui-panels">
+    		<div class="clui-panel-content">
+    		
+		    	<div class="panel panel-default">
+				  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+						<div class="btn-group btn-group-sm fn-abs-right">
+							<button class="btn btn-sm btn-default" id="btnStockSenderBranchQuery"><i class="fa fa-search"></i> 查 询</button>
+							<button class="btn btn-sm btn-default" id="btnStockSenderBranchClear"><i class="fa fa-trash-o"></i> 清 空</button>
+						</div>
+				  </div>
+				  <div class="panel-body">
+				    <div class="fn-mt5">
+				    	<div class="col-sm-12">
+				    		<div class="form-horizontal" data-jslet='dataset:"senderBranchCriteria"'  style="margin:0">
+				    		
+								<div class="form-group form-group-sm">
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderBranch"'></label>
+									<div class="col-sm-2">
+										 <select data-jslet='type:"DBSelect",field:"senderBranch"'></select>
+									</div>
+									
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverDestination"'></label>
+									<div class="col-sm-2">
+									    <input type="text" data-jslet='type:"DBAutoComplete",field:"receiverDestination",onGetFilterField:"filterDestination"' />
+									</div>
+									
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverBranch"'></label>
+									<div class="col-sm-2">
+									     <input type="text" data-jslet='type:"DBAutoComplete",field:"receiverBranch",onGetFilterField:"filterBranch"' />
+									</div>
+									
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderCustomer"'></label>
+									<div class="col-sm-2">
+									    <input type="text" data-jslet='type:"DBAutoComplete",field:"senderCustomer",onGetFilterField:"filterCustomer"' />
+									</div>
+							   </div>
+							   
+							   <div class="form-group form-group-sm">
+							   		<label class="col-sm-1" data-jslet='type:"DBLabel",field:"branchCode"'></label>
+									<div class="col-sm-2">
+										 <input type="text" data-jslet='type:"DBAutoComplete",field:"branchCode",onGetFilterField:"filterBranch"' />
+									</div>
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"shippingMethodId"'></label>
+									<div class="col-sm-2">
+										 <select data-jslet='type:"DBSelect",field:"shippingMethodId"'></select>
+									</div>
+									
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"etd"'></label>
+									<div class="col-sm-5">
+									     <div data-jslet='type:"DBBetweenEdit",field:"etd"' ></div>
+									</div>
+							   </div>
+						   </div>
+				    	</div>
+					</div>
+				  </div>
+				</div>
+				
+				<div class="panel panel-default">
+				    <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+				    	<div class="fn-abs-right">	
+				    		<button class="btn btn-sm btn-default" id="btnStockSenderBranchExport"><i class="fa fa-download"></i> 导 出</button>
+				   		</div>
+				    </div>
+				    <div class="panel-body">
+						<div class="clui-display">
+							<div class="form-group-sm result"  data-jslet="senderBranchStockTblCfg"></div>
+						</div>
+					</div>
+		  		</div>
+	  		</div>
+	  		
+    		<div class="clui-panel-content">
+		    	<div class="panel panel-default">
+				  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+				  	<div class="btn-group btn-group-sm fn-abs-right">
+						<button class="btn btn-sm btn-default" id="btnStockReceiverBranchQuery"><i class="fa fa-search"></i> 查 询</button>
+						<button class="btn btn-sm btn-default" id="btnStockReceiverBranchClear"><i class="fa fa-trash-o"></i> 清 空</button>
+					</div>
+				  </div>
+				  <div class="panel-body">
+				    <div class="fn-mt5">
+						<div class="col-sm-12">
+				    		<div class="form-horizontal" data-jslet='dataset:"receiverBranchCriteria"'  style="margin:0">
+				    		
+								<div class="form-group form-group-sm">
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderBranch"'></label>
+									<div class="col-sm-2">
+										 <input type="text" data-jslet='type:"DBAutoComplete",field:"senderBranch",onGetFilterField:"filterBranch"' />
+									</div>
+									
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderCustomer"'></label>
+									<div class="col-sm-2">
+									     <input type="text" data-jslet='type:"DBAutoComplete",field:"senderCustomer",onGetFilterField:"filterCustomer"' />
+									</div>
+									
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"shippingMethodId"'></label>
+									<div class="col-sm-2">
+										 <select data-jslet='type:"DBSelect",field:"shippingMethodId"'></select>
+									</div>
+							   </div>
+							   
+							   <div class="form-group form-group-sm">
+							   		<label class="col-sm-1" data-jslet='type:"DBLabel",field:"branchCode"'></label>
+									<div class="col-sm-2">
+										 <input type="text" data-jslet='type:"DBAutoComplete",field:"branchCode",onGetFilterField:"filterBranch"' />
+									</div>
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"etd"'></label>
+									<div class="col-sm-6">
+									     <div data-jslet='type:"DBBetweenEdit",field:"etd"' ></div>
+									</div>
+							   </div>
+						   </div>
+				    	</div>
+					</div>
+				  </div>
+				</div>
+				
+				<div class="panel panel-default">
+				    <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+				    	<div class="fn-abs-right">
+				    		<button class="btn btn-sm btn-default" id="btnStockReceiverBranchExport"><i class="fa fa-download"></i> 导 出</button>
+				    	</div>
+				    </div>
+				    <div class="panel-body">
+						<div class="clui-display">
+							<div class="form-group-sm result" data-jslet="receiverBranchStockTblCfg"></div>
+						</div>
+					</div>
+		  		</div>
+	  		</div>
+  		</div>
+  		
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("stock");
+	</script>
+</body>
+</html>

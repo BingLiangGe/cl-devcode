@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>送货登记</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+
+
+	<div class="container-fluid" >
+	
+        
+        <div class="col-sm-12">
+	            <div class="panel panel-default">
+				    <div class="panel-heading" style="height:26px;">
+				    	<div class="form-horizontal fn-abs-right" style="width:300px">
+				    		<div class="form-group form-group-sm fn-mt5">
+								<label class="control-label col-sm-3">送货编号</label>
+								<div class="col-sm-6">
+									<input type="text" id="txtDeliveryNo" class="form-control" value="系统自动生成" disabled="disabled"/>
+								</div>
+					    		<div class="btn-group btn-group-sm col-sm-3 fn-tr">
+									<button class="btn btn-default btn-sm" id="btnConfirmDelivery">确认配载</button>
+								</div>
+							</div>
+						</div>
+				    </div>
+				    
+            </div>
+        </div>
+		
+		
+		<div class="col-sm-12">
+            <div class="col-sm-6">
+	            <div class="panel panel-default">
+			    <div class="panel-heading"><i class="fa fa-truck"></i> 送货车辆信息</div>
+			    <div class="panel-body">
+			    	<div class="clui-display">
+		    			<div class="form-horizontal" data-jslet='dataset:"deliveryDs"' role="form" style="margin:0">
+							<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"vehicleNo"'></label>
+								<div class="col-sm-4">
+									<input type="text" data-jslet='type:"DBAutoComplete",field:"vehicleNo"' />
+								</div>
+								
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"driver"'></label>
+								<div class="col-sm-4">
+								    <input type="text" data-jslet='type:"DBText",field:"driver"' />
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"vehicleSupplierId"'></label>
+								<div class="col-sm-4">
+									<input type="text" data-jslet='type:"DBAutoComplete",field:"vehicleSupplierId"' />
+								</div>
+								
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"driverTel"'></label>
+								<div class="col-sm-4">
+								    <input type="text" data-jslet='type:"DBText",field:"driverTel"' />
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"deliveryTime"'></label>
+								<div class="col-sm-5">
+									<div data-jslet='type:"DBDatePicker",field:"deliveryTime"' ></div>
+								</div>
+							</div>
+							
+			            	<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"remark"'></label>
+								<div class="col-sm-10">
+									 <textarea data-jslet="type:'DBTextArea',field:'remark'" style="height:50px;resize: none;important!"></textarea>
+								</div>
+							</div>
+						</div>
+					</div>
+					</div>
+	  			</div>
+            </div>
+            <div class="col-sm-6">
+	            <div class="panel panel-default">
+				    <div class="panel-heading"><i class="fa fa-list"></i> 车辆费用信息
+				    	<div class="btn-group btn-group-sm fn-abs-right">
+							<button class="btn btn-default btn-sm" id="btnAddFee"><i class="fa fa-plus"></i>增加费用</button>
+						</div>
+				    </div>
+					<div class="panel-body">
+						<div class="form-group-sm" style="height: 131px!important;" data-jslet="tblCfg"></div>
+					</div>
+				</div>
+            </div>
+					
+		</div>
+		
+		<div class="col-sm-12">
+			<!--  展示区域  start -->
+			
+			<div class="panel panel-default">
+			
+			    <div class="panel-heading"><i class="fa fa-search"></i> 库存搜索条件
+			    	<div class="btn-group btn-group-sm fn-abs-right">
+						<button class="btn btn-default" id="btnStockQuery"><i class="fa fa-search"></i> 查 询</button>
+						<button class="btn btn-default" id="btnStockClear"><i class="fa fa-trash-o"></i> 清 空</button>
+					</div>
+			    </div>
+			    
+			    <div class="panel-body">
+			    	<div class="col-sm-12">
+			    		 
+		    			<div class="form-horizontal" data-jslet='dataset:"deliveryCriteria"' role="form" style="margin:0">
+		    				
+		    				 <div class="col-sm-4">
+			    		 		<div class="form-group form-group-sm col-billno">
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"wayBillNos"'></label>
+									<div class="col-sm-11">
+										 <textarea data-jslet="type:'DBTextArea',field:'wayBillNos'" style="height:77px!important"></textarea>
+									</div>
+								</div>
+				    		 </div>
+				    		 
+				    		 <div class="col-sm-8 col-xxs">
+									
+					    		 	<div class="form-group form-group-sm">
+										<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderCustomer"'></label>
+										<div class="col-sm-3">
+										    <input type="text" data-jslet='type:"DBAutoComplete",field:"senderCustomer",onGetFilterField:"filterCustomer"' />
+										</div>
+										<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverCustomer"'></label>
+										<div class="col-sm-3">
+											 <input type="text" data-jslet='type:"DBAutoComplete",field:"receiverCustomer",onGetFilterField:"filterCustomer"' />
+										</div>
+									</div>
+								
+									<div class="form-group form-group-sm">
+										<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverDestination"'></label>
+										<div class="col-sm-3">
+											 <input type="text" data-jslet='type:"DBAutoComplete",field:"receiverDestination",onGetFilterField:"filterDestination"' />
+										</div>
+									</div>
+									
+									<div class="form-group form-group-sm fn-mt5">
+										<div class="col-sm-5" style="margin-left: 8%;">
+											 <div data-jslet='type:"DBRadioGroup",field:"timeType"'></div>
+										</div>
+										<div class="col-sm-7">
+										    <div data-jslet='type:"DBBetweenEdit",field:"etd"' ></div>
+										</div>
+									</div>
+				    		 </div>
+						</div>
+					</div>
+				</div>
+  			</div>
+  			
+			<div class="panel panel-default">
+			    <div class="panel-heading"><i class="fa fa-list"></i> 库存信息
+			    </div>
+			    <div class="panel-body">
+					<div class="result" data-jslet="stockTblCfg"></div>
+			    </div>
+			</div>
+		</div>
+	</div>
+	
+
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("delivery");
+	</script>
+</body>
+</html>

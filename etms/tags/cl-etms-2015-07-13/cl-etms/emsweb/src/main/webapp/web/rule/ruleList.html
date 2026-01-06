@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Demeostrate how to use UI widget: SplitPanel">
+    <title>单号规则 - 辰来科技</title>
+    <script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+    <style type="text/css">
+    
+    	.seachbox .fields { text-align: right;}
+    	.seachbox .buttons { text-align: right;}
+    </style>
+    <script type="text/javascript">
+    	var Commons = function(){
+    		/**
+        	* 创建列方法
+        	* @param filedName - 列名
+        	* @param label - 列显示名
+        	* @param width - 列宽度
+        	*/
+        	this.getStrField =  function (filedName,label,width){
+        		var fldObj = jslet.data.createStringField(filedName);
+            	fldObj.label(label);
+            	fldObj.displayWidth(width);
+            //	fldObj.readOnly(true);
+            	return fldObj;
+            }
+    	   /**
+    		* 
+    		*/
+        	this.getBoolField =  function (filedName,label,width,trueVal,falseVal){
+        		var fldObj = jslet.data.createBooleanField(filedName);
+        		fldObj.label(label);
+		    	fldObj.trueValue = trueVal;
+		    	fldObj.falseValue = falseVal;
+		    	fldObj.displayWidth(width);
+            	return fldObj;
+            }
+    		return this;
+    	}();
+    
+    	/***** 页面方法  ******/
+		var Page = function() {
+			var dataTable = null;
+			var dataCriteria = null;
+			var options = {
+				builderTable : function() {
+					 var fldCfg = [
+						{name: 'tenantId', type: 'N', length: 12, label: '所属机构',displayWidth: 12, lookup: {dataset: 'Tenant'},required : true}, 
+					    {name: 'tenantName',type: 'S',length: 20,displayWidth:10,label: '租户名称'}, 
+					    {name: 'ruleType',type: 'N',length: 1,displayWidth:6,required : true, lookup: {dataset: 'ruleType'},label: '单号类型'}, 
+					    {name: 'minLen',type: 'N',length: 3,displayWidth:10,required : true,label: '最小长度'}, 
+					    {name: 'maxLen',type: 'N',length: 3,displayWidth:10,required : true,label: '最大长度'}, 
+					    {name: 'prefix',type: 'S',length: 5,displayWidth:10,label: '前缀'}, 
+					    {name: 'surfix',type: 'S',length: 5,displayWidth:10,label: '后缀'}, 
+					    {name: 'checkSum',type: 'N',length: 3,displayWidth:10,label: '较验位'},
+					    {name: 'expression',type: 'S',length: 100,displayWidth:30,visible:true,label: '表达式'}
+				    ];
+					 
+					//构建表格数据
+					dataTable = new jslet.data.createDataset('ruleTable',fldCfg);
+					//设置
+					dataTable.datasetListener(Page.datasetListener);
+					dataTable.recordClass('com.chenlai.cloud.ems.rule.Rule');
+					dataTable.submitUrl("../../rule/saveRule.do");
+					dataTable.queryUrl("../../rule/findAll.do");
+					synchronizer.done(function(){
+						dataTable.query();
+					});
+				},
+				/**
+				 * 查询数据
+				 */
+				builderCriteria : function() {
+					dataCriteria = dataTable.clone('dataCriteria', ['tenantId','ruleType']);
+					dataCriteria.insertRecord();
+					dataCriteria.autoShowError(false);
+					dataCriteria.getField('tenantId').visible(true);
+					dataCriteria.getField('tenantId').required(false);
+					dataCriteria.getField('ruleType').required(false);
+					dataTable.getField('tenantName').visible(false);
+					if(jslet('#criteriaPanel')){
+						jslet('#criteriaPanel').renderAll();
+					}
+					if(jslet('#editPanel')){
+						jslet('#editPanel').renderAll();
+					}
+					/************* 按钮绑定事件 *************/
+					//表单查询
+					$("#searchForm").bind("submit",function(){
+						Page.queryForm();
+						return false;
+					});
+					//取消按钮，情况文本框内容
+					$("#cancel-btn").bind("click", function() {
+						dataCriteria.cancel();
+					});
+				},
+				queryForm : function() {
+					dataTable.query(dataCriteria.getRecord());
+					return false;
+				},
+				initButton : function() {
+					$("#opt-new").click(function(){
+						dataTable.appendRecord();
+					});
+					
+					
+					$("#opt-submit").click(function(){
+						var submit = dataTable.submit();
+						if(submit){
+							submit.done(function(data){
+								EMSUI.Message.Alert("保存成功。","success");
+							}).fail(function(data){
+								EMSUI.Message.Alert(data.errorMessage || "数据保存失败。","error");
+							});
+						}
+					});
+				},
+				//页面初始化
+				init : function() {
+					//构建table
+					this.builderTable();
+					//构建table
+					this.builderCriteria();
+					
+					//初始化按钮
+					this.initButton();
+				}
+			}
+			return options;
+		}();
+    	
+		//jslet 登录权限处理
+		jslet.define('filter', '../../js/filter.js');
+    	//初始化
+    	jslet.define("tenant", "../../js/tenant/tenant.js", "jslet");
+        jslet.require("jslet,jquery,tenant,filter", function(){
+        	Page.init();
+        });
+    </script>
+
+</head>
+<body onunload="jslet.ui.uninstall()">
+	<div class="userpage">
+		<!-- ********************************* 搜索区域  start ********************************* -->
+		<form id="searchForm">
+		<div class="row row-top">
+			<div class="col-xs-6 col-md-6" style="margin-left: 15px; padding: 0;min-width:770px;">
+				<div id="criteriaPanel" class="searchPanel" data-jslet="type:'DBEditPanel',dataset:'dataCriteria', columnCount:2"></div>
+			</div>
+			<div class="col-xs-3 col-md-3" style="padding: 10,0,0,0;">
+				<button type="submit" class="btn btn-default" id="search-btn"><i class="fa fa-search"></i> 查询</button>
+				<button type="button" class="btn btn-default" id="cancel-btn"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		</div>
+		</form>
+		<div class="row-bottom">
+			<!-- ********************************* 列表 start ********************************* ,columns:[{field:"tenantName"}],onlySpecifiedCol:true-->
+			<div id="tenantTable" data-jslet='type:"DBTable",dataset:"ruleTable"' style="width: 100%;background:#fff;height: 320px;" ></div>
+			<!-- ********************************* 列表 end ********************************* -->
+			<!-- ********************************* 列表编辑 start ********************************* -->
+			<div class="form-horizontal w990">
+				<div id="editPanel" data-jslet="type:'DBEditPanel',dataset: 'ruleTable'"></div>
+				<div class="form-group">
+					<label class="col-sm-1"></label>
+					<div class="col-sm-3">
+						<button id="opt-new"  type="button" class="btn btn-default"><i class="fa fa-plus"></i> 新增 </button>
+						<button id="opt-submit" type="button" class="btn btn-default"><i class="fa fa-check"></i> 提交</button>
+					</div>
+				</div>
+			</div>
+			<!-- ********************************* 列表编辑 end ********************************* -->
+		</div>
+	</div>
+	<link rel="stylesheet" href="../../css/reset-jl-ui.css" />
+</body>
+</html>

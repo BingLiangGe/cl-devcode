@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>租户图标上传</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+	<div class="container-fluid">	
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa"></i>
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnSave"><i class="fa fa-check"></i> 保存</button>
+					<button class="btn btn-sm btn-default" id="btnCancle" title="清空表单值"><i class="fa fa-trash-o"></i> 清空</button>
+				</div>
+			</div>
+		
+			<div class="panel-body">
+				<div class="clui-display-modify form-horizontal" data-jslet='dataset:"dsTenant"' role="form">
+					<div class="form-group form-group-sm">
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"tenantId"'></label>
+						<div class="col-sm-4">
+							<input type="text" data-jslet='type:"DBAutoComplete",field:"tenantId"' />
+							<div class="filelist"></div>
+						</div>
+					</div>
+					
+					<div class="form-group form-group-sm">
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"loginLogo"'></label>
+						<div class="col-sm-4">
+							<div class="input-group">
+								<input type="text" data-jslet='type:"DBText",field:"loginLogo"'></input>
+								<div class="jl-comb-btn-group" id="container1">
+									<button id="pickfiles1" type="button" class="btn btn-default" title="上传登录图标"><i class="fa fa-upload"></i></button>
+								</div>
+							</div>
+							<div class="filelist"></div>
+						</div>
+					</div>
+		
+					<div class="form-group form-group-sm">
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"statusBarLogo"'></label>
+						<div class="col-sm-4">
+							<div class="input-group">
+								<input type="text" data-jslet='type:"DBText",field:"statusBarLogo"'></input>
+								<div class="jl-comb-btn-group" id="container2">
+									<button id="pickfiles2" type="button" class="btn btn-default" title="上传状态栏图标"><i class="fa fa-upload"></i></button>
+								</div>
+							</div>
+							<div class="filelist"></div>
+						</div>
+					</div>
+		
+					<div class="form-group form-group-sm">
+						<label class="control-label col-sm-2" for="bannerLogo">缩略图</label>
+						<div class="col-sm-3" id="col-home">
+							<div class="thumbnail" id="thum-home">      	
+								<img id="img-home" src="" style="width:202px; height:64px;" />
+								<div class="caption"><h3><span class="label label-primary">PDA登录图标</span></h3></div>
+							</div>
+						</div>
+		
+						<div class="col-sm-3" id="col-banner">
+							<div class="thumbnail" id="thum-banner">      	
+								<img id="img-banner" src="" style="width:150px; height:50px;" />
+								<div class="caption"><h3><span class="label label-primary">PDA状态栏图标</span></h3></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+  
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/paas/sea-config.js"></script>
+	<script>seajs.use("tenantlogo");</script>
+</body>
+</html>

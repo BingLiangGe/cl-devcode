@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.dms.waybill.dao.IWaybillFeeDao">
+	
+	<resultMap type="com.chenlai.cloud.dms.waybill.entity.WaybillFee" id="baseMap">
+	    <result column="billfeedetailid" property="billFeeDetailId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="waybillno" property="waybillNo" />
+		<result column="feeid" property="feeId" />
+		<result column="amount" property="amount" />
+		<result column="branchcode" property="branchCode" />
+	</resultMap>
+
+	<resultMap type="java.util.HashMap" id="getfeeInfoMap">
+        <result column="amount" property="amount"/>
+        <result column="feeid" property="feeId"/>
+    </resultMap>
+    
+	<sql id="BASE_COLUMNS">
+		billfeedetailid,tenantid,waybillno,feeid,amount,branchcode
+	</sql>
+	
+	<!-- 根据运单编号 查询关键字 -->
+	<select id="findWaybillFeeByWaybillNo" resultMap="baseMap">
+		select <include refid="BASE_COLUMNS"/> from wb_waybillfee 
+		where tenantid = #{tenantId} and waybillno = #{waybillNo}
+	</select>
+	
+	<select id="findWaybillFeeByNo" resultMap="getfeeInfoMap">
+     SELECT f.feeid, f.amount FROM wb_waybillfee f 
+     WHERE f.tenantid = #{tenantId}
+     AND waybillno = #{orderNo}
+	</select>
+	
+	<!-- 保存运单费用  steven.wang-->
+	<insert id="saveWayBillFee">
+	    INSERT INTO wb_waybillfee
+	    (
+	    tenantid,
+	    waybillno,
+	    feeid,
+	    amount,
+	    branchcode
+	    )
+	    VALUES
+	    (
+	    #{tenantId},
+	    #{orderNo},
+	    #{feeId},
+	    #{amount},
+	    #{branchCode}
+	    )
+	    
+	</insert>
+	
+	<!-- 删除运单费用  steven.wang-->
+	<delete id="deleteWayBillFee">
+	 DELETE FROM wb_waybillfee
+     WHERE tenantid = #{tenantId}
+     AND 
+     waybillno = #{orderNo}
+	</delete>
+</mapper>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.tms.tenantsetting.ITenantSettingDao">
+    
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.tms.tenantsetting.TenantSetting">
+	    <result column="tenantid" property="tenantId" />
+		<result column="scanchildbilltype" property="scanChildBillType" />
+		<result column="goodsarrivaltype" property="goodsArrivalType" />
+		<result column="ruleversion" property="ruleVersion" />
+		<result column="expresstraceurl" property="expressTraceUrl" />
+		<result column="managedevice" property="manageDevice" />
+		<result column="interfacetype" property="interfaceType" />
+		<result column="aschildbill" property="asChildBill" />
+		<result column="appversion" property="appVersion" />
+		<result column="applink" property="appLink" />
+	</resultMap>
+	
+	
+	<update id="update">
+	    UPDATE pub_tenantsetting set scanchildbilltype=#{scanChildBillType},goodsarrivaltype=#{goodsArrivalType},
+	    ruleversion=#{ruleVersion},expresstraceurl=#{expressTraceUrl},managedevice=#{manageDevice},interfacetype=#{interfaceType},
+	    aschildbill=#{asChildBill},appversion=#{appVersion},applink=#{appLink}
+	    
+	    WHERE tenantid=#{tenantId}
+	</update>
+	
+	<select id="find"  resultMap="BaseResultMap">
+	    SELECT tenantid,scanchildbilltype,goodsarrivaltype,ruleversion,expresstraceurl,managedevice,interfacetype,aschildbill,appversion,applink
+	    FROM pub_tenantsetting WHERE 
+	    1=1
+	    <if test="tenantId != null">
+		  AND tenantid = #{tenantId}
+	    </if>
+	</select>
+	
+</mapper>

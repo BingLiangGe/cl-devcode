@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>预付款冲账</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+ <div class="container-fluid">
+	<div class="panel panel-default"> 
+	<div class="panel-heading">
+		<h1 style="text-align:center;"><font color="#FF0000">预付款冲账</font></h1>
+	</div>
+	<div class="panel-body">
+	    <div class="form-horizontal" data-jslet='dataset:"dsAdvanceRecord"' style="margin-top: 50px">
+				<div class="form-group">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"branchCode"'></label>
+					<div class="col-sm-2">
+						<input type="text" data-jslet='type:"DBAutoComplete",field:"branchCode"'></input>
+					</div>
+					
+					
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"accountId"'></label>
+					<div class="col-sm-2">
+						<select type="text" data-jslet='type:"DBSelect",field:"accountId"' ></select>
+					</div>
+				
+				
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"feeCode"'></label>
+					<div class="col-sm-2">
+						<select type="text" data-jslet='type:"DBSelect",field:"feeCode"'></select>
+					</div>
+					
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"amount"'></label>
+					<div class="col-sm-2">
+						<input type="text" data-jslet='type:"DBText",field:"amount"'></input>
+					</div>
+				</div>
+				
+				<div class="form-group" style = "margin-top: 10px">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"waybillNo"'></label>
+					<div class="col-sm-2">
+						<input type="text" data-jslet='type:"DBText",field:"waybillNo"'></input>
+					</div>
+					
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"remark"'></label>
+					<div class="col-sm-5">
+						<input type="text" data-jslet='type:"DBText",field:"remark"'></input>
+					</div>
+				</div>
+				<div class="form-group" style = "margin-top: 10px">
+					<label class="col-sm-1 control-label"><font color="#FF0000">注意：</font></label>
+					<div class="col-sm-10 control-label fn-tl">
+						<p style="color: #FF0000">金额中填入正数表示增加相应金额，填入负数表示扣减相应金额</p>
+					</div>
+				</div>
+	    </div>
+	    <div class="form-group fn-tr" style = "margin-top: 20px">
+		    <div class="btn-group">
+			    <button  class="btn btn-default" id="btnSave"><i class="fa fa-check"></i> 保存</button> 
+		        <button class="btn btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+		 	</div>
+	    </div>
+    </div>
+    </div>
+</div> 
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="/dbms/sea-config.js"></script>
+<script>
+    seajs.use("advancepaystrikebalance");
+</script>
+</body>
+</html>

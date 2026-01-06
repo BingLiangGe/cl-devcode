@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.tms.sign.ISignDao">
+    
+    <!-- 货物签收map -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.tms.sign.Sign">
+	    <result column="signid" property="signId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="waybillno" property="wayBillNo" />
+		<result column="shippingdate" property="shippingDate" />
+		<result column="signedpeople" property="signedPeople" />
+		<result column="confirmmode" property="confirmMode" />
+		<result column="idnumber" property="idNumber" />
+		<result column="signremark" property="signRemark" />
+		<result column="realcollectamount" property="realCollectAmount" />
+		<result column="getcollectdate" property="getCollectDate" />
+		<result column="collectpaymethod" property="collectPaymethod" />
+		<result column="collectdifference" property="collectDifference" />
+		<result column="realgoodspayment" property="realGoodsPayment" />
+		<result column="getpaymentdate" property="getPaymentDate" />
+		<result column="paymentpaymethod" property="paymentPaymethod" />
+		<result column="paymentdifference" property="paymentDifference" />
+		<result column="backbillstate" property="backBillState" />
+		<result column="signdate" property="signDate" />
+		<result column="creator" property="creator" />
+		<result column="createtime" property="createTime" />
+		<result column="branchcode" property="branchCode" />
+	</resultMap>
+	
+	<!-- 签收查询 -->
+	<select id="findSign" resultMap="BaseResultMap">
+	    SELECT sg.signid,sg.tenantid,sg.waybillno,sg.shippingdate,sg.signedpeople,sg.confirmmode,sg.idnumber,sg.signremark,
+	    sg.realcollectamount,sg.getcollectdate,sg.collectpaymethod,sg.collectdifference,sg.realgoodspayment,sg.getpaymentdate,
+	    sg.paymentpaymethod,sg.paymentdifference,sg.backbillstate,sg.signdate,sg.creator,sg.createtime
+		FROM st_signfor sg
+		where 
+		sg.tenantid = #{tenantId}
+		<if test="wayBillNo != null and wayBillNo != ''">
+			AND sg.waybillno = #{wayBillNo}    
+		</if>
+		<if test="branchCode != null and branchCode != ''">
+			AND sg.branchcode = #{branchCode}    
+		</if>
+		<if test="startTime != null">
+			<![CDATA[ AND sg.createtime >= #{startTime} ]]>
+		</if>
+		<if test="endTime != null">
+			<![CDATA[ AND sg.createtime <= #{endTime} ]]>
+		</if>
+		<if test="wayBillNos != null and wayBillNos.size > 0">
+			AND sg.waybillno in 
+			<foreach collection="wayBillNos" index="index" item="wayBillNo" open="(" separator="," close=")">
+        		#{wayBillNo}
+        	</foreach> 
+		</if>
+	</select> 
+	
+	<insert id="saveSign">
+	    INSERT INTO st_signfor
+		(tenantid,waybillno,shippingdate,signedpeople,confirmmode,idnumber,signremark,realcollectamount,
+		getcollectdate,collectpaymethod,collectdifference,realgoodspayment,getpaymentdate,paymentpaymethod,
+		paymentdifference,backbillstate,signdate,branchcode,creator,createtime)
+		
+		values
+		
+		(#{tenantId},#{wayBillNo},#{shippingDate},#{signedPeople},#{confirmMode},#{idNumber},
+		#{signRemark},#{realCollectAmount},#{getCollectDate},#{collectPaymethod},#{collectDifference},#{realGoodsPayment},
+		#{getPaymentDate},#{paymentPaymethod},#{paymentDifference},#{backBillState},#{signDate},#{branchCode},#{creator},#{createTime});
+	</insert>
+
+	<select id="findSignByWaybillNo" resultMap="BaseResultMap">
+	    SELECT sg.signid,sg.tenantid,sg.waybillno,sg.shippingdate,sg.signedpeople,sg.confirmmode,sg.idnumber,sg.signremark,
+	    sg.realcollectamount,sg.getcollectdate,sg.collectpaymethod,sg.collectdifference,sg.realgoodspayment,sg.getpaymentdate,
+	    sg.paymentpaymethod,sg.paymentdifference,sg.backbillstate,sg.signdate,sg.creator,sg.createtime
+		FROM st_signfor sg
+		where 
+		sg.tenantid = #{tenantId}
+		AND sg.waybillno = #{wayBillNo}    
+	</select>
+</mapper>

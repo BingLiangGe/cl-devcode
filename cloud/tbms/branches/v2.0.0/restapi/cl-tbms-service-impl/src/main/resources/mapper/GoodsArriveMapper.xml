@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.arrive.goodsarrive.IGoodsArriveDao">
+	<!-- Result Map -->
+	<resultMap id="GoodsArriveDetailMap" type="com.chenlai.cloud.tms.arrive.goodsarrive.GoodsArriveDetail">
+		<result column="goodsarrivalid" property="goodsArrivalId"/>
+		<result column="waybillno"  property="wayBillNo" />
+		<result column="branchcode"  property="branchCode" />
+		<result column="tenantid"  property="tenantId" />
+		<result column="goodsid"  property="goodsId" />
+		<result column="goodsname"  property="goodsName" />
+		<result column="billdetailid"  property="billDetailId" />
+		<result column="totalquantity"  property="totalQuantity" />
+		<result column="arrivalcount"  property="arrivalCount" />
+		<result column="totalweight"  property="totalWeight" />
+		<result column="stowageno"  property="stowageNo" />
+		<result column="vehicleno"  property="vehicleNo" />
+		<result column="confirmstate"  property="confirmState" />
+		<result column="depaturebranch"  property="depatureBranch" />
+		<result column="viabranch"  property="viaBranch" />
+		<result column="targetbranch"  property="targetBranch" />
+		<result column="sendercustomer"  property="senderCustomer" />
+		<result column="pickupaddress"  property="pickupAddress" />
+		<result column="receivercustomer"  property="receiverCustomer" />
+		<result column="receiveraddress"  property="receiverAddress" />
+		<result column="etd"  property="etd" />
+		<result column="arrivaltime"  property="arrivalTime" />
+		<result column="length"  property="length" />
+		<result column="width"  property="width" />
+		<result column="height"  property="height" />
+		<result column="volume"  property="volume" />
+		<result column="packagetypename"  property="packageTypeName" />
+		<result column="goodstypename"  property="goodsTypeName" />
+		<result column="operator"  property="operator" />
+		<result column="operatetime"  property="operateTime" />
+		<result column="remark"  property="remark" />
+		<result column="creator"  property="creator" />
+		<result column="createtime"  property="createTime" />
+		<result column="confirmtime"  property="confirmTime" />
+		<result column="isadditional" property="isAdditional" />
+	</resultMap>
+	
+	<select id="find" parameterType="Object" resultMap="GoodsArriveDetailMap">
+	   SELECT 	
+	   goodsarrivalid,tenantid,branchcode,waybillno,stowageno,billdetailid,goodsid,goodsname,
+	   arrivalcount,operator,operatetime,remark,creator,createtime,confirmstate,confirmtime
+	   FROM 
+	   st_goodsarrival
+	   
+	   WHERE 
+	   tenantid = #{tenantId}
+	   AND branchcode = #{branchCode}
+	   AND stowageno = #{stowageNo}
+	   AND waybillno = #{wayBillNo}
+	   AND billdetailid = #{billDetailId}
+	</select>
+	
+	<update id="updateArrivalCount">
+	   update st_goodsarrival set arrivalcount=#{arrivalCount},operator=#{operator},operatetime=#{operateTime},confirmtime=#{confirmTime}
+	   WHERE
+       tenantid = #{tenantId}
+	   AND branchcode = #{branchCode}
+	   AND stowageno = #{stowageNo}
+	   AND waybillno = #{wayBillNo}
+	   AND billdetailid = #{billDetailId}
+	</update>
+	
+	<!-- 添加一条货物到达记录 -->
+	<insert id="insertGoodsArrive" parameterType="Object">
+		INSERT INTO st_goodsarrival 
+		(tenantid,branchcode,waybillno,stowageno,billdetailid,goodsid,goodsname,arrivalcount,operator,operatetime,remark,creator,createtime,confirmstate,confirmtime,isadditional) 
+		VALUES(#{tenantId},#{branchCode},#{wayBillNo},#{stowageNo},#{billDetailId},#{goodsId},#{goodsName},#{arrivalCount},#{operator},#{operateTime},
+		#{remark},#{creator},#{createTime},#{confirmState},#{confirmTime},#{isAdditional})
+	</insert>
+	
+	<select id="findAdditionalGoods" resultMap="GoodsArriveDetailMap">
+	   SELECT 	
+	   goodsarrivalid,tenantid,branchcode,waybillno,stowageno,billdetailid,goodsid,goodsname,
+	   arrivalcount,operator,operatetime,remark,creator,createtime,confirmstate,confirmtime
+	   FROM 
+	   st_goodsarrival
+	   
+	   WHERE 
+	   tenantid = #{tenantId}
+	   AND branchcode = #{branchCode}
+	   AND isadditional = 1
+	</select>
+	
+	<select id="findAdditionalGoodsDetail" resultMap="GoodsArriveDetailMap">
+	    
+		SELECT 
+		st.arrivalcount,st.operator,st.confirmtime,st.isadditional,
+		0 AS totalquantity,wb.waybillno, wbg.goodsname,wbg.billdetailid,wb.totalweight,st.stowageno,
+   		sw.vehicleno,sw.depatureBranch,sw.viabranch,sw.targetbranch,wb.sendercustomer,wb.pickupaddress,
+   		wb.receivercustomer,wb.receiveraddress,wbg.length,wbg.weight,wbg.height,wbg.volume,sw.etd,
+   		wbg.goodsId,wbg.goodsName,wbg.packagetypeid,wbg.goodstypeid
+   		
+		FROM 
+	   	st_goodsarrival st
+	   	
+	   	INNER JOIN wb_waybillgoods wbg ON wbg.waybillno = st.waybillno AND wbg.billdetailid = st.billdetailid AND wbg.tenantid = st.tenantid 
+	   	LEFT JOIN wb_waybill wb ON wb.waybillno = wbg.waybillno AND wb.tenantid = wbg.tenantid
+	   	LEFT JOIN sw_stowage sw ON st.stowageno = sw.stowageno  AND sw.tenantid = st.tenantid
+	   	
+	   	WHERE st.tenantid=#{tenantId} AND st.branchcode=#{branchCode} AND st.isadditional = 1
+	   	
+	   	 <choose>
+			    <when test="stowageNos != null">
+			        AND sw.stowageNo in 
+			        <foreach collection="stowageNos" index="index" item="item" open="(" separator="," close=")">
+	            		#{item}
+	        		</foreach>
+			    </when>
+		    
+		    	<otherwise>
+		    	    <if test="vehicleNo != null and vehicleNo != ''">
+				   	    AND sw.vehicleno=#{vehicleNo}
+				   	</if>
+				   	
+		    	    <if test="timeType != null and timeType != '' ">
+					   <choose>
+				    		<when test="timeType == 1">
+				    		    <if test="etdStart != null and etdEnd != null">
+									AND sw.etd &gt;= #{etdStart} AND sw.etd &lt;= #{etdEnd}
+								</if>
+				    		</when>
+			    		</choose>
+					</if>
+				</otherwise>
+		</choose>
+		
+	   	
+	   	
+	</select>
+	
+	<select id="findGoodsArriveDetail" resultMap="GoodsArriveDetailMap" parameterType="Object">
+		SELECT
+   		wb.waybillno, wbg.goodsname,wbg.billdetailid,swsd.quantity totalquantity,wb.totalweight,st.stowageno,
+   		sw.vehicleno,sw.depatureBranch,sw.viabranch,sw.targetbranch,wb.sendercustomer,wb.pickupaddress,
+   		wb.receivercustomer,wb.receiveraddress,wb.state,wbg.length,wbg.weight,wbg.height,wbg.volume,sw.etd,
+   		wbg.goodsId,wbg.goodsName,wbg.packagetypeid,wbg.goodstypeid,wbg.quantity,
+   		
+   		ga.confirmstate, ga.operator,ga.confirmtime,ga.arrivalcount,ga.isadditional,ga.goodsarrivalid,
+        
+        st.arrivaltime
+		FROM
+		
+   		st_vehiclearrival st
+   		
+        INNER JOIN sw_stowagedetail swd ON st.stowageno = swd.stowageno AND st.tenantid = swd.tenantid
+        LEFT JOIN sw_stowage sw ON swd.stowageno = sw.stowageno  AND sw.tenantid = swd.tenantid
+        LEFT JOIN wb_waybill wb ON wb.waybillno = swd.waybillno AND wb.tenantid = swd.tenantid
+        LEFT JOIN sw_stowagesubdetail swsd ON swsd.waybillno = swd.waybillno AND swsd.stowageno = swd.stowageno AND swsd.tenantid = swd.tenantid 
+        
+        INNER JOIN wb_waybillgoods wbg ON wbg.waybillno = wb.waybillno  AND wb.tenantid = wbg.tenantid and swsd.billdetailid = wbg.billdetailid
+        LEFT JOIN st_goodsarrival ga ON ga.stowageno = st.stowageno AND ga.tenantid = st.tenantid AND ga.waybillno = swd.waybillno and ga.billdetailid=wbg.billdetailid
+        
+		<include refid="GoodsArrive_Query_Where_Clause"/>
+	</select>
+	
+	<sql id="GoodsArrive_Query_Where_Clause">
+		where 1=1 
+		
+		AND st.tenantid = #{tenantId} AND st.branchcode = #{branchCode}
+		
+		<!-- 判断是否需要做到车确认才能做到货确认 -->
+		<if test="isVehicleArrivalNeed != null and isVehicleArrivalNeed == 1">
+			AND st.arrivalstate = 1
+		</if>
+		<if test="isVehicleArrivalNeed != null and isVehicleArrivalNeed == 0">
+			AND st.ignorearrivalstate = 1
+		</if>
+		<!-- end  -->
+		
+		
+		<trim suffixOverrides=",">
+		    
+		    <choose>
+			    <when test="stowageNos != null">
+			        AND sw.stowageNo in 
+			        <foreach collection="stowageNos" index="index" item="item" open="(" separator="," close=")">
+	            		#{item}
+	        		</foreach>
+			    </when>
+		    
+		    	<otherwise>
+		    	    
+		    	    <if test="vehicleNo != null and vehicleNo != ''">
+						AND sw.vehicleNo like CONCAT('%',#{vehicleNo},'%')
+					</if>
+					
+		    	 <!--    <if test="truckNo != null and truckNo != ''">
+						AND sw.truckno =  #{truckNo}
+					</if> -->
+					
+					
+	    	    	<if test="confirmState != null">
+			        	<choose>
+			        		<when test="confirmState==0">
+			        			AND ga.confirmstate IS NULL
+			        		</when>
+			        		<otherwise>
+			        			AND ga.confirmstate = #{confirmState}
+			        		</otherwise>
+			        	</choose>
+		    		</if>
+					
+					
+					<if test="timeType != null and timeType != '' ">
+					   <choose>
+				    		<when test="timeType == 1">
+				    		    <if test="etdStart != null and etdEnd != null">
+									AND sw.etd &gt;= #{etdStart} AND sw.etd &lt;= #{etdEnd}
+								</if>
+				    		</when>
+				    		<when test="timeType == 2">
+				    		    <if test="etdStart != null and etdEnd != null">
+									AND st.arrivalTime &gt;= #{etdStart} AND st.arrivalTime &lt;= #{etdEnd}
+								</if>
+				    		</when>
+			    		</choose>
+					</if>
+		        </otherwise>
+	        </choose>
+		</trim>
+		order by sw.stowageNo
+	</sql>
+</mapper>

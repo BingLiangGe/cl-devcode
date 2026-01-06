@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>回付清单修改</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+    
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+					<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+					<button class="btn btn-sm btn-default" id="btnexport"><i class="fa fa-download"></i> 导 出</button>
+					<button class="btn btn-sm btn-default" id="btnPrint" ><i class="fa fa-print"></i> 打 印</button>
+			</div>
+		    </div>
+		  	<div class="panel-body">
+		  		<div class="fn-mt5">
+		  			<div class="col-sm-10">
+						 <div class="col-sm-4 col-billno">
+							<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsDataCriteria',columnCount:1,onlySpecifiedFields: true,
+								  fields: [
+								        {field: 'backPaidListNo'},
+								  		{field: 'customer'},							  		
+								  ]">
+							</div>
+						</div>
+						<div class="col-sm-8 col-xxs">
+							<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsDataCriteria',columnCount:1,onlySpecifiedFields: true,
+								  fields: [							  		
+								  		{field: 'createTime'}
+								  ]">
+							</div>
+						</div>
+					</div>
+				</div>	
+		  	</div>
+		</div>
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+		    </div>
+		  	<div class="panel-body">
+		  		<div class="result" id="tblField" data-jslet="childFldCfg1"></div>
+		  	</div>
+		</div>
+	</div>
+ <div id="backPaidBillDetailShow" class="fn-hide">
+	<div class="btn-group btn-group-sm">
+			<button class="btn btn-sm btn-default" id="btnWayBillDetailExport"><i class="fa fa-download"></i> 导 出</button>
+			<button class="btn btn-sm btn-default" id="btnPrint" style="margin-left: 8px"><i class="fa fa-print"></i> 打 印</button>
+	</div>
+	<div class="form-group-sm" data-jslet="type:'DBTable',dataset:'dsWayBill'" style="margin-top: 5px;height: 300px"></div>
+</div>	
+
+<div id="backPaidBillDetailUpdate" class="fn-hide">
+	<div class="btn-group btn-group-sm">
+		<button class="btn btn-sm btn-default" id="btnWayBillAdd"><i class="fa fa-plus"></i> 添 加</button>
+	</div>
+	<div class="clui-display-form" id="tblField" data-jslet="childFldCfg2" style="margin-top: 5px;height: 300px"></div>
+</div>	
+<div id = "dialogAddWayBill" class ="fn-hide">
+	<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnWayBillAddSearch"><i class="fa fa-search"></i> 查 询</button>
+					<button class="btn btn-sm btn-default" id="btnWayBillAddCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+				</div>
+		    </div>
+		  	<div class="panel-body">
+		  		<div class="fn-mt5">
+					<div class="col-sm-11">
+						 <div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsAddWayBillDataCriteria', columnCount:2"></div>
+					</div> 
+				</div>
+		  	</div>
+		</div>
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-search"></i> 数据结果
+				<div class="fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnWayBillAddSubmit"><i class="fa fa-check"></i> 保存</button>
+				</div>
+		    </div>
+		  	<div class="panel-body">
+		  		<div class="clui-display-form" id="tblField" data-jslet="childFldCfg3"></div>
+		  		
+	  		 	<div class="panel panel-default">
+					<div class="panel-heading"><i class="fa fa-calculator"></i> 已勾选合计</div>
+					<div class="panel-body">
+						<label class="col-sm-1"></label>
+						<label class="col-sm-2 control-label">回付金额合计 :</label>
+						<label class="col-sm-4" id="backPaidAmount"><font style="color: blue">0</font></label>
+						<label class="col-sm-2" id="volumeSumLab"></label>
+					</div>
+		  	 	</div>
+		  		<!-- <fieldset data-jslet='type: "FieldSet", caption: " 已勾选合计 "' style="width: 200px; margin-left: 20px">
+		     			<div style="height: 50px">
+						<label class="col-sm-2 control-label"></label>
+						<label class="col-sm-6 control-label">回付金额合计 :</label>
+						<label class="col-sm-2" id="backPaidAmount"><font style="color: blue">0</font></label>
+		     			</div>
+				</fieldset> -->
+		  	</div>
+		</div>
+		</div>
+</div>
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>seajs.use('backpaidmodify');</script>
+</body>
+</html>

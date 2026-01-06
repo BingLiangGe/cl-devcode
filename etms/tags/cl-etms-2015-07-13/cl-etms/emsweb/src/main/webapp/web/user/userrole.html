@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Demeostrate how to use UI widget: SplitPanel">
+    <title>角色管理 - 辰来科技</title>
+    <script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+</head>
+
+  <script type="text/javascript">
+    	var tblCfg = null;
+    	
+    	/***** 页面方法  ******/
+		var Z = function() {
+			var DataSet = {};
+			
+		
+			//处理方法
+		 	var Methods = {
+				initCriteria: function(){
+					//查询数据集
+					var fldCfg = [ 
+					     {name : 'userCodeOrName',type : 'S',length : 5,label : '编号/名称'},
+					     {name : 'siteCode',type : 'S',length : 5,label : '网点编号'}
+					];
+					
+					DataSet.dsCriteria = jslet.data.createDataset('criteria', fldCfg);
+					DataSet.dsCriteria.insertRecord();
+					DataSet.dsCriteria.autoShowError(false);
+					
+				},				
+				initRole: function() {
+			   		 var fldCfg = [
+		   		            { name: 'roleId', type: 'N', length: 12, label: '角色ID'},
+						    { name: 'roleName', type: 'S', length: 20, label: '角色'}
+		   				];
+			   		
+			   		DataSet.dsQuery = jslet.data.createDataset('queryDs', fldCfg,
+			   					{keyField: 'roleName',codeField: 'roleName', nameField: 'roleName', autoRefreshHostDataset: true} );
+			   		// 初始化控件
+	    			DataSet.dsQuery.recordClass('com.chenlai.cloud.ems.role.Role');
+	    			DataSet.dsQuery.queryUrl('../../role/rolelist.do');
+	    			DataSet.dsQuery.autoShowError(true);
+	    			DataSet.dsQuery.query().done(function(){
+	    				DataSet.dsUser.query();
+	    			});
+	    			
+	    			DataSet.dsRole = DataSet.dsQuery.clone('roleDs', ['roleName']);
+		 			var lkFldObj = new jslet.data.FieldLookup();
+		 			lkFldObj.dataset('queryDs');
+		 			DataSet.dsRole.insertRecord();
+		 			DataSet.dsRole.getField('roleName').lookup(lkFldObj);
+				},
+		 		initTbl : function(){
+		 			//定义列的表头属性
+					var fldCfg = [
+						{ name: 'userCode', type: 'S', length: 12, label: '用户编号',displayWidth: 10,readOnly:true},
+					    { name: 'userName', type: 'S', length: 12, label: '用户名称',displayWidth: 20,readOnly:true},
+					    { name: 'siteCode', type: 'S', length: 20, label: '网点编号',displayWidth: 10,readOnly:true},
+					    { name: 'siteName', type: 'S', length: 20, label: '网点名称',displayWidth: 20,readOnly:true}
+					]; 
+		 			
+		 			DataSet.dsUser = jslet.data.createDataset('userDs',fldCfg);
+	    			// 带有特殊列表格，如编辑图标等
+	    		  	tblCfg = { type: "DBTable", dataset: "userDs",hasSelectCol:true,hasSeqCol: false,onlySpecifiedCol: false, rowHeight:35,readOnly:false};
+	    			
+	    			//权限字段特殊处理
+	    		    /* */
+	    		    var  fldObj = jslet.data.createStringField('roleName', 20);
+	    		    fldObj.label('角色');
+	    		    fldObj.required(false);
+	    		    fldObj.displayWidth(20);
+	    		    
+	    		    var lkf = new jslet.data.FieldLookup();
+	    		    lkf.dataset(DataSet.dsQuery);
+	    		    fldObj.lookup(lkf);
+	    		    DataSet.dsUser.addField(fldObj);  
+	    		   	
+	    		    var fldObj = jslet.data.createBooleanField('updated');
+	    		    fldObj.label('锁定更新');
+	    		    fldObj.trueValue(1);
+	    		    fldObj.falseValue(0);
+	    		    fldObj.displayWidth(10);
+	    		    fldObj.readOnly(false);
+	    		    DataSet.dsUser.addField(fldObj);
+	    			
+	    			// 初始化控件
+	    			DataSet.dsUser.recordClass('com.chenlai.cloud.ems.user.UserJoin');
+	    			DataSet.dsUser.queryUrl('../../user/getuserpager.do');
+	    			DataSet.dsUser.submitUrl('../../user/update.do');
+	    			DataSet.dsUser.autoShowError(true);
+	    			
+		 		},
+		 		initButton: function(){
+					$("#opt-setRole").on("click",function(){
+						var records =  DataSet.dsUser.selectedRecords();
+						var roleName = DataSet.dsRole.getFieldValue("roleName");
+						if(records == 0 ){
+							EMSUI.Message.Alert("请选择用户.","error");
+			    			return;
+						}
+						
+						var dsUser = DataSet.dsUser;
+						var oldRecno = dsUser.recno();
+						try {
+							dsUser.first();
+							while(!dsUser.isEof()) {
+								if(dsUser.selected()) {
+									dsUser.setFieldValue("roleName", roleName);
+								}
+								dsUser.next();
+							}
+						}finally {
+							dsUser.recno(oldRecno);
+						}
+					});
+					
+					$("#opt-submit").on("click",function(){
+						var submit = DataSet.dsUser.submit();
+						if(submit){
+							submit.done(function(data){
+								EMSUI.Message.Alert("保存成功。","success");
+							});
+						}
+					});
+		 		},
+		 		initForm : function(){
+		 			var dsCriteria = DataSet.dsCriteria;
+		 			//表单提交事件
+		 			$("#searchForm").on("submit",function(){
+		 				if(dsCriteria.confirm()) {
+		 					DataSet.dsUser.query(dsCriteria.getRecord());
+		 				}
+		 				return false;
+		 			});
+		 			
+		 			$("#btnCancel").on("click",function(){
+		 				if(dsCriteria.confirm()) {
+		 					dsCriteria.cancel();
+		 					dsCriteria.insertRecord();
+		 				}
+		 			});
+		 			
+		 		}
+		 	}
+			
+    		this.init = function(){
+		 		Methods.initCriteria();
+		 		Methods.initRole();
+		 		Methods.initTbl();
+		 		Methods.initButton();
+		 		Methods.initForm();
+    		}
+    		return this;
+		}();
+    	
+		//jslet 登录权限处理
+		jslet.define('filter', '../../js/filter.js');
+    	//初始化
+        jslet.require("jslet,filter", function(){
+        	Z.init();
+        });
+    </script>
+
+<body onunload="jslet.ui.uninstall()">
+	<div class="userpage">
+		<form id="searchForm" onsubmit="return false;">
+		<div class="row row-top">
+			<div class="col-xs-6 col-md-6" style="margin-left: 15px; padding: 0;min-width:770px;">
+				<div id="criteriaPanel" class="searchPanel"
+					data-jslet="type:'DBEditPanel',dataset:'criteria', columnCount:2"></div>
+			</div>
+			<div class="col-xs-3 col-md-3" style="padding: 10,0,0,0;">
+				<button type="submit" class="btn btn-default"><i class="fa fa-search"></i> 查询</button>
+				<button type="button" class="btn btn-default" id="btnCancel"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		</div>
+		</form>
+		<div class="row-bottom">
+			
+		
+			<!-- ********************************* 列表 start ********************************* ,columns:[{field:"tenantName"}],onlySpecifiedCol:true-->
+			<div id="tenantTable" data-jslet="tblCfg" style="width: 100%;background:#fff;height: 320px;" ></div>
+			<!-- ********************************* 列表 end ********************************* -->
+			<!-- ********************************* 列表编辑 start ********************************* -->
+			<div class="form-horizontal w990" data-jslet='dataset:"userDs"' role="form">
+				<div class="form-group">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"roleName"'></label>
+					<div class="col-sm-3">
+						 <select data-jslet="type:'DBSelect',dataset:'roleDs',field:'roleName'"></select>
+					</div>
+					<div class="col-sm-2">
+						 <button id="opt-setRole"  type="button" class="btn btn-default"><i class="fa fa-plus"></i> 设置角色 </button>
+					</div>
+				</div>
+				
+				<div class="form-group">
+					<label class="col-sm-1"></label>
+					<div class="col-sm-3">
+						<button id="opt-submit" type="button" class="btn btn-default"><i class="fa fa-check"></i> 提交</button>
+					</div>
+				</div>
+			</div>
+			<!-- ********************************* 列表编辑 end ********************************* -->
+	</div>
+	<link rel="stylesheet" href="../../css/reset-jl-ui.css" />
+</body>
+</html>

@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 订单统计相关sql infi.wang 2015-09-08 -->
+<mapper namespace="com.chenlai.cloud.dms.order.dao.IOrderStatisticDao">
+	<!-- Start 客户费用统计-查询订单明细 infi.wang 2015-08-26 -->
+	<!-- 查询的字段 -->
+	<sql id="OrderDetailColumns">
+	    <![CDATA[
+		orderNo,senderCustomerId,receiverDestination,dispatchBranch,receiverCustomerId,
+		goodsName,totalWeight,totalQuantity,transportTypeId,state,createTime,comments,
+		totalGoodsValue,totalFreight
+	    ]]>
+	</sql>
+	<!-- 查询订单明细sql 因为客户费用对应的订单明细字段是可以添加的，所以用hashMap结果集最合适-->
+	<select id="findOrderDetail" resultType="java.util.Map">
+	    Select 
+	    	<include refid="OrderDetailColumns"></include>
+	    From odr_order
+	    	<where>	
+	    	    AND tenantid = #{tenantId}
+	    	    <!-- 订单编号数组，作为查询条件 -->
+	    	    <if test="orderNos != null and orderNos.size() > 0">
+	    	        AND orderno IN
+	    	        <foreach item="item" index="index" collection="orderNos" open="(" separator="," close=")">
+	    	            #{item}
+	    	        </foreach>
+	    	    </if>
+	    	    <if test="startOrderTime != null">
+				    <![CDATA[AND ordertime >= #{startOrderTime}]]>
+			    </if>
+			    <if test="endOrderTime != null">
+					<![CDATA[AND ordertime <= #{endOrderTime}]]>
+			    </if>
+			    <!-- 寄件客户 -->
+			    <if test="senderCustomerId != null">
+			        AND sendercustomerid = #{senderCustomerId}
+			    </if>
+			    <if test="branchCodes != null and branchCodes.size() > 0">
+				    AND senderbranch IN 
+				    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+				        #{item}
+				    </foreach>
+				</if>
+	    	</where>
+	</select>
+    <!-- End 客户费用统计-查询订单明细 infi.wang 2015-08-26 -->
+    
+    <!-- 订单信息map -->
+	<resultMap id="OrderMap"  type ="java.util.HashMap">
+	    <result column="tenantid"  property="tenantId" />
+		<result column="waybillno"  property="waybillNo" />
+		<result column="orderno"  property="orderNo" />
+		<result column="sendercustomerid"  property="senderCustomerId" />
+		<result column="sendercustomer"  property="senderCustomer" />
+		<result column="sendertel"  property="senderTel" />
+		<result column="senderaddress"  property="senderAddress" />
+		<result column="receivercustomerid"  property="receiverCustomerId" />
+		<result column="receivercustomer"  property="receiverCustomer" />
+		<result column="receivertel"  property="receiverTel" />
+		<result column="receiveraddress"  property="receiverAddress" />
+		<result column="goodsid"  property="goodsId" />
+		<result column="goodsname"  property="goodsName" />
+		<result column="goodstypeid"  property="goodsTypeId" />
+		<result column="totalweight"  property="totalWeight" />
+		<result column="totalquantity"  property="totalQuantity" />
+		<result column="totalfreight"  property="totalFreight" />
+		<result column="otherfee"  property="otherFee" />
+		<result column="settlementtype"  property="settlementType" />
+		<result column="paymentgoods"  property="paymentGoods" />
+		<result column="paymentgoodsstate" property="paymentGoodsState" />
+		<result column="paymentgoodsoperator" property="paymentGoodsOperator" />
+		<result column="paymentgoodstime" property="paymentGoodsTime" />
+		<result column="paymentcurrencyid"  property="paymentCurrencyId" />
+		<result column="paymethod"  property="payMethod" />
+		<result column="orderdetailno"  property="orderDetailNo" />
+		<result column="backbillno"  property="backBillNo" />
+		<result column="transporttypeid"  property="transportTypeId" />
+		<result column="ordertime"  property="orderTime" />
+		<result column="totalgoodsvalue"  property="totalGoodsValue" />
+		<result column="totalpremium"  property="totalPremium" />
+		<result column="sortingbranch"  property="sortingBranch" />
+		<result column="dispatchbranch"  property="dispatchBranch" />
+		<result column="comments"  property="comments" />
+		<result column="createtime"  property="createTime" />
+		<result column="creator"  property="creator" />
+		<result column="ordersource"  property="orderSource" />
+		<result column="senderbranch"  property="senderBranch" />
+		<result column="state"  property="state" />
+		<result column="receiverdestination"  property="receiverDestination" />
+		<result column="receiverprovince"  property="receiverProvince" />
+		<result column="receivercity"  property="receiverCity" />
+		<result column="receiverdistrict"  property="receiverDistrict" />
+		<result column="receiverstreet"  property="receiverStreet" />
+		<result column="sortedtime"  property="sortedTime" />
+		<result column="customerorderno"  property="customerOrderNo" />
+		<result column="sortstatus" property="sortStatus" />
+		<result column="sorttype" property="sortType" />
+		<result column="sortoperator" property="sortOperator" />
+		<result column="backbillremark" property="backBillRemark"/>
+		<result column="weight" property="weight"/>
+		<result column="apdeliveryfee" property="apDeliveryFee"/>
+		<result column="quantity" property="quantity"/>
+		<result column="freightcurrencyid" property="freightCurrencyId"/>
+	</resultMap>
+    
+    
+    <!-- Start 查询订单明细 infi.wang 2015-08-26 -->
+	<!-- 查询的字段 -->
+	<sql id="BranchOrderDetailColumns">
+	    <![CDATA[
+	    o.orderno,o.waybillno,o.tenantid,o.sendercustomerid,o.sendercustomer,o.
+		sendertel,o.senderaddress,o.receivercustomerid,o.receivercustomer,o.receivertel,o.
+		receiveraddress,o.goodsid,o.goodsname,o.goodstypeid,o.totalweight,o.
+		totalquantity,o.totalfreight,o.otherfee,o.settlementtype,o.paymentgoods,o.
+		paymentgoodsstate,o.paymentgoodsoperator,o.paymentgoodstime,o.paymentcurrencyid,o.paymethod,o.
+		orderdetailno,o.backbillno,o.transporttypeid,o.ordertime,o.totalgoodsvalue,o.
+		totalpremium,o.sortingbranch,o.dispatchbranch,o.comments,o.createtime,o.
+		creator,o.ordersource,o.senderbranch,o.state,o.receiverdestination,o.
+		receiverprovince,o.receivercity,o.receiverdistrict,o.receiverstreet,o.sortedtime,o.
+		customerorderno,o.sortstatus,o.sorttype,o.sortoperator,o.backbillstate,o.
+		backbillremark,o.freightcurrencyid,o.createbranchcode,o.signer,o.signtime,o.
+		settlementstate,o.settlementoperator,o.settlementtime
+	    ]]>
+	</sql>
+    <!-- 查询网点货量订单明细 start abin.ge 2015-9-25-->
+	<select id="findBranchOrderDetailInfo"  resultMap="OrderMap">
+	    Select 
+	    	<include refid="BranchOrderDetailColumns"/>,ac.weight,ac.quantity,ac.apdeliveryfee
+	  FROM fin_accountsheet ac  LEFT JOIN  odr_order o ON ac.orderno = o.orderno AND ac.tenantid = o.tenantid AND ac.ordertime = o.ordertime 
+	    	<where>
+	    	    AND o.tenantid = #{tenantId} 
+	    	    <if test="orderStartTime != null">
+				    <![CDATA[AND o.ordertime >= #{orderStartTime}]]>
+			    </if>
+			    <if test="orderEndTime != null">
+					<![CDATA[AND o.ordertime <= #{orderEndTime}]]>
+			    </if>
+			    <!-- 支付方式 -->
+	    	    <if test="payMethod != null">
+	    	        AND o.paymethod = #{payMethod}
+	    	    </if>
+	    	    <!-- 账单表的派件网点 -->
+	    	    <if test="receiverBranch != null and receiverBranch != ''">
+		    	    AND ac.receiverbranch= #{receiverBranch}
+	    	    </if>
+	    	    and o.orderno is not null
+	    	</where>
+	</select>
+    <!-- 查询网点货量订单明细 end abin.ge 2015-9-25-->
+    
+    
+    <!-- 查询网点货款订单明细 start lance.lin 2015-10-14-->
+	<select id="findOrderDetailByDispatchBranch"  resultMap="OrderMap">
+	    Select 
+		    o.orderno,o.waybillno,o.tenantid,o.sendercustomerid,o.sendercustomer,o.sendertel,
+		    o.senderaddress,o.receivercustomerid,o.receivercustomer,o.receivertel,o.
+			receiveraddress,o.goodsid,o.goodsname,o.goodstypeid,o.totalweight,o.
+			totalquantity,o.totalfreight,o.otherfee,o.settlementtype,o.paymentgoods,o.
+			paymentgoodsstate,o.paymentgoodsoperator,o.paymentgoodstime,o.paymentcurrencyid,o.paymethod,o.
+			orderdetailno,o.backbillno,o.transporttypeid,o.ordertime,o.totalgoodsvalue,o.
+			totalpremium,o.sortingbranch,o.comments,o.createtime,o.creator,o.ordersource,
+			o.senderbranch,o.state,o.receiverdestination,o.receiverprovince,o.receivercity,
+			o.receiverdistrict,o.receiverstreet,o.sortedtime,o.customerorderno,o.sortstatus,
+			o.sorttype,o.sortoperator,o.backbillstate,o.backbillremark,o.freightcurrencyid,
+			o.createbranchcode,o.signer,o.signtime,o.settlementstate,o.settlementoperator,
+			o.settlementtime,gpmc.dispatchbranch
+	    FROM fin_goodspaymentcollect gpmc  LEFT JOIN  odr_order o ON gpmc.orderno = o.orderno AND gpmc.tenantid = o.tenantid AND gpmc.paymethod in (1,3)
+	    	<where>
+	    	    AND gpmc.tenantid = #{tenantId}
+	    	    AND gpmc.dispatchbranch  in
+			    <foreach collection="dispatchBranchs" index="index" item="item" open="(" separator="," close=")">
+		          	#{item}
+		      	</foreach> 
+	    	    <if test="orderStartTime != null">
+				    <![CDATA[AND o.ordertime >= #{orderStartTime}]]>
+			    </if>
+			    <if test="orderEndTime != null">
+					<![CDATA[AND o.ordertime <= #{orderEndTime}]]>
+			    </if>
+			    <!-- 支付方式 -->
+	    	    <if test="payMethod != null">
+	    	        AND gpmc.paymethod = #{payMethod}
+	    	    </if>
+	    	    AND gpmc.orderno is not null
+	    	</where>
+	</select>
+    <!-- 查询网点货款订单明细 end lance.lin 2015-10-14-->
+</mapper>

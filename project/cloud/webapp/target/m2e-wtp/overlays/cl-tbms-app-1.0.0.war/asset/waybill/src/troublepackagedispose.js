@@ -1,0 +1,267 @@
+﻿/**
+ * Title: Dispose TroublePackage
+ * Author: Lance.Lin
+ * Date: 2015-03-12
+ * */
+define(function(require){
+	// 引入所需要的第三方包
+	var $ = require('$'),
+		jslet = require('jslet-ui'),
+		Utils = require('utils'),
+		Clui = require('clui'),
+		DataSet = require('./troublepackagedispose-ds');
+	
+	// 取得各个数据集
+	var dsTroublePackage = DataSet.dsTroublePackage,
+		dsCriteria = DataSet.dsCriteria,
+		dsTrouble = DataSet.dsTrouble,
+		dsBranch = DataSet.dsBranch,
+		dsTroubleTypeId = DataSet.dsTroubleTypeId,
+		dsSenderCustomer = DataSet.dsSenderCustomer,
+		dsStaff = DataSet.dsStaff,
+		dsReply = DataSet.dsReply,
+		dsReplyWindow = DataSet.dsReplyWindow,
+		dsReplyer = DataSet.dsReplyer,
+		dsDispose = DataSet.dsDispose;
+	
+	//得到当前处理人编号
+	var staffId = sessionStorage.getItem('staffId');
+	//得到当前处理网点编号
+	var branchCode = sessionStorage.getItem('branchCode');
+	
+	// 定义查询地址
+	var selectUrl = '/cl-restapi/dynamicentity/query.do';
+	
+		// 问题件登记数据集
+	 	dsTroublePackage.queryUrl('/cl-restapi/troublepackage/querytrouble.do');
+	 	dsTroublePackage.submitUrl('/cl-restapi/troublepackage/save.do');
+		dsTroublePackage.recordClass('com.chenlai.cloud.tms.waybill.TroublePackage');
+		
+		
+		//接收网点数据集   登记网点数据集   处理网点数据集  回复网点数据集
+		dsBranch.queryUrl(selectUrl);
+		dsBranch.query({bocode:'pub_branch'});
+		
+		//问题件类型数据集
+		dsTroubleTypeId.queryUrl(selectUrl);
+		dsTroubleTypeId.query({bocode:'pub_troubletype'});
+		
+		//寄件客户数据集
+		dsSenderCustomer.queryUrl('/cl-restapi/waybill/query.do');
+		dsSenderCustomer.query();
+		
+		//登记人数据集   处理人数据集
+		dsStaff.queryUrl(selectUrl);
+		dsStaff.query({bocode:'pub_staff'});
+		
+		//回复人数据集
+		dsReplyer.queryUrl(selectUrl);
+		dsReplyer.query({bocode:'pub_user'});
+		
+		//设置默认时间为当天00：00:00；
+		var etd = new Date();
+		etd.setHours(0);
+		etd.setMinutes(0);
+		etd.setSeconds(0);
+		//设置默认时间为当天23：59:59；
+		var eta = new Date();
+		eta.setHours(23);
+		eta.setMinutes(59);
+		eta.setSeconds(59);
+		dsCriteria.setFieldValue('bookTime', etd, 0);
+		dsCriteria.setFieldValue('bookTime', eta, 1);
+		dsCriteria.setFieldValue('state', '0');
+		
+		var skipTextareaChange = false;
+		dsCriteria.onFieldChange(function(fieldName, fieldValue){
+	   	   if(!skipTextareaChange && fieldName == "wayBillNo") {
+	   		   skipTextareaChange = Utils.limitTextAreaLines(dsCriteria,fieldName,skipTextareaChange,function(){
+	   			   Clui.show('单号最多输入500行数');
+	   		   });
+	   	   };
+	   	   // 判断时间跨度是否超过一个月
+	       if(fieldName == "bookTime" && fieldValue != null) {
+	    	   window.setTimeout(function(){
+	    		   etd = dsCriteria.getFieldValue('bookTime',0).getTime();
+	        	   eta = dsCriteria.getFieldValue('bookTime',1).getTime();
+	        	   if((eta - etd)/(1000*60*60*24) > 31){
+	        		   Clui.show('登记时间查询跨度不能超过一个月！');
+	    				return false;
+	    			}
+	    	   }, 300);
+	   	   }
+	    });
+		
+	/**
+	 * 事件组
+	 */
+	var events = {
+		queryTroublePackage : function() {
+			if(dsCriteria.confirm()) {
+				etd = dsCriteria.getFieldValue('bookTime',0).getTime();
+				eta = dsCriteria.getFieldValue('bookTime',1).getTime();
+				if((eta - etd)/(1000*60*60*24) > 31){
+					Clui.show('登记时间查询跨度不能超过一个月！');
+					return false;
+				}else{
+					dsTroublePackage.query(dsCriteria.getRecord());
+				}
+			}
+		},
+		
+		criteriaCancel : function() {
+			dsCriteria.dataList(null);
+			//设置默认时间为当天00：00:00；
+			var etd = new Date();
+			etd.setHours(0);
+			etd.setMinutes(0);
+			etd.setSeconds(0);
+			//设置默认时间为当天23：59:59；
+			var eta = new Date();
+			eta.setHours(23);
+			eta.setMinutes(59);
+			eta.setSeconds(59);
+			dsCriteria.setFieldValue('bookTime', etd, 0);
+			dsCriteria.setFieldValue('bookTime', eta, 1);
+			dsCriteria.setFieldValue('state', '0');
+		},
+		
+		saveTroublePackage : function(){
+			//获取当前行的处理状态
+			var state = DataSet.dsTroublePackage.getFieldValue('state');
+			var handleResult = DataSet.dsTroublePackage.getFieldValue('handleResult');
+			var wayBillNo = DataSet.dsTroublePackage.getFieldValue('wayBillNo');
+			//让后台做判断是否处理
+			dsTroublePackage.setFieldValue('reduce',1);
+			if(state == 0 || state == 1 || state == 2 && handleResult != null){
+				var doneEvent = dsTroublePackage.submit();
+			}else if(wayBillNo != null){
+				Clui.alert("请输入处理结果！");
+			}else{
+				Clui.alert("无数据可提交！");
+			}
+			if (doneEvent) {
+				doneEvent.done(function(result) {
+					Clui.show('保存成功！');
+					if (result && result.main) {
+						// 处理运单
+					    var rule = {
+					        condition: '1==1',
+					        rules:[
+					        {field: 'handleResult', meta: {readOnly: true}},
+					        {field: 'state', meta: {readOnly: true}}
+					        ]
+					    };
+					    dsTroublePackage.contextRules([rule]);
+					    dsTroublePackage.enableContextRule();
+					}
+				})
+			}
+		},
+		
+		CancelDispose : function() {
+			dsTroublePackage.cancel();
+		}
+	};
+	
+	//点击事件
+	var eventMap = {
+		'#btnSearch click' : events.queryTroublePackage,
+		'#btnCancel click' : events.criteriaCancel,
+		'#btnSave click' : events.saveTroublePackage,
+		'#btnDispose click' : events.CancelDispose,
+	}
+	//启用事件
+	Utils.fireEvent(eventMap);
+
+	//创建回复信息弹出窗
+	var dialog = Clui.createDialog({
+		title : '回复信息',
+		contentId : 'dialogContent',
+		width: 850,
+        height: 460,
+		buttons:[]
+	});
+
+	//弹出框
+	DataSet.showPage = function(wayBillNo,state,troubleTypeId,troublePackageId,action){
+		if(action == 1){
+			var data = [{
+				wayBillNo: wayBillNo,
+				state: state,
+				troubleTypeId: troubleTypeId
+			}];
+			dsTrouble.dataList(data);
+			dsReply.queryUrl('/cl-restapi/troublepackage/queryreply.do?troublepackageid='+troublePackageId);
+			dsReply.query();
+			
+			//打开回复信息对话框
+			dialog.show();
+		}else{
+			//设置默认值
+			dsTroublePackage.setFieldValue('handleBranchCode', branchCode);
+			dsTroublePackage.setFieldValue('handler',staffId);
+			date = new Date();
+			dsTroublePackage.setFieldValue('handleTime', date);	
+			if(state != 2){
+				window.setTimeout(function(){
+					// 处理运单
+				    var rule = {
+					        condition: '1==1',
+					        rules:[
+					        {field: 'handleResult', meta: {readOnly: false}},
+					        {field: 'state', meta: {readOnly: false}}
+					        ]
+					  	};
+					    dsTroublePackage.contextRules([rule]);
+					    dsTroublePackage.enableContextRule();}, 100);
+			}else{
+				Clui.alert("此记录不可以再处理！");
+			}
+		}
+	}
+	
+
+	// 表格行选中时间
+  	var func = jslet.debounce(doRowSelect, 10);
+  	DataSet.dsTroublePackage.datasetListener(function(eventType, dataset) {
+  		 if(eventType==jslet.data.DatasetEvent.AFTERSCROLL){
+  			func.call();
+  		 }
+  	});
+	
+  	function doRowSelect(){
+  		// 处理运单
+	    var rule = {
+	        condition: '1==1',
+	        rules:[
+	        {field: 'handleResult', meta: {readOnly: true}},
+	        {field: 'state', meta: {readOnly: true}}
+	        ]
+	    };
+	    dsTroublePackage.contextRules([rule]);
+	    dsTroublePackage.enableContextRule();
+  	}
+  	
+  	//根据处理状态变色  
+  	window.doDisposeState = function(otr, dataset) {
+		var state = dataset.getFieldValue('state');
+		var jqTr = $(otr);
+		if(state == 0){
+			jqTr.addClass("pro-undeal");
+			jqTr.removeClass("pro-dealing");
+			jqTr.removeClass("pro-dealed");
+		}else if(state == 1){
+			jqTr.addClass("pro-dealing");
+			jqTr.removeClass("pro-undeal");
+			jqTr.removeClass("pro-dealed");
+		}else if(state == 2){
+			jqTr.addClass("pro-dealed");
+			jqTr.removeClass("pro-dealing");
+			jqTr.removeClass("pro-undeal");
+		}
+    }
+
+	// 展示jslet控件效果
+	jslet.ui.install(null,parent.globalModule.pageDone);
+});

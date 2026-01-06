@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.pay.sys.dao.INotifyDao"> 
+
+	<!-- Result Map  -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.pay.sys.entity.Notify" >
+		<result column="notifyId" property="notifyId" />
+		<result column="notifytype" property="notifyType" />
+		<result column="orderno" property="orderNo" />
+		<result column="status" property="status" />
+		<result column="createtime" property="createTime" />
+		<result column="notifynum" property="notifyNum" />
+		<result column="runStatus" property="runStatus" />
+		<result column="notifytime" property="notifyTime" />
+		<result column="nextnotifytime" property="nextNotifyTime" />
+		<result column="responsetext" property="responseText" />
+	</resultMap>
+	
+	<!-- 新增记录 -->
+	<insert id="addNotify" parameterType="Object" >
+		INSERT INTO pay_sysnotify (notifyId,notifytype,orderno,status,createtime,notifynum,runstatus,notifytime,nextnotifytime,responsetext) 
+		VALUES (#{notifyId},#{notifyType},#{orderNo},#{status},#{createTime},#{notifyNum},#{runStatus},#{notifyTime},#{nextNotifyTime},#{responseText})
+	</insert>
+	
+	<!-- 修改记录 -->
+	<update id="updateNotify" parameterType="Object">
+		UPDATE pay_sysnotify SET 
+			status = #{status},
+			notifynum = #{notifyNum},
+			runstatus = #{runStatus},
+			notifytime = #{notifyTime},
+			nextnotifytime = #{nextNotifyTime},
+			responsetext = #{responseText} 
+		WHERE notifyid = #{notifyId} 
+	</update>
+	
+	<!--  根据订单号和通知类型查找 -->
+	<select id="queryByOrderNo" parameterType="Object" resultMap="BaseResultMap">
+		SELECT notifyid,notifytype,orderno,status,createtime,notifynum,runstatus,notifytime,nextnotifytime,responsetext
+		FROM pay_sysnotify
+		WHERE notifytype = #{notifyType} AND orderno = #{orderNo}
+	</select>
+	
+	
+	<!--  通知Id查询 -->
+	<select id="queryByNotifyId" parameterType="Object" resultMap="BaseResultMap">
+		SELECT notifyid,notifytype,orderno,status,createtime,notifynum,runstatus,notifytime,nextnotifytime,responsetext
+		FROM pay_sysnotify WHERE notifyid = #{notifyId}
+	</select>
+	
+	
+	
+	
+	<!-- 获取需要执行的通知信息 -->
+	<select id="getRunNotifys" parameterType="Object" resultMap="BaseResultMap">
+		<![CDATA[ 
+		SELECT notifyid,notifytype,orderno,status,createtime,notifynum,runstatus,notifytime,nextnotifytime,responsetext
+		FROM pay_sysnotify
+		WHERE nextnotifytime < #{runTime} AND status = #{status} AND runStatus = #{runStatus}
+		]]>
+	</select>
+	
+	<!-- 修改通知运行状态 -->
+	<update id="updateRunStatus" parameterType="Object">
+		UPDATE pay_sysnotify SET runstatus = #{runStatus} 
+		WHERE notifyid IN
+		<foreach collection="notifyIds" item="item" open="(" separator="," close=")">
+			#{item}
+		</foreach>
+	</update>
+</mapper>

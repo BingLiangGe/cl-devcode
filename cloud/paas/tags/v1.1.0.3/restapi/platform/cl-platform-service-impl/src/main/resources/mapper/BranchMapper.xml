@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.branch.IBranchDao">
+	<!-- 网点map -->
+	<resultMap id="branchMap" type="com.chenlai.cloud.paas.branch.Branch">
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="branchname" property="branchName" />
+		<result column="branchtype" property="branchType" />
+		<result column="managemode" property="manageMode" />
+		<result column="issettlementcenter" property="isSettlementCenter" />
+		<result column="settlementcenter" property="settlementCenter" />
+		<result column="stowagerights" property="stowageRights" />
+		<result column="currencyid" property="currencyId" />
+		<result column="parentbranch" property="parentBranch" />
+		<result column="address" property="address" />
+		<result column="chief" property="chief" />
+		<result column="chieftel" property="chiefTel" />
+		<result column="servicetel" property="serviceTel" />
+		<result column="transferpwd" property="transferPwd" />
+		<result column="isfreightcollect" property="isFreightCollect" />
+		<result column="ispaymentcollect" property="isPaymentCollect" />
+		<result column="paymentcollectlimit" property="paymentCollectLimit" />
+		<result column="dispatchrange" property="dispatchRange" />
+		<result column="remark" property="remark" />
+		<result column="isenabled" property="isEnabled" />
+		<result column="innercode" property="innerCode" />
+		<result column="largearea" property="largeArea" />
+		<result column="province" property="province" />
+		<result column="area" property="area" />
+		<result column="city" property="city" />
+		<result column="district" property="district" />
+	</resultMap>
+
+	<!--新增网点信息 -->
+	<insert id="insertBranch" parameterType="Object">
+		INSERT INTO
+		pub_branch(tenantid,branchcode,parentbranch,branchname,innercode,
+		           branchtype,issettlementcenter,settlementcenter,largearea,province,
+		           area,city,district,managemode,stowagerights,
+		           currencyid,address,chief,chieftel,servicetel,
+		           transferpwd,isfreightcollect,ispaymentcollect,paymentcollectlimit,dispatchrange,
+		           remark,isenabled)
+		values(#{tenantId},#{branchCode},#{parentBranch},#{branchName},#{innerCode},
+		       #{branchType},#{isSettlementCenter},#{settlementCenter},#{largeArea},#{province},
+		       #{area},#{city},#{district},#{manageMode},#{stowageRights},
+		       #{currencyId},#{address},#{chief},#{chiefTel},#{serviceTel},
+		       #{transferPwd},#{isFreightCollect},#{isPaymentCollect},#{paymentCollectLimit},#{dispatchRange},
+		       #{remark},#{isEnabled})
+	</insert>
+
+	<!--更新网点信息 -->
+	<update id="updateBranch" parameterType="Object">
+		UPDATE pub_branch
+			SET parentbranch = #{parentBranch},
+			branchname = #{branchName},
+			innercode = #{innerCode},
+			branchtype = #{branchType},
+			issettlementcenter = #{isSettlementCenter},
+			settlementcenter = #{settlementCenter},
+			largearea = #{largeArea},
+			province = #{province},
+			area = #{area},
+			city = #{city},
+			district = #{district},
+			managemode = #{manageMode},
+			stowagerights = #{stowageRights},
+			currencyid = #{currencyId},
+			address = #{address},
+			chief = #{chief},
+			chieftel = #{chiefTel},
+			servicetel = #{serviceTel},
+			transferpwd = #{transferPwd},
+			isfreightcollect = #{isFreightCollect},
+			ispaymentcollect = #{isPaymentCollect},
+			paymentcollectlimit = #{paymentCollectLimit},
+			dispatchrange = #{dispatchRange},
+			remark = #{remark},
+			isenabled = #{isEnabled}
+		WHERE tenantid = #{tenantId} AND branchcode = #{branchCode}
+	</update>
+	
+	<!-- 网点查询 -->
+	<select id="findBranchByEntity" parameterType="Object"
+		resultMap="branchMap">
+		select
+		tenantid,branchcode,innercode,branchname,branchtype,managemode,issettlementcenter,settlementcenter,stowagerights,
+		currencyid,parentbranch,address,chief,chieftel,servicetel,transferpwd,isfreightcollect,ispaymentcollect,
+		paymentcollectlimit,dispatchrange,remark,isenabled,largearea,province,area,city,district
+		from pub_branch
+		<include refid="site_Query_Where_Clause" />
+	</select>
+	
+	<!-- 网点查询条件 -->
+	<sql id="site_Query_Where_Clause">
+		where  tenantid = #{tenantId}
+		<trim suffixOverrides=",">
+		    <if test="branchName!=null and branchName!=''">
+				and branchname = #{branchName}
+			</if>
+			<if test="branchCode!=null and branchCode!=''">
+				and branchcode = #{branchCode}
+			</if>
+			<if test="branchType!=null and branchType!=''">
+				and branchtype = #{branchType}
+			</if>
+			<if test="manageMode!=null and manageMode!=''">
+				and managemode = #{manageMode}
+			</if>
+			<if test="isEnabled != null">
+				and isenabled = #{isEnabled,jdbcType=INTEGER}
+			</if>
+		</trim>
+	</sql>
+	
+	<!-- 查询网点及其下级网点 -->
+	<select id="findBranchAndSubBranch" parameterType="Object"  resultMap="branchMap">
+	    SELECT pb.tenantid, pb.branchcode , pb.branchname , pb.parentbranch, pb.branchtype, pb.innercode
+		FROM pub_branch pb
+		WHERE pb.tenantid=#{tenantId}
+		and pb.isenabled = 1
+			<if test="branchCode!=null">
+				AND pb.innercode LIKE CONCAT((SELECT pb1.innercode FROM pub_branch pb1 WHERE  pb1.branchcode = #{branchCode} and pb1.tenantid = #{tenantId}),'%')			    
+			</if>
+	</select>
+	
+	<!-- 查询网点 -->
+	<select id="findByCode" parameterType="Object"  resultMap="branchMap">
+	      SELECT pb.tenantid, pb.branchcode, pb.branchname, pb.parentbranch, pb.issettlementcenter, 
+	             pb.settlementcenter, pb.branchtype, pb.innercode
+		FROM pub_branch pb
+		WHERE  pb.isenabled = 1
+		and pb.tenantid=#{tenantId}
+		and pb.branchcode = #{branchCode}
+	</select>
+	
+	<select id="findSettlementCenterByCode" resultType="String">
+	    SELECT 
+			(CASE 
+				WHEN e.issettlementcenter = 1 THEN e.branchcode
+				ELSE (SELECT t.branchcode FROM pub_branch t WHERE t.branchcode = e.settlementcenter)
+			END
+			) AS branchCode
+		FROM pub_branch e 
+		WHERE e.tenantid = #{tenantId}
+			AND e.branchcode = #{branchCode}
+	</select>
+	
+	<!-- 更新网点的父网点编码、内部编码及网点类型 -->
+	<update id="updateInnerCode" parameterType="com.chenlai.cloud.paas.branch.Branch">
+		UPDATE pub_branch
+		    SET innercode = #{innerCode},
+		    branchtype = #{branchType}
+		WHERE tenantid = #{tenantId} AND branchcode = #{branchCode}
+	</update>
+	
+	<!-- 根据父网点编码查询子网点列表 -->
+	<select id="findSubBranchByParentCode" resultMap="branchMap">
+	    SELECT pb.tenantid, pb.branchcode, pb.branchname, pb.parentbranch, pb.innercode
+		FROM pub_branch pb 
+		WHERE pb.tenantid=#{tenantId} AND pb.parentbranch = #{parentBranch}
+	</select>
+	
+	<!-- 统计某一租户的某一网点编号的数量 -->
+	<select id="findBranchCount" resultType="int">
+		SELECT count(1) FROM pub_branch pb WHERE pb.tenantid=#{tenantId} AND pb.branchcode = #{branchCode}
+	</select>
+	
+	<!-- 统计某一租户的某一网点编号的子网点数量，不递归统计 -->
+	<select id="findSubBranchCount" resultType="int">
+		SELECT count(1) FROM pub_branch pb WHERE pb.tenantid=#{tenantId} AND pb.parentbranch = #{branchCode}
+	</select>
+	
+	<!-- 查询网点 -->
+	<select id="findBranchByBranchCode" resultMap="branchMap">
+	    SELECT pb.tenantid, pb.branchcode, pb.branchname, pb.parentbranch, pb.issettlementcenter, 
+	           pb.settlementcenter, pb.branchtype, pb.innercode
+		FROM pub_branch pb
+		WHERE pb.tenantid = #{tenantId}
+		      and pb.branchcode = #{branchCode}
+	</select>
+	
+	<!-- 根据网点编号删除网点 -->
+	<delete id="deleteBranch">
+		DELETE FROM pub_branch WHERE tenantid=#{tenantId} AND branchcode = #{branchCode}
+	</delete>
+</mapper>

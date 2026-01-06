@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.tms.collectionfee.IGoodsPayMentAccountDao">
+    
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.tms.collectionfee.GoodsPaymentAccount">
+	    <result column="accountid" property="accountId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="waybillno" property="waybillNo" />
+		<result column="payamount" property="payAmount" />
+		<result column="paytarget" property="payTarget" />
+		<result column="paymethod" property="payMethod" />
+		<result column="paytime" property="payTime" />
+		<result column="payer" property="payer" />
+		<result column="targetcollectstate" property="targetCollectState" />
+		<result column="targetcollecttime" property="targetCollectTime" />
+		<result column="targetcollector" property="targetCollector" />
+		
+		<result column="paytargetcustomer" property="payTargetCustomer" />
+		<result column="paytargetcopy" property="payTargetCopy" />
+		<result column="goodspayment" property="goodsPayment" />
+		<result column="collectamount" property="collectAmount" />
+		<result column="senderbranch" property="senderBranch" />
+		<result column="senderbranchcenter" property="senderBranchCenter" />
+		<result column="receiverbranch" property="receiverBranch" />
+		<result column="receiverbranchcenter" property="receiverBranchCenter" />
+		<result column="sendercustomer" property="senderCustomer" />
+		<result column="collectdifference" property="collectDifference" />
+		<result column="prebranchcode" property="preBranchCode" />
+	</resultMap>
+	
+	<insert id="add">
+	    INSERT INTO fin_goodspaymentaccount(tenantid,branchcode,waybillno,payamount,paytarget,paymethod,paytime,payer,
+	    targetcollectstate,targetcollecttime,targetcollector,collectdifference) 
+	    VALUES
+	    (#{tenantId},#{branchCode},#{waybillNo},#{payAmount},#{payTarget},#{payMethod},#{payTime},#{payer},
+	    #{targetCollectState},#{targetCollectTime},#{targetCollector},#{collectDifference})
+	</insert>
+
+	<update id="update">
+	    UPDATE fin_goodspaymentaccount set paytarget=#{payTarget},paymethod=#{payMethod},targetcollectstate=#{targetCollectState},paytime=#{payTime},payer=#{payer}
+	    WHERE tenantid = #{tenantId} AND branchcode=#{branchCode} AND waybillno=#{waybillNo}
+    </update>
+	
+	<update id="updateReceive">
+	    UPDATE fin_goodspaymentaccount set targetcollectstate=#{targetCollectState},targetcollecttime=#{targetCollectTime},targetcollector=#{targetCollector}
+	    WHERE tenantid = #{tenantId} AND branchcode=#{branchCode} AND waybillno=#{waybillNo}
+    </update>
+    
+	<select id="find" resultMap="BaseResultMap">
+	    SELECT accountid,tenantid,branchcode,waybillno,payamount,paytarget,paymethod,paytime,payer,targetcollectstate,targetcollecttime,targetcollector
+	    FROM fin_goodspaymentaccount
+	    WHERE tenantid = #{tenantId}
+	</select>
+	
+	<select id="findCollectAccount" resultMap="BaseResultMap">   
+         
+		SELECT 	g.accountid,g.tenantid,g.branchcode,g.branchcode prebranchcode,g.waybillno,g.payamount collectamount,g.payamount,g.paytarget,g.paytarget paytargetcopy,g.paymethod,g.paytime,
+				g.payer,g.targetcollectstate,g.targetcollecttime,g.targetcollector,g.collectdifference,
+				
+				wb.senderbranch,wb.sendercustomer,wb.sendercustomer paytargetcustomer,wb.receiverbranch,wb.goodspayment,
+				
+				p.settlementcentercode senderbranchcenter,pb.settlementcentercode receiverbranchcenter
+				
+		FROM fin_goodspaymentaccount g
+		
+		LEFT JOIN  wb_waybill wb on g.tenantid = wb.tenantid AND g.waybillno = wb.waybillno
+		LEFT JOIN  view_settlementcenter p on p.tenantid = g.tenantid AND wb.senderbranch = p.branchcode
+		LEFT JOIN  view_settlementcenter pb on pb.tenantid = g.tenantid AND wb.receiverbranch = pb.branchcode
+		
+		WHERE g.tenantid = #{tenantId} 
+		
+		<choose>
+		    <when test="waybillNos != null">
+		        <if test="queryType == 1">
+		            AND g.branchcode=#{branchCode}
+                </if>
+                <if test="queryType == 2">
+                    AND g.paytarget=#{payTarget}
+                </if>
+		                
+		        AND g.waybillno in 
+		        <foreach collection="waybillNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    
+		    <otherwise>
+		        
+		        <if test="branchCode != null and branchCode != ''">
+		             AND g.branchcode=#{branchCode}
+		        </if>
+		        
+		        <if test="payTarget != null and payTarget != ''">
+		             AND g.paytarget=#{payTarget}
+		        </if>
+		        
+		        <choose>
+		            <when test="targetCollectState != null">
+		                AND g.targetcollectstate=#{targetCollectState}
+		            </when>
+		            <otherwise>
+		                <if test="queryType == 1">
+		                    AND g.targetcollectstate != 0
+		                </if>
+		                <if test="queryType == 2">
+		                    AND g.targetcollectstate != 1
+		                </if>
+		            </otherwise>
+		        </choose>
+		        
+		        <if test="senderBranch != null and senderBranch != ''">
+		             AND wb.senderbranch=#{senderBranch}
+		        </if>
+		        
+		        <if test="senderCustomer != null and senderCustomer != ''">
+		             AND wb.sendercustomer=#{senderCustomer}
+		        </if>
+		        
+		        <if test="receiverBranch != null and receiverBranch != ''">
+		             AND wb.receiverbranch=#{receiverBranch}
+		        </if>
+		        
+		        <if test="etdStart != null and etdEnd != null">
+			    	AND wb.createtime &gt;= #{etdStart} AND wb.createtime &lt;= #{etdEnd}
+				</if>
+		    </otherwise>
+	     </choose>
+         
+    </select>
+</mapper>

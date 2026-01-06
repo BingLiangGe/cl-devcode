@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>运单录入</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+<style type="text/css">
+#memory-box .checkbox-inline{padding-bottom: 7px;margin-left: 15px;}
+</style>
+</head>
+<body>
+	<div class="container-fluid" >
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-search"></i> 自动复制记录配置
+		  		<div id="container" class="btn-group btn-group-sm fn-abs-right">
+					<button class="button btn-sm btn-default" id="btnCheckAll"><i class="fa fa-search"></i> 全选</button>
+					<button class="button btn-sm btn-default" id="btnClear"><i class="fa fa-trash-o"></i> 清 空</button>
+				</div>
+			</div>
+	 		<div class="panel-body form-horizontal">
+			   <div class="form-group fn-mt5">
+					<div class="col-sm-12 col-xs">
+						 <form id="memory-box">
+							 <!-- <label class="checkbox-inline"><input type="checkbox" id="inlineCheckbox3" value="option3"> 目的地</label> -->
+						  </form>
+					</div>
+				</div>
+		   </div>
+		</div>
+		
+		<div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			  	<div class="btn-group btn-group-sm fn-abs-right">
+			  		<button class="btn btn-default" id="btnSet"><i class="fa fa-floppy-o"></i>画面项目属性设置</button>
+					<button class="btn btn-default" id="btnNew"><i class="fa fa-plus"></i> 新增</button>
+					<button class="btn btn-default" id="btnDelete"><i class="fa fa-trash-o"></i> 删除</button>
+					<button class="btn btn-default" id="btnSave"><i class="fa fa-check"></i> 保存F9</button>
+				</div>
+			  </div>
+			  <div class="panel-body">
+			  		<div class="form-group fn-mt5">
+			  			<!-- 预设默认值 -->
+						<div data-jslet="dataset:'presetDs'">
+							<div class="form-group form-group-sm fn-mt5 fn-abs-left">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"routeNo"'></label>
+								<div class="col-sm-2">
+									<select type="text" data-jslet='type: "DBSelect", field: "routeNo"' ></select>
+								</div>
+								
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderBranch"'></label>
+								<div class="col-sm-2">
+									<input type="text" data-jslet='type: "DBAutoComplete", field: "senderBranch"' />
+								</div>
+							
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"sendTime"'></label>
+								<div class="col-sm-2">
+									<div type="text" data-jslet='type: "DBDatePicker", field: "sendTime"' ></div>
+								</div>
+							</div>
+						</div> 
+					</div>
+					<div class="form-group col-sm-12 fn-mt5">
+			  			<div id="waybillTable" class="result form-group-sm"   data-jslet="waybillTblCfg"></div>
+			  		</div>
+			  </div>
+		</div>
+	</div>
+	<div id="filelist" class="fn-hide"></div>
+	<!-- dialog set 导航画面-->
+	<div id="setorder" class="fn-hide">	
+		 <div class="panel-heading"><i class="fa fa-list"></i> 运单项目属性</div>
+	       <div class="panel-body">		      
+	      	 <div class="clui-display-modify form-horizontal" data-jslet='dataset:"doSetDs",readOnly:false' role="form">													
+	           <div class="form-group-sm" data-jslet="type:'DBTable', dataset:'doSetDs',readOnly:false,fixedCols:0" ></div>
+	         </div>
+	       </div>
+	     <div class="btn-group btn-group-sm"  MARGIN-RIGHT: auto>
+			<button class="btn btn-sm btn-default" id="btnSaveSet"><i class="fa fa-check"></i>确定</button>
+			<button class="btn btn-sm btn-default" id="btnCancelSet"><i class="fa fa-check"></i>取消</button>
+		 </div>
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("waybill");
+	</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.ordersetting.IOrderSettingDao">
+	<!-- 网点map -->
+	
+	<!-- 项目属性设置Map -->
+	<resultMap type="java.util.HashMap" id="getSetInfoMap">
+        <result column="tenantid" property="tenantId"/>
+        <result column="ownertype" property="ownerType"/>
+        <result column="owner" property="userId"/>
+        <result column="navigateid" property="navigateId"/>
+        <result column="configid" property="configId"/>
+        <result column="trackable" property="trackable"/>
+        <result column="navigational" property="navigational"/>      
+    </resultMap>
+    
+     <resultMap type="java.util.HashMap" id="getbizfieldInfoMap">
+       <result column="bocode" property="boCode"/>
+       <result column="configid" property="configId"/>
+       <result column="fieldcode" property="fieldCode"/>
+       <result column="fieldname" property="fieldName"/>      
+    </resultMap>
+    
+    <!-- 查询已保存的订单项目设置 -->
+	<select id="findBizField" resultMap="getbizfieldInfoMap">		     	  	     
+	    SELECT DISTINCT c.configid,c.bocode,c.fieldcode
+	    FROM  bo_bizconfig c	     	     	   
+	    WHERE c.businesstype = #{businessType}
+		      AND c.tenantid = #{tenantId}	    
+		      AND c.bocode = #{boCode}
+	    ORDER BY c.tabindex ASC;
+    </select>
+    
+
+	<!-- 查询已保存的订单项目设置 -->
+	<select id="findOrderSet" resultMap="getSetInfoMap">
+		SELECT 	 b.tenantid, b.ownertype, b.owner, b.navigateid, b.configid, b.trackable, b.navigational
+		FROM bo_bizconfignavigate b
+	    WHERE 
+	    b.tenantid = #{tenantId} 		
+		AND owner = #{userId}
+	</select>
+	
+	<update id="updateOrderSet">
+	    update bo_bizconfignavigate set
+	    
+	    trackable = #{trackable},
+	    navigational = #{navigational}
+	    
+	    where
+	    navigateid = #{navigateId}
+	    and 
+	    tenantid = #{tenantId} 		
+	    
+	    
+	</update>
+   
+   
+
+    <!-- 保存运单项目设置信息 -->   
+    <insert id="saveOrderSet">	
+	INSERT INTO bo_bizconfignavigate
+	 ( 
+	 tenantid,
+	 ownertype,
+     owner,
+     configid,
+     trackable,
+     navigational
+	 )
+	 VALUES	 	   
+			(							
+			#{tenantId},
+			#{ownerType},
+			#{userId},
+			#{configId},
+			#{trackable},
+			#{navigational}		
+			)	 	
+	</insert> 
+	
+</mapper>

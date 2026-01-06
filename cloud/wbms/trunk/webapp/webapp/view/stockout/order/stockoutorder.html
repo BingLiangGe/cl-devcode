@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>出库订单录入</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+<style>
+#goodsClassId {
+	margin-top: 15px;
+	margin-left: 15px；
+}
+</style>
+
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<i class="fa fa-list">订单录入</i>
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-default" id="btnSave"  ><i class="fa fa-floppy-o"></i> 确定</button>
+					<button class="btn btn-default" id="btnReset"><i class="fa fa-trash-o"></i> 取消</button>
+				</div>
+			</div>
+			<div class="panel-body">
+				<div class="form-horizontal" id="inorderId">
+					<div data-jslet="dataset:'dsStockOutOrder'">
+						<div class="form-group form-group-sm fn-mt5">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"customerId"'></label>
+							<div class="col-sm-2">
+								<input type="text" data-jslet='type: "DBAutoComplete", field: "customerId", matchMode: "any", onGetFilterField: doGetCustomerFilterField' />
+							</div>
+						
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverId"'></label>
+							<div class="col-sm-2">
+								<input type="text" data-jslet='type: "DBAutoComplete", field: "receiverId", matchMode: "any", onGetFilterField: filterReceiverCustomer' />
+							</div>
+							
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"orderDate"'></label>
+							<div class="col-sm-2">
+								<div data-jslet='type:"DBDatePicker", field:"orderDate"' ></div>
+							</div>
+							
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"contactor"'></label>
+							<div class="col-sm-2">
+								<input type="text" data-jslet='type:"DBText",field:"contactor"' />
+							</div>
+						</div>
+						<div class="form-group form-group-sm fn-mt5">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"contactorPhone"'></label>
+							<div class="col-sm-2">
+								<input type="text" data-jslet='type:"DBText", field:"contactorPhone"' />
+							</div>
+							
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiveTime"'></label>
+							<div class="col-sm-2">
+								<div data-jslet='type:"DBDatePicker", field:"receiveTime"' ></div>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"sendAddress"'></label>
+							<div class="col-sm-5">
+								<input type="text" data-jslet='type:"DBText", field:"sendAddress"' />
+							</div>
+						</div>
+						<div class="form-group form-group-sm fn-mt5">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"remark"'></label>
+							<div class="col-sm-5">
+								<input type="text" data-jslet='type:"DBText", field:"remark"' />
+							</div>
+						</div>
+					</div> 
+				</div>
+			</div>
+		</div>
+
+		<div class="panel panel-default">
+			<div class="panel-heading ">
+				<div class="form-horizontal fn-abs-left" id="inorderId">
+					<div data-jslet="dataset:'dsStockOutOrderLocal'">
+						<div class="form-group form-group-sm fn-mt5">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"barCode"' style="margin-left: -10px;"></label>
+							<div class="col-sm-2">
+								<input type="text" data-jslet='type:"DBText",field:"barCode"' />
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"goodsName"'></label>
+							<div class="col-sm-2">
+								<input type="text" data-jslet='type:"DBText", field:"goodsName"' />
+					 		</div>
+							<div class="col-sm-2">
+								<div class="btn-group btn-group-sm">
+									<button class="btn btn-default" id="outOrderDetailLocal"><i class="fa fa-search"></i> 定位</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="panel-body form-group-sm">
+				<div id="stockoutorderGoodsList" data-jslet="goodsListTblCfg" style='height: 650px !important'></div>
+			</div>
+		</div>
+	</div>
+	
+	<!-- 录入订单，添加商品明细的dialog -->
+	<div id="dialogGoodsList" class="fn-hide">
+		<div class="panel panel-default">
+			  <div class="panel-heading">
+			  </div>
+			  <div class="panel-body">
+					<div class="col-xxs fn-mt5">
+						<div id='outGoodsDetailId' data-jslet="type:'DBTable',dataset:'dsGoodsDetail',hasSelectCol:false, hasSeqCol: true , rowHeight: 32 ,readOnly:false " style='height: 260px !important'></div>
+					</div>
+		  	  </div>
+		 </div>
+		 
+		 <div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa"></i>
+				  <div class="btn-toolbar fn-abs-right">
+					<div class="btn-group btn-group-sm">
+						<button class="btn btn-sm btn-default" id="btnGoodsConfirm"><i class="fa fa-floppy-o"></i> 保存</button>
+						<button class="btn btn-sm btn-default" id="btnGoodsDetailClose"><i class="fa fa-trash-o"></i> 取消</button>
+					</div>
+				  </div>
+			  </div>
+		 </div>
+	</div>
+
+	<!-- 订单录入，数据清单 -->
+	<div id="dialogOutOrderDataList" class="fn-hide">
+		<div class="panel panel-default">
+			<div class="panel-heading">
+			<center><h2>出库订单</h2></center>
+		  	</div>
+			<table style="margin-left: 2%">
+				<tr style="height: 10px"></tr>
+				<tr style="margin-left: 2%">
+					<td style="width: 30%;  text-align: left">货主名称：<span id="labCustomerName"></span></td>		<!-- <td id="labCustomerName"  style="width: 26%; text-align: left"></td> -->
+					<td style="width: 2%; "></td> 
+					<td style="width: 30%;  text-align: left">客户名称：<span id="labReceiverName"></span></td>		<!-- <td id="labReceiverName"  style="width: 13%; text-align: left"></td> -->
+					<td style="width: 2%; "></td> 
+					<td style="width: 23%;  text-align: left">到货时间：<span id="labReceiveTime"></span></td>		<!-- <td id="labReceiveTime"  style="width: 13%; text-align: left"></td>  -->
+					<td style="width: 12%;  text-align: left">合计数量：<span id="labSumQuantity"></span></td>		<!-- <td id="labSumQuantity"  style="width: 8%;" text-align: left></td> -->
+				</tr>
+				<tr style="height: 10px"></tr>
+				<tr style="margin-left: 2%">
+					<td style="width: 62%;  text-align: left" colspan='3'>提货地址/电话：<span id="labContactTel"></span></td>	<!-- <td id="labContactTel" style="width: 26%; text-align: left"></td> -->
+					<td style="width: 2%;" ></td>  
+					<td style="width: 40%;  text-align: left" colspan='3'>备注：<span id="labRemark"></span></td>	<!-- <td id="labRemark" style="width: 40%; text-align: left"  colspan='3'></td>  -->
+				</tr>
+				<tr style="height: 10px"></tr>
+			</table>
+			<div class="form-group-sm col-sm-12 fn-mt5"> 
+					<label style="margin-left: 2%">货物类别:</label>
+					<div class="btn-group btn-group-sm">
+						<ul id="goodsClassId" class="btn-tabs"></ul>
+					</div>
+			</div>
+		</div>
+		
+		<div class="panel panel-default">
+			  <div class="panel-body">
+					<div class="col-xxs fn-mt5">
+						<div id='stockOutOrderListId' data-jslet="stockOutOrderTblCfg" style='height: 310px !important'></div>
+					</div>
+		  	  </div>
+		 </div>
+		 
+		 <div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa"></i>
+				  <div class="btn-toolbar fn-abs-right">
+					<div class="btn-group btn-group-sm">
+						<button class="btn btn-sm btn-default" id="btnStockOutOrderApply"><i class="fa fa-check"></i> 提交订单</button>
+						<button class="btn btn-sm btn-default" id="btnClose"><i class="fa fa-trash-o"></i> 返回</button>
+					</div>
+				  </div>
+			  </div>
+		 </div>
+	</div>
+	
+	<!-- 出库订单提交成功弹出的成功对话框 -->
+	<div id="dialogApplySuccess" class="fn-hide">
+  		<center><h3 id='stockOutOrderStatusId'></h3></center>
+  		<center><h3 ><span>订单号：</span><span style="color: blue;" id='stockOutOrderCode'></span></h3></center>
+		<div>
+		  <div class="btn-toolbar fn-right fn-mt15">
+			<div class="btn-group btn-group-xs">
+				<button class="btn btn-default" id="btnOK"><i class="fa fa-check"></i> 确定</button>
+				<button class="btn btn-default" id="btnPrintOutOrder"><i class="fa fa-print"></i> 打印订单</button>
+			</div>
+		  </div>
+		</div>
+	</div>
+	
+	<!-- 图片预览 -->
+	<div id="previewImage" class="fn-hide">
+		<center>
+			<img id="imgPhoto" alt="employee phote" src="" data-jslet="type:'DBImage',dataset:'dsGoodsList',field:'imgUrl'" style="margin:auto;"/>
+		</center>
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../../sea-config.js"></script>
+	<script>
+		seajs.use("stockoutorder");
+	</script>
+</body>
+</html>

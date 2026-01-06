@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>库存扫描监控</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+    <div class="container-fluid">
+    
+	    <div class="clui-tabs">
+	        <ul>
+	            <li class="clui-tab-item"><a href="javascript:void(0)">PDA扫描数据</a></li>
+	            <li class="clui-tab-item"><a href="javascript:void(0)">多件货物明细</a></li>
+	            <li class="clui-tab-item"><a href="javascript:void(0)">缺件货物明细</a></li>
+	        </ul>
+	    </div>
+	    <!--  展示区域  start -->
+	    <div class="clui-panels">
+	    
+    		<div class="clui-panel-content" style="display:block;">
+    			<div class="panel panel-default"><!-- 1start -->
+	    			<div class="panel-heading"><i class="fa fa-search"></i> 操作
+			  			<div class="btn-group btn-group-sm fn-abs-right">
+							<button class="btn btn-sm btn-default" id=btAccountQuery><i class="fa fa-search"></i> 导入PDA数据</button>
+							<button id="btnAccountExport" type="button" class="btn btn-default btm-sm"><i class="fa fa-download"></i> 导 出</button>
+						</div>
+	  				</div>
+	  				<div class="panel-body form-horizontal"  data-jslet='dataset:"queryDs"'>
+					<div class="form-group form-group-sm fn-mt5">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"scanTime"'></label>
+						<div class="col-sm-5">
+							<div data-jslet='type:"DBBetweenEdit",field:"scanTime"'></div>
+						</div>
+					</div>
+			  	</div>
+    			</div><!-- 1end -->
+    			<!-- PDA扫描数据 start -->	
+	 			<div id="pdaScanTable" class="panel panel-default">
+					<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+					</div>
+		  			<div class="panel-body">
+		  				<div class="result form-horizontal"  data-jslet='type:"DBTable",dataset:"pdaScanDs",hasSelectCol:false' role="form"></div>
+		  			</div>
+				</div>
+				<!-- PDA扫描数据  end -->
+	   		 </div>
+	   		 
+	   		 <div class="clui-panel-content">
+	   		 		<!-- 多件货物 start -->	
+					<div id="multiGoodsTable" class="panel panel-default">
+						<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+						<div class="btn-group btn-group-sm fn-abs-right">
+					  		<button id="btnAccountExportM" type="button" class="btn btn-default btm-sm"><i class="fa fa-download"></i> 导 出</button>
+					 	 </div>
+						</div>
+			  			<div class="panel-body">
+			  				<!-- <div class="result form-horizontal" data-jslet="mulFldCfg"></div> -->
+			  				<div class="result form-horizontal"  data-jslet='type:"DBTable",dataset:"multiGoodsDetailDs",hasSelectCol:false' role="form"></div>
+			  			</div>
+					</div>
+					<!-- 多件货物  end -->
+	   		 </div>
+	   		 
+	   		 <div class="clui-panel-content">
+	   		 		<!-- 缺件货物 start -->	
+					<div id="lackGoodsTable" class="panel panel-default">
+						<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+						<div class="btn-group btn-group-sm fn-abs-right">
+					  		<button id="btnAccountExportL" type="button" class="btn btn-default btm-sm"><i class="fa fa-download"></i> 导 出</button>
+					 	 </div>
+						</div>
+			  			<div class="panel-body">
+			  				<!-- <div class="result form-horizontal" data-jslet="lackFldCfg"></div> -->
+			  				<div class="result form-horizontal"  data-jslet='type:"DBTable",dataset:"lackGoodsDetailDs",hasSelectCol:false' role="form"></div>
+			  			</div>
+					</div>
+					<!-- 缺件货物  end -->	
+	   		 </div>
+	   		 
+	    </div>
+    </div>
+    
+    <!-- ============================ 货物明细Start================================================================= -->
+<!-- <div id="goodsDetail" class="hide">
+   	 	  <div class="panel-body form-horizontal">
+   	 	    <div class="panel-body">
+	  				<div class="result form-horizontal"  data-jslet='type:"DBTable",dataset:"goodsDetailDs",hasSelectCol:false' role="form"></div>
+	  		</div>
+   	 	</div>
+    </div>
+</div> -->
+<!-- ============================ 货物明细End================================================================= -->
+
+    <script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+    <script type="text/javascript">
+        seajs.use("stockmonitor");
+    </script>
+</body>
+</html>

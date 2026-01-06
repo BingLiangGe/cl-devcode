@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.waybill.ITroublePackageDao">
+	<!-- 问题件登记map -->
+	<resultMap id="TroublePackageMap" type="com.chenlai.cloud.tms.waybill.TroublePackage">
+		<result column="troublepackageid"  property="troublePackageId" />
+	    <result column="tenantid"  property="tenantId" />
+		<result column="waybillno"  property="wayBillNo" />
+		<result column="receivebranchcode"  property="receiveBranchCode" />
+		<result column="troubletypeid"  property="troubleTypeId" />
+		<result column="remark"  property="remark" />
+		<result column="attachurl"  property="attachUrl" />
+		<result column="booker"  property="booker" />
+		<result column="bookbranchcode"  property="bookBranchCode" />
+		<result column="booktime"  property="bookTime" />
+		<result column="state"  property="state" />
+		<result column="handler"  property="handler" />
+		<result column="handlebranchcode"  property="handleBranchCode" />
+		<result column="handletime"  property="handleTime" />
+		<result column="handleresult"  property="handleResult" />
+		<result column="attachname"  property="attachName" />
+	</resultMap>
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="TroublePackageColumns">
+	    <![CDATA[
+			tp.troublepackageid,tp.tenantid,tp.waybillno,tp.receivebranchcode,tp.troubletypeid,
+			tp.remark,tp.attachurl,tp.booker,tp.bookbranchcode,tp.booktime,tp.state,tp.handler,
+			tp.handlebranchcode,tp.handletime,tp.handleresult,tp.attachname,w.senderCustomer
+	    ]]>
+	</sql>
+	
+	<!-- 查询条件 -->
+	<sql id="TroublePackage_Query_Where_Clause">
+		WHERE 1=1
+			AND tp.tenantid = #{tenantId}
+			<if test="troublePackageId != null ">
+				AND tp.troublepackageid = #{troublePackageId}
+			</if>	 
+			<!-- 问题件处理页面查询  只查登记网点及其子网点 -->
+				<if test="queryType == 1  and branchCodes != null">
+					AND tp.bookbranchcode IN 
+					<foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+            			#{item}
+        			</foreach>
+				</if>	
+<!-- 			<if test="queryType == 1  and innerCode != null and innerCode != ''"> -->
+<!-- 				AND pb.innercode LIKE CONCAT(#{innerCode}, '%') -->
+<!-- 			</if>	 -->
+			<!-- 问题件查询页面查询  查登记网点及其子网点和接收网点及其子网点 -->
+			<if test="queryType != 1  and branchCodes != null">
+				AND (
+				tp.bookbranchcode IN 
+					<foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+            			#{item}
+        			</foreach>
+				OR 
+				tp.handlebranchcode IN 
+					<foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+            			#{item}
+        			</foreach>
+        		)
+			</if>		
+<!-- 			<if test="queryType != 1  and innerCode != null and innerCode != ''"> -->
+<!-- 				AND (pb.innercode LIKE CONCAT(#{innerCode}, '%') -->
+<!-- 				OR tb.innercode LIKE CONCAT(#{innerCode}, '%')) -->
+<!-- 			</if>		 -->
+		<choose>
+		    <when test="wayBillNos != null">
+		        AND tp.waybillno in 
+		        
+		        <foreach collection="wayBillNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <otherwise>
+		        <if test="state != null ">
+					AND tp.state = #{state}
+				</if>
+		        <if test="senderCustomer != null and senderCustomer != ''">	           
+		           AND (tp.waybillno IN(
+				   SELECT wb.waybillno FROM wb_waybill wb WHERE wb.tenantid = #{tenantId} AND wb.waybillno = #{senderCustomer}))
+					
+				</if>
+				<if test="troubleTypeId != null and troubleTypeId != ''">
+					AND tp.troubletypeid = #{troubleTypeId}
+				</if>
+				<if test="startTime != null">
+					<![CDATA[ AND tp.bookTime >= #{startTime} ]]>
+				</if>
+				<if test="endTime != null">
+					<![CDATA[ AND tp.bookTime <= #{endTime} ]]>
+				</if>
+				<if test="bookBranchCode != null and bookBranchCode != ''">
+					AND tp.bookbranchcode = #{bookBranchCode}
+				</if>
+				<if test="booker != null">
+					AND tp.booker = #{booker}
+				</if>
+				<if test="replyBranchCode != null and replyBranchCode != ''">
+					AND (tp.troublepackageid IN(
+					SELECT tpr.troublepackageid FROM wb_troublepackagereply tpr WHERE tpr.tenantid = #{tenantId} AND tpr.replybranchcode = #{replyBranchCode}))
+				</if>
+				<if test="replyer != null">
+					AND (tp.troublepackageid IN(
+					SELECT tpr.troublepackageid FROM wb_troublepackagereply tpr WHERE tpr.tenantid = #{tenantId} AND tpr.replyer = #{replyer}))   
+				</if>
+				<!--
+				<if test="receiveBranchCode !=null and receiveBranchCode!=''">
+				    	AND tp.receivebranchcode = #{receiveBranchCode}
+				</if>
+				-->
+			    <!-- receiveBranchCode 默认是本网点
+				<if test="(senderCustomer == null or senderCustomer =='') and (troubleTypeId ==null or troubleTypeId == '' ) 
+				    and (bookBranchCode == null or bookBranchCode == '') and (booker == null or booker == '') 
+				    and (replyBranchCode = null or replyBranchCode != '') and (replyer ==null or replyer == '')">	
+				    AND tp.receivebranchcode = #{receiveBranchCode}
+				    OR tp.bookbranchcode = #{receiveBranchCode}
+				</if>
+				 -->
+		    </otherwise>
+		</choose>
+	</sql>
+	
+	<!-- 根据条件查询对象列表 -->
+	<select id="findTroublePackage" resultMap="TroublePackageMap" parameterType="com.chenlai.cloud.tms.waybill.TroublePackage">
+		SELECT 
+			<include refid="TroublePackageColumns" />
+		FROM wb_troublepackage tp
+<!-- 		LEFT JOIN cl_paas.pub_branch pb ON tp.bookbranchcode = pb.branchcode AND tp.tenantid = pb.tenantid -->
+<!-- 		LEFT JOIN cl_paas.pub_branch tb ON tp.receivebranchcode = tb.branchcode AND tp.tenantid = tb.tenantid -->
+		LEFT JOIN wb_waybill w ON tp.waybillno = w.waybillno AND tp.tenantid = w.tenantid		          
+			<include refid="TroublePackage_Query_Where_Clause"/>
+	</select>
+	
+	<!-- 根据问题件ID删除记录 -->
+	<delete id="delete" parameterType="com.chenlai.cloud.tms.waybill.TroublePackage">
+		DELETE FROM wb_troublepackage
+		WHERE tenantid = #{tenantId} AND troublepackageid = #{troublePackageId}
+	</delete>
+	
+	<!-- 添加问题件回复信息 -->
+	<insert id="insert" parameterType="com.chenlai.cloud.tms.waybill.TroublePackage">
+		INSERT INTO wb_troublepackage 
+		(tenantid,waybillno,receivebranchcode,troubletypeid,remark,attachurl,attachname,booker,bookbranchcode,booktime) 
+		VALUES(#{tenantId},#{wayBillNo},#{receiveBranchCode},
+		#{troubleTypeId},#{remark},#{attachUrl},#{attachName},#{booker},#{bookBranchCode},#{bookTime})
+	</insert>
+	
+	<!-- 根据租户ID和运单号查询运单统计记录数 -->
+	<select id="findWayBillCount" resultType="int">
+		SELECT count(1) FROM wb_waybill
+		WHERE tenantid = #{tenantId} AND waybillno = #{wayBillNo}
+	</select>
+	
+	<!-- 更新问题件登记表单 -->
+	<update id="update" parameterType="com.chenlai.cloud.tms.waybill.TroublePackage">
+	   update wb_troublepackage set
+	   waybillno = #{wayBillNo},receivebranchcode = #{receiveBranchCode},troubletypeid = #{troubleTypeId},remark = #{remark},
+	   attachurl = #{attachUrl},attachname = #{attachName},booker = #{booker},bookbranchcode = #{bookBranchCode},booktime = #{bookTime},
+	   state = #{state},handler = #{handler},handlebranchcode = #{handleBranchCode},
+	   handletime = #{handleTime},handleresult = #{handleResult}
+	   WHERE tenantid = #{tenantId} and troublepackageid = #{troublePackageId}
+	</update>
+</mapper>

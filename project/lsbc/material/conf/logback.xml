@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<configuration>  
+
+        <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">  
+                <Encoding>UTF-8</Encoding>  
+                <layout class="ch.qos.logback.classic.PatternLayout">  
+                        <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>  
+                </layout>  
+        </appender>
+
+        <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">  
+                <Encoding>UTF-8</Encoding>  
+                <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">  
+                      <FileNamePattern>d:/cl-logs/tms/logFile.%d{yyyy-MM-dd}.log</FileNamePattern>  
+                      <MaxHistory>30</MaxHistory>   
+                </rollingPolicy>  
+                <layout class="ch.qos.logback.classic.PatternLayout">  
+                        <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>  
+                </layout>  
+        </appender>  
+  
+        <root>  
+            <level value="DEBUG" />  
+            <appender-ref ref="STDOUT" />
+            <appender-ref ref="FILE" />
+        </root>
+        <!-- 屏蔽心跳日志 -->
+        <logger name="com.alibaba" additivity="false">
+             <level value="ERROR"/>
+            <appender-ref ref="STDOUT" />
+        </logger>
+             <logger name="org.apache.zookeeper" additivity="false">
+             <level value="ERROR"/>
+            <appender-ref ref="STDOUT" />
+        </logger>
+  </configuration>  

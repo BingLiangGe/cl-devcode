@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.solution.dao.ISolutionProductDao">
+	<!-- 属性字段映射关系 -->
+	<resultMap id="solutionProductMap" type="com.chenlai.cloud.paas.solution.entity.SolutionProduct">
+		<result column="solutioncode" jdbcType="VARCHAR" property="solutionCode" />
+		<result column="productcode" jdbcType="VARCHAR" property="productCode" />
+		<result column="menuid" jdbcType="INTEGER" property="menuId" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="solutionProductColumns">
+	    <![CDATA[
+			solutioncode,productcode,menuid
+	    ]]>
+	</sql>
+	
+	<!-- 查询解决方案及产品编码下的所有菜单项 -->
+	<select id="findSolutionProduct" resultMap="solutionProductMap">
+		SELECT <include refid="solutionProductColumns" />
+			FROM sys_solutionproduct t 
+			WHERE t.solutioncode IN
+				<foreach collection="solutionCodes" index="index" item="item" open="(" separator="," close=")">
+				    #{item}
+				</foreach>
+			AND t.productcode IN
+				<foreach collection="productCodes" index="index" item="item" open="(" separator="," close=")">
+				    #{item}
+				</foreach>
+	</select>
+</mapper>

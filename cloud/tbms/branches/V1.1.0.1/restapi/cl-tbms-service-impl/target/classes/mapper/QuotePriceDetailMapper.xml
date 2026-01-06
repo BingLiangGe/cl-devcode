@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.quote.quoteprice.IQuotePriceDetailDao">
+    
+    <resultMap type="com.chenlai.cloud.tms.quote.quoteprice.QuotePriceDetail" id="BaseResultMap">
+        <result column="detailid" property="detailId" />
+		<result column="quoteid" property="quoteId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="rowno" property="rowNo" />
+		<result column="pararange" property="paraRange" />
+		<result column="calformula" property="calFormula" />
+    </resultMap>
+    
+    <insert id="save">
+		INSERT INTO fin_quotepricedetail (quoteid,tenantid,rowno,pararange,calformula)
+		VALUES (#{quoteId},#{tenantId},#{rowNo},#{paraRange},#{calFormula});
+    </insert>
+    
+	<select id="findQuotePriceDetailByQuoteId" resultMap="BaseResultMap">
+	    SELECT detailid,quoteid,tenantid,rowno,pararange,calformula
+	    FROM fin_quotepricedetail
+	    WHERE tenantid = #{tenantId} AND quoteid=#{quoteId}
+	</select>
+	
+	<update id="update">
+	    UPDATE fin_quotepricedetail set rowno=#{rowNo},pararange=#{paraRange},calformula=#{calFormula}
+	    where detailid = #{detailId} AND quoteid = #{quoteId} AND tenantid=#{tenantId}
+	</update>
+	
+	<delete id="delete">
+    	DELETE from fin_quotepricedetail where detailid = #{detailId}
+    </delete>
+    
+	<delete id="deleteByQuoteId">
+    	DELETE from fin_quotepricedetail where quoteid = #{quoteId} AND tenantid=#{tenantId}
+    </delete>
+    
+</mapper>

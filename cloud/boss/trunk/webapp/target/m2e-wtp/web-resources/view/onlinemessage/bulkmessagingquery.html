@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="renderer" content="webkit">
+<title>群发消息查询</title>
+<link rel="stylesheet"
+	href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+<div class="container-fluid">
+		<div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa fa-search"></i>搜索条件
+			  		<div class="btn-group btn-group-sm fn-abs-right">
+			  			<button class="button button-sm button-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+						<button class="button button-sm button-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+			  		</div>
+  			</div>
+			  <div class="panel-body">
+						<div class="col-sm-12">
+							<div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'bulkMessagingCriteria', columnCount:2"></div>
+						</div>
+			  </div>
+		</div>
+		<div class="panel panel-default">
+  			<div class="panel-heading"><i class="fa fa-list"></i> 数据结果</div>
+  			<div class="panel-body">
+  			<div class="result" data-jslet="tblCfg"></div>
+  			</div>
+  		</div>	
+</div>
+
+
+<!-- dialog 消息内容 -->
+<div id="dialogmsgContent" class="fn-hide">
+<div class="panel panel-default">
+			  <div class="panel-body">
+			 	<p id="html"></p> 
+			  </div>
+</div>
+</div>
+<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("bulkmessagingquery");
+	</script>
+</body>
+
+</html>

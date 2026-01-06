@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.report.dao.IReportTemplateTableDao">
+	<!-- 用户map -->
+	<resultMap id="ReportTemplateTable" type="com.chenlai.cloud.paas.report.entity.ReportTemplateTable">
+	    
+		<result column="reporttemplateid" property="reportTemplateId"/>
+		<result column="reporttableid"  property="userDefinedFieldId" />
+		<result column="tablename"  property="tableName" />
+		<result column="talbealias"  property="alias" />
+		<result column="ismaster"  property="isMaster" />
+		
+	</resultMap>
+	
+	<select id="getReportTemplateTableByTenantId" parameterType="Object" resultMap="ReportTemplateTable">
+		SELECT 
+		    reporttableid,
+		    reporttemplateid,
+		    tablename,
+		    talbealias,
+		    ismaster
+		FROM
+		    pub_reporttemplatetable
+		WHERE reporttemplateid=#{templateId} 
+	</select>
+	
+	
+</mapper>

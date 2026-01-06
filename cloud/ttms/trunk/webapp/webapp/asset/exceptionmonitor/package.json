@@ -1,0 +1,10 @@
+{
+    "name": "exceptionmonitor",
+    "family": "ttms",
+    "description": "异常监控",
+    "author": "gavin",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["exportscan.js"]
+    }
+}

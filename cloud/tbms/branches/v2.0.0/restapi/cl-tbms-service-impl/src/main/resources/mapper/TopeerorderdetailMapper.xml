@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper
+	namespace="com.chenlai.cloud.tms.stowage.topeerorderdetail.IToPeerOrderDetailDao">
+	<!-- 转同行明细信息map -->
+	<resultMap id="TopeerorderdetailMap"
+		type="com.chenlai.cloud.tms.stowage.topeerorderdetail.ToPeerOrderDetail">
+		<result column="tenantid" property="tenantId" />
+		<result column="topeerorderno" property="toPeerOrderNo" />
+		<result column="waybillno" property="wayBillNo" />
+		<result column="peerbillno" property="peerBillNo" />
+		<result column="freight" property="freight" />
+		<result column="remark" property="remark" />
+	</resultMap>
+
+	<!-- 添加转同行明细信息 -->
+	<insert id="insertToPeerOrderDetail">
+		INSERT INTO sw_topeerorderdetail
+		(tenantid,topeerorderno,waybillno,peerbillno,freight,remark)
+		values(#{tenantId},#{toPeerOrderNo},#{wayBillNo},#{peerBillNo},#{freight},#{remark});
+	</insert>
+
+	<!-- 查询转同行运单明细信息 -->
+	<select id="findToPeerOrderDetail" parameterType="Object"
+		resultMap="TopeerorderdetailMap">
+		select tenantid,topeerorderno,waybillno,peerbillno,freight,remark
+		from
+		sw_topeerorderdetail
+		where
+		tenantid = #{tenantId}
+		<include refid="topeerorderdetail_Query_Where_Clause" />
+	</select>
+
+	<!-- 转同行运单明细信息查询条件 -->
+	<sql id="topeerorderdetail_Query_Where_Clause">
+		<trim suffixOverrides=",">
+			<if test="toPeerOrderNo!=null and toPeerOrderNo!=''">
+				and topeerorderno = #{toPeerOrderNo}
+			</if>
+		</trim>
+		order by topeerorderno DESC
+	</sql>
+	
+	<!-- 通过转同行单号删除 -->
+	<delete id="deleteEntityByToPeerOrderNo">
+	    delete from sw_topeerorderdetail
+	    WHERE tenantid = #{tenantId}
+	    and topeerorderno = #{toPeerOrderNo}
+	</delete>
+
+</mapper>

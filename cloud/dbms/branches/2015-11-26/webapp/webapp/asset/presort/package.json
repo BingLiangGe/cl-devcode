@@ -1,0 +1,10 @@
+{
+    "name": "presort",
+    "family": "dbms",
+    "description": "预分拣",
+    "author": "arvin.yang",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["presort.js"]
+    }
+}

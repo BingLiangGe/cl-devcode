@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>接货查询</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<meta name="renderer" content="webkit">
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+		  	<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  <div class="panel-body form-horizontal">
+		    <div class="form-group fn-mt5">
+					<div class="col-sm-4 col-billno">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [
+							  		{field: 'dispatchNo'}
+							  ]">
+						</div>
+					</div>
+					<div class="col-sm-8 col-xxs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteria',columnCount:2,onlySpecifiedFields: true,
+							  fields: [
+							  		{field: 'vehicleNo'},
+							  		{field: 'bindOrderState'}
+							  ]">
+						</div>
+					</div>
+			</div>
+			<div class="form-group">
+				<div class="col-sm-11 col-billno">
+					<div class="clui-search-panel" style="margin-top:-55px;margin-left:28%;" data-jslet="type:'DBEditPanel',dataset:'criteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [
+						  		{field: 'departureTime'},{field: 'returnTime'}
+						  ]">
+					</div>
+				</div>
+			</div>
+		  </div>
+		</div>
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果 </div>
+		  <div class="panel-body">
+		  	<div id="device_fix" class="result" data-jslet="childFldCfg"></div>
+		  </div>
+		</div>	
+	
+		<!-- dialog dom -->
+		<div id="dialogContent" class="fn-hide">
+			<div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa fa-truck"></i> 接货派车信息</div>
+			  <div class="panel-body">
+			    <div class="fn-mt5">
+					<div class="col-sm-12">
+						<div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'pickupdispatch', columnCount:3, fields:[{field:'purchesDate', colSpan:2}]"></div>
+					</div>
+				</div>
+			  </div>
+			</div>
+			
+			<div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa fa-list"></i> 运单信息 </div>
+			  <div class="panel-body">
+			  	<div id="device_fix" class="clui-display-form form-horizontal" data-jslet='type:"DBTable",dataset:"wayBill"' role="form"></div>
+			  </div>
+			</div>	
+		</div>
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("pickupdispatch");</script>
+</body>
+</html>

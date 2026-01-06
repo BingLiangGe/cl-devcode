@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>仓库管理</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="col-sm-3">
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<i class="fa fa-search"></i> 仓库管理
+				</div>
+				<div class="panel-body">
+					<div id="trvRegion" data-jslet="treeCfg" style="height: 750px">
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="col-sm-9">
+			<div class="panel panel-default">
+				<div class="panel-heading"><i class="fa fa-search"></i> 
+					<div class="btn-group btn-group-sm fn-abs-right">
+						<button class="btn btn-sm btn-default" id="btnAdd"><i class="fa fa-plus-o"></i> 
+					           新增仓库
+						</button>
+						<button class="btn btn-sm btn-default" id="btnAddChild"><i class="fa fa-plus-o"></i> 
+						    新增仓库
+						</button>
+						<button class="btn btn-sm btn-default" id="btnSave"><i class="fa fa-check-o"></i> 
+						   保存
+						</button>
+						<button class="btn btn-sm btn-default" id="btnDelete"><i class="fa fa-trash-o"></i>
+						   删除
+						</button>
+						<button class="btn btn-sm btn-default" id="btnReset"><i class="fa fa-trash-o"></i>
+						  取消
+						</button>
+					</div>
+				   </div>
+					<div class="panel-body">
+				  	<div class="form-horizontal" data-jslet='dataset:"warehouseTree"'
+						role="form">
+						<div class="form-group form-group-sm">
+						   <label class="col-sm-1" data-jslet='type:"DBLabel",field:"parentName"'></label>
+					       <div class="col-sm-3">
+								<input id="parentName" data-jslet='type:"DBText",field:"parentName"'></input>
+							</div> 
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"warehouseCode"' title="库位中代码"></label>
+							<div class="col-sm-3">
+								<input id="warehouseCode" data-jslet='type:"DBText",field:"warehouseCode"'></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"warehouseName"'></label>
+							<div class="col-sm-3">
+								<input id="warehouseName" data-jslet='type:"DBText",field:"warehouseName"'></input>
+							</div>
+						</div>
+						<div class="form-group form-group-sm">
+						    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"rows"'></label>
+							<div class="col-sm-3">
+								<input id="rows" data-jslet='type:"DBText",field:"rows"'></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"columns"'></label>
+							<div class="col-sm-3">
+								<input id="columns" data-jslet='type:"DBText",field:"columns"'></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"layers"'></label>
+							<div class="col-sm-3">
+								<input id="layers" data-jslet='type:"DBText",field:"layers"'></input>
+							</div>
+						</div>
+						<div class="form-group form-group-sm">
+						    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"length"' title="库位长(cm)"></label>
+							<div class="col-sm-3">
+								<input id="length" data-jslet='type:"DBText",field:"length"' ></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"width"' title="库位宽(cm)"></label>
+							<div class="col-sm-3">
+								<input id="width" data-jslet='type:"DBText",field:"width"' ></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"height"' title="库位高(cm)"></label>
+							<div class="col-sm-3">
+								<input id="height" data-jslet='type:"DBText",field:"height"'></input>
+							</div>
+						</div>
+						<div class="form-group form-group-sm">
+						   <label class="col-sm-1" data-jslet='type:"DBLabel",field:"sortOrder"'></label>
+							<div class="col-sm-3">
+								<input id="sortOrder" data-jslet='type:"DBText",field:"sortOrder"'></input>
+							</div>
+						</div>
+				   </div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/wbms/sea-config.js"></script>
+	<script>
+		seajs.use("warehousemanage");
+	</script>
+</body>
+</html>

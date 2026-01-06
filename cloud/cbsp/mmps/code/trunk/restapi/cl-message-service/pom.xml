@@ -1,0 +1,31 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  
+  <parent>
+    <groupId>com.chenlai.cloud</groupId>
+    <artifactId>cl-message</artifactId>
+    <version>1.0.0</version>
+  </parent>
+  <artifactId>cl-message-service</artifactId>
+  
+  <dependencies>
+		<dependency>
+			<groupId>com.baidu.yun</groupId>
+			<artifactId>bccs-api-lib</artifactId>
+			<version>3.0.1</version>
+		</dependency>
+	</dependencies>
+	
+  <distributionManagement>
+  	<repository>
+  		<id>releases</id>
+  		<url>http://192.168.1.248:8081/nexus/content/repositories/releases</url>
+  	</repository>
+  	
+  	<snapshotRepository>
+  		<id>snapshots</id>
+  		<name>InternalSnapshots</name>
+  		<url>http://192.168.1.248:8081/nexus/content/repositories/snapshots</url>
+  	</snapshotRepository>
+   </distributionManagement>
+</project>

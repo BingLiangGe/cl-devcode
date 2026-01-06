@@ -1,0 +1,97 @@
+<meta charset="utf-8"/>
+<style>
+html {
+	overflow:hidden;
+}
+body {
+  background-color: transparent!important;
+}
+.message {
+	padding: 6px;
+	font-size: small;
+	color: black;
+	background: rgb(255, 121, 121); 
+	display: none;
+}
+.message span {
+	margin: 0 5px;
+}
+.message-err {
+	background: rgb(255, 121, 121);
+}
+.message-suc {
+	background: rgb(51, 190, 12);
+}
+.login-loading {
+	width:160px;
+	height:60px;
+	margin:auto;
+	position:fixed;
+	top:0;right:0;bottom:0;left:0;
+	text-align:center;
+}
+.imgChange{
+	text-decoration:underline;
+	padding-top:14px;
+	color:337AB7;
+	cursor:pointer;
+}
+.imgChange:hover{
+	color:551A8B;
+}
+</style>
+<body>
+<form onsubmit="return false" class="form-horizontal">
+  		<div class="form-group">
+    	<div class="input-group">
+		  	<span class="input-group-addon "><span class="fa fa-th-large"></span></span>
+		  	<input type="text" class="form-control" id="tenantCode" name="tenant" maxlength="20" placeholder="公司代号">
+		</div>
+  	</div>
+  	<div class="form-group">
+	    <div class="input-group">
+		  	<span class="input-group-addon "><span class="fa fa-user "></span></span>
+		  	<input type="text" class="form-control" id="userCode" name="userName" maxlength="16" placeholder="用户账号">
+		</div>
+  	</div>
+  	<div class="form-group">
+	    <div class="input-group">
+		  	<span class="input-group-addon "><span class="fa fa-lock "></span></span>
+		  	<input type="password" class="form-control" id="password" name="password" maxlength="16" placeholder="密码">
+		</div>
+  	</div>
+  	
+  	<div id="productFormGroup" class="form-group" style="display:none;">
+	    <div class="input-group">
+		  	<span class="input-group-addon "><span class="fa  fa-arrow-circle-right"></span></span>
+		  	<select id="selectProductCode" class="form-control">
+			  <option value="">请选择平台</option>
+			</select>
+		</div>
+  	</div> 
+  	
+  	<div class="form-group">
+	  	<div class="col-xs-5" style="padding-left:0;padding-right:0px;">
+	  		<input type="text" id="validateCode" name="imgValidate" maxlength="4" class="form-control" tab-index="3" />
+	  	</div>
+	  	<div class="col-xs-4" style="padding-left:7px;">
+	  		<img id="imgValidate" src="/cl-restapi/validateCode.do" />
+	  	</div>
+	  	<div id="imgChange" class="col-xs-3 imgChange" style="padding-left:18px;padding-right:0;" >
+	  		看不清?
+	  	</div>
+  	</div> 
+  	
+  	<div class="form-group">
+  		<input type="button" id="btnLogin" value="登录" class="col-xs-12 btn btn-default btn-login" tab-index="4">
+  	</div>
+  	
+  	<div class="form-group" style="margin-bottom:-18px;">
+  		<p class="message message-err" id="errMsg"><span class="fa fa-info"></span><span class="message-info"></span></p>
+  	</div>
+</form>
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="/paas/sea-config.js"></script>
+<script>seajs.use("login");</script>
+</body>

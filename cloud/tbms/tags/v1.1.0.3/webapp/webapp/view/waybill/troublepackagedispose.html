@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>问题件处理</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<meta name="renderer" content="webkit">
+<style>
+#replyContent textarea{
+  height:44px!important;
+}
+#replyInfo textarea{
+  height:115px!important;
+}
+.pro-undeal{
+	background-color: rgb(218, 238, 250);
+}
+.pro-dealing{
+	background-color: rgb(216, 244, 234);
+}
+.pro-dealed{
+	background-color: rgb(231, 245, 188);
+}
+.pro-box{
+	display: inline-block;
+	width:60px;
+	height:10px;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  <div class="panel-body form-horizontal">
+		    <div class="form-group fn-mt5">
+				<div class="col-sm-4 col-billno-strict" id="billNo">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [
+						  		{field: 'wayBillNo'}
+						  		
+						  ]">
+					</div>
+				</div>
+				<div class="col-sm-8 col-xs">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteria',columnCount:3,onlySpecifiedFields: true,
+						  fields: [
+						  		{field: 'state'},{field: 'troubleTypeId'},{field: 'senderCustomer'}
+						  ]">
+					</div>
+				</div>
+			</div>
+			<div class="form-group">
+				<div class="col-sm-10 col-billno">
+					<div style="margin-left:28.3%;margin-top:-35px" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [
+						  		{field: 'bookTime'}
+						  ]">
+					</div>
+				</div>
+			</div>
+		  </div>
+		</div>
+			
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 问题件记录
+	  		<div class="fn-abs-right">
+			  	<span>未处理：</span><span class="pro-box pro-undeal"></span>
+			  	<span>处理中：</span><span class="pro-box pro-dealing"></span>
+			  	<span>已处理：</span><span class="pro-box pro-dealed"></span>
+		  	</div>
+		  </div>
+		  <div class="panel-body">
+		  	<div id="device_fix" class="result form-horizontal" data-jslet='type:"DBTable",dataset:"troublepackage",onFillRow: doDisposeState' role="form"></div>
+		  </div>		  	  
+		   <div class="panel-heading"><i class="fa fa-list"></i> 问题件处理
+		  		<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-default" id="btnSave"><i class="fa fa-floppy-o"></i> 保存F7</button>
+					<button class="btn btn-default" id="btnDispose"><i class="fa fa-undo"></i> 取消</button>
+				</div>
+		  </div>		  	
+		<div class="panel panel-default">
+			<div class="form-horizontal panel-body fn-prl10" data-jslet='dataset:"troublepackage"'>
+				<div class="row">
+					<div class="col-sm-4 col-billno">
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"wayBillNo"'></label>
+							<div class="col-sm-11"><input type="text" data-jslet='type:"DBText",field:"wayBillNo"' /></div>
+						</div>
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"troubleTypeId"'></label>
+							<div class="col-sm-11"><input id="wayBillNo" type="text" data-jslet='type:"DBText", field:"troubleTypeId"' /></div>
+						</div>
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiveBranchCode"'></label>
+							<div class="col-sm-11"><input type="text" data-jslet='type:"DBAutoComplete",field:"receiveBranchCode"' /></div>
+						</div>
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"state"'></label>
+							<div class="col-sm-11"><select data-jslet="type:'DBSelect', field:'state'"></select></div>
+						</div>
+					</div>
+					<div class="col-sm-4 col-billno">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"remark"'></label>
+							<div class="col-sm-11"><textarea data-jslet="type:'DBTextArea',field:'remark'" style="height:100px!important"></textarea></div>
+					</div>
+					<div class="col-sm-4 col-billno" >
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"handleResult"'></label>
+							<div class="col-sm-11"><textarea data-jslet="type:'DBTextArea',field:'handleResult'" style="height:100px!important"></textarea></div>
+					</div>
+				</div>
+				
+			</div>
+		</div>
+	</div>	
+		
+		<!-- dialog dom -->
+		<div id="dialogContent" class="fn-hide">
+			<div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa fa-file-text-o"></i> 问题件记录
+			  </div>
+			  <div class="panel-body">
+			    <div class="fn-mt5">
+					<div class="col-sm-12">
+						<div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'trouble',columnCount:3, fields:[{field:'purchesDate', colSpan:2}]"></div>
+					</div>
+				</div>
+			  </div>
+			</div>
+			
+			<div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa fa-list"></i> 运单信息 </div>
+			  <div class="panel-body">
+			  	<div id="device_fix" class="clui-display-form form-horizontal" data-jslet='type:"DBTable",dataset:"reply"' role="form"></div>
+			  </div>
+			</div>	
+		</div>
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("troublepackagedispose");</script>
+</body>
+</html>

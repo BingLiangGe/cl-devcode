@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.permission.function.dao.IUserRoleDao">
+    
+    
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.paas.permission.function.entity.UserRole">
+		<result column="roleid" property="roleId" />
+		<result column="userid" property="userId" />
+	</resultMap>
+	
+	<!-- 新增用户与角色关联关系 -->
+	<insert id="insert" parameterType="com.chenlai.cloud.paas.permission.function.entity.UserRole">
+	    INSERT INTO 
+	    	auth_userrole (roleid, userid) 
+	    VALUES
+			(#{roleId}, #{userId})
+	</insert>
+	
+	<!-- 根据角色删除关联关系 -->
+	<delete id="deleteByRoleId" parameterType="Integer">
+		DELETE FROM auth_userrole  WHERE roleid = #{roleId}
+	</delete>
+	
+	<!-- 根据用户删除关联关系 -->
+	<delete id="deleteByUserId" parameterType="Integer">
+		DELETE FROM auth_userrole  WHERE userid = #{userId}
+	</delete>
+
+	<!--  查询用户拥有的角色编号 -->
+	<select id="findRoleByUserId" parameterType="Integer" resultType="Integer">
+	    select roleid FROM auth_userrole  WHERE userid = #{userId}
+	</select>
+	
+	
+	<!--  查询用户拥有的角色编号 -->
+	<select id="findUserByRoleId" parameterType="Integer" resultType="Integer">
+	    select userid FROM auth_userrole  WHERE roleid = #{roleId}
+	</select>
+</mapper>

@@ -1,0 +1,10 @@
+{
+    "name": "printtms",
+    "family": "tms",
+    "description": "套打模块",
+    "author": "honger",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["printtemplet.js","modiflyprinttemplet.js"]
+    }
+}

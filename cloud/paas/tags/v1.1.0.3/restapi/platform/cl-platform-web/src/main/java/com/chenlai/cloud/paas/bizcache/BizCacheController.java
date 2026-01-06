@@ -1,0 +1,107 @@
+/*
+ * Copyright (c) 2014-2018 Chenlaisoft Co.Ltd. All rights reserved.
+ */
+
+package com.chenlai.cloud.paas.bizcache;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.chenlai.cloud.paas.bizcache.entity.ChangeVersion;
+import com.chenlai.cloud.paas.bizcache.entity.ChangeVersionAndData;
+import com.chenlai.cloud.paas.bizcache.service.IBizCacheService;
+import com.chenlai.cloud.paas.common.entity.DynamicEntity;
+import com.chenlai.cloud.paas.common.entity.DynamicExchangeEntity;
+import com.chenlai.cloud.paas.common.entity.IDynamicEntity;
+import com.chenlai.cloud.paas.common.entity.SessionUser;
+import com.chenlai.cloud.paas.common.util.RedisCacheUtils;
+import com.chenlai.cloud.paas.permission.function.entity.Permission;
+import com.chenlai.cloud.paas.permission.runtime.IPermissionCallService;
+
+/**
+ * TMS缓存数据控制器
+ *
+ * @author Infi.Wang
+ * @author Tony.Tong
+ */
+@RestController
+@RequestMapping("/cache")
+public class BizCacheController {
+
+	@Autowired
+	private IBizCacheService bizCacheService;
+
+	@Autowired
+	private IPermissionCallService permissionCallService;
+
+	/**
+	 *
+	 * 获取增量缓存数据
+	 *
+	 * @param tenantid 租户编号
+	 * @param tabVersion 本地浏览器缓存表版本数据
+	 * @return 增量缓存数据
+	 */
+	@RequestMapping(value = "/refresh", method = RequestMethod.POST)
+	public DynamicExchangeEntity refreshBizCache(@RequestBody DynamicExchangeEntity exchangeEntity, String token, HttpServletRequest request) {
+		// 1.转换页面传递过来的缓存表版本数据
+		List<? extends IDynamicEntity> cacheVersionData = exchangeEntity.getMain();
+		List<ChangeVersion> clientVersions = new ArrayList<ChangeVersion>();
+		for (int i = 0, len = cacheVersionData.size(); i < len; i++) {
+			IDynamicEntity entity = cacheVersionData.get(i);
+			if (entity != null) {
+				clientVersions.add(new ChangeVersion(entity));
+			}
+		}
+
+		// 2.读取会话信息
+		SessionUser sessionUser = null;
+		if (token != null && !"".equalsIgnoreCase(token)) {
+			sessionUser = RedisCacheUtils.getUser(token);
+		} else {
+			sessionUser = RedisCacheUtils.getUser(request);
+		}
+
+		List<ChangeVersionAndData> result = bizCacheService.findCachedData(sessionUser.getTenantId(), sessionUser.getClientType(), clientVersions,
+				sessionUser.getUserId());
+
+		/**
+		 * add by jerry.chen date:2015/5/6
+		 */
+		ChangeVersionAndData permisionChangeData = new ChangeVersionAndData(new DynamicEntity());
+		permisionChangeData.put("tenantId", sessionUser.getTenantId());
+		permisionChangeData.put("boCode", "auth_permission");
+		permisionChangeData.put("version", 1);
+
+		// 保存用户权限
+		List<Permission> permissions = permissionCallService.findAllByUser(sessionUser.getTenantId(), sessionUser.getUserId());
+		if (permissions != null && permissions.size() > 0) {
+			List<IDynamicEntity> cachePermissionData = new ArrayList<IDynamicEntity>();
+			DynamicEntity permissionEntity = null;
+			for (Permission m : permissions) {
+				permissionEntity = new DynamicEntity();
+				permissionEntity.put("permissionId", m.getPermissionId());
+				permissionEntity.put("tenantId", m.getTenantId());
+				permissionEntity.put("ownerType", m.getOwnerType());
+				permissionEntity.put("owner", m.getOwner());
+				permissionEntity.put("boCode", m.getBoCode());
+				permissionEntity.put("actionCode", m.getActionCode());
+				permissionEntity.put("state", m.getState());
+				cachePermissionData.add(permissionEntity);
+			}
+			permisionChangeData.setRecords(cachePermissionData);
+			result.add(permisionChangeData);
+		}
+
+		exchangeEntity.setMain(result);
+		return exchangeEntity;
+	}
+}

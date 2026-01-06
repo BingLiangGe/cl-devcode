@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.advancepay.IAdvanceAccountFeeTypeDao">
+    
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.advancepay.AdvanceAccountFeeType">
+	    <result column="accountfeetypeid" property="accountFeeTypeId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="accountid" property="accountId" />
+		<result column="feecode" property="feeCode" />
+	</resultMap>
+
+	<insert id="addFeeType">
+	    INSERT INTO fin_accountfeetype(tenantid,accountid,feecode) VALUES(#{tenantId},#{accountId},#{feeCode})
+	</insert>
+	
+	<update id="updateFeeType">
+	    UPDATE fin_accountfeetype set accountid=#{accountId},feecode=#{feeCode}
+	    WHERE  accountfeetypeid=#{accountFeeTypeId} AND tenantid=#{tenantId} 
+	</update>
+	
+	<select id="findFeeType" resultMap="BaseResultMap">
+	    select accountfeetypeid,tenantid,accountid,feecode from fin_accountfeetype
+	    where tenantid=#{tenantId}
+    	and accountid=#{accountId} 
+	    <if test="feeCode != null and feeCode!='' ">
+	     	and feecode=#{feeCode}
+        </if>
+	</select>
+	
+	<select id="findFeeTypeByBranch" resultMap="BaseResultMap">
+	     select f.accountfeetypeid,f.tenantid,f.accountid,f.feecode from fin_accountfeetype f
+	     left join fin_advanceaccount adv on f.tenantid = adv.tenantid and f.accountid = adv.accountid
+	     where f.tenantid = #{tenantId} AND adv.branchcode = #{branchCode} and adv.accounttype = 0
+	</select>
+	
+	<delete id="delete">
+	    delete from fin_accountfeetype 
+	    where tenantid=#{tenantId} and accountid=#{accountId} and feecode=#{feeCode}
+	</delete>
+</mapper>

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ttms.express.dao.ISignBillDao">
+	
+	<resultMap type="com.chenlai.cloud.ttms.express.entity.SignBill" id="baseMap">
+	    <result column="signbillid" property="signBillId" />
+		<result column="staffcode" property="staffCode" />
+		<result column="branchcode" property="branchCode" />
+		<result column="operatetime" property="operateTime" />
+		<result column="orderno" property="orderNo" />
+		<result column="signedpeople" property="signedPeople" />
+		<result column="realcollectamount" property="realCollectAmount" />
+		<result column="realgoodspayment" property="realGoodsPayment" />
+		<result column="collectdifference" property="collectDifference" />
+		<result column="paymentdifference" property="paymentDifference" />
+		<result column="uploadtime" property="uploadTime" />
+		<result column="deviceno" property="deviceNo" />
+		<result column="status" property="status" />
+		<result column="photograph" property="photoGraph" />
+		<result column="tenantid" property="tenantId" />
+		<result column="comments" property="comments" />
+		<result column="troubletypename" property="troubleTypeName" />
+		<result column="operatetimeconvert" property="operateTimeConvert" />
+	</resultMap>
+	
+	<resultMap type="com.chenlai.cloud.tms.pdascan.TtPdaSignScan" id="tbms_baseMap">
+	    <result column="signbillid" property="signBillId" />
+		<result column="staffcode" property="staffCode" />
+		<result column="branchcode" property="branchCode" />
+		<result column="operatetime" property="operateTime" />
+		<result column="orderno" property="orderNo" />
+		<result column="signedpeople" property="signedPeople" />
+		<result column="realcollectamount" property="realCollectAmount" />
+		<result column="realgoodspayment" property="realGoodsPayment" />
+		<result column="collectdifference" property="collectDifference" />
+		<result column="paymentdifference" property="paymentDifference" />
+		<result column="uploadtime" property="uploadTime" />
+		<result column="deviceno" property="deviceNo" />
+		<result column="status" property="status" />
+		<result column="photograph" property="photoGraph" />
+		<result column="tenantid" property="tenantId" />
+		<result column="comments" property="comments" />
+		<result column="troubletypename" property="troubleTypeName" />
+	</resultMap>
+	
+	<select id="findSignBillScan" resultMap="baseMap">
+	     SELECT
+			s.signbillid,s.staffcode,s.branchcode,s.operatetime,s.orderno,s.signedpeople,s.realcollectamount,
+			s.realgoodspayment,s.collectdifference,s.paymentdifference,s.uploadtime,s.deviceno,s.status,s.photograph,s.tenantid,s.comments,operatetimeconvert
+		FROM 
+		pda_signbill s 
+		WHERE s.tenantid = #{tenantId}
+		
+		<choose>
+		    <when test="waybillNos != null">
+		        AND s.orderno in 
+		        <foreach collection="waybillNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    
+		    <otherwise>
+		        
+		        <if test="branchCode != null and branchCode != ''">
+		             AND s.branchcode=#{branchCode}
+		        </if>
+		        
+		        <if test="signedPeople != null and signedPeople != ''">
+		             AND s.signedpeople like CONCAT('%', #{signedPeople},'%')
+		        </if>
+		        
+		        <if test="staffCode != null and staffCode != ''">
+		             AND s.staffcode like CONCAT('%', #{staffCode},'%')
+		        </if>
+		        
+		        <if test="operateTimeStart != null and operateTimeEnd != null">
+			    	AND s.operatetimeconvert &gt;= #{operateTimeStart} AND s.operatetimeconvert &lt;= #{operateTimeEnd}
+				</if>
+		    </otherwise>
+	     </choose>
+	</select>
+	
+	<insert id="saveSignBills" parameterType="Object">
+	   INSERT INTO pda_signbill(staffcode,branchcode,operatetime,orderno,signedpeople,realcollectamount,
+	   realgoodspayment,collectdifference,paymentdifference,uploadtime,deviceno,status,photograph,tenantid,comments,troubletypename,operatetimeconvert) 
+	   VALUES
+	   <foreach collection="list" item="item" index="index" separator=",">
+	   	 (#{item.staffCode},#{item.branchCode},#{item.operateTime},#{item.orderNo},#{item.signedPeople},#{item.realCollectAmount},
+	   	 #{item.realGoodsPayment},#{item.collectDifference},#{item.paymentDifference},#{item.uploadTime},#{item.deviceNo},
+	   	 #{item.status},#{item.photoGraph},#{item.tenantId},#{item.comments},#{item.troubleTypeName},#{item.operateTimeConvert})
+	   </foreach>
+	</insert>
+	<!-- 查询签收记录-->
+	<select id="getSignBillByStatus" resultMap="baseMap">
+	    SELECT
+		s.signbillid,s.staffcode,s.branchcode,s.operatetime,s.orderno,s.signedpeople,s.realcollectamount,s.realgoodspayment,s.collectdifference,s.paymentdifference,s.uploadtime,s.deviceno,s.status,s.photograph,s.tenantid,s.comments
+		FROM 
+		pda_signbill s 
+		WHERE s.status =#{status} and s.tenantid = #{tenantId}
+	</select>
+		<!-- 查询签收记录-->
+	<select id="getSignBillNotByStatus" resultMap="baseMap">
+	    SELECT
+		s.signbillid,s.staffcode,s.branchcode,s.operatetime,s.orderno,s.signedpeople,s.realcollectamount,s.realgoodspayment,s.collectdifference,s.paymentdifference,s.uploadtime,s.deviceno,s.status,s.photograph,s.tenantid,s.comments
+		FROM 
+		pda_signbill s 
+		WHERE s.status !=#{status} and s.tenantid = #{tenantId}
+	</select>
+	<!-- 查询重复签收扫描记录-->
+	<select id="getRepeatSignBill" resultMap="baseMap">
+	 SELECT 
+       s.signbillid,s.orderno,s.deviceno,s.signedpeople,s.status,s.tenantid,s.branchcode,s.operateTime,s.realCollectAmount,s.realGoodsPayment,s.collectDifference,s.paymentDifference,s.uploadtime,s.tenantid,s.comments
+     FROM 
+       pda_signbill s 
+       WHERE s.tenantid = #{tenantId} AND s.status=#{status}
+     and s.orderno in(select orderno from pda_signbill group by tenantid,orderno,branchcode having count(orderno)>1)
+	</select>
+	<select id="getSignBillListByIds" resultMap="tbms_baseMap">
+	    SELECT
+		s.signbillid,s.staffcode,s.branchcode,s.operatetime,s.orderno,s.signedpeople,s.realcollectamount,s.realgoodspayment,s.collectdifference,s.paymentdifference,s.uploadtime,s.deviceno,s.status,s.photograph,s.tenantid,s.comments
+		FROM 
+		pda_signbill s 
+		WHERE s.tenantid = #{tenantId} AND s.signbillid in 
+		   <foreach item="item" index="index" collection="ids" 
+                  open="(" separator="," close=")">
+                 #{item}
+           </foreach>
+	</select>
+	<update id="updateSignBillStatus" >
+	    update 	pda_signbill set status=#{status} where tenantid=#{tenantId} and orderno=#{orderNo}
+	</update>
+	
+	<update id="updateSignBillStatusByIds">
+	     update pda_signbill set status=#{status} where tenantid =#{tenantId} and signbillid in
+	      <foreach item="item" index="index" collection="ids" 
+                  open="(" separator="," close=")">
+                 #{item}
+          </foreach>
+	</update>
+</mapper>

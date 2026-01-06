@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.monitormanage.IStockMonitorDao">
+	<!-- 运单明细 -->
+ 	<resultMap type="java.util.HashMap" id="wayBillDetailMap">
+ 		<result column="waybillno" property="wayBillNo" />
+		<result column="goodsname" property="goodsName" />
+		<result column="quantity" property="quantity" />
+		<result column="sendercustomerid" property="senderCustomerId" />
+		<result column="sendertel" property="senderTel" />
+		<result column="pickupaddress" property="pickupAddress" />
+		
+		<result column="receivercustomerid" property="receiverCustomerId" />
+		<result column="receivertel" property="receiverTel" />
+		<result column="receiveraddress" property="receiverAddress" />
+		<result column="senderbranch" property="senderBranch" />
+		<result column="receiverdestination" property="receiverDestination" />
+		<result column="receiverbranch" property="receiverBranch" />
+		
+		<result column="weight" property="weight" />
+		<result column="goodsvalue" property="goodsValue" />
+		<result column="arrivaltime" property="arrivalTime" />
+		<result column="shippingmethodid" property="shippingMethodId" />
+		<result column="operatetimeconvert" property="operateTimeConvert" />
+		<result column="staffcode" property="staffCode" />
+		<result column="orderno" property="orderNo" />
+		<result column="billdetailid" property="billDetailId" />
+		<result column="currstock" property="currStock" />
+ 	</resultMap>
+ 	
+ 	<!-- 查找扫描表数据 -->
+	<select id="findWayBillDetail" parameterType="Object" resultMap="wayBillDetailMap">
+	SELECT tb.staffcode,tb.orderno,tb.operatetimeconvert,wb.waybillno,wbg.goodsname,wbg.quantity,wb.sendercustomerid,wb.sendertel,wb.pickupaddress,wb.receivercustomerid 
+		,wb.receivertel,wb.receiveraddress,wb.senderbranch,wb.receiverbranch,wb.receiverdestination,wb.shippingmethodid,wbg.weight,wbg.goodsvalue,wbg.billdetailid
+		,gr.operatetime as arrivaltime
+	FROM pda_transitbill tb
+	LEFT JOIN wb_waybill wb ON tb.orderno = wb.waybillno AND tb.tenantid = wb.tenantid
+	LEFT JOIN wb_waybillgoods wbg ON wb.waybillno = wbg.waybillno AND wb.tenantid = wbg.tenantid
+	LEFT JOIN st_goodsarrival gr ON gr.waybillno = wb.waybillno AND gr.tenantid = tb.tenantid 
+		    AND gr.billdetailid = wbg.billdetailid
+	WHERE tb.tenantid = #{tenantId}
+	AND tb.branchcode = #{branchCode} 
+        <if test="startTime != null and startTime != ''">
+		   			 <![CDATA[ AND tb.uploadtime >= #{startTime} ]]>
+		</if>
+		<if test="endTime != null and endTime != ''">
+		    	 <![CDATA[ AND tb.uploadtime <=  #{endTime} ]]>
+		</if>
+		<if test="scanType != null and scanType != ''">
+	   	   AND tb.scantype = #{scanType}
+        </if>
+	</select>
+	
+	<!-- 查找货物明细 -->
+	<select id="findWayBillDetailGoods" parameterType="com.chenlai.cloud.tms.monitormanage.StowageMonitorDetail" resultMap="wayBillDetailMap">
+	SELECT wb.waybillno,wbg.goodsname,wbg.quantity,wb.sendercustomerid,wb.sendertel,wb.pickupaddress,wb.receivercustomerid 
+		,wb.receivertel,wb.receiveraddress,wb.senderbranch,wb.receiverbranch,wb.receiverdestination,wb.shippingmethodid,wbg.weight,wbg.goodsvalue,wbg.billdetailid
+		,gr.operatetime as arrivaltime
+	FROM wb_waybillgoods wbg
+	LEFT JOIN wb_waybill wb ON wbg.waybillno = wb.waybillno AND wbg.tenantid = wb.tenantid
+	LEFT JOIN st_goodsarrival gr ON gr.waybillno = wb.waybillno AND gr.tenantid = wbg.tenantid 
+		    AND gr.billdetailid = wbg.billdetailid
+	WHERE wbg.tenantid = #{tenantId}
+	AND wbg.billdetailid in 
+        <foreach collection="billDetailIds" index="index" item="item" open="(" separator="," close=")">
+          		#{item}
+      	</foreach>     
+	</select>
+	
+	<!-- 根据pda单号获取扫描人扫描时间 -->
+	<select id="findPadTransitBill" parameterType="com.chenlai.cloud.tms.monitormanage.StowageMonitorDetail" resultMap="wayBillDetailMap">
+	    SELECT staffcode,orderno,operatetimeconvert 
+	    FROM pda_transitbill 
+	    where  
+	     tenantid  = #{tenantId}
+	   	AND orderno =  #{orderNo}
+	</select>
+	
+	<!-- 获取库存数据 -->
+	<select id="findStockByTe" parameterType="com.chenlai.cloud.tms.monitormanage.StowageMonitorDetail" resultMap="wayBillDetailMap">
+	    SELECT currstock,waybillno,billdetailid 
+	    FROM st_stock 
+	    WHERE tenantid = #{tenantId}
+	    AND branchcode = #{branchCode}
+	</select>
+	
+	<!-- 查询库存表存在，pda库存扫描不存在的数据 -->
+	<select id="findStockNotInPda" parameterType="com.chenlai.cloud.tms.monitormanage.StowageMonitorDetail" resultMap="wayBillDetailMap">
+	    SELECT st.currstock,st.stockid,tb.staffcode,tb.orderno,tb.operatetimeconvert,wb.waybillno,wbg.goodsname,wb.sendercustomerid,wb.sendertel,wb.pickupaddress,wb.receivercustomerid 
+		,wb.receivertel,wb.receiveraddress,wb.senderbranch,wb.receiverbranch,wb.receiverdestination,wb.shippingmethodid,wbg.weight,wbg.goodsvalue,wbg.billdetailid,gr.operatetime AS arrivaltime
+		,'noPda' AS isPda,(0 - st.currstock) AS diffQuantity,'lack' AS sizeState
+		FROM st_stock  st
+		LEFT JOIN pda_transitbill tb ON st.waybillno = tb.orderno   AND st.tenantid = tb.tenantid  AND tb.scantype = '09'
+		LEFT JOIN wb_waybill wb ON st.waybillno = wb.waybillno AND st.tenantid = wb.tenantid
+		LEFT JOIN wb_waybillgoods wbg ON wb.waybillno = wbg.waybillno AND wb.tenantid = wbg.tenantid AND wbg.billdetailid = st.billdetailid
+		LEFT JOIN st_goodsarrival gr ON gr.waybillno = st.waybillno AND st.branchcode= gr.branchcode AND gr.tenantid = st.tenantid 
+			    AND gr.billdetailid = wbg.billdetailid
+		WHERE st.tenantid = #{tenantId}
+		AND st.branchcode =  #{branchCode} 
+		AND tb.orderno IS NULL
+		AND wb.waybillno IS NOT NULL
+		AND wbg.billdetailid IS NOT NULL
+		AND currstock !=0
+	</select>
+	
+</mapper>

@@ -1,0 +1,10 @@
+{
+    "name": "bulletin",
+    "family": "tms",
+    "description": "公告",
+    "author": "summer.wu",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["bulletin.js","bulletinquery.js","bulletinadd.js","bulletinupdate.js"]
+    }
+}

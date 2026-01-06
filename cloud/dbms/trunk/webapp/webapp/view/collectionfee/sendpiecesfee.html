@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="renderer" content="webkit"/>
+	<title>派车收款登记</title>
+	<link rel="stylesheet"
+		href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+	<div class="container-fluid">
+		
+	<div class="panel panel-default">
+	  <div class="panel-heading"><i class="fa fa-list"></i> 网点收款
+	  	<div class="btn-toolbar fn-abs-right">
+			<div class="btn-group btn-group-sm">			   
+			    <button class="btn btn-default" id="btnNew"><i class="fa fa-plus"></i> 新 增</button>			
+				<button class="btn btn-sm btn-default" id="btnDel"><i class="fa fa-trash-o"></i> 删 除</button>
+				<button class="btn btn-default" id="btnSave"><i class="fa fa-check"></i> 保 存</button>
+			</div>
+	  	</div>
+	  </div>
+	  <div class="panel-body">	  	  
+	  	<div class="form-group-sm result" data-jslet="ordertblCfg" ></div>
+	  </div>       
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("sendpiecesfee");</script>
+</body>
+</html>

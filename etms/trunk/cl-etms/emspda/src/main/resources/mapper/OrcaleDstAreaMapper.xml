@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.dstarea.IOrcaleDstAreaDao">
+	<resultMap id="AreaMap" type="com.chenlai.cloud.ems.dstarea.OrcaleDstArea">
+	    <result column="id"  property="Id" />
+		<result column="ofsites"  property="ofSites" />
+		<result column="ofareas"  property="ofAreas" />
+		<result column="outregions"  property="outRegions" jdbcType="BLOB"/>
+		 <result column="regions"  property="regions" jdbcType="BLOB"/>
+		<result column="tel"  property="tel" jdbcType="BLOB"/>
+		<result column="faxs"  property="faxs" />
+		<result column="mobiles"  property="mobiles" />
+		<result column="fldadddayregions"  property="fldAddDayRegions" jdbcType="BLOB" />
+		<result column="owners"  property="owners" />
+		<result column="update"  property="update" />
+		<result column="hided"  property="hided" />
+		 <result column="addresss"  property="addresss" />
+		<result column="runtypes"  property="runTypes" />
+		<result column="daofuflag"  property="daoFuFlag" />
+		<result column="daishouflag"  property="daiShouFlag" />
+		 <result column="jiriflag"  property="jiRiFlag" />
+		<result column="daiqianflag"  property="daiQianFlag" />
+		<result column="ofsite"  property="ofSite" />
+		<result column="ofarea"  property="ofArea" />
+		 <result column="ofregion"  property="ofRegion" />
+		<result column="ofcity"  property="ofCity" />
+		<result column="daishoumax"  property="daiShouMax" />
+		<result column="syntime"  property="synTime" />
+		<result column="deleteflag"  property="deleteFlag" />
+	</resultMap>
+	    <!-- 查询表中是否有数据 -->
+	<select id="queryByDstAreaId" resultType="java.lang.Integer">
+	    select count(id) from dstarea
+	</select>
+	<!-- 根据ID批量删除数据 -->
+	<delete id="deleteByDstAreaIds" parameterType="java.util.List">
+	      delete from dstarea where id in 
+	     <foreach collection="ids" index="index" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+	</delete>
+	<!-- 保存或修改数据 -->
+	<insert id="saveOrUpdateDstAreas">
+	    INSERT INTO dstarea
+         (
+          id, ofsites, ofareas,faxs, mobiles, owners,updatetime,hided, addresss, runtypes,daofuflag, daishouflag, jiriflag, 
+          daiqianflag, ofsite, ofarea,ofregion, ofcity, daishoumax, syntime, deleteflag, outregions,regions, tel, fldadddayregions,runstatus
+          )
+         VALUES
+          <foreach collection="dstAreas" item="item" index="index" separator=",">
+           (#{item.Id}, #{item.ofSites}, #{item.ofAreas}, 
+            #{item.faxs}, #{item.mobiles}, #{item.owners},
+            #{item.update},#{item.hided}, #{item.addresss}, #{item.runTypes}, 
+            #{item.daoFuFlag}, #{item.daiShouFlag}, #{item.jiRiFlag}, 
+            #{item.daiQianFlag}, #{item.ofSite}, #{item.ofArea}, 
+            #{item.ofRegion}, #{item.ofCity}, #{item.daiShouMax}, 
+            #{item.synTime}, #{item.deleteFlag}, #{item.outRegions}, 
+            #{item.regions}, #{item.tel}, #{item.fldAddDayRegions},#{item.runStatus})
+	      </foreach>
+	      ON DUPLICATE KEY UPDATE 
+	        ofsites=values(ofsites),ofareas=values(ofareas),faxs=values(faxs),mobiles=values(mobiles),owners=values(owners),updatetime=values(updatetime),
+	        hided=values(hided),addresss=values(addresss),runtypes=values(runtypes),daofuflag=values(daofuflag),daishouflag=values(daishouflag),
+	        jiriflag=values(jiriflag),daiqianflag=values(daiqianflag),ofsite=values(ofsite),ofarea=values(ofarea),ofregion=values(ofregion),
+	        ofcity=values(ofcity),daishoumax=values(daishoumax),syntime=values(syntime),deleteflag=values(deleteflag),outregions=values(outregions),
+	        regions=values(regions),tel=values(tel),fldadddayregions=values(fldadddayregions),runstatus=values(runstatus)
+	</insert>
+	
+	<!-- 获取最后的同步时间 -->
+	<select id="queryDstSynTime" resultType="java.lang.String">
+	    SELECT MAX(syntime) AS syntime FROM dstarea
+	</select>
+</mapper>

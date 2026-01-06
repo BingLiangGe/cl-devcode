@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>预分拣管理</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+	<div class="container-fluid" >
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+		  		<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnQuery"><i class="fa fa-search"></i> 查 询</button>
+					<button class="btn btn-sm btn-default" id="btnClear"><i class="fa fa-trash-o"></i> 清 空</button>
+					<button class="btn btn-sm btn-default" id="btnReSort"><i class="fa fa-undo"></i> 重新分拣</button>
+					<button class="btn btn-sm btn-default" id="btnSave"><i class="fa fa-check"></i> 保存</button>
+					<button class="btn btn-sm btn-default" id="btnExport"><i class="fa fa-download"></i> 导出</button>
+				</div>
+			</div>
+		  
+		  	<div class="panel-body form-horizontal">
+				<div class="form-group fn-mt5">
+					<div class="col-sm-4 col-billno-strict" style="height:80px!important;">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'preSortCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [{field: 'orderNos'}]">
+						</div>
+					</div>
+					<div class="col-sm-7 col-xs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'preSortCriteria',columnCount:3,onlySpecifiedFields: true,
+							  fields: [{field: 'senderCustomerId'}, {field: 'sortingBranch'}, {field: 'state'},{field: 'province'},{field: 'city'},{field: 'district'}]">
+						</div>
+					</div>
+				</div>
+				<div class="form-group fn-mt5">
+					<div style="margin-left:28.5%;margin-top:-37px" data-jslet="dataset:'preSortCriteria'">
+						<div class="form-group form-group-sm fn-mt5 fn-abs-left">
+							<label class="col-sm-2" data-jslet='type:"DBLabel",field:"timeType"'></label>
+							<div class="col-sm-2">
+								<select data-jslet="type:'DBSelect',field:'timeType'" ></select>
+							</div>
+							<div class="col-sm-5">
+								<div data-jslet='type:"DBBetweenEdit", field:"queryTimes"' ></div>
+							</div>
+						</div>
+					</div> 
+				</div>
+			</div>
+		</div>
+		
+		
+		<div class="panel panel-default">
+		    <div class="panel-heading"> 数据结果</div>
+		    <div class="panel-body">
+		    	<div class="form-group fn-mt5">
+					<div class="col-sm-12">
+						<div data-jslet="dataset:'replaceDs'">
+							<div class="form-group form-group-sm fn-mt5 fn-abs-left">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"sortingBranch"'></label>
+								<div class="col-sm-2">
+									<input type="text" data-jslet='type: "DBAutoComplete", field: "sortingBranch","onGetFilterField":"doGetBranchFilterField"' />
+								</div>
+								<div class="col-sm-1">
+									<button class="btn btn-sm btn-default" id="btnReplace"  ><i class="fa fa-pencil-square-o"></i> 批量替换</button>
+								</div>
+							</div>
+						</div> 
+					</div>
+				</div>
+		    
+				<div class="form-group col-sm-12 fn-mt5">
+					<div id="preSortDetailTable" class="result form-group-sm"   data-jslet="preSortTblCfg"></div>
+				</div>
+				
+				
+				<div class="form-group fn-mt5">
+					<div class="col-sm-12">
+						<fieldset data-jslet='type: "FieldSet", caption: "数据统计"' style="height: 100px">
+							<div data-jslet="dataset:'sortNumDs'">
+									<div class="col-sm-8" style="margin-left: 5%">
+										<label  data-jslet='type:"DBLabel",field:"countNum"'></label>
+										<label style="color: red"  data-jslet='type: "DBDataLabel", field: "countNum"'></label>
+									</div>
+							
+									<div class="col-sm-8" style="margin-left: 5%">
+										<label  data-jslet='type:"DBLabel",field:"unsortNum"'></label>
+										<label  data-jslet='type: "DBDataLabel", field: "unsortNum"' style="margin-right: 4%"></label>
+										
+										<label data-jslet='type:"DBLabel",field:"faildNum"'></label>
+										<label data-jslet='type: "DBDataLabel", field: "faildNum"' style="margin-right: 4%"></label>
+										
+										<label  data-jslet='type:"DBLabel",field:"successNum"'></label>
+										<label  data-jslet='type: "DBDataLabel", field: "successNum"' style="margin-right: 4%"></label>
+										
+										<label  data-jslet='type:"DBLabel",field:"manualNum"'></label>
+										<label  data-jslet='type: "DBDataLabel", field: "manualNum"' style="margin-right: 4%"></label>
+									</div>
+							</div> 
+						</fieldset>
+					</div>
+				</div>
+				
+	 		</div>
+		</div>
+	</div>
+
+	<!-- 其它费用明细 -->
+	<div class="panel panel-default fn-hide" id="otherFeeDetailDialog">
+		<div class="panel-body form-horizontal">
+			<div data-jslet="type:'DBTable', dataset:'otherFeeDs', rowHeight:25"  style="height:210px!important">
+			</div>
+		</div>
+	</div>
+		
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("presort");
+	</script>
+</body>
+</html>

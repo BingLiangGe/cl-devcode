@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>货款预付款查询</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<style>
+.pro-read{
+	background-color: rgb(255, 255, 255);
+}
+.pro-read1{
+	background-color: rgb(252,255,206);
+}
+.pro-read2{
+	background-color: rgb(255,199,252);
+}
+.pro-read3{
+	background-color: rgb(255,69,0);
+}
+.pro-box{
+	display: inline-block;
+	width:15px;
+	height:10px;
+}
+#replyContent{
+	background-color: RGB(232,242,254);
+}
+
+</style>
+<body>
+ <div class="container-fluid">
+	<div class="panel panel-default">
+	  		<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnQuery" ><i class="fa fa-search"></i> 查 询</button>
+					<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+					<button class="btn btn-sm btn-default" id="btnExport"><i class="fa fa-download"></i> 导 出</button>
+				</div>
+		  	</div>
+  			<div class="panel-body form-horizontal">
+  				<div class="form-horizontal fn-mt5">
+	  				<div class="col-sm-4 col-billno" id="billNo" data-jslet="dataset:'dsCriteria'">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"waybillNo"'></label>
+						<div class="col-sm-11">
+							 <textarea data-jslet="type:'DBTextArea',field:'waybillNo'" style="height:70px!important"></textarea>
+						</div>
+					</div>
+					<div class="col-sm-8 col-xs" data-jslet="dataset:'dsCriteria'">
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"center"'></label>
+							<div class="col-sm-3">
+								<input type="text" data-jslet='type:"DBAutoComplete",field:"center",onGetFilterField:doGetFilterByBranch,matchMode:"any"'></input>
+							</div>
+							
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"branchCode"'></label>
+							<div class="col-sm-3">
+								<input type="text" data-jslet='type:"DBAutoComplete",field:"branchCode",onGetFilterField:doGetFilterByBranch,matchMode:"any"'></input>
+							</div>
+							
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"feeCode"'></label>
+							<div class="col-sm-3">
+								<select type="text" data-jslet='type:"DBSelect",field:"feeCode"'></select>
+							</div>
+						</div>
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"centerRedState"'></label>
+							<div class="col-sm-3">
+								<select type="text" data-jslet='type:"DBSelect",field:"centerRedState"'></select>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"branchRedState"'></label>
+							<div class="col-sm-3">
+								<select type="text" data-jslet='type:"DBSelect",field:"branchRedState"'></select>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"dataFrom"'></label>
+							<div class="col-sm-3">
+								<select type="text" data-jslet='type:"DBSelect",field:"dataFrom"'></select>
+							</div>
+						</div>
+						<div class="form-group form-group-sm">
+							<div class="col-sm-3" style = 'margin-left: 28px' >
+								 <div data-jslet='type:"DBRadioGroup",field:"timeQueryType"' style="border:0!important;-webkit-box-shadow:none;box-shadow:none"></div>
+							</div>
+							<div class="col-sm-7">
+							    <div data-jslet='type:"DBBetweenEdit",field:"timeQuery"' ></div>
+							</div>
+						</div>
+					</div>
+			</div>
+  		</div>
+	</div>
+	
+	<div class="panel panel-default">
+		 <div class="panel-heading">
+			 <div class="d">
+				  	<span class="pro-box pro-read"></span><span> 中心、网点均已读</span>
+				  	<span class="pro-box pro-read1"></span><span> 中心已读、网点未读</span>
+				  	<span class="pro-box pro-read2"></span><span> 中心未读、网点已读</span>
+				  	<span class="pro-box pro-read3"></span><span> 中心、网点均未读</span>
+		  	 </div>
+		  	 <div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnSetRead" ><i class="fa fa-search"></i> 设置为已读</button>
+					<button class="btn btn-sm btn-default" id="btnSetUnRead" title="清空查询条件"><i class="fa fa-trash-o"></i> 设置为未读</button>
+			</div>
+		 </div>
+		<div class="panel-body">
+			  <div class="clui-display">
+			  		<div  class="result"  data-jslet="type:'DBTable',dataset:'dsAdvanceRecord',onFillRow: doDisposeState,hasSelectCol:true,readOnly:true,fixedCols:0" ></div>
+			  </div>
+	    </div>
+    </div>
+</div> 
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="/dbms/sea-config.js"></script>
+<script>
+    seajs.use("sadvancepayquery");
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.roleprivilege.IRolePrivilegeDao">
+
+	<!-- 新增角色权限 -->
+	<insert id="insert" parameterType="Object" useGeneratedKeys="true" >
+		INSERT INTO roleprivilege
+			 ( roleid, privilegeid, accessable)
+		VALUES
+			(#{roleId}, #{privilegeId}, 1)
+			
+	</insert>
+	
+	<!-- 删除角色指定权限 -->
+	<delete id="delete" parameterType="Object">
+		DELETE FROM roleprivilege WHERE roleid = #{roleId} AND privilegeid = #{privilegeId}
+	</delete>
+	
+	
+	<!-- 删除权限 -->
+	<delete id="deleteByPrivilege" parameterType="Object">
+		DELETE FROM roleprivilege WHERE privilegeid = #{privilegeId}
+	</delete>
+	
+	<!-- 删除权限 -->
+	<delete id="deleteByRole" parameterType="Object">
+		DELETE FROM roleprivilege WHERE  roleid = #{roleId}
+	</delete>
+	
+	<!-- 查询权限列表 -->
+	<select id="findByRole" parameterType="Object" resultType="Integer">
+	    select privilegeId  FROM roleprivilege WHERE  roleid = #{roleId}
+	</select>
+	
+	<!--  删除租户下指定的权限 -->
+	<delete id="deleteTenantPrivilege" parameterType="Object">
+		DELETE rp FROM roleprivilege rp 
+		WHERE EXISTS  ( SELECT 1 FROM role r WHERE r.roleId = rp.roleId AND r.tenantid = #{tenantId} )
+		<if test="privilegeId != null">
+			AND privilegeid = #{privilegeId}
+		</if>
+	</delete>
+</mapper>

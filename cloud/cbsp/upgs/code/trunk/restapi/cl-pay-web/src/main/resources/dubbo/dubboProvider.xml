@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+	xmlns:dubbo="http://code.alibabatech.com/schema/dubbo"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://code.alibabatech.com/schema/dubbo
+        http://code.alibabatech.com/schema/dubbo/dubbo.xsd">
+
+	<!-- dubbo服务名称及注册地址 -->
+	<dubbo:application name="dubboPayServer" />
+	<dubbo:registry protocol="zookeeper" address="${zk.address}" />
+	
+	<!--使用multicast广播注册中心暴露服务地址 -->
+	<dubbo:protocol name="dubbo" port="20880" />
+	
+	<!-- 暴露的接口 -->
+	<bean id="payService" class="com.chenlai.cloud.pay.api.PayServiceImpl" />
+	<dubbo:service interface="com.chenlai.cloud.pay.api.service.IPayService" ref="payService" executes="800" /> 
+	    
+</beans>
+        

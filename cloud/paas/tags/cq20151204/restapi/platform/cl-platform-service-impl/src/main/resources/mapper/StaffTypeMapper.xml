@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.stafftype.dao.IStaffTypeDao">
+
+	<select id="exist" resultType="int">
+	    select count(1) from pub_stafftype
+	    where tenantid = #{tenantId}
+	    <if test="staffTypeId != -1">
+	        AND stafftypeid != #{staffTypeId}
+	    </if>
+        AND (stafftypecode = #{staffTypeCode} OR stafftypename = #{staffTypeName})
+	</select>		
+	
+</mapper>

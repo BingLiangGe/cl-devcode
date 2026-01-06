@@ -1,0 +1,10 @@
+{
+    "name": "monthlybillmanage",
+    "family": "tms",
+    "description": "月结管理",
+    "author": "Summer.Wu",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["createmonthlybill.js,updatemonthlybill.js,verifycancelmonthlybill.js"]
+    }
+}

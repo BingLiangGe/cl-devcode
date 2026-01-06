@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:dubbo="http://code.alibabatech.com/schema/dubbo"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:util="http://www.springframework.org/schema/util"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://code.alibabatech.com/schema/dubbo
+        http://code.alibabatech.com/schema/dubbo/dubbo.xsd
+        http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd">	       
+        <!-- dbms发布的服务-->
+    <dubbo:protocol name="dubbo" port="${duboo.port}" id="cl_dbms_provider"/> 
+	<dubbo:service protocol="cl_dbms_provider" interface="com.chenlai.cloud.dms.transitbill.service.ITransitBillService" ref="transitBillService" executes="800" timeout="1200000" />
+	<dubbo:service protocol="cl_dbms_provider" interface="com.chenlai.cloud.dms.signbill.service.ISignBillService" ref="signBillService" executes="800" timeout="1200000" />
+	<dubbo:service protocol="cl_dbms_provider" interface="com.chenlai.cloud.dms.expresstrack.service.IExpresstrackService" ref="expresstrackService" executes="800" timeout="1200000" />
+	
+	<!-- <dubbo:reference id="advanceRecordService" interface="com.chenlai.cloud.advancepay.IAdvanceRecordService" timeout="120000" /> -->
+</beans>

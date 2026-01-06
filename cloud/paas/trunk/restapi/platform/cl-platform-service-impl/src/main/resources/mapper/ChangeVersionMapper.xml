@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.bizcache.dao.IChangeVersionDao">
+	<!-- 属性字段映射关系 -->
+	<resultMap id="ChangeVersionMap" type="com.chenlai.cloud.paas.bizcache.entity.ChangeVersion">
+		<result column="tenantid" jdbcType="INTEGER" property="tenantId" />
+		<result column="bocode" jdbcType="VARCHAR" property="boCode" />
+		<result column="version" jdbcType="INTEGER" property="version" />
+		<result column="productcode" jdbcType="VARCHAR" property="productCode" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="ChangeVersionColumns">
+	    <![CDATA[ tenantid,bocode,version,productcode ]]>
+	</sql>
+	
+	<!-- 新增记录 -->
+	<insert id="insertChangeVersion" parameterType="com.chenlai.cloud.paas.bizcache.entity.ChangeVersion">
+		INSERT INTO
+		bo_changeversion(tenantid,bocode,version,productcode)
+		VALUES(#{tenantId},#{boCode},#{version},#{productCode})
+	</insert>
+	
+	<!-- 修改记录 -->
+	<update id="updateChangeVersion" parameterType="com.chenlai.cloud.paas.bizcache.entity.ChangeVersion">
+		UPDATE bo_changeversion
+		SET version = #{version},
+		productcode = #{productCode}
+		WHERE tenantid = #{tenantId} AND bocode = #{boCode}
+	</update>
+	
+	<!-- 根据主键查询唯一一条记录 -->
+	<select id="findChangeVersionByKey" resultMap="ChangeVersionMap">
+		SELECT <include refid="ChangeVersionColumns" />
+		FROM bo_changeversion
+		WHERE tenantid = #{tenantId} AND bocode = #{boCode}
+	</select>
+	
+   <!-- 根据主键查询版本号 -->
+   <select id="findChangeVersionByBocode" resultType="java.lang.Integer">
+		SELECT version
+		FROM bo_changeversion
+		WHERE tenantid = #{tenantId} AND bocode = #{boCode}
+	</select>
+	
+	<!-- 查询满足条件的数据 -->
+	<select id="findChangeVersion" resultMap="ChangeVersionMap">
+		SELECT 
+			DISTINCT bv.tenantid,
+			bv.bocode,
+			bv.version,
+			bv.productcode
+		FROM bo_changeversion bv INNER JOIN bo_cacheconfig bc ON bv.productcode=bc.productcode and bv.bocode = bc.bocode
+		WHERE bc.location = #{location} AND bv.tenantid = #{tenantId}
+		
+		<if test="productCodes != null and productCodes.size > 0">
+		   AND bv.productcode IN 
+		   <foreach collection="productCodes" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>		         	     		
+		 </if>
+	</select>
+</mapper>

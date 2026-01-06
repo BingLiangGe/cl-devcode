@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.paas.sequencerule.dao.ISequenceRuleDao">
+    
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.paas.sequencerule.entity.SequenceRule">
+		<result column="ruleid" 	property="ruleId" />
+		<result column="tenantid" 	property="tenantId" />
+		<result column="bocode" 	property="boCode" />
+		<result column="fieldcode" 	property="fieldCode" />
+		<result column="remark" 	property="remark" />
+	</resultMap>
+	
+	
+	
+	<!-- 新增对象 -->
+	<insert id="addSequenceRule" useGeneratedKeys="true" keyProperty="ruleId" 
+	    	parameterType="com.chenlai.cloud.paas.sequencerule.entity.SequenceRule">
+	    INSERT INTO bo_sequencerule(tenantid,bocode,fieldcode,remark)
+	    VALUES
+	    (#{tenantId},#{boCode},#{fieldCode},#{remark})
+	</insert>
+	
+	<select id="find" resultMap="BaseResultMap">
+	    SELECT ruleid,tenantid,bocode,fieldcode,remark FROM bo_sequencerule
+	    where 1=1
+	    <if test="tenantId != null">
+	        AND tenantid=#{tenantId}
+	    </if>
+	     <if test="boCode != null and boCode != ''">
+	        AND bocode=#{boCode}
+	    </if>
+	     <if test="fieldCode != null and fieldCode != ''">
+	        AND fieldcode=#{fieldCode}
+	    </if>
+	</select>
+</mapper>

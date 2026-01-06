@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>运单信息录入界面</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+	<!--[if lt IE 8]>
+	<p class="chromeframe">Jslet framework only supports IE 8+. <a href="http://browsehappy.com/">Upgrade your browser today</a> or <a href="http://www.google.com/chromeframe/?redirect=true">install Google Chrome Frame</a> to better experience this site.</p>
+	<![endif]-->
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  	<div class="panel-heading"><i class="fa">订单录入</i>
+				<div class="btn-group btn-group-sm fn-abs-right">
+				    <!--  <button class="button button-default" id="btnSet"><i class="fa fa-floppy-o"></i>画面项目属性设置</button>-->
+					<button class="btn btn-default" id="btnSaveOrder" tabindex="33"><i class="fa fa-check"></i> 保存继续F9</button>
+					<button class="btn btn-default" id="btnPrintOrder" tabindex="34"><i class="fa fa-print"></i> 订单打印F3</button>
+					<button class="btn btn-default" id="btnPrintOrderDetail" tabindex="35"><i class="fa fa-print"></i> 子单打印F4</button>
+					<button class="btn btn-default" id="btnResetOrder" tabindex="36"><i class="fa fa-trash-o"></i> 取消</button>
+				</div>
+		  	</div>
+		  	<div class="panel-body">
+				<div class="form-horizontal" id="order">
+					<script id="tplOrder" type="text/x-handlebars-template">
+						<div data-jslet="type:'DBeditpanel',dataset:'{{orderbocode}}',columnCount:'{{columnCount}}',onlySpecifiedFields: true,{{headerHtml}}" style="margin-top:1px"></div>
+                         <div data-jslet="type:'DBeditpanel',dataset:'{{orderbocode}}',columnCount:'{{columnCount}}',onlySpecifiedFields: true,{{headertwoHtml}}" style="margin-top:1px"></div>
+
+						<div class="form-group form-group-sm">
+							<div class="col-sm-4">
+								<div class="panel-horizontal panel-default body-yellow">
+		  							<div class="panel-heading"><i class="fa fa-send"></i>寄件人</div>
+		  							<div class="panel-body body-yellow col-billno">
+										<div data-jslet="type:'DBeditpanel',dataset:'{{orderbocode}}',columnCount:'1',onlySpecifiedFields: true,{{senderCustomHtml}}"></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="col-sm-8">
+								<div class="panel-horizontal panel-default body-blue">
+		  							<div class="panel-heading"><i class="fa  fa-suitcase"></i>收件人</div>
+		  							<div class="panel-body body-blue col-xs">
+										<div data-jslet="type:'DBeditpanel',dataset:'{{orderbocode}}',columnCount:'2',onlySpecifiedFields: true,{{receiverCustomHtml}}"></div>                                        
+                                    	<div data-jslet="type:'DBeditpanel',dataset:'{{orderbocode}}',columnCount:'4',onlySpecifiedFields: true,{{receiverCustomtwoHtml}}"></div>
+                                        <div data-jslet="type:'DBeditpanel',dataset:'{{orderbocode}}',columnCount:'1',onlySpecifiedFields: true,{{receiverCustomthreeHtml}}"></div>
+                                       
+								   </div>
+</div>
+						     </div>
+                        </div>
+                         
+						<div class="panel panel-default">
+		  					<div class="panel-heading"><i class="fa fa-glass"></i> 货物信息			
+							</div>
+		  					<div class="panel-body form-group-sm">
+								<div class="clui-display-modify form-horizontal">
+									<div class="form-group form-group-sm">									
+										<div class="col-sm-12">											
+                                            <div data-jslet="type:'DBeditpanel',dataset:'{{orderbocode}}',columnCount:'4',onlySpecifiedFields: true,{{goodHtml}}"></div>
+										</div>									
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="panel panel-default">
+		  					<div class="panel-heading"><i class="fa fa-glass"></i> 费用信息				
+							</div>
+		  					<div class="panel-body form-group-sm">
+								<div class="clui-display-modify form-horizontal">
+									<div class="form-group form-group-sm">																		
+										<div class="col-sm-12">											
+                                            <div id="order_query" class="result form-horizontal" data-jslet="orderTblCfg"></div>
+										</div>									
+									</div>
+								</div>
+							</div>
+						</div>
+                            <div class="panel-body form-group-sm">
+								<div class="clui-display-modify form-horizontal">
+									<div class="form-group form-group-sm">																		
+										<div class="col-sm-6">
+											<div data-jslet="type:'DBeditpanel',dataset:'{{orderbocode}}',columnCount:'1',onlySpecifiedFields: true,{{remarkHtml}}"></div>
+										</div>									
+									</div>
+								</div>
+							</div>						
+					</script>
+				</div>
+  			</div>
+		</div>
+	</div>
+	
+	<!-- dialog set -->
+	<div id="setorder" class="fn-hide">			
+			 <div class="panel-heading"><i class="fa fa-list"></i> 运单项目属性</div>
+		       <div class="panel-body">		      
+		      	 <div class="clui-display-modify form-horizontal" data-jslet='dataset:"doSet",readOnly:false' role="form">													
+		           <div class="result form-group-sm" data-jslet="type:'DBTable', dataset:'doSet',readOnly:false,fixedCols:0" ></div>
+		         </div>
+		       </div>
+		     <div class="btn-group btn-group-sm"  MARGIN-RIGHT: auto>
+				<button class="btn btn-sm btn-default" id="btnSaveSet"><i class="fa fa-check"></i>确定</button>
+				<button class="btn btn-sm btn-default" id="btnCancelSet"><i class="fa fa-check"></i>取消</button>
+			 </div>	    
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/dbms/sea-config.js"></script>
+	<script>
+	    seajs.use("orderadd");
+	</script>
+</body>
+</html>

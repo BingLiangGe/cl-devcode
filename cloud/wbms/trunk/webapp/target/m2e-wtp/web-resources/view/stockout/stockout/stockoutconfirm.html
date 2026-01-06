@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>上架清单</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+<style>
+#pickListCode textarea {
+	height: 100px !important;
+}
+
+.diffClass {
+	color: red;
+}
+
+.normalClass {
+	color: grey;
+}
+
+.per {
+	height: 10px;
+	/* background-color: red; */
+	overflow: hidden;
+}
+
+.per2 {
+	display: inline-block;
+	width: 0;
+	height: 10px;
+	background-color: #4cff00;
+}
+
+.per1 {
+	display: inline-block;
+	width: 0;
+	height: 10px;
+	background-color: blue;
+}
+
+.per3 {
+	display: inline-block;
+	width: 0;
+	height: 10px;
+	background-color: white;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<i class="fa fa-search"></i> 搜索条件
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnSearch">
+						<i class="fa fa-search"></i> 查询
+					</button>
+					<button class="btn btn-sm btn-default" id="btnCancle"
+						title="清空查询条件">
+						<i class="fa fa-trash-o"></i> 清空
+					</button>
+				</div>
+			</div>
+			<div class="panel-body form-horizontal">
+				<div class="form-group fn-mt5">
+					<!-- 订单号 -->
+					<div class="col-sm-5 col-billno" id="pickListCode">
+						<div class="clui-search-panel"
+							data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+				  fields: [{field: 'pickListCode'}]">
+						</div>
+					</div>
+					<!-- 委托客户与送货地址 -->
+					<div class="form-group">
+						<div class="col-sm-7 col-xxs">
+							<div class="clui-search-panel"
+								data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:2,onlySpecifiedFields: true,
+				  fields: [{field: 'customerId'},{field: 'sendAddress'}
+				  ]">
+							</div>
+						</div>
+						<!-- 收货客户与订单时间 -->
+						<br /> <br />
+						<div class="form-group">
+							<div class="col-sm-7 col-xxs">
+								<div class="clui-search-panel"
+									data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:2,onlySpecifiedFields: true,
+					  fields: [{field: 'receiverId'},{field: 'orderDate'}
+					  ]">
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<i class="fa fa-list"></i>数据结果
+				<div class="btn-toolbar fn-abs-right">
+					<div class="btn-group btn-group-sm">
+						<button class="btn btn-sm btn-default" id="btnExport">
+							<i class="fa fa-download"></i>导出
+						</button>
+					</div>
+				</div>
+			</div>
+			<div class="panel-body">
+				<div class="result" data-jslet="tableCfg"></div>
+			</div>
+		</div>
+		<!-- 下单确认详情弹出框 -->
+		<div id="dialogStockOutConfirm" class="fn-hide">
+			<div class="panel panel-default">
+				<div class="panel-heading"></div>
+				<div class="panel-body">
+					<div class="form-group-sm col-sm-12">
+						<!-- 库位树 -->
+						<div class="col-sm-3">
+							<div id="warehouseTree"></div>
+						</div>
+						<div class="form-horizontal col-sm-9">
+							<!-- 头部 -->
+							<div class="panel panel-default">
+								<div class="panel-heading">
+									<i class="fa fa-file-text-o"></i> 操作
+									<div class="btn-group btn-group-sm fn-abs-right">
+										<button class="btn btn-sm btn-default" id="btnConfirmSave">
+											<i class="fa fa-save"></i> 保 存
+										</button>
+										<button class="btn btn-sm btn-default" id="btnPdaCover">
+											<i class="fa fa-trash-o"></i> pda数据覆盖
+										</button>
+										<button class="btn btn-sm btn-default" id="btnPdaCoverCancel">
+											<i class="fa fa-trash-o"></i> 取 消
+										</button>
+									</div>
+								</div>
+								<div class="panel-body">
+									<div class="form-group-sm col-sm-10">
+										<label class="col-sm-1 control-label">拣货单号：</label> <label
+											id="labStockOutOrderCode"
+											class="col-sm-2 control-label fn-tl">S000001</label> <label
+											class="col-sm-1 control-label"
+											style="background-color: blue; color: white;">当前货物</label> <label
+											class="col-sm-1 control-label"
+											style="background-color: #4cff00; color: white">其他货物</label>
+									</div>
+									<div class="form-group-sm col-sm-12">
+										<label class="col-sm-1 control-label">计划拣货数量：</label> <label
+											id="labPlanQuantity" class="col-sm-1 control-label fn-tl">100</label>
+										<label class="col-sm-2 control-label">计划总体积：</label> <label
+											id="labPlanVolume" class="col-sm-1 control-label fn-tl">300</label>
+										<label class="col-sm-1 control-label">已拣货数量：</label> <label
+											id="labRealQuantity" class="col-sm-1 control-label fn-tl">20</label>
+										<label class="col-sm-1 control-label">已拣总体积：</label> <label
+											id="labRealVolume" class="col-sm-1 control-label fn-tl">60</label>
+										<label class="col-sm-1 control-label">差异数：</label> <label
+											id="labDifference" class="col-sm-1 control-label fn-tl">0</label>
+									</div>
+									<div class="form-group-sm col-sm-12 fn-tr">
+										<label class="control-label">共</label> <label id="labTotal"
+											class="control-label fn-tl">5</label> <label
+											class="control-label">页&nbsp;当前第</label> <label
+											id="labPageNum" class="control-label fn-tl">1</label> <label
+											class="control-label">页 &nbsp;</label> <a
+											href="javascript:void(0);" id="firstPage"> 首页 </a>&nbsp; <a
+											href="javascript:void(0);" id="prePage"> 上一差异页 </a>&nbsp; <a
+											href="javascript:void(0);" id="nextPage"> 下一差异页 </a>&nbsp; <a
+											href="javascript:void(0);" id="lastPage"> 末页 </a>
+									</div>
+								</div>
+							</div>
+
+							<div class="form-group">
+								<!-- 出库单详情-->
+								<div class="col-xs-6">
+									<div class="panel panel-default">
+										<div class="panel-heading">
+											<i class="fa fa-file-text-o"></i>&nbsp;出货单详情
+										</div>
+										<!-- 平面图面板-->
+										<div id="stockoutwarehousePlane">
+											<div class="panel-body">
+												<div id="tabWarehouse_pick"
+													data-jslet="tblCfgByWareHouseLeft"></div>
+											</div>
+										</div>
+										<!-- 库位商品明细 -->
+										<div class="panel-body">
+											<div data-jslet="tblCfgByGoodsLeft"></div>
+										</div>
+									</div>
+								</div>
+								<!-- PDA拣货结果-->
+								<div class="col-xs-6">
+									<div class="panel panel-default">
+										<div class="panel-heading">
+											<i class="fa fa-file-text-o"></i>&nbsp;PDA拣货结果
+										</div>
+										<!-- 平面图面板-->
+										<div id="stockoutwarehouseGoods">
+											<div class="panel-body">
+												<div id="tabWarehouse_pda"
+													data-jslet="tblCfgByWareHouseRight"></div>
+											</div>
+										</div>
+										<!-- 库位商品明细 -->
+										<div class="panel-body">
+											<div data-jslet="tblCfgByGoodsRight"></div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/wbms/sea-config.js"></script>
+	<script>
+		seajs.use("stockoutconfirm");
+	</script>
+</body>
+</html>

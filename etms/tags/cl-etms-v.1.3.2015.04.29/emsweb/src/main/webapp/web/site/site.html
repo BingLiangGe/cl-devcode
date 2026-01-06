@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网点更新</title>
+
+<script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+<script type="text/javascript">
+//jslet 登录权限处理
+	jslet.define('filter', '../../js/filter.js');
+	jslet.require("jslet,filter", initialize);
+	
+	var dsSite;
+	//页面初始化
+	function initialize() {
+		var lkf, dataList;
+		var fldCfg = [{
+			name : 'siteCode',
+			type : 'S',
+			length : 10,
+			displayWidth:8,
+			label : '网点编号'
+		}, {
+			name : 'siteName',
+			type : 'S',
+			length : 10,
+			displayWidth:10,
+			label : '网点名称'
+		}, {
+			name : 'tenantName',
+			type : 'S',
+			length : 20,
+			displayWidth:10,
+			label : '机构名称'
+		}, {
+			name : 'parentSiteName',
+			type : 'S',
+			length : 10,
+			displayWidth:10,
+			label : '所属网点'
+		}, {
+			name : 'principal',
+			type : 'S',
+			length : 10,
+			displayWidth:7,
+			label : '负责人'
+		}  , {
+			name : 'phoneNo',
+			type : 'S',
+			length : 10,
+			displayWidth:10,
+			label : '电话'
+		} ,{
+			name : 'deliveryResion',
+			type : 'S',
+			length : 10,
+			displayWidth:18,
+			label : '服务范围'
+		} ,{
+			name : 'province',
+			type : 'S',
+			length : 10,
+			displayWidth:6,
+			label : '省'
+		} ,{
+			name : 'city',
+			type : 'S',
+			length : 10,
+			displayWidth:6,
+			label : '市'
+		}  ,{
+			name : 'updateTime',
+			type : 'D',
+			length : 15,
+			label : '更新时间',
+			displayWidth:12,
+			displayFormat:'yyyy-MM-dd hh:mm:ss'
+		} ];
+
+		 dsSite = jslet.data.createDataset('siteInfo', fldCfg, {
+			autoRefreshHostDataset : false
+		});
+		
+		dsSite.queryUrl('../../site/criteriaQuery.do?useUnicode=true&characterEncoding=utf8');
+		dsSite.query();
+		
+		//查询数据集
+		fldCfg = [ {
+			name : 'siteCodeOrName',
+			type : 'S',
+			length : 14,
+			label : '编号/名称'
+		}];
+
+		dsCriteria = jslet.data.createDataset('criteria', fldCfg);
+		dsCriteria.insertRecord();
+		dsCriteria.autoShowError(false);
+		
+		bindButtonEvent();
+	}
+	
+</script>
+</head>
+<body>
+	<div class="userpage">
+		<form id="searchForm" >
+		<div class="row row-top">
+			<div class="col-xs-6 col-md-6" style="margin-left: 15px; padding: 0;min-width:770px;">
+				<div id="criteriaPanel" class="searchPanel"
+					data-jslet="type:'DBEditPanel',dataset:'criteria', columnCount:2"></div>
+			</div>
+			<div class="col-xs-3 col-md-3" style="padding: 10,0,0,0;">
+				<button type="submit" class="btn btn-default" id="query_btn"><i class="fa fa-search"></i> 查询</button>
+				<button type="button" class="btn btn-default" id="clear_btn"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		</div>
+		</form>
+		<div class="row-bottom">
+			<div style="margin-bottom: 10px;algin-text:left;text-align: right;">
+				<button id="butSYNC" type="button" class="btn btn-default" onclick="dataSYNC()">
+					<i class="fa fa-refresh"></i> 同步
+				</button>
+			</div>
+		    <div data-jslet='type:"DBTable",dataset:"siteInfo",readOnly:true,fixedCols:0'
+				style="width: 100%; height: 500px;background:#fff"></div>
+	    </div>
+	</div>
+	<script src="../../js/emsui.js"></script>
+	<script type="text/javascript">
+		
+		function bindButtonEvent(){
+			
+			//清空查询条件
+			$("#clear_btn").bind('click',doCancel);
+			//查询
+			$("#searchForm").bind('submit',function(){
+				doQuery();
+				return false;
+			}); 
+		}
+		
+		function doQuery(){
+			if(dsCriteria.confirm()) {
+				dsSite.query(dsCriteria.getRecord());
+			}
+		}
+		
+		function doCancel(){
+			if(dsCriteria.confirm()) {
+				dsCriteria.cancel();
+				dsCriteria.insertRecord();
+			}
+		}
+		//数据同步按钮
+		function dataSYNC(){
+			new EMSUI.Progress({autoHide:true,isMask:true});//new 这个实例即可 css样式都写在emsui.js里面了 
+		}
+	</script>
+	
+	<link rel="stylesheet" href="../../css/reset-jl-ui.css" />
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>投诉登记</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+
+
+<div class="container-fluid">
+
+		<div class="col-sm-5">
+			<div class="panel panel-default">
+				<div class="panel-heading">登记信息</div>
+				<div class="panel-body">
+					<div class="form-horizontal" data-jslet='dataset:"complaintDs"'>
+						
+						<div class="form-group form-group-sm">
+							<label class="col-sm-3"  data-jslet='type:"DBLabel",field:"complaintNo"'></label>
+							<div class="col-sm-3">
+							    <input type="text" data-jslet='type:"DBText", field:"complaintNo"' />
+							</div>
+							<label class="col-sm-3" data-jslet='type:"DBLabel",field:"complaintBranch"'></label>
+							<div class="col-sm-3">
+								 <input type="text" data-jslet='type:"DBText", field:"complaintBranch"' />
+							</div>
+						</div>
+						
+						<div class="form-group form-group-sm">
+							<label class="col-sm-3"  data-jslet='type:"DBLabel",field:"complainter"'></label>
+							<div class="col-sm-3">
+							    <input type="text" data-jslet='type:"DBText", field:"complainter"' />
+							</div>
+							<label class="col-sm-3" data-jslet='type:"DBLabel",field:"contactsPhone"'></label>
+							<div class="col-sm-3">
+								 <input type="text" data-jslet='type:"DBText", field:"contactsPhone"' />
+							</div>
+						</div>
+						
+						<div class="form-group form-group-sm">
+							<label class="col-sm-3"  data-jslet='type:"DBLabel",field:"waybillNo"'></label>
+							<div class="col-sm-3">
+							    <input type="text" data-jslet='type:"DBText", field:"waybillNo"' />
+							</div>
+							<label class="col-sm-3" data-jslet='type:"DBLabel",field:"complaintType"'></label>
+							<div class="col-sm-3">
+								 <select data-jslet='type:"DBSelect",field:"complaintType"'></select>
+							</div>
+						</div>
+						
+						<div class="form-group form-group-sm">
+							<label class="col-sm-3"  data-jslet='type:"DBLabel",field:"complaintedBranch"'></label>
+							<div class="col-sm-3">
+							     <input type="text" data-jslet='type:"DBAutoComplete",field:"complaintedBranch",onGetFilterField:"filterBranch"' />
+							</div>
+							<label class="col-sm-3" data-jslet='type:"DBLabel",field:"complaintedPeople"'></label>
+							<div class="col-sm-3">
+								 <input type="text" data-jslet='type:"DBAutoComplete", lookupField: "complainted", field:"complaintedPeople"' />
+							</div>
+						</div>
+						
+						<div class="form-group form-group-sm">
+							<label class="col-sm-3"  data-jslet='type:"DBLabel",field:"claimAmount"'></label>
+							<div class="col-sm-3">
+							    <input type="text" data-jslet='type:"DBText", field:"claimAmount"' />
+							</div>
+						</div>
+						
+						<div class="form-group form-group-sm">
+							<label class="col-sm-3"  data-jslet='type:"DBLabel",field:"complaintContent"'></label>
+							<div class="col-sm-9">
+							    <textarea data-jslet="type:'DBTextArea',field:'complaintContent'"  style="height:220px;"></textarea>
+							</div>
+						</div>
+						<div class="form-group form-group-sm">
+							<label class="col-sm-3"></label>
+							<label class="col-sm-7"><font color="red">(上限500字)</font></label>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="form-group form-group-sm fn-tc">
+				<div class="btn-group btn-group-sm">
+					<button class="btn btn-default" id="btnSave"><i class="fa fa-floppy-o"></i> 保存</button>
+					<button class="btn btn-default" id="btnCancel"><i class="fa fa-trash-o"></i> 清空</button>
+				</div>
+			</div>
+		</div>
+		
+		
+		<div class="col-sm-7" id="wayBillDiv">
+			<div class="panel panel-default">
+				<div class="panel-heading">运单信息</div>
+				<div class="panel-body">
+				
+					<div class="col-sm-12 col-xs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsWayBill',columnCount:4,onlySpecifiedFields: true,
+							  fields: [
+							  		{field: 'waybillNo'},{field: 'senderBranch'},{field: 'receiverBranch'}
+							  ]">
+						</div>
+					</div>
+					
+					<div class="col-sm-6 fn-mb5">
+						<div class="panel-horizontal panel-default">
+							<div class="panel-heading "><i class="fa fa-send"></i>寄件</div>
+							<div class="panel-body body-yellow col-xxxs" data-jslet="dataset:'dsWayBill'">
+							
+								<div class="form-horizontal">
+							  		<div class="form-group form-group-sm">
+										<label class="col-sm-1" style="margin-left: -14px;" data-jslet='type:"DBLabel",field:"senderCustomer"'></label>
+										<div class="col-sm-5">
+										    <input type="text" data-jslet='type:"DBText", field:"senderCustomer"' />
+										</div>
+										<label class="col-sm-1" style="margin-left: 14px;" data-jslet='type:"DBLabel",field:"sender"'></label>
+										<div class="col-sm-5">
+											 <input type="text" data-jslet='type:"DBText", field:"sender"' />
+										</div>
+									</div>
+									<div class="form-group form-group-sm">
+										<label class="col-sm-1" style="margin-left: -14px;" data-jslet='type:"DBLabel",field:"senderTel"'></label>
+										<div class="col-sm-5">
+										    <input type="text" data-jslet='type:"DBText", field:"senderTel"' />
+										</div>
+										<label class="col-sm-1" style="margin-left: 14px;" data-jslet='type:"DBLabel",field:"pickupAddress"'></label>
+										<div class="col-sm-5">
+											 <input type="text" data-jslet='type:"DBText", field:"pickupAddress"' />
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-sm-6">
+						<div class="panel-horizontal panel-default">
+							<div class="panel-heading"><i class="fa  fa-suitcase"></i>收件</div>
+							<div class="panel-body body-yellow col-xxxs">
+								<div class="form-horizontal" data-jslet="dataset:'dsWayBill'">
+							  		<div class="form-group form-group-sm">
+										<label class="col-sm-1" style="margin-left: -14px;" data-jslet='type:"DBLabel",field:"receiverCustomer"'></label>
+										<div class="col-sm-5">
+										    <input type="text" data-jslet='type:"DBText", field:"receiverCustomer"' />
+										</div>
+										<label class="col-sm-1" style="margin-left: 14px;" data-jslet='type:"DBLabel",field:"receiver"'></label>
+										<div class="col-sm-5">
+											 <input type="text" data-jslet='type:"DBText", field:"receiver"' />
+										</div>
+									</div>
+									<div class="form-group form-group-sm">
+										<label class="col-sm-1" style="margin-left: -14px;" data-jslet='type:"DBLabel",field:"receiverTel"'></label>
+										<div class="col-sm-5">
+										    <input type="text" data-jslet='type:"DBText", field:"receiverTel"' />
+										</div>
+										<label class="col-sm-1" style="margin-left: 14px;" data-jslet='type:"DBLabel",field:"receiverAddress"'></label>
+										<div class="col-sm-5">
+											 <input type="text" data-jslet='type:"DBText", field:"receiverAddress"' />
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-sm-12 col-xs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsWayBill',columnCount:4,onlySpecifiedFields: true,
+							  fields: [
+							  		{field: 'transportTypeId'},{field: 'shippingMethodId'},{field: 'pickupMethodId'},
+							  		{field: 'goodsPayment'},{field: 'releaseCondition'}
+							  ]">
+						</div>
+					</div>
+					<div class="col-sm-12">
+						<div class="panel panel-default">
+							<div class="panel-heading"><i class="fa fa-glass"></i>货物信息</div>
+							<div class="panel-body">
+								<div  data-jslet="{type:'DBTable', dataset: 'dsWayBillGoods', readOnly:false, hasSeqCol:false}"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("complaintadd");
+	</script>
+</body>
+</html>

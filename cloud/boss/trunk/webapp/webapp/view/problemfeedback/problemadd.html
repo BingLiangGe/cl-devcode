@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>问题录入</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<!--[if lt IE 8]>
+<p class="chromeframe">Jslet framework only supports IE 8+. <a href="http://browsehappy.com/">Upgrade your browser today</a> or <a href="http://www.google.com/chromeframe/?redirect=true">install Google Chrome Frame</a> to better experience this site.</p>
+<![endif]-->
+
+	<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa"></i> 问题录入
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-default" id="btnSaveProblem"><i class="fa fa-check"></i> 保存</button>
+					<button class="btn btn-default" id="btnClearProblem" title="清空"><i class="fa fa-trash-o"></i> 清空</button>
+				</div>
+			</div>
+			<div class="panel-body">
+				<div class="form-horizontal" data-jslet='{dataset: "dsProblemAdd"}' role="form">
+					<div class="form-group form-group-sm">
+						<label class="col-sm-1" data-jslet='type: "DBLabel", field: "tenantId"'></label>
+			            <div class="col-sm-2">
+			                <input type="text" data-jslet='type: "DBAutoComplete", field: "tenantId"'></input>
+			            </div>
+			            <label class="col-sm-1" data-jslet='type: "DBLabel", field: "productCode"'></label>
+						<div class="col-sm-2">
+							<select data-jslet='type: "DBSelect", field: "productCode"'></select>
+						</div>
+						<label class="col-sm-1" data-jslet='type: "DBLabel", field: "topMenuCode"'></label>
+						<div class="col-sm-2">
+							<select data-jslet='type: "DBSelect", field: "topMenuCode"'></select>
+						</div>
+						<label class="col-sm-1" data-jslet='type: "DBLabel", field: "menuCode"'></label>
+						<div class="col-sm-2">
+							<select data-jslet='type: "DBSelect", field: "menuCode"'></select>
+						</div>
+					</div>
+					<div class="form-group form-group-sm">
+						<label class="col-sm-1" data-jslet='type: "DBLabel", field: "questionType"'></label>
+						<div class="col-sm-2">
+							<select data-jslet='type: "DBSelect", field: "questionType"'></select>
+						</div>
+						<label class="col-sm-1" data-jslet='type: "DBLabel", field: "questioner"'></label>
+			            <div class="col-sm-2">
+			                <input type="text" data-jslet='type: "DBAutoComplete", field: "questioner", lookupField: "questionerId"'></input>
+			            </div>
+			            <label class="col-sm-1" data-jslet='type: "DBLabel", field: "proposeTime"'></label>
+						<div class="col-sm-2">
+							<div data-jslet='type: "DBDatePicker", field: "proposeTime"'></div>
+						</div>
+						<label class="col-sm-1" data-jslet='type: "DBLabel", field: "questionerTel"'></label>
+						<div class="col-sm-2">
+							<input type="text" data-jslet='type: "DBText", field: "questionerTel"'></input>
+						</div>
+					</div>
+					<div class="form-group form-group-sm">
+						<label class="col-sm-1" data-jslet='type: "DBLabel", field: "questionContent"'></label>
+						<div class="col-sm-9">
+							<textarea data-jslet='type: "DBTextArea", field: "questionContent"' style="height: 250px;"></textarea>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+  
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/boss/sea-config.js"></script>
+	<script>seajs.use("problemadd");</script>
+</body>
+</html>

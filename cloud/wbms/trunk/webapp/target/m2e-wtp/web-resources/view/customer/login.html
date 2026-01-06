@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="renderer" content="webkit">
+<title>User Login</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<!-- 页面样式 start -->
+<style type="text/css">
+	body{background:#e3f3f2;}
+	.block-center{text-align:center;}
+	.btn-login{word-spacing:3px;letter-spacing:3px;padding:6px 25px!important;}
+	.ui-login-box-bg{width:608px;height:424px;margin:auto;padding:20px;border:1px solid #677985;box-shadow: 0 0 20px #677985;position:absolute;top:0;right:0;bottom:0;left:0;}
+	.ui-login-box{width:100%;height:100%;border:1px solid #BCC6CD;background: url("banner.jpg") no-repeat;}
+	.ui-login-box form{width:45%;margin:0 auto;margin-top: 115px;}
+	.ui-box-footer{width:100%;text-align:center;color: #907F90;margin-top:40px;}
+	.form-group {margin-bottom: 10px;}
+	.message{position:absolute;padding: 6px;font-size: small;color: black;background: rgb(255, 121, 121); display: none; width: 254px;}
+	.message span{margin: 0 5px;}
+	.message-err{background: rgb(255, 121, 121);}
+	.message-suc{background: rgb(51, 190, 12);}
+</style>
+<!-- 页面样式 end -->
+</head>
+<body>
+<div class="ui-login-box-bg" id="loginBox">
+	<div class="ui-login-box">
+		<form onsubmit="return false">
+	   		<div class="form-group">
+		    	<div class="input-group">
+				  	<span class="input-group-addon "><span class="fa fa-th-large"></span></span>
+				  	<input type="text" class="form-control" id="tenantCode" name="tenant" maxlength="20" placeholder="请输入租户名称" value="优派信息">
+				</div>
+		  	</div>
+		  	<div class="form-group">
+			    <div class="input-group">
+				  	<span class="input-group-addon "><span class="fa fa-user "></span></span>
+				  	<input type="text" class="form-control" id="customerCode" name="customerCode" maxlength="16" placeholder="请输入客户编号" value="10000">
+				</div>
+		  	</div>
+		  	<div class="form-group">
+			    <div class="input-group">
+				  	<span class="input-group-addon "><span class="fa fa-lock "></span></span>
+				  	<input type="password" class="form-control" id="password" name="password" maxlength="16" placeholder="请输入密码" value="523569">
+				</div>
+		  	</div>
+		  	<div class="form-group block-center mt70">
+		  		<button id="btnLogin" class="btn btn-default btn-login">登录</button>
+		  	</div>
+		  	<p class="message message-err" id="errMsg"><span class="fa fa-info"></span><span class="message-info"></span></p>
+		</form>
+	</div>
+	<p class="ui-box-footer">Copyright © 2015-2018  深圳市辰来信息科技有限公司. All rights reserved</p>
+</div>
+
+<div id="loading" class="fn-hide">
+	<div style="width:160px;height:60px;margin:auto;position:absolute;top:0;right:0;bottom:0;left:0;text-align:center;">
+		<p>正在更新数据...</p>
+		<img alt="正在加载" src="loading.gif" width="160" height="11" >
+	</div>
+</div>
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>seajs.use("customerlogin");</script>
+</body>
+</html>

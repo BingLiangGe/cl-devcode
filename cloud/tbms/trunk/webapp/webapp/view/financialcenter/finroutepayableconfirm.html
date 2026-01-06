@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="renderer" content="webkit"/>
+	<title>干线费应付确认</title>
+	<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+	<div class="container-fluid">
+	
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+				<button class="btn btn-sm btn-default" id="btnExport" title="导出"><i class="fa fa-download"></i> 导出 </button>
+			</div>
+		  </div>
+		  
+		 <div class="panel-body form-horizontal">
+			 <div class="col-sm-12">
+				<div class="panel panel-default">
+					<div class="panel-body">
+						<div class="form-group form-group-sm">	
+			        	  	<div class="clui-search-panel col-sm-6 col-xxs" data-jslet="type:'DBEditPanel',dataset:'dsFinRoutePayableConfirmCriteria',columnCount:2,onlySpecifiedFields: true,
+								  fields: [
+								 {field: 'branchCode'},{field: 'confirmState'}
+								  ]">
+							</div>
+							<div class="clui-search-panel col-sm-6 col-xxs" data-jslet="type:'DBEditPanel',dataset:'dsFinRoutePayableConfirmCriteria',columnCount:1,onlySpecifiedFields: true,
+								  fields: [
+								  {field: 'queryTime'}
+								  ]">
+							</div>
+						</div>
+					</div>
+				</div>
+			  </div>
+		  </div> 
+		</div>
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+		  	<div class="btn-group btn-group-sm fn-abs-right">
+		  		<button id="btnConfirm" type="button" class="btn btn-sm btn-default"><i class="fa fa-check"></i> 确认</button>
+		  	</div>
+		  </div>
+		  <div class="panel-body form-horizontal">
+		  		<div  class="result"  data-jslet="type:'DBTable',dataset:'dsFinRoutePayableConfirm', hasSeqCol: true,hasSelectCol:true,readOnly:true"></div>
+		  </div>
+		</div>
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-calculator"></i> 已勾选合计</div>
+			<div class="panel-body">
+				<label class="col-sm-1"></label>
+				<label class="col-sm-2 control-label">应付金额合计 : </label>
+				<label class="col-sm-4" ><font style="color: blue" id="fieldSet">0</font></label>
+				<label class="col-sm-2" id="volumeSumLab"></label>
+			</div>
+	   	</div> 
+		
+		<!-- 待确认的干线费明细 -->
+		<div id="dialogFinRoutePayableConfirmDetail" class="fn-hide">
+			<div class="panel panel-default">
+				<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+				  <div class="btn-toolbar fn-abs-right">
+				  	<div class="btn-group btn-group-sm">
+				  		<button id="btnDetailExports" type="button" class="btn btn-default"><i class="fa fa-download"></i> 导出</button>
+				  	</div>
+				  </div>
+				</div> 
+			</div>
+			<div class="form-group-sm" data-jslet="type:'DBTable',dataset:'dsFinRoutePayableConfirmDetail',readOnly:false,fixedCols:0"  style="height:280px!important"></div>
+		</div> 
+		
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("finroutepayableconfirm");
+	</script>
+</body>
+</html>

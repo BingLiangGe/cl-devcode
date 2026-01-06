@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 订单监控mapper -->
+<mapper namespace="com.chenlai.cloud.ttms.business.dao.IBusinessDao">
+	<!-- map对象 -->
+	<resultMap id="WaybillMap" type="com.chenlai.cloud.ttms.business.entity.Waybill">
+	    <result column="billcode" property="billCode" />
+		<result column="sitecode" property="siteCode" />
+		<result column="aimsite" property="aimSite" />
+		<result column="aimcode" property="aimCode" />
+		<result column="consignorcode" property="consignorCode" />
+		<result column="consignorphone" property="consignorPhone" />
+		<result column="consignor" property="consignor" />
+		<result column="consignorcompany" property="consignorCompany" />
+		<result column="consignoraddress" property="consignorAddress" />
+		<result column="receivercode" property="receiverCode" />
+		<result column="receiverphone" property="receiverPhone" />
+		<result column="receiver" property="receiver" />
+		<result column="receivercompany" property="receiverCompany" />
+		<result column="receiveraddress" property="receiverAddress" />
+		<result column="goodsname" property="goodsName" />
+		<result column="packagetype" property="packageType" />
+		<result column="count" property="count" />
+		<result column="weight" property="weight" />
+		<result column="volume" property="volume" />
+		<result column="supportmoney" property="supportMoney" />
+		<result column="handovertype" property="handoverType" />
+		<result column="paytype" property="payType" />
+		<result column="transporttype" property="transportType" />
+		<result column="currency" property="currency" />
+		<result column="freight" property="freight" />
+		<result column="deliverypay" property="deliveryPay" />
+		<result column="proxyteceivemoney" property="proxyTeceiveMoney" />
+		<result column="receiptcode" property="receiptCode" />
+		<result column="noticelending" property="noticeLending" />
+		<result column="remarks" property="remarks" />
+		<result column="userid" property="userId" />
+		<result column="status" property="status" />
+	</resultMap>
+	
+	<!-- 操作登记map对象 -->
+	<resultMap id="OperationRecordsMap" type="com.chenlai.cloud.ttms.business.entity.OperationRecords">
+	    <result column="operationid" property="operationId" />
+		<result column="billcode" property="billCode" />
+		<result column="operation" property="operation" />
+		<result column="signsite" property="signSite" />
+		<result column="lnsite" property="lnSite" />
+		<result column="stakeholderid" property="stakeholderId" />
+		<result column="signerid" property="signerId" />
+		<result column="signtime" property="signTime" />
+		<result column="remarks" property="remarks" />
+		<result column="vehiclelogo" property="vehiclelogo" />
+	</resultMap>
+
+	<!-- 新增运单数据 -->
+	<insert id="addWaybills">
+    	INSERT INTO waybill(billcode,sitecode,aimsite,aimcode,consignorcode,consignorphone,consignor,consignorcompany,
+    		consignoraddress,receivercode,receiverphone,receiver,receivercompany,receiveraddress,goodsname,packagetype,
+    		count,weight,volume,supportmoney,handovertype,paytype,transporttype,currency,freight,deliverypay,proxyteceivemoney,
+    		receiptcode,noticelending,remarks,userid,status) 
+    	VALUES
+    	<foreach collection="waybills" item="item" index="index" separator=",">
+    	    (#{item.billCode},#{item.siteCode},#{item.aimSite},#{item.aimCode},#{item.consignorCode},#{item.consignorPhone},
+    		#{item.consignor},#{item.consignorCompany},#{item.consignorAddress},#{item.receiverCode},#{item.receiverPhone},
+    		#{item.receiver},#{item.receiverCompany},#{item.receiverAddress},#{item.goodsName},#{item.packageType},#{item.count},
+    		#{item.weight},#{item.volume},#{item.supportMoney},#{item.handoverType},#{item.payType},#{item.transportType},#{item.currency},
+    		#{item.freight},#{item.deliveryPay},#{item.proxyTeceiveMoney},#{item.receiptCode},#{item.noticeLending},#{item.remarks},
+    		#{item.userId},#{item.status})
+    	</foreach>
+	</insert>
+	
+	<!-- 新增操作记录登记数据 -->
+	<insert id="addOperationRecords">
+    	INSERT INTO operation_records(billcode,operation,signsite,lnsite,stakeholderid,signerid,signtime,remarks,vehiclelogo) 
+    	VALUES
+    	<foreach collection="operationRecordss" item="item" index="index" separator=",">
+    	   (#{item.billCode},#{item.operation},#{item.signSite},#{item.lnSite},#{item.stakeholderId},#{item.signerId},
+    		#{item.signTime},#{item.remarks},#{item.vehiclelogo})
+    	</foreach>
+	</insert>
+</mapper>

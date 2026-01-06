@@ -1,0 +1,64 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+
+	<artifactId>cl-emscommon</artifactId>
+	<packaging>jar</packaging>
+
+	<name>cl-emscommon</name>
+	<url>http://maven.apache.org</url>
+
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+	</properties>
+
+	<dependencies>
+		<dependency>
+			<groupId>commons-httpclient</groupId>
+			<artifactId>commons-httpclient</artifactId>
+			<version>3.1</version>
+		</dependency>	
+
+		<dependency>
+			<groupId>com.baidu.yun</groupId>
+			<artifactId>bccs-api-lib</artifactId>
+			<version>1.1.2</version>
+		</dependency>
+		<dependency>
+	        <groupId>net.bull.javamelody</groupId>
+	        <artifactId>javamelody-core</artifactId>
+	        <version>1.55.0</version>
+	    </dependency>
+
+<!-- 		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-webmvc</artifactId>
+			<version>4.1.3.RELEASE</version>
+		</dependency> -->
+		
+		<dependency>
+			<groupId>org.aspectj</groupId>
+			<artifactId>aspectjweaver</artifactId>
+			<version>1.8.7</version>
+		</dependency>
+	</dependencies>
+  <distributionManagement>
+  	<repository>
+  		<id>releases</id>
+  		<url>http://192.168.1.248:8081/nexus/content/repositories/releases</url>
+  	</repository>
+  	<snapshotRepository>
+  		<id>snapshots</id>
+  		<name>InternalSnapshots</name>
+  		<url>http://192.168.1.248:8081/nexus/content/repositories/snapshots</url>
+  	</snapshotRepository>
+   </distributionManagement>
+  <parent>
+  	<groupId>com.chenlai.etms</groupId>
+  	<artifactId>cl-etms</artifactId>
+  	<version>1.0.0-SNAPSHOT</version>
+  </parent>
+ <!--  <version>1.0.0-SNAPSHOT</version>
+  <groupId>com.chenlai.etms</groupId> -->
+</project>

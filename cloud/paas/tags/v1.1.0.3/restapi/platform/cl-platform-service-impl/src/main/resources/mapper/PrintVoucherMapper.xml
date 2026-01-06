@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.printvoucher.IPrintVoucherDao">
+    
+    <resultMap id="templetResultMap" type="com.chenlai.cloud.paas.printvoucher.Templet"> 
+            
+        <result column="tenantid" property="tenantId"/>    
+        <result column="templateid" property="templateId"/>   
+        <result column="templatename" property="templateName"/>  
+        <result column="backimagename" property="backimageName"/>
+        <result column="backimagenameurl" property="backimageNameUrl"/>
+        
+        <result column="pageheight" property="pageHeight"/>        
+        <result column="pagewidth" property="pageWidth"/> 
+        <result column="interfaceversion" property="interfaceVersion"/>  
+        
+        <result column="rows" property="rows"/>        
+        <result column="columns" property="columns"/>
+        <result column="rowspace" property="rowSpace"/>        
+        <result column="columnspace" property="columnSpace"/>
+        <result column="topmargin" property="topMargin"/>        
+        <result column="leftmargin" property="leftMargin"/>
+        <result column="bwidth" property="bWidth"/>        
+        <result column="bheight" property="bHeight"/>
+        <result column="islabel" property="isLabel"/>
+        
+        <result column="ordertype" property="orderType"/> 
+        <result column="isdefault" property="isdefault"/>          
+        <result column="remark" property="remark"/>
+        <result column="creator" property="creator"/>
+        <result column="createTime" property="createTime"/>
+        
+        <collection property="templetFieldsList" resultMap="templetFieldsResultMap" />
+        
+    </resultMap>
+    
+    <resultMap id="templetFieldsResultMap" type="com.chenlai.cloud.paas.printvoucher.TempletFields">             
+        
+        <result column="templateid" property="templateId"/>  
+        <result column="fieldcode" property="fieldCode"/>
+        <result column="fieldname" property="fieldName"/>
+        <result column="bocode" property="boCode"/>
+        <result column="coordinatex" property="coordinateX"/> 
+        <result column="coordinatey" property="coordinateY"/>    
+        
+        <result column="width" property="width"/>
+        <result column="height" property="height"/>
+        <result column="visible" property="visible"/>
+        <result column="fontname" property="fontName"/>
+        <result column="fontsize" property="fontSize"/> 
+        <result column="fontcolor" property="fontColor"/>      
+        <result column="fontstyle" property="fontStyle"/>  
+        <result column="type" property="type"/>   
+          
+    </resultMap>
+    
+	<!-- 根据模板名称查询对象列表 -->
+    <select id="findTemplet" resultMap="templetResultMap" parameterType="Object">
+		SELECT
+		 p.templateid,
+		 p.templatename,
+		 p.tenantid,
+		 p.backimagename, 
+		 p.backimagenameurl,  
+		 p.ordertype, 
+		 p.isdefault,  
+		 p.remark,  
+		 p.creator, 
+		 p.interfaceversion,
+		 p.pageheight,
+		 p.pagewidth,
+		 p.rows,
+		 p.columns,
+		 p.rowspace,
+		 p.columnspace,
+		 p.topmargin,
+		 p.leftmargin,
+		 p.bwidth,
+		 p.bheight,
+		 p.islabel,
+		 t.textid,
+		 t.bocode,
+		 t.fieldcode,
+		 b.fieldname,
+		 t.coordinatex, 
+		 t.coordinatey, 
+		 t.width,
+		 t.height,
+		 t.visible,
+		 t.fontname, 
+		 t.fontsize,
+		 t.fontcolor,
+		 t.fontstyle,
+		 t.type
+	    FROM pub_printtemplate p
+	    LEFT JOIN pub_printtext t
+	    ON p.templateid = t.templateid and p.tenantid = t.tenantid
+	    LEFT JOIN bo_bizfieldmeta b
+	    ON b.fieldcode = t.fieldcode and b.bocode = t.bocode and b.tenantid = t.tenantid
+	    WHERE
+	        p.tenantid = #{tenantId}	
+	    <if test="templateName != null and templateName != ''">
+	    AND p.templatename = #{templateName} 
+	    </if> 
+	    <if test="orderType != null and orderType != ''">
+	    AND p.ordertype = #{orderType} 
+	    </if> 
+	    ORDER BY p.templateid
+	 </select>
+	 
+	
+	<insert id="insertTemplet" useGeneratedKeys="true"
+	 keyProperty="templateId" parameterType="com.chenlai.cloud.paas.printvoucher.Templet">	
+	INSERT INTO pub_printtemplate
+	 (
+	 templateid,
+	 templatename,
+	 tenantid,
+	 backimagename,
+	 backimagenameurl,
+	 ordertype,
+	 isdefault,
+	 remark,
+	 creator,
+	 createtime,
+	 interfaceversion,
+	 pageheight,
+	 pagewidth,
+	 rows,
+	 columns,
+	 rowspace,
+	 columnspace,
+	 topmargin,
+	 leftmargin,
+	 bwidth,
+	 bheight,
+	 islabel
+	 )
+	 VALUES
+			(
+			#{templateId},
+			#{templateName},
+			#{tenantId},
+			#{backimageName},
+			#{backimageNameUrl},
+			#{orderType},
+			#{isdefault},
+			#{remark},
+			#{creator},
+			#{createTime},
+			#{interfaceVersion},
+	 		#{pageHeight},
+	 		#{pageWidth},
+	 		#{rows},
+	 		#{columns},
+	 		#{rowSpace},
+	 		#{columnSpace},
+	 		#{topMargin},
+	 		#{leftMargin},
+	 		#{bWidth},
+	 		#{bHeight},
+	 		#{isLabel}
+			)	 	
+	</insert>
+	
+	<update id="updateTemplet" parameterType="com.chenlai.cloud.paas.printvoucher.Templet">
+	     UPDATE pub_printtemplate SET
+			 templatename = #{templateName},
+			 backimagename = #{backimageName},
+			 backimagenameurl = #{backimageNameUrl},
+			 ordertype = #{orderType},
+			 isdefault = #{isdefault},
+			 remark = #{remark},
+			 creator = #{creator},
+			 createtime = #{createTime},
+			 interfaceversion = #{interfaceVersion},
+			 pageheight = #{pageHeight},
+			 pagewidth = #{pageWidth},
+			 rows = #{rows},
+			 columns = #{columns},
+			 rowspace = #{rowSpace},
+			 columnspace = #{columnSpace},
+			 topmargin = #{topMargin},
+			 leftmargin = #{leftMargin},
+			 bwidth = #{bWidth},
+			 bheight = #{bHeight},
+			 islabel = #{isLabel}
+		 WHERE 
+			 tenantid = #{tenantId}
+	     AND templateid = #{templateId} 
+	</update>
+	
+	<insert id="insertTempletFields" parameterType="com.chenlai.cloud.paas.printvoucher.TempletFields">
+	
+	INSERT INTO pub_printtext
+	 (	 
+	 tenantid,
+	 templateid,
+	 bocode,
+	 fieldcode,
+	 coordinatex,
+	 coordinatey,
+	 width,
+	 height,
+	 visible,
+	 fontname,
+	 fontsize,
+	 fontcolor,
+	 fontstyle,
+	 type
+	 )
+	 VALUES
+	 
+	 <foreach collection="list"  item="item"  separator=",">   
+			(							
+			#{item.tenantId},
+			#{item.templateId},
+			#{item.boCode},
+			#{item.fieldCode},
+			#{item.coordinateX},
+			#{item.coordinateY},
+			#{item.width},
+			#{item.height},
+			#{item.visible},
+			#{item.fontName},
+			#{item.fontSize},
+			#{item.fontColor},
+			#{item.fontStyle},
+			#{item.type}
+			)	 
+	</foreach>
+	</insert> 
+	
+    <delete id="deleteTemplet" parameterType="Object">
+     DELETE FROM pub_printtemplate 
+     WHERE templateid = #{templateId} 
+     AND tenantid = #{tenantId}
+    </delete>
+    
+    <delete id="deleteTempletFields" parameterType="Object">
+     DELETE FROM pub_printtext 
+     WHERE templateid = #{templateId}  
+     AND tenantid = #{tenantId}
+    </delete>  			 	
+</mapper>

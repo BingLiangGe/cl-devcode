@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:dubbo="http://code.alibabatech.com/schema/dubbo"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://code.alibabatech.com/schema/dubbo
+        http://code.alibabatech.com/schema/dubbo/dubbo.xsd">
+   
+  <dubbo:application name="cacheserverimpl"/>
+  <dubbo:registry protocol="zookeeper" address="192.168.10.241:2181" />
+  <!-- <dubbo:registry protocol="zookeeper" address="192.168.1.84:2181"  file="C:\dubbo\cache\demo-server.cache" /> -->
+  <!--使用multicast广播注册中心暴露服务地址 -->
+  <dubbo:protocol name="dubbo" port="20880" />
+  <!-- <dubbo:monitor protocol="registery"/> -->
+  
+  <bean id="cacheService" class="com.chenlai.cloud.paas.cachemanager.cacheimpl.CacheServerImpl" />
+  <dubbo:service interface="com.chenlai.cloud.paas.cachemanager.cache.ICacheServer"  ref="cacheService" executes="800"/>
+  
+</beans>

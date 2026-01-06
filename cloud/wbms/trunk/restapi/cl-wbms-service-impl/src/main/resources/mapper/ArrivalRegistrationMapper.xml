@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockin.order.dao.IArrivalRegistrationDao">
+    <!-- 入库订单审核查询数据ResultMap -->
+      <resultMap type="com.chenlai.cloud.wms.stockin.order.entity.ArrivalRegistration" id="findArrivalRegistrationMap">
+       <result column="orderid"  property="orderId"/>
+       <result column="ordercode"  property="orderCode"/>
+       <result column="customerid" property="customerId"/>
+       <result column="customername" property="customerName"/>
+       <result column="totalquantity" property="totalQuantity"/>
+       <result column="totalvolume" property="totalVolume"/>
+       <result column="state" property="state"/>
+       <result column="orderdate" property="orderDate"/>
+       <result column="arrivedtime" property="arrivedTime"/>
+       <result column="operatetime" property="operateTime"/>
+       <result column="pickupaddress" property="pickUpAddress"/>
+       <result column="contacttel" property="contactTel"/>
+       <result column="contactor" property="contactor"/>
+       <result column="arrivingtime" property="arrivingTime"/>
+        <result column="remark" property="remark"/>
+   </resultMap>
+   
+<!-- 查询到货登记数据集 -->
+<select id="findArrivalRegistration"  resultMap="findArrivalRegistrationMap">
+	 SELECT
+	    tenantid, 
+	 	orderid,
+	    ordercode,
+	    branchcode,
+	    customerid,
+	    totalquantity,
+	    totalvolume,
+	    state,
+	    orderdate,
+	    operatetime,
+	    pickupaddress,
+	    contacttel,
+	    contactor,
+	    arrivingtime,
+	    arrivedtime,
+	    remark
+	FROM
+	    in_stockinorder 
+	WHERE
+	    1 = 1
+	    AND tenantid = #{tenantId}
+		AND branchcode = #{branchCode} 
+		   <if test="customerId != null and customerId != 0 ">
+				AND customerid = #{customerId}
+		   </if>	 
+		   <if test="startTime != null">
+				<![CDATA[ AND orderDate >= #{startTime} ]]>
+		   </if>
+		   <if test="endTime != null">
+			  <![CDATA[ AND orderDate <= #{endTime} ]]>
+		   </if>
+		    <if test="state != null and state != '' and state != 1">
+	            AND state = #{state}
+		   </if> 
+		    <if test="state == 1">
+	            AND (state =2 or state=3 ) 
+		   </if> 
+		    <if test="orderCodes != null and orderCodes.size() > 0">
+            AND ordercode in 
+	        <foreach collection="orderCodes" index="index" item="item" open="(" separator="," close=")">
+	          		#{item}
+	      	</foreach>
+          </if>
+   </select>
+   
+
+<!--到货登记,将订单状态悠成确认状态,并且将arrivedTime变为null -->
+	<update id="updateStockInOrderState">
+	    UPDATE in_stockinorder
+			SET state = #{state},
+			operatorid = #{operatorId},
+			arrivedtime = #{arrivedTime}
+			<where>
+			    <if test="criteriaState != null and criteriaState != ''">
+			        AND state = #{criteriaState}
+			    </if>
+			    <if test="tenantId != null and tenantId != 0">
+			        AND tenantid = #{tenantId}
+			    </if>
+			    <if test="branchCode != null and branchCode != ''">
+			        AND branchcode = #{branchCode}
+			    </if>
+			    <if test="orderIds != null">
+			        AND orderid in 
+			        <foreach collection="orderIds" index="index" item="item" open="(" separator="," close=")">
+			            #{item}
+			        </foreach>
+			    </if>
+			</where>
+	</update>
+</mapper>

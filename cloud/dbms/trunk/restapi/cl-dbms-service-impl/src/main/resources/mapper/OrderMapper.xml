@@ -1,0 +1,1041 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.dms.order.dao.IOrderDao">
+	<!-- 订单信息map -->
+	<resultMap id="OrderMap" type="com.chenlai.cloud.dms.order.entity.Order">
+	    <result column="tenantid"  property="tenantId" />
+		<result column="waybillno"  property="waybillNo" />
+		<result column="orderno"  property="orderNo" />
+		<result column="sendercustomerid"  property="senderCustomerId" />
+		<result column="sendercustomer"  property="senderCustomer" />
+		<result column="sendertel"  property="senderTel" />
+		<result column="senderaddress"  property="senderAddress" />
+		<result column="receivercustomerid"  property="receiverCustomerId" />
+		<result column="receivercustomer"  property="receiverCustomer" />
+		<result column="receivertel"  property="receiverTel" />
+		<result column="receiveraddress"  property="receiverAddress" />
+		<result column="goodsid"  property="goodsId" />
+		<result column="goodsname"  property="goodsName" />
+		<result column="goodstypeid"  property="goodsTypeId" />
+		<result column="totalweight"  property="totalWeight" />
+		<result column="totalquantity"  property="totalQuantity" />
+		<result column="totalfreight"  property="totalFreight" />
+		<result column="otherfee"  property="otherFee" />
+		<result column="settlementtype"  property="settlementType" />
+		<result column="paymentgoods"  property="paymentGoods" />
+		<result column="paymentgoodsstate" property="paymentGoodsState" />
+		<result column="paymentgoodsoperator" property="paymentGoodsOperator" />
+		<result column="paymentgoodstime" property="paymentGoodsTime" />
+		<result column="paymentcurrencyid"  property="paymentCurrencyId" />
+		<result column="paymethod"  property="payMethod" />
+		<result column="orderdetailno"  property="orderDetailNo" />
+		<result column="backbillno"  property="backBillNo" />
+		<result column="transporttypeid"  property="transportTypeId" />
+		<result column="ordertime"  property="orderTime" />
+		<result column="totalgoodsvalue"  property="totalGoodsValue" />
+		<result column="totalpremium"  property="totalPremium" />
+		<result column="sortingbranch"  property="sortingBranch" />
+		<result column="dispatchbranch"  property="dispatchBranch" />
+		<result column="comments"  property="comments" />
+		<result column="createtime"  property="createTime" />
+		<result column="creator"  property="creator" />
+		<result column="ordersource"  property="orderSource" />
+		<result column="senderbranch"  property="senderBranch" />
+		<result column="state"  property="state" />
+		<result column="receiverdestination"  property="receiverDestination" />
+		<result column="receiverprovince"  property="receiverProvince" />
+		<result column="receivercity"  property="receiverCity" />
+		<result column="receiverdistrict"  property="receiverDistrict" />
+		<result column="receiverstreet"  property="receiverStreet" />
+		<result column="sortedtime"  property="sortedTime" />
+		<result column="customerorderno"  property="customerOrderNo" />
+		<result column="sortstatus" property="sortStatus" />
+		<result column="sorttype" property="sortType" />
+		<result column="sortoperator" property="sortOperator" />
+		<result column="backbillremark" property="backBillRemark"/>
+	</resultMap>
+	
+	<!-- 订单信息map -->
+	<resultMap id="orderMapEX"  type ="java.util.HashMap">
+	    <result column="tenantid"  property="tenantId" />
+		<result column="waybillno"  property="waybillNo" />
+		<result column="orderno"  property="orderNo" />
+		<result column="sendercustomerid"  property="senderCustomerId" />
+		<result column="sendercustomer"  property="senderCustomer" />
+		<result column="sendertel"  property="senderTel" />
+		<result column="senderaddress"  property="senderAddress" />
+		<result column="receivercustomerid"  property="receiverCustomerId" />
+		<result column="receivercustomer"  property="receiverCustomer" />
+		<result column="receivertel"  property="receiverTel" />
+		<result column="receiveraddress"  property="receiverAddress" />
+		<result column="goodsid"  property="goodsId" />
+		<result column="goodsname"  property="goodsName" />
+		<result column="goodstypeid"  property="goodsTypeId" />
+		<result column="totalweight"  property="totalWeight" />
+		<result column="totalquantity"  property="totalQuantity" />
+		<result column="totalfreight"  property="totalFreight" />
+		<result column="otherfee"  property="otherFee" />
+		<result column="settlementtype"  property="settlementType" />
+		<result column="paymentgoods"  property="paymentGoods" />
+		<result column="paymentcurrencyid"  property="paymentCurrencyId" />
+		<result column="paymethod"  property="payMethod" />
+		<result column="orderdetailno"  property="orderDetailNo" />
+		<result column="backbillno"  property="backBillNo" />
+		<result column="transporttypeid"  property="transportTypeId" />
+		<result column="ordertime"  property="orderTime" />
+		<result column="totalgoodsvalue"  property="totalGoodsValue" />
+		<result column="totalpremium"  property="totalPremium" />
+		<result column="sortingbranch"  property="sortingBranch" />
+		<result column="dispatchbranch"  property="dispatchBranch" />
+		<result column="comments"  property="comments" />
+		<result column="createtime"  property="createTime" />
+		<result column="creator"  property="creator" />
+		<result column="ordersource"  property="orderSource" />
+		<result column="senderbranch"  property="senderBranch" />
+		<result column="state"  property="state" />
+		<result column="receiverdestination"  property="receiverDestination" />
+		<result column="receiverprovince"  property="receiverProvince" />
+		<result column="receivercity"  property="receiverCity" />
+		<result column="receiverdistrict"  property="receiverDistrict" />
+		<result column="receiverstreet"  property="receiverStreet" />
+		<result column="sortedtime"  property="sortedTime" />
+		<result column="customerorderno"  property="customerOrderNo" />
+		<result column="sortstatus" property="sortStatus" />
+		<result column="sorttype" property="sortType" />
+		<result column="sortoperator" property="sortOperator" />
+		<result column="backbillremark" property="backBillRemark"/>
+		<result column="settlementtype" property="settlementtype"/>
+		<result column="freightcurrencyid" property="freightCurrencyId"/>
+	</resultMap> 
+	
+
+	<!-- 统计信息Map -->
+	<resultMap id="StatisticsMap" type="com.chenlai.cloud.dms.order.entity.OrderStatistics">
+	    <result column="countNum"  property="countNum" />
+		<result column="unsortNum"  property="unsortNum" />
+		<result column="successNum"  property="successNum" />
+		<result column="faildNum"  property="faildNum" />
+		<result column="systemNum"  property="systemNum" />
+		<result column="manualNum"  property="manualNum" />
+	</resultMap>
+	
+
+	<resultMap type="java.util.HashMap" id="getfeeInfoMap">
+        <result column="tenantid" property="tenantId"/>
+        <result column="feeid" property="feeId"/>
+        <result column="branchcode" property="branchCode"/>
+        <result column="feecode" property="feeCode"/>
+        <result column="feename" property="feeName"/>
+        <result column="rate" property="rate"/>      
+    </resultMap>
+
+	<!-- 项目属性设置Map -->
+	<resultMap type="java.util.HashMap" id="getSetInfoMap">
+        <result column="tenantid" property="tenantId"/>
+        <result column="ownertype" property="ownerType"/>
+        <result column="owner" property="userId"/>
+        <result column="configid" property="configId"/>
+        <result column="trackable" property="trackable"/>
+        <result column="navigational" property="navigational"/>      
+    </resultMap>
+    
+     <resultMap type="java.util.HashMap" id="getbizfieldInfoMap">
+       <result column="bocode" property="boCode"/>
+       <result column="configid" property="configId"/>
+       <result column="fieldcode" property="fieldCode"/>
+       <result column="fieldname" property="fieldName"/>      
+    </resultMap>
+    
+    <resultMap type="java.util.HashMap" id="getbillNoMap">
+       <result column="orderno" property="orderNo"/>
+       <result column="backbillno" property="backBillNo"/>            
+    </resultMap>
+	
+    <!-- 根据多个订单编号查询订单状态 -->
+	<resultMap id="orderStateMap" type="com.chenlai.cloud.dms.expresstrack.entity.OrderState">
+       <result column="orderno" property="orderNo"/>
+       <result column="ordertime" property="orderTime"/>
+       <result column="creator" property="creator"/>
+       <result column="scandate" property="scanDate"/>
+       <result column="scantype" property="scanType"/>
+       <result column="sitecode" property="siteCode"/>
+       <result column="preornextstation" property="preOrNextStation"/>
+       <result column="siteoperator" property="siteOperator"/>
+       <result column="signName" property="signName"/>
+       <result column="createdate" property="createDate"/>
+       <result column="booktime" property="bookTime"/>
+        <result column="bookbranchcode" property="bookBranchCode"/>
+       <result column="troubletypeid" property="troubleTypeId"/>
+    </resultMap>
+	
+	<!-- 增加collectState字段  -->
+	<resultMap  id="OrderCollectMap" extends="OrderMap" type="com.chenlai.cloud.dms.order.entity.Order">
+		<result column="collectstate" property="collectState"/>
+	</resultMap>
+	
+	<!--客户货款统计Map -->
+	<resultMap  id="CustomerPayMentStatisticsMap"  type="com.chenlai.cloud.dms.order.entity.CustomerPaymentStatistics"  extends="OrderMap">
+	    <result column="isLike"  property="isLike" />
+	    <result column="queryType"  property="queryType" />
+	    <result column="cashVotes" property="cashVotes"/>
+	    <result column="amount" property="amount"/>
+	    <result column="postVotes" property="postVotes"/>
+	    <result column="pos" property="pos"/>
+		<result column="totalVotes" property="totalVotes"/>
+	    <result column="totalAmountAndPos" property="totalAmountAndPos"/>
+	</resultMap>
+	
+	
+	<!--客户签收率统计Map -->
+    <resultMap  id="SignRateStatisticsMap"  type="com.chenlai.cloud.dms.order.entity.SignRateStatistics"  extends="OrderMap">
+	    <result column="isLike"  property="isLike" />
+	    <result column="queryType"  property="queryType" />
+	    <result column="totalOrders"  property="totalOrders" />
+	    <result column="totalNumberSign"  property="totalNumberSign" />
+	    <result column="signRate"  property="signRate" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="OrderColumns">
+	    <![CDATA[
+			o.orderno,o.waybillno,o.tenantid,o.sendercustomerid,o.sendercustomer,o.sendertel,o.senderaddress,o.receivercustomerid,
+			o.receivercustomer,o.receivertel,o.receiveraddress,o.goodsid,o.goodsname,o.goodstypeid,o.totalweight,o.totalquantity,
+			o.totalfreight,o.otherfee,o.settlementtype,o.paymentgoods,o.paymentcurrencyid,o.paymethod,o.orderdetailno,o.backbillno,
+			o.transporttypeid,o.ordertime,o.totalgoodsvalue,o.totalpremium,o.sortingbranch,o.dispatchbranch,o.comments,o.createtime,
+			o.creator,o.ordersource,o.senderbranch,o.state,o.receiverdestination,o.receiverprovince,o.receivercity,o.receiverdistrict,
+			o.receiverstreet,o.sortedtime,o.customerorderno,o.receiverprovince,o.receivercity,o.receiverstreet,o.sortstatus,o.sorttype,
+			o.sortoperator,o.freightcurrencyid,o.createbranchcode,o.signer,o.signtime,o.settlementstate,o.settlementoperator,o.settlementtime,
+			o.backbillremark
+	    ]]>
+	</sql>
+	
+	<!-- 订单表所有字段 -->
+	<sql id="ORDER_COLUMN_SQL">
+		s.orderno, s.waybillno, s.tenantid, s.sendercustomerid, s.sendercustomer, s.sendertel, s.senderaddress, s.receivercustomerid, 
+		s.receivercustomer, s.receivertel, s.receiveraddress, s.goodsid, s.goodsname, s.goodstypeid, s.totalweight, s.totalquantity, s.totalfreight,
+		s.otherfee, s.settlementtype, s.paymentgoods, s.paymentgoodsstate, s.paymentgoodsoperator, s.paymentgoodstime, s.paymentcurrencyid, s.paymethod, 
+		s.orderdetailno, s.backbillno, s.transporttypeid, s.ordertime, s.totalgoodsvalue, s.totalpremium, s.sortingbranch, s.dispatchbranch, s.comments, 
+		s.createtime, s.creator, s.ordersource, s.senderbranch, s.state, s.receiverdestination, s.receiverprovince, s.receivercity, s.receiverdistrict, 
+		s.receiverstreet, s.sortedtime, s.customerorderno, s.sortstatus, s.sorttype, s.sortoperator, s.backbillstate, s.backbillremark, s.freightcurrencyid, 
+		s.createbranchcode, s.signer, s.signtime, s.settlementstate, s.settlementoperator, s.settlementtime
+	</sql>
+	
+	<!-- 分拣需要的字段 -->
+	<sql id="SORT_COLUMN_SQL">
+		orderno, tenantid, receiverprovince, receivercity, receiverdistrict, receiverstreet,receiveraddress
+	</sql>
+	
+	<!-- 信息跟踪需要的字段 -->
+	<sql id="Order_Track_Columns">
+		<![CDATA[
+			orderno,sendercustomerid,sendertel,senderaddress,receiverdestination,dispatchbranch,receivercustomerid,receivertel,
+			receiverprovince,receivercity,receiverdistrict,receiverstreet,receiveraddress,goodsid,goodstypeid,totalweight,
+			totalquantity,transporttypeid,state,customerorderno,ordertime,comments
+		]]>
+	</sql>
+	
+	<!-- 根据条件查询订单对象列表 -->
+	<select id="findOrder" resultMap="OrderMap" parameterType="com.chenlai.cloud.dms.order.entity.Order">
+		SELECT 
+			<include refid="OrderColumns" />
+		FROM odr_order o
+		WHERE o.tenantid = #{tenantId} 
+		<if test="orderNo != null and orderNo !=''">    
+			AND o.orderno = #{orderNo}
+		</if>
+	    <if test="senderCustomer != null and senderCustomer !=''">
+			AND o.sendercustomer = #{senderCustomer}
+		</if>
+	    <if test="sortingBranch != null and sortingBranch !=''">  
+			AND o.sortingbranch = #{sortingBranch}
+		</if>
+		<if test="states != null">
+			AND o.state in
+		    <foreach collection="states" index="index" item="item" open="(" separator="," close=")">
+           		#{item}
+       		</foreach>
+		</if>
+		<if test="startTime != null">
+			<![CDATA[ AND o.sortedtime >= #{startTime} ]]>
+		</if>
+		<if test="endTime != null">
+			<![CDATA[ AND o.sortedtime <= #{endTime} ]]>
+		</if>
+		<if test="branchCodes != null and branchCodes.size() > 0">
+		    AND o.createbranchcode IN
+		    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+		        #{item}
+		    </foreach>
+		</if>
+	</select>
+	
+	<!-- 根据租户ID、订单编号更新订单状态 -->
+	<update id="updateByOrderNo">
+	   update odr_order set
+	   	state = #{state}
+	   WHERE tenantid = #{tenantId} AND orderno = #{orderNo}
+	</update>
+	
+	<!-- infi.wang 2015-08-17 添加 -->
+	<!-- 查询订单号列表 -->
+	<select id="findOrderNos" resultType="String">
+	    SELECT DISTINCT
+			orderno
+		FROM
+			odr_order
+		WHERE
+			tenantid = #{tenantId}
+			<if test="orderNos != null and orderNos.size() > 0">
+			    AND orderno IN 
+			    <foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">
+			        #{item}
+			    </foreach>
+			</if>
+			<!-- 未签收标示 -->
+			<if test="unsigned != null and unsigned !=''">
+			    AND state != 9
+			</if>
+	</select>
+	
+	<!-- 查询订单号列表 -->
+	<select id="findBackBillNos" resultType="String">
+	    SELECT DISTINCT
+			backbillno
+		FROM
+			odr_order
+		WHERE
+			tenantid = #{tenantId}
+			<if test="backBillNos != null">
+			    AND backbillno IN 
+			    <foreach collection="backBillNos" index="index" item="item" open="(" separator="," close=")">
+			        #{item}
+			    </foreach>
+			</if>
+	</select>
+	<!-- 查询 未分拣的订单 -->
+	<select id="findUnsortOrder" resultMap="OrderMap" parameterType="Object">
+		SELECT 	<include refid="SORT_COLUMN_SQL"/> FROM odr_order  WHERE  tenantid = #{tenantId} AND sortstatus = #{sortStatus}
+	</select>
+	
+	
+	<!-- 查询 未分拣的订单 -->
+	<select id="findSortByOrderNos" resultMap="OrderMap" parameterType="Object">
+		SELECT 	<include refid="SORT_COLUMN_SQL"/> FROM odr_order 
+		WHERE  tenantid = #{tenantId}
+		AND orderno in 
+        <foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">
+       		#{item}
+   		</foreach>   
+	</select>
+	
+	<!-- 更新订单 add gavin -->
+	<update id="updateOrder" parameterType="com.chenlai.cloud.dms.order.entity.Order">
+	    update odr_order 
+	     <set>
+	       <if test="signer!=null">
+	           signer=#{signer},
+	       </if>
+	       <if test="dispatchBranch!=null">
+	          dispatchbranch=#{dispatchBranch}, 
+	       </if>
+	       <if test="state != null ">
+  				state = #{state},
+  		   </if>
+  		   <if test="signTime!=null">
+  		       signtime=#{signTime}
+  		   </if>
+  		  </set>
+	       where tenantid =#{tenantId} and orderno = #{orderNo}
+	</update>
+	
+   <!-- 更新分拣状态 -->
+   <update id="updateSortStatus" parameterType="Object">
+   		update odr_order set 
+  			<if test="sortStatus != null">
+  				sortstatus = #{sortStatus},
+  			</if>
+  			<if test="sortType != null">
+  				sorttype = #{sortType},
+  			</if>
+  			<if test="sortOperator != null">
+  				sortoperator = #{sortOperator},
+  			</if>
+  			<if test="state != null ">
+  				state = #{state},
+  			</if>
+  			sortingbranch = #{sortingBranch},
+  			sortedtime = #{sortedTime}
+  		where tenantid =#{tenantId} and orderno = #{orderNo}
+   </update>
+
+   <insert id="orderSave">
+       INSERT INTO odr_order 
+       (orderno, customerorderno, receiverdestination, dispatchbranch, 
+       createtime, sendercustomerid, sendercustomer, sendertel, senderaddress, receivercustomerid, receivercustomer, receivertel, receiverprovince, receivercity, receiverdistrict, receiverstreet, receiveraddress,
+       goodsname, goodstypeid, totalweight, totalquantity, transporttypeid, orderdetailno, backbillno, backbillremark, totalfreight, freightcurrencyid, paymentgoods , paymentcurrencyid,
+       paymethod ,  totalgoodsvalue , totalpremium, comments, creator, ordersource, senderbranch, tenantid, state,ordertime,createbranchcode,settlementtype,otherfee)
+       VALUES 
+       (#{orderNo}, #{customerOrderNo}, #{receiverDestination}, #{dispatchBranch}, 
+       #{createTime}, #{senderCustomerId}, #{senderCustomer}, #{senderTel}, #{senderAddress},  #{receiverCustomerId}, #{receiverCustomer}, #{receiverTel}, #{receiverProvince}, #{receiverCity} ,#{receiverDistrict}, #{receiverStreet}, #{receiverAddress}, 
+       #{goodsName}, #{goodsTypeId}, #{totalWeight}, #{totalQuantity} , #{transportTypeId}, #{orderDetailNo}, #{backBillNo}, #{backBillRemark}, #{totalFreight}, #{freightCurrencyId}, #{paymentGoods} , #{paymentCurrencyId}, 
+        #{payMethod} ,  #{totalGoodsValue} , #{totalPremium}, #{comments}, #{creator} , #{orderSource}, #{senderBranch}, #{tenantId}, #{state}, #{createTime},#{branchCode},#{settlementType}, #{otherFee})
+       
+   </insert>
+
+   
+   <update id="orderUpdate">
+       update odr_order set
+       receiverdestination = #{receiverDestination}, 
+       dispatchbranch = #{dispatchBranch}, 
+       sendercustomerid = #{senderCustomerId}, 
+       sendercustomer = #{senderCustomer}, 
+       sendertel = #{senderTel}, 
+       senderaddress = #{senderAddress}, 
+       receivercustomerid = #{receiverCustomerId}, 
+       customerorderno = #{customerOrderNo},
+       receivercustomer = #{receiverCustomer}, receivertel = #{receiverTel}, receiverprovince = #{receiverProvince}, receivercity = #{receiverCity}, 
+       receiverdistrict = #{receiverDistrict}, receiverstreet = #{receiverStreet}, receiveraddress = #{receiverAddress},
+       goodsname = #{goodsName}, goodstypeid = #{goodsTypeId}, totalweight = #{totalWeight}, totalquantity = #{totalQuantity}, transporttypeid = #{transportTypeId}, 
+       orderdetailno = #{orderDetailNo}, backbillno = #{backBillNo}, backbillremark = #{backBillRemark}, totalfreight = #{totalFreight}, freightcurrencyid = #{freightCurrencyId}, paymentgoods = #{paymentGoods}, paymentcurrencyid = #{paymentCurrencyId},
+       paymethod = #{payMethod} ,  totalgoodsvalue = #{totalGoodsValue} , totalpremium = #{totalPremium}, comments = #{comments}, settlementtype = #{settlementType},
+       otherfee = #{otherFee}
+       
+       where 
+       tenantid = #{tenantId}     
+       and 
+       orderno = #{orderNo}
+   </update>
+   <!-- 订单查询根据订单号查询数据过滤 2015-10-20 hardy.cui -->
+   <select id="findOrders"  resultMap="orderMapEX">
+       SELECT o.orderno, o.sendercustomer, o.sendertel, o.senderaddress, o.receiverdestination, o.dispatchbranch, o.state, o.receivercustomer, o.receivertel, o.receiverprovince, o.receivercity, o.receiverdistrict, o.receiverstreet, 
+              o.receiveraddress, o.totalfreight, o.paymentgoods, o.otherfee, o.transporttypeid, o.createtime, o.comments
+       FROM odr_order o       
+       WHERE 
+       o.tenantid = #{tenantId}
+       AND 1=1
+       <choose>
+		    <when test="orderNos != null">
+		        AND o.orderno in 
+		        <foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <otherwise>
+		        <if test="senderCustomerId != null and senderCustomerId != ''">
+                    AND o.sendercustomerid = #{senderCustomerId}
+                </if>                 		                                           
+                <if test="dispatchBranch != null and dispatchBranch != ''">
+                    AND o.dispatchbranch = #{dispatchBranch}
+                </if>
+                <if test="state != null and state != ''">
+                    AND o.state = #{state}
+                </if>
+                <if test="receiverCustomerId != null and receiverCustomerId != ''">
+                    AND o.receivercustomerid = #{receiverCustomerId}
+                </if>
+                <if test="receiverCustomer != null and receiverCustomer != ''">
+                    AND o.receivercustomer = #{receiverCustomer}
+                </if>                            
+                <if test="paymentGoodone != null">
+		            <![CDATA[ AND o.paymentgoods >= #{paymentGoodone} ]]>
+	            </if>
+	            <if test="paymentGoodtwo != null">
+	                <![CDATA[ AND o.paymentgoods <= #{paymentGoodtwo} ]]>
+	            </if>               
+                <if test="startTime != null">
+		            <![CDATA[ AND o.createtime >= #{startTime} ]]>
+	            </if>
+	            <if test="endTime != null">
+	                <![CDATA[ AND o.createtime <= #{endTime} ]]>
+	            </if>
+		      </otherwise>
+		 </choose>
+	     <if test="createbranchBode != null and branchCodes != null and branchCodes.size() > 0">
+	        AND ( o.dispatchbranch in 
+			<foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+          		#{item}
+      		</foreach>        				        
+            OR o.createbranchcode IN
+            <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+       			#{item}
+   			</foreach> )
+         </if>                        
+   </select>
+
+   
+   
+    <!-- 查询 订单 Swing专用： 用于网点分拣， 客户运费结算，客户货款结算页面的订单查询 -->
+	<select id="findOrderList" resultMap="OrderCollectMap" parameterType="Object">
+		SELECT <include refid="ORDER_COLUMN_SQL"/>
+		 <if test="collectQuery">
+			, gp.collectstate,s.paymentGoods oldPaymentGoods
+		 </if>
+		 FROM odr_order s
+		 <if test="collectQuery">
+			LEFT JOIN fin_goodspaymentcollect gp ON (s.orderno = gp.orderno)
+		</if>
+		 <include refid="ORDER_WHERE"/>
+	</select>
+	
+	
+	
+	<!-- 获取统计数量 -->
+	<select id="findSortStatistics" resultMap="StatisticsMap" parameterType="Object">
+		SELECT  COUNT(1) countNum , 
+				SUM(IF( sortStatus = 0 ,1,0 )) unsortNum , 
+				SUM(IF( sortStatus = 1 ,1,0 )) successNum, 
+				SUM(IF( sortStatus = 2 ,1,0 )) faildNum,
+				SUM(IF( sorttype = 1 ,1,0 )) systemNum, 
+				SUM(IF( sorttype = 2 ,1,0 )) manualNum 
+			FROM odr_order s 
+		 <include refid="ORDER_WHERE"/>
+	</select>
+	
+	
+	
+	<!-- 公共的查询条件 -->
+	<sql id="ORDER_WHERE">
+		 WHERE  s.tenantid =#{tenantId} 
+		 <if test="collectQuery">
+		 		and s.paymentgoods IS NOT NULL  
+		 	 <if test="collectState != null ">
+			 	AND gp.collectState = #{collectState}
+			 </if>
+		 </if>
+		<choose>
+		    <when test="orderNoList != null">
+		        AND s.orderno in 
+		        <foreach collection="orderNoList" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>        		
+		    </when>
+		    <otherwise>
+		        <if test="senderCustomerId != null ">
+		             AND s.senderCustomerId=#{senderCustomerId}
+		        </if>
+		        <if test="sortingBranch != null and sortingBranch != ''">
+		             AND s.sortingBranch=#{sortingBranch}
+		        </if>
+		        <if test="state != null">
+		             AND s.state = #{state}
+		        </if>
+		        <if test="province != null and province !=''">
+		             AND s.receiverprovince = #{province}
+		        </if>
+		        <if test="city != null and city != ''">
+		             AND s.receivercity = #{city}
+		        </if>
+		        <if test="district != null and district != ''">
+		             AND s.receiverdistrict = #{district}
+		        </if>
+		        <if test="timeType == 1 and  startTime != null and endTime != null">
+		             AND s.createtime &gt;= #{startTime} AND s.createtime &lt;= #{endTime}
+		        </if>
+		         <if test="timeType == 2 and  startTime != null and endTime != null">
+		             AND s.sortedTime &gt;= #{startTime} AND s.sortedTime &lt;= #{endTime}
+		        </if>
+		        <if test="settlementState != null">
+		             AND s.settlementstate = #{settlementState}
+		        </if>
+		        
+		        <if test="paymentGoodsMin != null">
+		             AND s.paymentGoods &gt;= #{paymentGoodsMin}
+		        </if>
+		        
+		        <if test="paymentGoodsMax != null">
+		             AND s.paymentGoods  &lt;= #{paymentGoodsMax}
+		        </if>
+		      	<if test="dispatchBranch != null and dispatchBranch !='' ">
+		             AND s.dispatchBranch  = #{dispatchBranch}
+		        </if>
+		        <if test="receiverDestination != null and receiverDestination !='' ">
+		             AND s.receiverDestination  = #{receiverDestination}
+		        </if>
+		        <!-- 签收状态  0:未签收,1:已签收  -->
+		        <if test="signState == 0 ">
+		            AND ( s.state  != 9 OR s.state IS NULL)
+		        </if>
+				<if test="signState == 1 ">
+		            AND s.state = 9
+		        </if>
+		    </otherwise>
+	     </choose>
+	     <if test="branchCodes != null and branchCodes.size() > 0">
+	        AND ( s.dispatchbranch in 
+			<foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+          		#{item}
+      		</foreach>        				        
+            OR s.createbranchcode in
+            <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+       			#{item}
+   			</foreach> )
+         </if>   
+	</sql>
+   
+   
+   <!-- abin.ge 2015-08-19移入--> 
+	 <!-- 新增订单 -->
+    <insert id="saveOrders" parameterType="java.util.List" >
+      INSERT INTO odr_order
+         (sendercustomer,customerorderno,transporttypeid,sendercustomerid,createbranchcode,createtime,ordertime,state,orderno,tenantid,receiverdestination,dispatchbranch,sendertel,senderaddress,
+         receivercustomer,receiverprovince,receivercity,receiverdistrict,receiverstreet,receivertel,
+         receiveraddress,goodsname,goodsid,goodstypeid,totalweight,totalquantity,totalfreight,
+         freightcurrencyid,settlementtype,orderdetailno,backbillno,backbillremark,
+         paymentgoods,paymentcurrencyid,paymethod,
+         totalgoodsvalue,totalpremium,comments,creator)
+     	 VALUES
+      <foreach collection="orders" item="item" index="index" separator=",">
+        (#{item.senderCustomer},#{item.customerOrderNo},#{item.transportTypeId},#{item.senderCustomerId},#{item.createBranchCode},#{item.createTime},#{item.orderTime},#{item.state},#{item.orderNo},#{item.tenantId},#{item.receiverDestination},#{item.dispatchBranch},#{item.senderTel},#{item.senderAddress},
+        #{item.receiverCustomer},#{item.receiverProvince},#{item.receiverCity},#{item.receiverDistrict},#{item.receiverStreet},#{item.receiverTel},
+		#{item.receiverAddress},#{item.goodsName},#{item.goodsId},#{item.goodsTypeId},#{item.totalWeight},#{item.totalQuantity},#{item.totalFreight},
+		#{item.freightCurrencyId},#{item.settlementType},#{item.orderDetailNo},#{item.backBillNo},#{item.backBillRemark},
+		#{item.paymentGoods},#{item.paymentCurrencyId},#{item.payMethod},
+		#{item.totalGoodsValue},#{item.totalPremium},#{item.comments},#{item.creator})
+	  </foreach>
+    </insert>
+    
+
+    <!-- 根据订单编号查询订单是否存在 2015-08-19移入 -->   
+    <select id="findOrderDetailById" resultMap="orderMapEX">
+       select 
+       o.orderno, o.customerorderno, o.receiverdestination, o.dispatchbranch, 
+       o.createtime, o.sendercustomerid, o.sendercustomer, o.sendertel, o.senderaddress, o.receivercustomerid, o.receivercustomer, o.receivertel, o.receiverprovince, o.receivercity, o.receiverdistrict, o.receiverstreet, o.receiveraddress,
+       o.goodsname, o.goodstypeid, o.totalweight, o.totalquantity, o.transporttypeid, o.orderdetailno, o.backbillno, o.backbillremark, o.totalfreight, o.freightcurrencyid, o.paymentgoods , o.paymentcurrencyid,
+       o.paymethod ,  o.totalgoodsvalue , o.totalpremium, o.comments, o.creator, o.tenantid,o.settlementtype
+           
+       from odr_order o        
+       where 
+       o.tenantid = #{tenantId}
+       AND 
+       o.orderno = #{orderNo}        
+    </select>
+    
+
+
+    <!-- 根据订单编号查询订单是否存在 -->
+
+	<select id="findOrderCount" resultType="int" parameterType="com.chenlai.cloud.dms.order.entity.Order">
+		SELECT count(1)  FROM odr_order
+		   WHERE tenantid = #{tenantId} AND orderno = #{orderNo}
+	</select>
+
+
+  <!-- 修改结算信息 Swing.luo -->
+  <update id="updateOrderSettlement" parameterType="Object">
+   		UPDATE odr_order SET 
+   		<trim suffixOverrides=",">
+   			<if test="settlementState != null">
+   				settlementstate = #{settlementState},
+   			</if>
+	  		<if test="settlementOperator != null and settlementOperator != ''">
+   				settlementOperator = #{settlementOperator},
+   			</if>
+   			<if test="settlementTime != null">
+   				settlementtime = #{settlementTime},
+   			</if>
+   			
+   			<if test="dispatchBranch != null and dispatchBranch != ''">
+   				dispatchbranch = #{dispatchBranch},
+   			</if>
+	  		<if test="receiverDestination != null and receiverDestination != ''">
+   				receiverdestination = #{receiverDestination},
+   			</if>
+   			<if test="totalFreight != null">
+   				totalfreight = #{totalFreight},
+   			</if>
+	  	</trim>
+  		WHERE tenantid =#{tenantId} 
+  		AND orderno = #{orderNo}
+   </update>
+	
+	<!-- 客户货款统计查询  2015-8-25 abin.ge  -->
+	<select id="findCustomerPaymentStatistics" resultMap="CustomerPayMentStatisticsMap">
+		SELECT 
+			 o.receiverdestination,DATE_FORMAT(o.ordertime, '%Y-%m-%d') ordertime , o.createbranchcode,o.dispatchbranch,
+			 COUNT(CASE WHEN o.paymethod =1 THEN o.paymethod END )cashVotes,
+			 SUM(IFNULL(CASE WHEN o.paymethod =1 THEN o.paymentgoods END,0)) amount,
+			 COUNT(CASE WHEN o.paymethod = 3 THEN o.paymethod END ) postVotes,
+			 SUM(IFNULL(CASE WHEN o.paymethod =3 THEN o.paymentgoods END,0))pos,
+			 COUNT(CASE WHEN o.paymethod  IN(1,3) THEN o.paymethod END )totalVotes,
+			 SUM(IFNULL(CASE WHEN o.paymethod IN(1,3)THEN o.paymentgoods END,0))totalAmountAndPos,
+			 o.createtime, o.sendercustomerid, o.sendercustomer, o.sendertel, o.senderaddress, o.receivercustomerid, o.receivercustomer, o.receivertel, o.receiverprovince, o.receivercity, o.receiverdistrict, 
+			 o.receiverstreet, o.receiveraddress,
+			 o.goodsname, o.goodstypeid, o.totalweight, o.totalquantity, o.transporttypeid, o.orderdetailno, o.backbillno, o.backbillremark, o.totalfreight, o.freightcurrencyid, o.paymentgoods , o.paymentcurrencyid,
+			 o.paymethod ,  o.totalgoodsvalue , o.totalpremium, o.comments, o.creator, o.tenantid FROM (
+		SELECT o.receiverdestination, o.dispatchbranch, o.createbranchcode,o.ordertime,
+			o.createtime, o.sendercustomerid, o.sendercustomer, o.sendertel, o.senderaddress, o.receivercustomerid, o.receivercustomer, o.receivertel, o.receiverprovince, o.receivercity, o.receiverdistrict, o.receiverstreet, o.receiveraddress,
+			o.goodsname, o.goodstypeid, o.totalweight, o.totalquantity, o.transporttypeid, o.orderdetailno, o.backbillno, o.backbillremark, o.totalfreight, o.freightcurrencyid, o.paymentgoods , o.paymentcurrencyid,
+			o.paymethod ,  o.totalgoodsvalue , o.totalpremium, o.comments, o.creator, o.tenantid FROM odr_order o) o
+				WHERE o.paymentgoods IS NOT NULL AND  o.tenantid = #{tenantId} 
+     <if test="queryType != null and queryType == 'CUSTOMER'">
+          <choose>
+		        <when test="isLike != null and isLike != ''">
+				    <if test="branchCodes != null and branchCodes != '' and branchCodes.size() > 0">
+						 AND o.createbranchcode in
+					    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+			           		#{item}
+			       		</foreach>
+		            </if>
+		        </when>
+	        </choose>
+           <if test="senderCustomerId != null and senderCustomerId != 0 ">
+				and o.sendercustomerid = #{senderCustomerId}
+		   </if>
+		 <if test="startTime != null and endTime != null">
+		        <![CDATA[
+			    	AND o.ordertime >= #{startTime} AND o.ordertime <= #{endTime}
+			    ]]>
+		 </if>
+		  group by o.sendercustomerid
+      </if>  
+	   <if test="queryType != null and queryType == 'DATE'">
+	        <choose>
+		        <when test="isLike != null and isLike != ''">
+					<if test="branchCodes != null  and branchCodes.size() > 0">
+						 AND o.createbranchcode in
+					    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+			           		#{item}
+			       		</foreach>
+		            </if>
+		        </when>
+	        </choose>
+	       <if test="senderCustomerId != null and senderCustomerId != 0 ">
+				and o.sendercustomerid = #{senderCustomerId}
+		   </if>
+		    <if test="startTime != null and endTime != null">
+		        <![CDATA[
+			    	AND o.ordertime >= #{startTime} AND o.ordertime <= #{endTime}
+			    ]]>
+			 </if>
+			 group by DATE_FORMAT(o.ordertime, '%Y-%m-%d')
+       </if>
+	</select>
+
+    
+	<!-- Start 查询订单明细 infi.wang 2015-08-26 -->
+	<!-- 查询的字段 -->
+	<sql id="OrderDetailColumns">
+	    <![CDATA[
+	    o.orderno,o.waybillno,o.tenantid,o.sendercustomerid,o.sendercustomer,o.
+		sendertel,o.senderaddress,o.receivercustomerid,o.receivercustomer,o.receivertel,o.
+		receiveraddress,o.goodsid,o.goodsname,o.goodstypeid,o.totalweight,o.
+		totalquantity,o.totalfreight,o.otherfee,o.settlementtype,o.paymentgoods,o.
+		paymentgoodsstate,o.paymentgoodsoperator,o.paymentgoodstime,o.paymentcurrencyid,o.paymethod,o.
+		orderdetailno,o.backbillno,o.transporttypeid,o.ordertime,o.totalgoodsvalue,o.
+		totalpremium,o.sortingbranch,o.dispatchbranch,o.comments,o.createtime,o.
+		creator,o.ordersource,o.senderbranch,o.state,o.receiverdestination,o.
+		receiverprovince,o.receivercity,o.receiverdistrict,o.receiverstreet,o.sortedtime,o.
+		customerorderno,o.sortstatus,o.sorttype,o.sortoperator,o.backbillstate,o.
+		backbillremark,o.freightcurrencyid,o.createbranchcode,o.signer,o.signtime,o.
+		settlementstate,o.settlementoperator,o.settlementtime
+	    ]]>
+	</sql>
+	<!-- 查询订单明细sql -->
+	<select id="findOrderDetailInfo" resultMap="OrderMap">
+	    Select 
+	    	<include refid="OrderDetailColumns"></include>
+	    From odr_order o LEFT JOIN scan_signbill s ON o.tenantid = s.tenantid AND o.orderno = s.orderno
+	    	<where>
+	    	    AND o.tenantid = #{tenantId}
+	    	    <!-- 订单编号数组，作为查询条件 -->
+	    	    <if test="orderNos != null and orderNos.size() > 0">
+	    	        AND o.orderno IN
+	    	        <foreach item="item" index="index" collection="orderNos" open="(" separator="," close=")">
+	    	            #{item}
+	    	        </foreach>
+	    	    </if>
+	    	    <if test="orderStartTime != null">
+				    <![CDATA[AND o.ordertime >= #{orderStartTime}]]>
+			    </if>
+			    <if test="orderEndTime != null">
+					<![CDATA[AND o.ordertime <= #{orderEndTime}]]>
+			    </if>
+			    <!-- 多个状态值查询条件 -->
+			    <if test="states != null and states.size() > 0">
+			        AND o.state IN
+			        <foreach item="item" index="index" collection="states" open="(" separator="," close=")">
+			            #{item}
+			        </foreach>
+			    </if>
+			    <if test="state !=null and state !=9 ">
+			        AND o.state = #{state} AND s.orderno IS NULL
+			    </if>
+			    <if test="state !=null and state ==9 ">
+			        AND s.orderno IS NOT NULL
+			    </if>
+			    <!-- 寄件客户 -->
+			    <if test="senderCustomerId != null">
+			        AND o.sendercustomerid = #{senderCustomerId}
+			    </if>
+			    <!-- 收件客户 -->
+	    	    <if test="receiverCustomerId">
+	    	        AND o.receivercustomerid = #{receiverCustomerId}
+	    	    </if>
+	    	    <!-- 创建网点 -->
+	    	    <if test="createBranchCode != null and createBranchCode !=''">
+	    	        AND o.createbranchcode = #{createBranchCode}
+	    	    </if>
+	    	    <!-- 支付方式 -->
+	    	    <if test="payMethod != null">
+	    	        AND o.paymethod = #{payMethod}
+	    	    </if>
+
+	    	    <!-- 派件网点 -->
+	    	    <if test="dispatchBranch != null">
+	    	         AND dispatchbranch = #{dispatchBranch}
+	    	    </if>
+
+	    	    <!-- 已签收 -->
+	    	    <if test="signState != null and signState =='SIGNED'">
+	    	        AND s.orderno IS NOT NULL
+	    	    </if>
+	    	    <!-- 未签收 -->
+	    	    <if test="signState != null and signState =='UNSIGNED'">
+	    	        AND s.orderno IS NULL
+	    	    </if>
+	    	    <!-- 过滤货款为空的数据 -->
+	    	    <if test="notPaymentGoods != null and notPaymentGoods">
+		    	    AND o.paymentgoods IS NOT NULL
+	    	    </if>
+	    	</where>
+	</select>
+	
+	
+	
+	
+	
+	
+    <!-- End 查询订单明细 infi.wang 2015-08-26 -->
+    <!-- add by Swing.luo  修改分拣网点，运费结算，客户货款   此SQL供Swing使用-->
+    <update id="updateOrderInfo" parameterType="Object">
+   		UPDATE odr_order SET 
+   		<trim suffixOverrides=",">
+   			<!-- 修改分拣状态  -->
+   			<if test="sortStatus != null">sortstatus = #{sortStatus},</if>
+  			<if test="sortType != null">sorttype = #{sortType},</if>
+  			<if test="sortOperator != null">sortoperator = #{sortOperator},</if>
+  			<if test="sortingBranch != null and sortingBranch != ''">sortingbranch = #{sortingBranch},</if>
+  			<if test="sortedTime != null">sortedtime = #{sortedTime},</if>
+   			<!-- 修改客户运费结算的相关字段-->
+   			<if test="settlementState != null">settlementstate = #{settlementState},</if>
+	  		<if test="settlementOperator != null and settlementOperator != ''">settlementOperator = #{settlementOperator},</if>
+   			<if test="settlementTime != null">settlementtime = #{settlementTime},</if>
+   			<if test="dispatchBranch != null and dispatchBranch != ''">dispatchbranch = #{dispatchBranch},</if>
+	  		<if test="receiverDestination != null and receiverDestination != ''">receiverdestination = #{receiverDestination},</if>
+   			<if test="totalFreight != null">totalfreight = #{totalFreight},</if>
+   			<!-- 修改客户货款 相关字段 -->
+   			<if test="paymentGoodsState != null">paymentgoodsstate = #{paymentGoodsState},</if>
+	  		<if test="paymentGoodsOperator != null and paymentGoodsOperator != ''">paymentGoodsOperator = #{paymentGoodsOperator},</if>
+   			<if test="paymentGoodsTime != null">paymentGoodsTime = #{paymentGoodsTime},</if>
+   			<if test="paymentGoods != null">paymentgoods = #{paymentGoods},</if>
+	  		<if test="paymentCurrencyId != null ">paymentcurrencyid = #{paymentCurrencyId},</if>
+   			<if test="payMethod != null">paymethod = #{payMethod},</if>
+   			<!-- 取消货款 -->
+   			<if test="cancelPayment != null and cancelPayment == 1">paymentgoods = null,</if>
+	  	</trim>
+  		WHERE tenantid =#{tenantId} 
+  		AND orderno = #{orderNo}
+     </update>
+    
+	 <!-- 根据订单号查询订单对象列表 -->
+	 <select id="findOrderByOrderNo" resultMap="OrderMap" parameterType="com.chenlai.cloud.dms.order.entity.Order">
+		SELECT 
+			<include refid="OrderColumns" />
+		FROM odr_order o
+		WHERE o.tenantid = #{tenantId} 
+			AND o.orderno = #{orderNo}
+	 </select>
+	 
+    <update id="updataByBranch" parameterType="Object">
+   	UPDATE  odr_order o	 SET o.dispatchbranch = #{branchCode} where o.tenantid = #{tenantId} and o.orderno = #{orderNo} 
+   </update>
+
+	<!-- 批量修改订单状态 hardy.cui 2015-10-10 -->
+	<update id="batchUpdateState">
+		<foreach collection="signBillList" item="item" index="index" open="" close="" separator=";">
+			UPDATE odr_order
+			<set>
+				state = #{state},
+				signer = #{item.signName},
+				signtime = #{item.signDate}
+			</set>
+			WHERE tenantid = #{tenantId}
+			AND orderno = #{item.orderNo}
+			<!-- 取消的订单不能被签收 -->
+			AND state != 10
+		</foreach>
+	</update>
+
+    <!-- start 签收率统计查询 abin.ge 2015-8-27 -->
+   <select id="findSignRateStatistics" resultMap="SignRateStatisticsMap">
+	 SELECT o.sendercustomerid,o.sendercustomer,DATE_FORMAT(o.ordertime, '%Y-%m-%d') ordertime,o.state,o.createbranchcode,COUNT(1) totalOrders,
+   		COUNT(CASE WHEN o.signorderno IS NOT NULL THEN 1 ELSE NULL END) totalNumberSign,
+   		CONCAT( ROUND(100*(COUNT(CASE WHEN o.signorderno IS NOT NULL THEN 1 ELSE NULL END)/COUNT(1)),2),'%') signRate
+        FROM (
+         SELECT DISTINCT o.state,o.orderno,o.sendercustomerid,o.sendercustomer,o.ordertime,o.createbranchcode,o.tenantid,s.orderno signorderno
+         FROM odr_order o LEFT JOIN scan_signbill s ON o.orderno=s.orderno AND o.tenantid=s.tenantid
+        ) o
+	 WHERE o.tenantid = #{tenantId} 
+     	<if test="queryType != null and queryType == 'CUSTOMER'">
+          <choose>
+		         <when test="isLike != null and isLike != ''">
+				    <if test="branchCodes != null  and branchCodes.size() > 0">
+						 AND o.createbranchcode in
+					    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+			           		 #{item}
+			       		</foreach>
+		            </if>
+		        </when>
+	        </choose>
+           <if test="senderCustomerId != null and senderCustomerId != 0 ">
+				and o.sendercustomerid = #{senderCustomerId}
+		   </if>
+			<if test="startTime != null and endTime != null">
+			        <![CDATA[
+				    	AND o.ordertime >= #{startTime} AND o.ordertime <= #{endTime}
+				    ]]>
+			</if>
+		    group by o.sendercustomerid
+        </if>
+	   <if test="queryType != null and queryType == 'DATE'">
+	         <choose>
+		        <when test="isLike != null and isLike != ''">
+				    <if test="branchCodes != null and branchCodes.size() > 0">
+						 AND o.createbranchcode in
+					    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+			           		#{item}
+			       		</foreach>
+		            </if>
+		        </when>
+	        </choose>
+            <if test="senderCustomerId != null and senderCustomerId != 0 ">
+				and o.sendercustomerid = #{senderCustomerId}
+		    </if>
+		    <if test="startTime != null and endTime != null">
+		        <![CDATA[
+			    	AND o.ordertime >= #{startTime} AND o.ordertime <= #{endTime}
+			    ]]>
+			</if>
+			  group by DATE_FORMAT(o.ordertime, '%Y-%m-%d')
+         </if>
+	</select>
+  <!-- end 签收率统计查询 abin.ge 2015-8-27 -->
+   
+   
+   <select id="queryFee" resultMap = "getfeeInfoMap">
+       
+     SELECT  f.feeid, f.tenantid, f.branchcode, f.feecode, f.feename, f.rate
+     FROM pub_servicefee f
+     WHERE f.tenantid = #{tenantId}
+     AND 
+     f.branchcode = #{settlementCenter}
+     AND 
+     f.feeCode = #{feeCode}
+       
+   </select>
+
+   
+   
+   <!-- 问题件登记时给troublecount加1-->
+	<update id="updateTroubleCountAdd">
+	   UPDATE odr_order SET troublecount = troublecount + 1
+	    WHERE tenantid = #{tenantId} AND orderno = #{orderNo}
+	</update>
+	
+	<!-- 问题件处理时给troublecount减1-->
+	<update id="updateTroubleCountReduce">
+	   UPDATE odr_order SET troublecount = troublecount - 1
+	    WHERE tenantid = #{tenantId} AND orderno = #{orderNo} <![CDATA[ AND troublecount > 0 ]]>
+	</update>
+	
+	<!-- 根据租户ID与运单号将troublecount更新为0-->
+	<update id="updateTroubleCountZero">
+	   UPDATE odr_order SET troublecount = #{troubleCount}
+	    WHERE tenantid = #{tenantId} AND orderno = #{orderNo} 
+	</update>
+
+   
+   <!-- 查找order订单号是否存在 -->
+   <select id = "findOrderNo" resultMap = "getbillNoMap">
+    SELECT 
+    o.orderno 
+    FROM odr_order o 
+    WHERE 
+    o.orderno = #{orderNo}
+    AND 
+    o.tenantid = #{tenantId}
+   </select>
+   
+   <select id="findOrderBackBillNo"  resultMap = "getbillNoMap">
+    SELECT 
+    o.backbillno 
+    FROM odr_order o 
+    WHERE 
+    o.backbillno = #{backBillNo}
+    AND 
+    o.tenantid = #{tenantId}
+    AND 
+    o.backbillno is not null
+   </select>
+   
+   <!-- 根据多个订单编号查询订单信息 -->
+	<select id="findByOrderNos" resultMap="OrderMap">
+		SELECT 
+			<include refid="Order_Track_Columns" />
+		FROM odr_order
+		<where>
+			tenantid=#{tenantId}
+			<if test="orderNos != null and orderNos.size() > 0">
+				AND orderno IN
+				<foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">
+					#{item}
+				</foreach>
+			</if>
+		</where>
+	</select>
+	
+	<!-- 查询订单信息状态 -->
+	<select id="findStateOrderByOrderNos" resultMap="orderStateMap">
+	SELECT
+		orderno,ordertime,creator,ordertime scandate,NULL sitecode,NULL siteoperator,NULL scantype,
+		NULL preornextstation,NULL signname,NULL createdate,NULL booktime,NULL bookbranchcode,NULL troubletypeid
+	FROM odr_order
+	<where>
+		tenantid=#{tenantId}
+		<if test="orderNos != null and orderNos.size() > 0">
+		AND orderno IN
+		<foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">
+			#{item}
+		</foreach>
+		</if>
+	</where>
+   </select>
+   
+   <update id="updateOrderstauts">
+       UPDATE odr_order 
+       SET comments = #{comments}, 
+       state = #{state}
+       WHERE tenantid =  #{tenantId}
+       AND 
+       orderno = #{orderNo}
+   </update>
+  
+  <!-- 2015-9-30 hardy.cui 取消订单同时删除货款登记数据 -->
+  <delete id="deleteGoodsPayMentCollect">
+  		DELETE FROM fin_goodspaymentcollect
+  		WHERE tenantid =  #{tenantId}
+        AND 
+        orderno = #{orderNo}
+  </delete>
+  
+  <!-- 2015-10-10 hardy.cui 网点收款时同步修改订单派件网点编号-->
+  <update id="updateDispatchBranch">
+  	UPDATE odr_order
+  	SET dispatchbranch = #{branchCode}
+  	WHERE tenantid =  #{tenantId}
+  	AND orderno in 
+    <foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">
+      		#{item}
+  	</foreach>
+  </update>
+</mapper>

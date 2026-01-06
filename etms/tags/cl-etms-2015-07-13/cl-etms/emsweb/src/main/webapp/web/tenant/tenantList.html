@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Demeostrate how to use UI widget: SplitPanel">
+    <title>租户管理 - 辰来科技</title>
+    <script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+    <style type="text/css">
+    
+    	.seachbox .fields { text-align: right;}
+    	.seachbox .buttons { text-align: right;}
+    </style>
+    <script type="text/javascript">
+    	var Commons = function(){
+    		/**
+        	* 创建列方法
+        	* @param filedName - 列名
+        	* @param label - 列显示名
+        	* @param width - 列宽度
+        	*/
+        	this.getStrField =  function (filedName,label,width){
+        		var fldObj = jslet.data.createStringField(filedName);
+            	fldObj.label(label);
+            	fldObj.displayWidth(width);
+            //	fldObj.readOnly(true);
+            	return fldObj;
+            }
+    	   /**
+    		* 
+    		*/
+        	this.getBoolField =  function (filedName,label,width,trueVal,falseVal){
+        		var fldObj = jslet.data.createBooleanField(filedName);
+        		fldObj.label(label);
+		    	fldObj.trueValue = trueVal;
+		    	fldObj.falseValue = falseVal;
+		    	fldObj.displayWidth(width);
+            	return fldObj;
+            }
+    		return this;
+    	}();
+    
+    	/***** 页面方法  ******/
+		var Page = function() {
+			var dataTable = null;
+			var dataCriteria = null;
+			var options = {
+				builderTable : function() {
+					 var fldCfg = [
+						{name: 'tenantId',type: 'S',visible:true,label: '租户编号',displayWidth:8}, 
+					    {name: 'tenantName',required:true,type: 'S',length: 20,displayWidth:10,label: '租户名称'}, 
+					    {name: 'address',type: 'S',length: 20,displayWidth:10,label: '地址'}, 
+					    {name: 'startDate',type: 'D',dateFormat:'yyyy-MM-dd',length: 10,displayWidth:10,label: '开始日期'}, 
+					    {name: 'endDate',type: 'D',dateFormat:'yyyy-MM-dd',length: 10,displayWidth:10,label: '终止日期'}, 
+					    {name: 'status',type: 'E',length: 1,displayWidth:6,label: '租户状态'}, 
+					    {name: 'manageDevice',type: 'E',length: 1,displayWidth:10,label: '设备管理'}, 
+					    {name: 'userName',type: 'S',length: 15,tip:"租户管理员登陆账号",displayWidth:10,required:true,label: '账号'}, 
+					    {name: 'appVersion',type: 'N',length: 3,displayWidth:10,required : true,label: 'App版本'}, 
+					    {name: 'appLink',type: 'S',length: 100,required:true,displayWidth:10,label: 'App链接'}, 
+					    {name: 'email',type: 'S',length: 100,required:true,displayWidth:10,label: '绑定Email'}, 
+					    {name: 'password',type: 'S',length: 15,required:false,visible:true,tip:"租户管理员登陆密码",displayWidth:10,label: '密码'}, 
+					    {name: 'rePassword',type: 'S',length: 15,tip:"再一次输入密码",displayWidth:10,required:false,visible:true,label: '确认密码'},
+					    {name: 'expressTraceUrl',type: 'S',length: 100,visible:true,tip:'快件跟踪WebService地址',label: '跟踪地址'}
+				    ];
+					 
+					//构建表格数据
+					dataTable = new jslet.data.createDataset('tenantTable',fldCfg);
+					dataTable.getField("userName").regularExpr(/^\w+$/ig, '用户名由数字、英文、下划线组成!');
+					dataTable.getField("rePassword").customValidator(function(data,value){
+						var pwdVal = dataTable.getFieldValue("password");
+						if(pwdVal && value != pwdVal ){
+							return "密码输入不一致";
+						}
+						return null;
+					});
+					
+					
+					dataTable.getField('email').regularExpr(/^[a-zA-Z_0-9-'\+~]+(\.[a-zA-Z_0-9-'\+~]+)*@([a-zA-Z_0-9-]+\.)+[a-zA-Z]{2,7}$/ig, '邮箱格式错误.');
+					
+					dataTable.getField("endDate").customValidator(function(data,value){
+						var startDate = dataTable.getFieldValue("startDate");
+						if(!startDate){
+							return null;
+						}
+						if(!value){
+							return null;
+						}
+						if(startDate >  value){
+							EMSUI.Message.Alert("结束时间不能小于开始时间。","error",true);
+							return "结束时间不能小于开始时间";
+						}
+						return null;
+					});
+					
+					//版本号自定义验证
+					dataTable.getField("appVersion").regularExpr(/^[1-9]{1}\d*$/ig,"请输入大于0的数字");
+					 
+					
+					//状态
+					var statusDs = jslet.data.createEnumDataset('状态', '1:启用,0:禁用');
+					var statusFld = dataTable.getField('status');
+					var statuslkf = new jslet.data.FieldLookup();
+					statuslkf.dataset(statusDs);
+					statusFld.readOnly(false);
+					statusFld.lookup(statuslkf);
+					
+					
+					//设备管理
+					var deviceDs = jslet.data.createEnumDataset('设备管理', '1:启用,0:禁用');
+					var deviceFld = dataTable.getField('manageDevice');
+					var devicelkf = new jslet.data.FieldLookup();
+					devicelkf.dataset(deviceDs);
+					deviceFld.readOnly(false);
+					deviceFld.lookup(devicelkf);
+					dataTable.datasetListener(Page.datasetListener);
+					
+					
+					//设置
+					dataTable.recordClass('com.chenlai.cloud.ems.tenant.Tenant');
+					dataTable.submitUrl("../../tenant/saveDatas.do");
+					dataTable.queryUrl("../../tenant/dataList.do");
+					dataTable.autoShowError(true);
+					dataTable.query().done(function(){
+						//页面规则
+						var rule1 = {
+								status: ['update', 'other'],
+								rules:[
+									{field: 'password', meta: {required: false}},
+									{field: 'rePassword', meta: {required: false}}
+								]
+							};
+						var rule2 = {
+								status:['insert'], //新增状态时
+								rules:[
+									{field: 'password', meta: {required: true}},
+									{field: 'rePassword', meta: {required: true}},
+									{field: 'status', meta: {required: true},value: 1},
+									{field: 'manageDevice', meta: {required: true},value: 1}
+								]
+							};
+				
+						dataTable.contextRules([rule1,rule2]);
+						dataTable.enableContextRule();
+					});
+				},
+				datasetListener: function(evtType){
+					if(evtType ===jslet.data.DatasetEvent.BEFORECONFIRM) {
+		            	var row = this.getRecord();
+		            	if(row['password'] != row['rePassword']){
+		            		EMSUI.Message.Alert("密码输入不一致。","error",true);
+							this.abort();
+		            	}
+					}
+				},
+				/**
+				 * 查询数据
+				 */
+				builderCriteria : function() {
+					dataCriteria = new jslet.data.Dataset('dataCriteria');
+					//租户名称
+					var fldObj = Commons.getStrField('tenantName', '租户名称', 5);
+					fldObj.readOnly(false);
+					//状态
+					var statusDs = jslet.data.createEnumDataset('租户状态', '1:启用,0:禁用');
+					var statusFld = Commons.getStrField('status', '租户状态', 5);
+					var statuslkf = new jslet.data.FieldLookup();
+					statuslkf.dataset(statusDs);
+					statusFld.readOnly(false);
+					statusFld.lookup(statuslkf);
+	
+					dataCriteria.addField(fldObj);
+					dataCriteria.addField(statusFld);
+					dataCriteria.insertRecord();
+					dataCriteria.autoShowError(false);
+					/************* 按钮绑定事件 *************/
+					//表单查询
+					$("#searchForm").bind("submit",function(){
+						Page.queryForm();
+						return false;
+					});
+					//取消按钮，情况文本框内容
+					$("#cancel-btn").bind("click", function() {
+						dataCriteria.cancel();
+					});
+				},
+				queryForm : function() {
+					dataTable.query(dataCriteria.getRecord());
+					return false;
+				},
+				initButton : function() {
+					$("#opt-new").click(function(){
+						dataTable.appendRecord();
+					});
+					
+					$("#opt-submit").click(function(){
+						var submit = dataTable.submit();
+						if(submit){
+							submit.done(function(data){
+								EMSUI.Message.Alert("保存成功。","success");
+							}).fail(function(data){
+								EMSUI.Message.Alert(data.errorMessage || "数据保存失败。","error");
+							});
+							
+						}
+					});
+				},
+				//页面初始化
+				init : function() {
+					//构建table
+					this.builderTable();
+					//构建table
+					this.builderCriteria();
+					
+					//初始化按钮
+					this.initButton();
+				}
+			}
+			return options;
+		}();
+		//jslet 登录权限处理
+		jslet.define('filter', '../../js/filter.js');
+    	//初始化
+        jslet.require("jslet, filter", function(){
+        	Page.init();
+        });
+    </script>
+
+</head>
+<body onunload="jslet.ui.uninstall()">
+	<div class="userpage">
+		<!-- ********************************* 搜索区域  start ********************************* -->
+		<form id="searchForm">
+		<div class="row row-top">
+			<div class="col-xs-6 col-md-6" style="margin-left: 15px; padding: 0;min-width:770px;">
+				<div id="criteriaPanel" class="searchPanel" data-jslet="type:'DBEditPanel',dataset:'dataCriteria', columnCount:2"></div>
+			</div>
+			<div class="col-xs-3 col-md-3" style="padding: 10,0,0,0;">
+				<button type="submit" class="btn btn-default" id="search-btn"><i class="fa fa-search"></i> 查询</button>
+				<button type="button" class="btn btn-default" id="cancel-btn"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		</div>
+		</form>
+		<div class="row-bottom">
+			<!-- ********************************* 列表 start ********************************* ,columns:[{field:"tenantName"}],onlySpecifiedCol:true-->
+			<div id="tenantTable" data-jslet='type:"DBTable",dataset:"tenantTable",readOnly:true,columns:[{field:"tenantName"},{field:"address"},{field:"startDate"},{field:"endDate"},{field:"status"},{field:"manageDevice"},{field:"appVersion"},{field:"appLink"},{field:"email"}],onlySpecifiedCol:true' style="width: 100%;background:#fff;height: 320px;" ></div>
+			<!-- ********************************* 列表 end ********************************* -->
+			<!-- ********************************* 列表编辑 start ********************************* -->
+			<div class="form-horizontal w990" data-jslet='dataset:"tenantTable"' role="form">
+				<div class="form-group">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"tenantName"'></label>
+					<div class="col-sm-3">
+						<input type="text" data-jslet='type:"DBText",field:"tenantName"' />
+					</div>
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"address"'></label>
+					<div class="col-sm-3">
+						<input type="text" data-jslet='type:"DBText",field:"address"' />
+					</div>
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"startDate"'></label>
+					<div class="col-sm-3">
+						<!-- <input type="text" data-jslet='type:"DBText",field:"startDate"'></input> -->
+						<div data-jslet='type:"DBDatePicker",field:"startDate"' ></div>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"appVersion"'></label>
+					<div class="col-sm-3">
+						<input type="text" data-jslet='type:"DBText",field:"appVersion"'></input>
+					</div>
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"appLink"'></label>
+					<div class="col-sm-3">
+						<input type="text" data-jslet='type:"DBText",field:"appLink"' />
+					</div>	
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"endDate"'></label>
+					<div class="col-sm-3">
+						<!-- <input type="text" data-jslet='type:"DBText",field:"endDate"' /> -->
+						<div data-jslet='type:"DBDatePicker",field:"endDate"' ></div>
+					</div>		
+				</div>
+				<div class="form-group">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"userName"'></label>
+					<div class="col-sm-3">
+						<input type="text" data-jslet='type:"DBText",field:"userName"' placeholder="租户管理员登录账号"></input>
+					</div>
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"password"' placeholder="租户管理员登录密码"></label>
+					<div class="col-sm-3">
+						<input type="password" id="pwd" data-jslet='type:"DBPassword",field:"password"'/>
+					</div>
+					
+					
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"rePassword"' placeholder="确认密码"></label>
+					<div class="col-sm-3">
+						<input type="password" data-jslet='type:"DBPassword",field:"rePassword"' />
+					</div>
+				</div>
+				<div class="form-group">
+				
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"status"'></label>
+					<div class="col-sm-3">
+						<div data-jslet='type:"DBRadioGroup",field:"status"'></div>
+					</div>
+					
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"manageDevice"'></label>
+					<div class="col-sm-3">
+						<div data-jslet='type:"DBRadioGroup",field:"manageDevice"'></div>
+					</div>
+					
+					
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"expressTraceUrl"'></label>
+					<div class="col-sm-3">
+						<input type="text" data-jslet='type:"DBText",field:"expressTraceUrl"'/>
+					<!-- 	<label data-jslet='type:"DBLabel", field: "expressTraceUrl#tip"' ></label> -->
+					</div>
+					
+					
+				</div>
+				<div class="form-group">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"email"'></label>
+					<div class="col-sm-3">
+						<input type="text" data-jslet='type:"DBText",field:"email"'/>
+					</div>
+					
+					
+				</div>
+				<div class="form-group">
+					<label class="col-sm-1"></label>
+					<div class="col-sm-3">
+						<button id="opt-new"  type="button" class="btn btn-default"><i class="fa fa-plus"></i> 新增 </button>
+						<button id="opt-submit" type="button" class="btn btn-default"><i class="fa fa-check"></i> 提交</button>
+					</div>
+				</div>
+			</div>
+			<!-- ********************************* 列表编辑 end ********************************* -->
+	</div>
+	<link rel="stylesheet" href="../../css/reset-jl-ui.css" />
+</body>
+</html>

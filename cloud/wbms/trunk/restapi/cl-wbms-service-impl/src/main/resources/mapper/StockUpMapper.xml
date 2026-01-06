@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockin.stockup.dao.IStockupDao">                                                     
+	<resultMap type="com.chenlai.cloud.wms.stockin.stockup.entity.Stockup"
+		id="baseResultMap">
+		<result column="stockupid" property="stockupId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="stockupcode" property="stockupCode" />
+		<result column="stockupdate" property="stockupDate" />
+		<result column="operatorid" property="operatorId" />
+	    <result column="operatetime" property="operateTime" />
+	</resultMap>
+
+	<!-- 保存主表 -->
+	<insert id="saveInStockup"
+		parameterType="com.chenlai.cloud.wms.stockin.stockup.entity.Stockup"
+		useGeneratedKeys="true" keyColumn="stockupid" keyProperty="stockupId">
+		INSERT INTO
+		in_stockup(tenantid,branchcode,stockupcode,stockupdate,operatorid,operatetime)
+		VALUES(#{tenantId},#{branchCode},#{stockupCode},#{stockupDate},#{operatorId},#{operateTime})
+	</insert>
+	<!-- 查询上架列表 -->
+	<select id="findStockupList" resultMap="baseResultMap">
+          select stockupid,tenantid,branchcode,stockupcode,stockupdate,operatorid,operatetime FROM in_stockup
+          where tenantid=#{tenantId}
+          <if test="stockUpCode!=null and stockUpCode!=''">
+              and stockupcode=#{stockUpCode}
+          </if>
+          <if test="branchCode!=null and branchCode!=''">
+              and branchcode=#{branchCode}
+          </if>
+          <if test="stockUpDate!=null and stockUpDate!=''">
+              and date_format(stockupdate,'%Y%m%d')=#{stockUpDate}
+          </if>
+	</select>
+</mapper>
+
+

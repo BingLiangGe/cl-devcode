@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.quote.quoteprice.IQuotePriceDao">
+    
+    <resultMap type="com.chenlai.cloud.tms.quote.quoteprice.QuotePrice" id="BaseResultMap">
+        <result column="quoteid" property="quoteId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="quotename" property="quoteName" />
+		<result column="branchcode" property="branchCode" />
+		<result column="calfeemode" property="calFeeMode" />
+		<result column="getvaluemode" property="getValueMode" />
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="transporttypeid" property="transportTypeId" />
+		<result column="pickupmethodid" property="pickupMethodId" />
+		<result column="shippingmethodid" property="shippingMethodId" />
+		<result column="ispaymentcollect" property="isPaymentCollect" />
+		<result column="isbackbill" property="isBackBill" />
+		<result column="quotetype" property="quoteType" />
+		<result column="customergroup" property="customerGroup" />
+		<result column="senderregion" property="senderRegion" />
+		<result column="destinationregion" property="destinationRegion" />
+		<result column="minimumcharge" property="minimumCharge" />
+		<result column="starttime" property="startTime" />
+		<result column="endtime" property="endTime" />
+		<result column="creator" property="creator" />
+		<result column="createtime" property="createTime" />
+    </resultMap>
+    
+    <delete id="delete">
+    	DELETE from fin_quoteprice where quoteid = #{quoteId} AND tenantid=#{tenantId}
+    </delete>
+    
+    <update id="update">
+       UPDATE fin_quoteprice set 
+       quotename=#{quoteName},
+       branchcode=#{branchCode},calfeemode=#{calFeeMode},
+       getvaluemode=#{getValueMode},goodstypeid=#{goodsTypeId},
+       transporttypeid=#{transportTypeId},pickupmethodid=#{pickupMethodId},
+       shippingmethodid=#{shippingMethodId},ispaymentcollect=#{isPaymentCollect},
+       isbackbill=#{isBackBill},quotetype=#{quoteType},
+       customergroup=#{customerGroup},senderregion=#{senderRegion},
+       destinationregion=#{destinationRegion},minimumcharge=#{minimumCharge},
+       starttime=#{startTime},endtime=#{endTime}
+       
+	   WHERE
+	   quoteid = #{quoteId}
+    </update>
+    
+    <insert id="save" useGeneratedKeys="true" keyProperty="quoteId">
+		INSERT INTO fin_quoteprice
+		(tenantid,quotename,branchcode,calfeemode,getvaluemode,goodstypeid,transporttypeid,pickupmethodid,shippingmethodid,ispaymentcollect,
+		isbackbill,quotetype,customergroup,senderregion,destinationregion,minimumcharge,starttime,endtime,creator,createtime)
+		VALUES
+		(#{tenantId},#{quoteName},#{branchCode},#{calFeeMode},#{getValueMode},#{goodsTypeId},#{transportTypeId},#{pickupMethodId},#{shippingMethodId},
+		#{isPaymentCollect},#{isBackBill},#{quoteType},#{customerGroup},#{senderRegion},
+		#{destinationRegion},#{minimumCharge},#{startTime},#{endTime},#{creator},#{createTime})
+    </insert>
+    
+	<select id="findQuotePriceByBranchCode" resultMap="BaseResultMap">
+	    SELECT 	
+		qt.quoteid,qt.tenantid,qt.quotename,qt.branchcode,qt.calfeemode,qt.getvaluemode,
+		qt.goodstypeid,qt.transporttypeid,qt.pickupmethodid,qt.shippingmethodid,qt.ispaymentcollect,
+		qt.isbackbill,qt.quotetype,qt.customergroup,qt.senderregion,qt.destinationregion,qt.minimumcharge,
+		qt.starttime,qt.endtime,qt.creator,qt.createtime
+		FROM fin_quoteprice qt
+		WHERE qt.tenantid = #{tenantId} AND qt.branchcode = #{branchCode}
+		<if test="quoteType != null">
+		    AND qt.quotetype=#{quoteType}
+		</if>
+		ORDER BY qt.quoteid DESC
+	</select>
+	
+	<select id="findQuotePriceByQuoteName" resultMap="BaseResultMap">
+	    SELECT 	
+		qt.quoteid,qt.tenantid,qt.quotename,qt.branchcode,qt.calfeemode,qt.getvaluemode,
+		qt.goodstypeid,qt.transporttypeid,qt.pickupmethodid,qt.shippingmethodid,qt.ispaymentcollect,
+		qt.isbackbill,qt.quotetype,qt.customergroup,qt.senderregion,qt.destinationregion,qt.minimumcharge,
+		qt.starttime,qt.endtime,qt.creator,qt.createtime
+		FROM fin_quoteprice qt
+		WHERE qt.tenantid = #{tenantId} 
+		AND qt.branchcode = #{branchCode}
+		AND qt.quotetype=#{quoteType}
+		AND qt.quotename=#{quoteName}
+	</select>
+	
+	<select id="findQuotePriceByEntity">
+		SELECT 	
+		qt.quoteid,qt.tenantid,qt.quotename,qt.branchcode,qt.calfeemode,qt.getvaluemode,
+		qt.goodstypeid,qt.transporttypeid,qt.pickupmethodid,qt.shippingmethodid,qt.ispaymentcollect,
+		qt.isbackbill,qt.quotetype,qt.customergroup,qt.senderregion,qt.destinationregion,qt.minimumcharge,
+		qt.starttime,qt.endtime,qt.creator,qt.createtime
+		FROM fin_quoteprice qt
+		WHERE qt.tenantid = #{tenantId} 
+		
+		<if test="branchCode != null and branchCode != ''">
+			AND qt.branchcode = #{branchCode}
+		</if>
+		ORDER BY qt.quoteid DESC
+	</select>
+	
+	<resultMap type="java.util.HashMap" id="findCalFormulaMap">
+	    <result column="pararange" property="paraRange"/>
+	    <result column="calformula" property="calFormula"/>
+	    <result column="minimumcharge" property="minimumCharge"/>
+	    <result column="createtime" property="createTime"/>
+	    <result column="customergroup" property="customerGroup"/>
+	    <result column="getvaluemode" property="getValueMode"/>
+	    <result column="ispaymentcollect" property="isPaymentCollect"/>
+	    <result column="isbackbill" property="isBackBill"/>
+	</resultMap>
+	<select id="findCalFormulaByWayBill" resultMap="findCalFormulaMap">
+		SELECT
+			t.pararange,
+			t.calformula,
+			e.minimumcharge,
+			e.createtime,
+			e.customergroup,
+			e.getvaluemode,
+			e.ispaymentcollect,
+			e.isbackbill
+		FROM fin_quoteprice e LEFT JOIN fin_quotepricedetail t ON e.quoteid=t.quoteid
+		WHERE e.tenantid=#{tenantId}
+		AND t.pararange IS NOT NULL
+		AND t.calformula IS NOT NULL
+		<![CDATA[ AND e.starttime <= NOW()]]>
+		<![CDATA[ AND e.endtime >= NOW() ]]>
+		<if test="branchCode != null and branchCode != ''">
+			AND (e.branchcode = #{branchCode} OR e.branchcode IS NULL)
+		</if>
+		<if test="calFeeMode != null and calFeeMode != ''">
+		    AND (e.calfeemode = #{calFeeMode} OR e.calfeemode IS NULL)
+		</if>
+		<if test="goodsTypeId != null and goodsTypeId != ''">
+		    AND (e.goodstypeid = #{goodsTypeId} OR e.goodstypeid IS NULL)
+		</if>
+		<choose>
+		    <when test="isPaymentCollect == 1">
+		        AND (e.ispaymentcollect = 1 OR e.ispaymentcollect IS NULL OR e.ispaymentcollect=0)
+		    </when>
+		    <otherwise>
+		         AND (e.ispaymentcollect IS NULL OR e.ispaymentcollect=0)
+		    </otherwise>
+		</choose>
+		<choose>
+		    <when test="isBackBill == 1">
+		        AND (e.isbackbill = 1 OR e.isbackbill IS NULL OR e.isbackbill=0)
+		    </when>
+		    <otherwise>
+		        AND (e.isbackbill IS NULL OR e.isbackbill=0)
+		    </otherwise>
+		</choose>
+		<if test="pickupMethodId != null and pickupMethodId != ''">
+		    AND (e.pickupmethodid = #{pickupMethodId} OR e.pickupmethodid IS NULL)
+		</if>
+		<if test="quoteType != null and quoteType != ''">
+		    AND (e.quotetype = #{quoteType} OR e.quotetype IS NULL)
+		</if>
+		<if test="shippingMethodId != null and shippingMethodId != ''">
+		    AND (e.shippingmethodid = #{shippingMethodId} OR e.shippingmethodid IS NULL)
+		</if>
+		<if test="transportTypeId != null and transportTypeId != ''">
+		    AND (e.transporttypeid = #{transportTypeId} OR e.transporttypeid IS NULL)
+		</if>
+		<choose>
+		    <when test="customer != null and customer != ''">
+		        AND (
+				    (e.customergroup like CONCAT('%', #{customer}, ',%')
+				    	OR e.customergroup like CONCAT('%,', #{customer}, '%')
+				    	OR e.customergroup = #{customer}
+				    )
+				OR
+					e.customergroup IS NULL
+				)    
+		    </when>
+		    <otherwise>
+		       AND e.customergroup IS NULL
+		    </otherwise>
+		</choose>
+		<choose>
+		    <when test="destination != null and destination != ''">
+		         AND (
+			    	(e.destinationregion like CONCAT('%', #{destination}, ',%')
+				    	OR e.destinationregion like CONCAT('%,', #{destination}, '%')
+				    	OR e.destinationregion = #{destination}
+			   		)
+			   	OR	
+			   		e.destinationregion IS NULL
+			   	)
+		    </when>
+		    <otherwise>
+		       AND e.destinationregion IS NULL
+		    </otherwise>
+		</choose>
+				<choose>
+		    <when test="senderBranch != null and senderBranch != ''">
+		        AND (
+			    	(e.senderregion like CONCAT('%', #{senderBranch}, ',%')
+				    	OR e.senderregion like CONCAT('%,', #{senderBranch}, '%')
+				    	OR e.senderregion = #{senderBranch}
+			    	)
+			    OR
+			    	e.senderregion IS NULL	
+			    )	
+		    </when>
+		    <otherwise>
+		       AND e.senderregion IS NULL
+		    </otherwise>
+		</choose>
+		ORDER BY e.createtime DESC
+	</select>
+	
+	<select id="findCalFormula" resultMap="findCalFormulaMap">
+    	SELECT
+			t.pararange,
+			t.calformula,
+			e.minimumcharge,
+			e.createtime,
+			e.customergroup,
+			e.getvaluemode,
+			e.ispaymentcollect,
+			e.isbackbill
+		FROM fin_quoteprice e LEFT JOIN fin_quotepricedetail t ON e.quoteid=t.quoteid
+		WHERE e.tenantid=#{tenantId}
+		AND t.pararange IS NOT NULL
+		AND t.calformula IS NOT NULL
+		<![CDATA[ AND e.starttime <= NOW()]]>
+		<![CDATA[ AND e.endtime >= NOW() ]]>
+		<if test="branchCode != null and branchCode != ''">
+			AND (e.branchcode = #{branchCode} OR e.branchcode IS NULL)
+		</if>
+		<if test="calFeeMode != null and calFeeMode != ''">
+		    AND (e.calfeemode = #{calFeeMode} OR e.calfeemode IS NULL)
+		</if>
+		<if test="goodsTypeId != null and goodsTypeId != ''">
+		    AND (e.goodstypeid = #{goodsTypeId} OR e.goodstypeid IS NULL)
+		</if>
+		<choose>
+		    <when test="isPaymentCollect == 1">
+		        AND (e.ispaymentcollect = 1 OR e.ispaymentcollect IS NULL OR e.ispaymentcollect=0)
+		    </when>
+		    <otherwise>
+		         AND (e.ispaymentcollect IS NULL OR e.ispaymentcollect=0)
+		    </otherwise>
+		</choose>
+		<choose>
+		    <when test="isBackBill == 1">
+		        AND (e.isbackbill = 1 OR e.isbackbill IS NULL OR e.isbackbill=0)
+		    </when>
+		    <otherwise>
+		        AND (e.isbackbill IS NULL OR e.isbackbill=0)
+		    </otherwise>
+		</choose>
+		<if test="pickupMethodId != null and pickupMethodId != ''">
+		    AND (e.pickupmethodid = #{pickupMethodId} OR e.pickupmethodid IS NULL)
+		</if>
+		<if test="quoteType != null and quoteType != ''">
+		    AND (e.quotetype = #{quoteType} OR e.quotetype IS NULL)
+		</if>
+		<if test="shippingMethodId != null and shippingMethodId != ''">
+		    AND (e.shippingmethodid = #{shippingMethodId} OR e.shippingmethodid IS NULL)
+		</if>
+		<if test="transportTypeId != null and transportTypeId != ''">
+		    AND (e.transporttypeid = #{transportTypeId} OR e.transporttypeid IS NULL)
+		</if>
+		<choose>
+		    <when test="customer != null and customer != ''">
+		        AND (
+				    (e.customergroup like CONCAT('%', #{customer}, ',%')
+				    	OR e.customergroup like CONCAT('%,', #{customer}, '%')
+				    	OR e.customergroup = #{customer}
+				    )
+				OR
+					e.customergroup IS NULL
+				)    
+		    </when>
+		    <otherwise>
+		       AND e.customergroup IS NULL
+		    </otherwise>
+		</choose>
+		
+		<choose>
+		    <when test="destination != null and destination != ''">
+		         AND (
+			    	(e.destinationregion like CONCAT('%', #{destination}, ',%')
+				    	OR e.destinationregion like CONCAT('%,', #{destination}, '%')
+				    	OR e.destinationregion = #{destination}
+			   		)
+			   	OR	
+			   		e.destinationregion IS NULL
+			   	)
+		    </when>
+		    <otherwise>
+		       AND e.destinationregion IS NULL
+		    </otherwise>
+		</choose>
+				<choose>
+		    <when test="senderBranch != null and senderBranch != ''">
+		        AND (
+			    	(e.senderregion like CONCAT('%', #{senderBranch}, ',%')
+				    	OR e.senderregion like CONCAT('%,', #{senderBranch}, '%')
+				    	OR e.senderregion = #{senderBranch}
+			    	)
+			    OR
+			    	e.senderregion IS NULL	
+			    )	
+		    </when>
+		    <otherwise>
+		       AND e.senderregion IS NULL
+		    </otherwise>
+		</choose>
+		ORDER BY e.createtime DESC
+	</select>
+	
+	<!-- 查询费用报价明细 -->
+	<select id="findQuotePriceQuery" parameterType="com.chenlai.cloud.tms.quote.quoteprice.QuotePrice" resultMap="BaseResultMap">
+	    SELECT 	
+		qt.quoteid,qt.tenantid,qt.quotename,qt.branchcode,qt.calfeemode,qt.getvaluemode,
+		qt.goodstypeid,qt.transporttypeid,qt.pickupmethodid,qt.shippingmethodid,qt.ispaymentcollect,
+		qt.isbackbill,qt.quotetype,qt.customergroup,qt.senderregion,qt.destinationregion,qt.minimumcharge,
+		qt.starttime,qt.endtime,qt.creator,qt.createtime
+		FROM fin_quoteprice qt
+		WHERE tenantid=#{tenantId} AND qt.branchcode = #{branchCode}
+		
+		<if test ="customerGroup != null and  customerGroup != ''">
+	       AND ( qt.customergroup like CONCAT('%', #{customerGroup}, ',%')
+	    	  OR  qt.customergroup like CONCAT('%,', #{customerGroup}, '%')
+	    	  OR  qt.customergroup = #{customerGroup}
+	    	)
+		</if>
+		<if test="senderRegion != null and senderRegion !=''">
+		    AND (qt.senderregion like CONCAT('%',#{senderRegion}, ',%')
+			  OR qt.senderregion like CONCAT('%,',#{senderRegion}, '%')
+		      OR qt.senderregion =#{senderRegion}
+		    )
+		</if>
+		<if test="destinationRegion != null and destinationRegion !=''">
+		    AND (qt.destinationregion like CONCAT('%', #{destinationRegion},',%')
+		   	    OR qt.destinationregion like CONCAT('%,', #{destinationRegion}, '%')
+		   	    OR qt.destinationregion = #{destinationRegion}
+		   	)
+		</if>
+		<if test="quoteType != null">
+		      AND qt.quotetype =#{quoteType}
+		</if>
+	</select>
+	 <!--根据租户ID与费用报价ID查询费用报价明细 -->
+	<select id="findById" resultMap="BaseResultMap">
+	    SELECT 	
+		qt.quoteid,qt.tenantid,qt.quotename,qt.branchcode,qt.calfeemode,qt.getvaluemode,
+		qt.goodstypeid,qt.transporttypeid,qt.pickupmethodid,qt.shippingmethodid,qt.ispaymentcollect,
+		qt.isbackbill,qt.quotetype,qt.customergroup,qt.senderregion,qt.destinationregion,qt.minimumcharge,
+		qt.starttime,qt.endtime,qt.creator,qt.createtime
+		FROM fin_quoteprice qt
+		WHERE tenantid=#{tenantId} 
+		AND qt.quoteid =#{quoteId}
+	</select>
+	
+	<select id="findServiceFee" resultType="String">
+	    SELECT e.rate FROM pub_servicefee e
+		WHERE e.tenantid = #{tenantId}
+		AND e.branchcode = #{branchCode}
+		AND e.feename = #{type}
+	</select>
+</mapper>

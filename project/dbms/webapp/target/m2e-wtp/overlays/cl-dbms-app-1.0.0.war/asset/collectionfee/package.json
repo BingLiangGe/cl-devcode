@@ -1,0 +1,10 @@
+{
+    "name": "collectionfee",
+    "family": "dms",
+    "description": "货款模块",
+    "author": "vincent",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["sendpiecesfee.js"]
+    }
+}

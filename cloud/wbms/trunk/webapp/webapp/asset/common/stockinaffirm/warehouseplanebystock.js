@@ -1,0 +1,199 @@
+/**
+ * 库位平面图
+ */
+define(function(require,exports,module){
+	
+	var $ = require('$'),
+		Handlebars = require('handlebars'),
+		jslet = require('jslet-ui'),
+		DataSet = require('./warehouseplanebystock-ds');
+	var Utils = require('common').utils;
+	var Clui = require('clui');// 引入公共包
+	var allocationUtils = require('allocationutils');
+	
+	var	dsWarehouseByStock = DataSet.dsWarehouseByStock,
+		dsGoodsByStock = DataSet.dsGoodsByStock;
+	dsGoodsByStock.queryUrl('/cl-wms/stockinscan/stock/find.do');
+	
+	//订单中对应的该商品对象
+	var orderGoodsObj;
+
+	// 页面传递的参数
+	var pageParam;
+	// 页面头部对象
+	var _warehouseHead;
+	//仓库对象，排对象
+	var warehouseForRowObj;
+	// 操作动作类型
+	var _actionType;
+	var WarehousePlane = function(config){
+		var self = this;
+		this._root = $(config.root);
+		pageParam = $(config.pageParam);
+		_warehouseHead = config.warehouseHead;
+		_actionType = config.actionType;
+		this.render();
+	}
+	
+	WarehousePlane.prototype = {
+		render: function(){
+//			var source = '<div class="" id="tabWarehouseByStock" data-jslet="tblCfgWareHouseByStock" style="height:300px!important"></div>';
+			var source ='<div class="panel panel-default col-sm-12">'
+						+  	'<div class="panel-heading form-horizontal">'
+						+	'</div><i class="fa fa-list"></i> 库位分配详情'
+						+	'<div class="panel-body">'
+						+		'<div class="" id="tabWarehouseByStock" data-jslet="tblCfgWareHouseByStock" style="height:300px!important"></div>'
+						+	'</div>'
+						+'</div>'
+						+'<div class="panel panel-default col-sm-12">'
+						+  	'<div class="panel-heading form-horizontal">'
+						+	'</div><i class="fa fa-list"></i> 库位商品明细'
+						+	'<div class="panel-body">'
+						+		'<div class="" data-jslet="tblCfgGoodsDetailByStock" style="height:200px!important"></div>'
+						+	'</div>'
+						+'</div>';
+            var template = Handlebars.compile(source);
+            var result = $(template(this._data));
+            this._root.append(result);
+            //查询该订单的所有商品
+            dsGoodsByStock.query({orderId: pageParam[0].queryCriteria.orderId}).done(function(result){
+            	dsGoodsByStock.dataList(result.main);
+//            	console.log(result.main);
+            })
+		},
+		//点击库位树的巷道和排节点的时候出发这个事件
+		createWarehousePlan: function(warehouse){
+			//库位树节点对象
+			warehouseForRowObj = warehouse;
+			//1. 如果节点对象为空，就跳出
+			if(!warehouseForRowObj || !warehouseForRowObj.columns
+					|| warehouseForRowObj.columns <= 0){
+				return false;
+			}
+			//2. 画表格,构建相同的列
+			//仓位树节点指定的排列数
+			var clomunCount = warehouseForRowObj.columns;
+			//当前仓库的列数
+			var cloumnCountByNow = dsWarehouseByStock.getFields().length;
+			//当前仓库的列集合
+			var cloumnArray = dsWarehouseByStock.getFields();
+			//当前仓库列名称的集合
+			var cloumnNameArray = getClomunNameArray(cloumnArray);
+			//如果选中的节点对应的列数和当前仓库对应的列数相同，就跳出
+			if(clomunCount > cloumnCountByNow -1){//增加少的列
+				for(var i= cloumnCountByNow; i <= clomunCount; i++){
+					if($.inArray('column'+1, cloumnNameArray) == -1){
+	    				cloumnObj = {name: 'column' + i, label: i +'列', type: 'S', displayWidth:12};
+	    				dsWarehouseByStock.addField(jslet.data.createField(cloumnObj));
+	    			}
+				}
+			}else if(clomunCount < cloumnCountByNow -1){//删除多出来的列
+				for(var i= clomunCount + 1; i <= cloumnCountByNow; i++){
+					if(!$.inArray('column'+1, cloumnNameArray) >= 0){
+	    				dsWarehouseByStock.removeField('column'+1);
+	    			}
+				}
+			}
+    		jslet('#tabWarehouseByStock').renderAll();//刷新表格 
+    		
+    		//3. 填充临时数据
+    		var warehouseData = [];
+    		for(var layer = warehouse.layers; layer > 0; layer--){
+    			warehouseData.push({remark: ''});
+    		}
+    		dsWarehouseByStock.dataList(warehouseData);
+    		
+    		//4.渲染平面图,只有选中排才会渲染平面图
+    		if(!warehouseForRowObj.warehouseType){
+    			if(dsGoodsByStock.dataList()){
+    				renderingWarehousePlaneByGoods(dsGoodsByStock.dataList(), warehouse);
+    			}
+    		}
+		}
+	}
+
+	/**
+	 * 在库位平面图中呈现商品的分布数据
+	 * @param goodsData 库存中已经存在的商品
+	 * @param warehouse 库位对象（排对象）
+	 */
+	function renderingWarehousePlaneByGoods(goodsData, warehouse){
+		var warePlaneData=[];
+		for(var i = 0; i < goodsData.length; i++){
+			//遍历DataSet找到指定单元格，修改单元格内容
+			//开始行
+			var startRecno = warehouse.layers - goodsData[i].layerNo;
+			//结束行
+			var endRecno = warehouse.layers - goodsData[i].layerNo;
+			var columnName = 'column' + goodsData[i].columnNo;
+			var fieldValue = goodsData[i].warehouseCode
+			dsWarehouseByStock.iterate(function(){
+				var totalVolumeRatio = getStockGoodsTotalVolume(goodsData, goodsData[i].warehouseCode);
+				dsWarehouseByStock.setFieldValue(columnName, allocationUtils.createCellHtml(fieldValue, totalVolumeRatio, 0));
+			}, startRecno, endRecno)
+		}
+	}
+	
+	/**
+	 * 查询指定仓位商品的体积比例
+	 * 
+	 * @param goodsData商品数据
+	 * @param warehouseCode 仓位编号（精确到层）
+	 * @return 返回该仓位商品动态体积百分比
+	 */
+	function getStockGoodsTotalVolume(goodsData, warehouseCode){
+		var totalVolumeRatio = 0;
+		var dataSize = goodsData.length;
+		for(var i = 0; i < dataSize; i++){
+			if(goodsData[i].warehouseCode == warehouseCode){
+				totalVolumeRatio = Utils.accAdd(totalVolumeRatio,goodsData[i].unitVolumeRatio);
+			}
+		}
+		return Utils.accMul(totalVolumeRatio, 100)
+	}
+	
+	/**
+	 * 当选中单元格的时候触发这个事件
+	 * 
+	 * @param startRecno 开始行
+	 * @param endRecno 结束行
+	 * @param fields 被选中的列集合
+	 * @param selected 是否被选中
+	 */
+	dsWarehouseByStock.selection.onChanged(function(startRecno, endRecno, fields, selected){ 
+		dsWarehouseByStock.iterate(function(){
+			$.each(fields, function(key, value){
+				//1. 获得当前选中单元格的库位编码
+				var layerNum = warehouseForRowObj.layers - dsWarehouseByStock.recno();
+				var columnNum = value.replace('column', '');
+				layerNo = allocationUtils.padLeft(layerNum + '', 2, '0');
+				columnNo = allocationUtils.padLeft(columnNum + '', 2, '0');
+				var warehouseCode = warehouseForRowObj.warehouseCode + columnNo + layerNo;
+				
+				dsGoodsByStock.fixedFilter('[warehouseCode] == "'+ warehouseCode +'"');
+				dsGoodsByStock.filtered(true);
+				dsGoodsByStock.fixedIndexFields("seqNo desc"); 
+			})
+		}, startRecno, endRecno);
+	});
+	
+	/**
+	 * 把dataset列对象中的列名抽取出来，放在一个数组中
+	 * 
+	 * @param cloumnArray dataset的列对象数组
+	 */
+	function getClomunNameArray(cloumnArray){
+		//如果dataset没有列，就返回null
+		if(!cloumnArray || cloumnArray.length <= 0){
+			return null;
+		}
+		
+		var clomunNameArray = [];
+		for(var i = 0; i < cloumnArray.length; i++){
+			clomunNameArray.push(cloumnArray[i]._fieldName);
+		}
+		return clomunNameArray;
+	}
+	
+	return WarehousePlane;
+})

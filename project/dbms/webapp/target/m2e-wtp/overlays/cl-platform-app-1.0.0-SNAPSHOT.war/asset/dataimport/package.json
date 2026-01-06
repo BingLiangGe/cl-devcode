@@ -1,0 +1,10 @@
+{
+    "name": "import",
+    "family": "wbms",
+    "description": "导入界面模块",
+    "author": "lance.lin",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["importtemplate.js"]
+    }
+}

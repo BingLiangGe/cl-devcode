@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.tms.accountsheet.IAccountSheetDao">
+    
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.tms.accountsheet.AccountSheet">
+	    <result column="sheetid" property="sheetId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="sheetno" property="sheetNo" />
+		<result column="sheetstate" property="sheetState" />
+		<result column="createtime" property="createTime" />
+		<result column="branchcode" property="branchCode" />
+		<result column="center" property="center" />
+		<result column="waybillno" property="waybillNo" />
+		<result column="senderbranch" property="senderBranch" />
+		<result column="receiverdestination" property="receiverDestination" />
+		<result column="receiverbranch" property="receiverBranch" />
+		<result column="quantity" property="quantity" />
+		<result column="weight" property="weight" />
+		<result column="volume" property="volume" />
+		<result column="pickupmethodid" property="pickupMethodId" />
+		<result column="shippingmethodid" property="shippingMethodId" />
+		<result column="transporttypeid" property="transportTypeId" />
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="goodspayment" property="goodsPayment" />
+		<result column="collectamount" property="collectAmount" />
+		<result column="backbillremark" property="backBillRemark" />
+		<result column="presitecode" property="preSiteCode" />
+		<result column="presitecenter" property="preSiteCenter" />
+		<result column="nextsitecode" property="nextSiteCode" />
+		<result column="nextsitecenter" property="nextSiteCenter" />
+		<result column="artransferfee" property="arTransferFee" />
+		<result column="arcollectfee" property="arCollectFee" />
+		<result column="argoodspaymentfee" property="arGoodsPaymentFee" />
+		<result column="arotherfee" property="arOtherFee" />
+		<result column="apdeliveryfee" property="apDeliveryFee" />
+		<result column="apcollectfee" property="apCollectFee" />
+		<result column="apgoodspaymentfee" property="apGoodsPaymentFee" />
+		<result column="apotherfee" property="apOtherFee" />
+		<result column="signstate" property="signState" />
+		<result column="signbranch" property="signBranch" />
+		<result column="signdate" property="signDate" />
+		<result column="lastmodifier" property="lastModifier" />
+		<result column="lastmodifytime" property="lastModifyTime" />
+		<result column="lastmodifybranch" property="lastModifyBranch" />
+		<result column="confirmstate" property="confirmState" />
+		<result column="confirmer" property="confirmer" />
+		<result column="confirmtime" property="confirmTime" />
+		<result column="manual" property="manual" />
+		<result column="datafrom" property="dataFrom" />
+		<result column="calfeemode" property="calFeeMode" />
+		<result column="version" property="version" />
+	</resultMap>
+	
+	<insert id="add">
+	    INSERT INTO fin_accountsheet(tenantid,sheetno,sheetstate,createtime,branchcode,center,waybillno,senderbranch,
+	    receiverdestination,quantity,weight,volume,pickupmethodid,shippingmethodid,transporttypeid,goodstypeid,goodspayment,collectamount,
+	    backbillremark,presitecode,presitecenter,nextsitecode,nextsitecenter,artransferfee,arcollectfee,argoodspaymentfee,arotherfee,
+	    apdeliveryfee,apcollectfee,apgoodspaymentfee,apotherfee,signstate,signbranch,signdate,lastmodifier,lastmodifytime,
+	    lastmodifybranch,confirmstate,confirmer,confirmtime,manual,datafrom,calfeemode,receiverbranch,version)
+	    VALUES
+	    (#{tenantId},#{sheetNo},#{sheetState},#{createTime},#{branchCode},#{center},#{waybillNo},#{senderBranch},
+	    #{receiverDestination},#{quantity},#{weight},#{volume},#{pickupMethodId},#{shippingMethodId},#{transportTypeId},#{goodsTypeId},#{goodsPayment},
+	    #{collectAmount},#{backBillRemark},#{preSiteCode},#{preSiteCenter},#{nextSiteCode},#{nextSiteCenter},#{arTransferFee},#{arCollectFee},
+	    #{arGoodsPaymentFee},#{arOtherFee},#{apDeliveryFee},#{apCollectFee},#{apGoodsPaymentFee},#{apOtherFee},#{signState},#{signBranch},
+	    #{signDate},#{lastModifier},#{lastModifyTime},#{lastModifyBranch},#{confirmState},#{confirmer},#{confirmTime},#{manual},#{dataFrom}
+	    ,#{calFeeMode},#{receiverBranch},1)
+	</insert>
+
+	<update id="update" parameterType="Object">
+	    UPDATE fin_accountsheet set branchcode=#{branchCode},center=#{center},senderbranch=#{senderBranch},
+	    receiverdestination=#{receiverDestination},quantity=#{quantity},weight=#{weight},volume=#{volume},pickupmethodid=#{pickupMethodId},
+	    shippingmethodid=#{shippingMethodId},transporttypeid=#{transportTypeId},goodstypeid=#{goodsTypeId},goodspayment=#{goodsPayment},collectamount=#{collectAmount},
+	    backbillremark=#{backBillRemark},presitecode=#{preSiteCode},presitecenter=#{preSiteCenter},nextsitecode=#{nextSiteCode},
+	    nextsitecenter=#{nextSiteCenter},artransferfee=#{arTransferFee},arcollectfee=#{arCollectFee},argoodspaymentfee=#{arGoodsPaymentFee},
+	    arotherfee=#{arOtherFee},apdeliveryfee=#{apDeliveryFee},apcollectfee=#{apCollectFee},apgoodspaymentfee=#{apGoodsPaymentFee},
+	    apotherfee=#{apOtherFee},lastmodifier=#{lastModifier},lastmodifytime=#{lastModifyTime},
+	    lastmodifybranch=#{lastModifyBranch},manual=#{manual},receiverbranch=#{receiverBranch},version=(version+1)
+	    
+	    <if test="sheetState != null">
+	        ,sheetstate=#{sheetState}
+	    </if>
+	    
+	    <if test="signState != null">
+	        ,signstate=#{signState}
+	    </if>
+	    <if test="signBranch != null and signBranch != ''">
+	        ,signbranch=#{signBranch}
+	    </if>
+	    <if test="signDate != null">
+	        ,signdate=#{signDate}
+	    </if>
+	    <if test="confirmState != null">
+	        ,confirmstate=#{confirmState}
+	    </if>
+	    <if test="confirmer != null">
+	        ,confirmer=#{confirmer}
+	    </if>
+	    <if test="confirmTime != null">
+	       ,confirmtime=#{confirmTime}
+	    </if>
+	    
+	    WHERE tenantid = #{tenantId} AND waybillno = #{waybillNo}
+	</update>
+	
+	<update id="confirm" parameterType="Object">
+	    UPDATE fin_accountsheet set confirmstate=#{confirmState},confirmer=#{confirmer},confirmtime=#{confirmTime} 
+	    WHERE tenantid = #{tenantId} AND waybillno = #{waybillNo}
+	</update>
+	
+	<delete id="delete">
+		DELETE FROM fin_accountsheet WHERE tenantid=#{tenantId} AND sheetid = #{sheetId}
+	</delete>
+	
+	<select id="findBySheetNo" resultMap="BaseResultMap">
+		SELECT sheetid,tenantid,sheetno,sheetstate,createtime,branchcode,center,waybillno,senderbranch,
+	    receiverdestination,quantity,weight,volume,pickupmethodid,shippingmethodid,transporttypeid,goodstypeid,goodspayment,collectamount,
+	    backbillremark,presitecode,presitecenter,nextsitecode,nextsitecenter,artransferfee,arcollectfee,argoodspaymentfee,arotherfee,
+	    apdeliveryfee,apcollectfee,apgoodspaymentfee,apotherfee,signstate,signbranch,signdate,lastmodifier,lastmodifytime,
+	    lastmodifybranch,confirmstate,confirmer,confirmtime,manual,datafrom,calfeemode,receiverbranch,version
+	    FROM fin_accountsheet
+	    WHERE tenantid=#{tenantId} and sheetno=#{sheetNo}
+	</select>
+	
+	<select id="find" resultMap="BaseResultMap">
+	    SELECT sheetid,tenantid,sheetno,sheetstate,createtime,branchcode,center,waybillno,senderbranch,
+	    receiverdestination,quantity,weight,volume,pickupmethodid,shippingmethodid,transporttypeid,goodstypeid,goodspayment,collectamount,
+	    backbillremark,presitecode,presitecenter,nextsitecode,nextsitecenter,artransferfee,arcollectfee,argoodspaymentfee,arotherfee,
+	    apdeliveryfee,apcollectfee,apgoodspaymentfee,apotherfee,signstate,signbranch,signdate,lastmodifier,lastmodifytime,
+	    lastmodifybranch,confirmstate,confirmer,confirmtime,manual,datafrom,calfeemode,receiverbranch,version
+	    FROM fin_accountsheet
+	    WHERE tenantid=#{tenantId} 
+	    <choose>
+	       
+	        <when test="waybillNos != null">
+	            
+	             <if test="branchCode != null and branchCode != '' ">
+			        AND center=#{branchCode}
+			    </if>
+			    
+		         AND waybillno in  <foreach collection="waybillNos" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>
+		    </when>
+		    
+	        <otherwise>
+	            
+	            <if test="branchCode != null and branchCode != '' ">
+			        AND center=#{branchCode}
+			    </if>
+			    
+	            <if test="waybillNo != null and waybillNo != '' ">
+			        AND waybillno = #{waybillNo}
+			    </if>
+			    
+             	<if test="senderBranch != null and senderBranch != '' ">
+			        AND senderbranch = #{senderBranch}
+			    </if>
+				    
+			    <if test="receiverDestination != null and receiverDestination != '' ">
+			        AND receiverdestination = #{receiverDestination}
+			    </if>
+			    
+			    <if test="preSiteCode != null and preSiteCode != '' ">
+			        AND presitecode = #{preSiteCode}
+			    </if>
+			    
+			    <if test="preSiteCenter != null and preSiteCenter != '' ">
+			        AND presitecenter = #{preSiteCenter}
+			    </if>
+			    
+			    <if test="nextSiteCode != null and nextSiteCode != '' ">
+			        AND nextsitecode = #{nextSiteCode}
+			    </if>
+			    
+			    <if test="nextSiteCenter != null and nextSiteCenter != '' ">
+			        AND nextsitecenter = #{nextSiteCenter}
+			    </if>
+			    
+			    <if test="sheetState != null">
+			        AND sheetstate = #{sheetState}
+			    </if>
+			    
+			    <if test="signState != null">
+			        <choose>
+			            <when test="signState == 0">
+			               AND (signstate = #{signState} OR signstate is NULL)
+			            </when>
+			            <otherwise>
+			                AND signstate = #{signState}
+			            </otherwise>
+			        </choose>
+			    </if>
+			    
+			    <if test="confirmState != null">
+			        AND confirmstate = #{confirmState}
+			    </if>
+			    
+			    <if test="arTransferFeeIsNull != null and arTransferFeeIsNull == 1 ">
+			        AND (artransferfee IS NULL OR artransferfee = 0)
+			    </if>
+			    
+			    <if test="apDeliveryFeeIsNull != null and apDeliveryFeeIsNull == 1 ">
+			        AND (apdeliveryfee IS NULL OR apdeliveryfee = 0)
+			    </if>
+			    
+			    <if test="createTimeStart != null and createTimeEnd != null ">
+					AND createtime &gt;= #{createTimeStart} AND createtime &lt;= #{createTimeEnd}
+				</if>
+	        </otherwise>
+	    </choose>
+	</select> 
+	
+</mapper>

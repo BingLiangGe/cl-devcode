@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="cn.itcast.mybatis.mapper.VersionManagementMapper" >
+  <resultMap id="BaseResultMap" type="cn.it.mybatis.po.VersionManagement" >
+    <id column="versionid" property="versionid" jdbcType="TINYINT" />
+    <result column="tenantid" property="tenantid" jdbcType="TINYINT" />
+    <result column="productname" property="productname" jdbcType="VARCHAR" />
+    <result column="versionno" property="versionno" jdbcType="VARCHAR" />
+    <result column="versioncontent" property="versioncontent" jdbcType="VARCHAR" />
+    <result column="publiser" property="publiser" jdbcType="VARCHAR" />
+    <result column="publistime" property="publistime" jdbcType="TIMESTAMP" />
+    <result column="attachname" property="attachname" jdbcType="VARCHAR" />
+    <result column="attachurl" property="attachurl" jdbcType="VARCHAR" />
+    <result column="uploder" property="uploder" jdbcType="VARCHAR" />
+    <result column="uploadTime" property="uploadtime" jdbcType="TIMESTAMP" />
+    <result column="remark" property="remark" jdbcType="VARCHAR" />
+  </resultMap>
+  <sql id="Example_Where_Clause" >
+    <where >
+      <foreach collection="oredCriteria" item="criteria" separator="or" >
+        <if test="criteria.valid" >
+          <trim prefix="(" suffix=")" prefixOverrides="and" >
+            <foreach collection="criteria.criteria" item="criterion" >
+              <choose >
+                <when test="criterion.noValue" >
+                  and ${criterion.condition}
+                </when>
+                <when test="criterion.singleValue" >
+                  and ${criterion.condition} #{criterion.value}
+                </when>
+                <when test="criterion.betweenValue" >
+                  and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                </when>
+                <when test="criterion.listValue" >
+                  and ${criterion.condition}
+                  <foreach collection="criterion.value" item="listItem" open="(" close=")" separator="," >
+                    #{listItem}
+                  </foreach>
+                </when>
+              </choose>
+            </foreach>
+          </trim>
+        </if>
+      </foreach>
+    </where>
+  </sql>
+  <sql id="Update_By_Example_Where_Clause" >
+    <where >
+      <foreach collection="example.oredCriteria" item="criteria" separator="or" >
+        <if test="criteria.valid" >
+          <trim prefix="(" suffix=")" prefixOverrides="and" >
+            <foreach collection="criteria.criteria" item="criterion" >
+              <choose >
+                <when test="criterion.noValue" >
+                  and ${criterion.condition}
+                </when>
+                <when test="criterion.singleValue" >
+                  and ${criterion.condition} #{criterion.value}
+                </when>
+                <when test="criterion.betweenValue" >
+                  and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                </when>
+                <when test="criterion.listValue" >
+                  and ${criterion.condition}
+                  <foreach collection="criterion.value" item="listItem" open="(" close=")" separator="," >
+                    #{listItem}
+                  </foreach>
+                </when>
+              </choose>
+            </foreach>
+          </trim>
+        </if>
+      </foreach>
+    </where>
+  </sql>
+  <sql id="Base_Column_List" >
+    versionid, tenantid, productname, versionno, versioncontent, publiser, publistime, 
+    attachname, attachurl, uploder, uploadTime, remark
+  </sql>
+  <select id="selectByExample" resultMap="BaseResultMap" parameterType="cn.it.mybatis.po.VersionManagementExample" >
+    select
+    <if test="distinct" >
+      distinct
+    </if>
+    <include refid="Base_Column_List" />
+    from version_management
+    <if test="_parameter != null" >
+      <include refid="Example_Where_Clause" />
+    </if>
+    <if test="orderByClause != null" >
+      order by ${orderByClause}
+    </if>
+  </select>
+  <select id="selectByPrimaryKey" resultMap="BaseResultMap" parameterType="java.lang.Byte" >
+    select 
+    <include refid="Base_Column_List" />
+    from version_management
+    where versionid = #{versionid,jdbcType=TINYINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Byte" >
+    delete from version_management
+    where versionid = #{versionid,jdbcType=TINYINT}
+  </delete>
+  <delete id="deleteByExample" parameterType="cn.it.mybatis.po.VersionManagementExample" >
+    delete from version_management
+    <if test="_parameter != null" >
+      <include refid="Example_Where_Clause" />
+    </if>
+  </delete>
+  <insert id="insert" parameterType="cn.it.mybatis.po.VersionManagement" >
+    insert into version_management (versionid, tenantid, productname, 
+      versionno, versioncontent, publiser, 
+      publistime, attachname, attachurl, 
+      uploder, uploadTime, remark
+      )
+    values (#{versionid,jdbcType=TINYINT}, #{tenantid,jdbcType=TINYINT}, #{productname,jdbcType=VARCHAR}, 
+      #{versionno,jdbcType=VARCHAR}, #{versioncontent,jdbcType=VARCHAR}, #{publiser,jdbcType=VARCHAR}, 
+      #{publistime,jdbcType=TIMESTAMP}, #{attachname,jdbcType=VARCHAR}, #{attachurl,jdbcType=VARCHAR}, 
+      #{uploder,jdbcType=VARCHAR}, #{uploadtime,jdbcType=TIMESTAMP}, #{remark,jdbcType=VARCHAR}
+      )
+  </insert>
+  <insert id="insertSelective" parameterType="cn.it.mybatis.po.VersionManagement" >
+    insert into version_management
+    <trim prefix="(" suffix=")" suffixOverrides="," >
+      <if test="versionid != null" >
+        versionid,
+      </if>
+      <if test="tenantid != null" >
+        tenantid,
+      </if>
+      <if test="productname != null" >
+        productname,
+      </if>
+      <if test="versionno != null" >
+        versionno,
+      </if>
+      <if test="versioncontent != null" >
+        versioncontent,
+      </if>
+      <if test="publiser != null" >
+        publiser,
+      </if>
+      <if test="publistime != null" >
+        publistime,
+      </if>
+      <if test="attachname != null" >
+        attachname,
+      </if>
+      <if test="attachurl != null" >
+        attachurl,
+      </if>
+      <if test="uploder != null" >
+        uploder,
+      </if>
+      <if test="uploadtime != null" >
+        uploadTime,
+      </if>
+      <if test="remark != null" >
+        remark,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides="," >
+      <if test="versionid != null" >
+        #{versionid,jdbcType=TINYINT},
+      </if>
+      <if test="tenantid != null" >
+        #{tenantid,jdbcType=TINYINT},
+      </if>
+      <if test="productname != null" >
+        #{productname,jdbcType=VARCHAR},
+      </if>
+      <if test="versionno != null" >
+        #{versionno,jdbcType=VARCHAR},
+      </if>
+      <if test="versioncontent != null" >
+        #{versioncontent,jdbcType=VARCHAR},
+      </if>
+      <if test="publiser != null" >
+        #{publiser,jdbcType=VARCHAR},
+      </if>
+      <if test="publistime != null" >
+        #{publistime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="attachname != null" >
+        #{attachname,jdbcType=VARCHAR},
+      </if>
+      <if test="attachurl != null" >
+        #{attachurl,jdbcType=VARCHAR},
+      </if>
+      <if test="uploder != null" >
+        #{uploder,jdbcType=VARCHAR},
+      </if>
+      <if test="uploadtime != null" >
+        #{uploadtime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="remark != null" >
+        #{remark,jdbcType=VARCHAR},
+      </if>
+    </trim>
+  </insert>
+  <select id="countByExample" parameterType="cn.it.mybatis.po.VersionManagementExample" resultType="java.lang.Integer" >
+    select count(*) from version_management
+    <if test="_parameter != null" >
+      <include refid="Example_Where_Clause" />
+    </if>
+  </select>
+  <update id="updateByExampleSelective" parameterType="map" >
+    update version_management
+    <set >
+      <if test="record.versionid != null" >
+        versionid = #{record.versionid,jdbcType=TINYINT},
+      </if>
+      <if test="record.tenantid != null" >
+        tenantid = #{record.tenantid,jdbcType=TINYINT},
+      </if>
+      <if test="record.productname != null" >
+        productname = #{record.productname,jdbcType=VARCHAR},
+      </if>
+      <if test="record.versionno != null" >
+        versionno = #{record.versionno,jdbcType=VARCHAR},
+      </if>
+      <if test="record.versioncontent != null" >
+        versioncontent = #{record.versioncontent,jdbcType=VARCHAR},
+      </if>
+      <if test="record.publiser != null" >
+        publiser = #{record.publiser,jdbcType=VARCHAR},
+      </if>
+      <if test="record.publistime != null" >
+        publistime = #{record.publistime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="record.attachname != null" >
+        attachname = #{record.attachname,jdbcType=VARCHAR},
+      </if>
+      <if test="record.attachurl != null" >
+        attachurl = #{record.attachurl,jdbcType=VARCHAR},
+      </if>
+      <if test="record.uploder != null" >
+        uploder = #{record.uploder,jdbcType=VARCHAR},
+      </if>
+      <if test="record.uploadtime != null" >
+        uploadTime = #{record.uploadtime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="record.remark != null" >
+        remark = #{record.remark,jdbcType=VARCHAR},
+      </if>
+    </set>
+    <if test="_parameter != null" >
+      <include refid="Update_By_Example_Where_Clause" />
+    </if>
+  </update>
+  <update id="updateByExample" parameterType="map" >
+    update version_management
+    set versionid = #{record.versionid,jdbcType=TINYINT},
+      tenantid = #{record.tenantid,jdbcType=TINYINT},
+      productname = #{record.productname,jdbcType=VARCHAR},
+      versionno = #{record.versionno,jdbcType=VARCHAR},
+      versioncontent = #{record.versioncontent,jdbcType=VARCHAR},
+      publiser = #{record.publiser,jdbcType=VARCHAR},
+      publistime = #{record.publistime,jdbcType=TIMESTAMP},
+      attachname = #{record.attachname,jdbcType=VARCHAR},
+      attachurl = #{record.attachurl,jdbcType=VARCHAR},
+      uploder = #{record.uploder,jdbcType=VARCHAR},
+      uploadTime = #{record.uploadtime,jdbcType=TIMESTAMP},
+      remark = #{record.remark,jdbcType=VARCHAR}
+    <if test="_parameter != null" >
+      <include refid="Update_By_Example_Where_Clause" />
+    </if>
+  </update>
+  <update id="updateByPrimaryKeySelective" parameterType="cn.it.mybatis.po.VersionManagement" >
+    update version_management
+    <set >
+      <if test="tenantid != null" >
+        tenantid = #{tenantid,jdbcType=TINYINT},
+      </if>
+      <if test="productname != null" >
+        productname = #{productname,jdbcType=VARCHAR},
+      </if>
+      <if test="versionno != null" >
+        versionno = #{versionno,jdbcType=VARCHAR},
+      </if>
+      <if test="versioncontent != null" >
+        versioncontent = #{versioncontent,jdbcType=VARCHAR},
+      </if>
+      <if test="publiser != null" >
+        publiser = #{publiser,jdbcType=VARCHAR},
+      </if>
+      <if test="publistime != null" >
+        publistime = #{publistime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="attachname != null" >
+        attachname = #{attachname,jdbcType=VARCHAR},
+      </if>
+      <if test="attachurl != null" >
+        attachurl = #{attachurl,jdbcType=VARCHAR},
+      </if>
+      <if test="uploder != null" >
+        uploder = #{uploder,jdbcType=VARCHAR},
+      </if>
+      <if test="uploadtime != null" >
+        uploadTime = #{uploadtime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="remark != null" >
+        remark = #{remark,jdbcType=VARCHAR},
+      </if>
+    </set>
+    where versionid = #{versionid,jdbcType=TINYINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="cn.it.mybatis.po.VersionManagement" >
+    update version_management
+    set tenantid = #{tenantid,jdbcType=TINYINT},
+      productname = #{productname,jdbcType=VARCHAR},
+      versionno = #{versionno,jdbcType=VARCHAR},
+      versioncontent = #{versioncontent,jdbcType=VARCHAR},
+      publiser = #{publiser,jdbcType=VARCHAR},
+      publistime = #{publistime,jdbcType=TIMESTAMP},
+      attachname = #{attachname,jdbcType=VARCHAR},
+      attachurl = #{attachurl,jdbcType=VARCHAR},
+      uploder = #{uploder,jdbcType=VARCHAR},
+      uploadTime = #{uploadtime,jdbcType=TIMESTAMP},
+      remark = #{remark,jdbcType=VARCHAR}
+    where versionid = #{versionid,jdbcType=TINYINT}
+  </update>
+</mapper>

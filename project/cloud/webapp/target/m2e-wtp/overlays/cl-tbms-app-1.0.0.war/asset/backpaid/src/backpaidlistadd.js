@@ -1,0 +1,209 @@
+/**
+ * Title:回付清单生成
+ * Author: wolf.lang
+ * Date: 2015-04-16
+ */
+define(function(require){
+	
+	// 引入所需要的第三方包
+	var Clui = require("clui"), 
+		$ = require('$'),
+		jslet = require("jslet-ui"), 
+		Utils = require("utils"),
+		DetailView = require('../../waybill/src/waybilldetail'),
+		moment = require('moment'),
+		Filesystem = require('filesystem'),
+		DataSet = require("./backpaidlistadd-ds");
+	
+	var dsDataCriteria = DataSet.dsDataCriteria,
+		dsWayBill = DataSet.dsWayBill,
+		dsPrintInfo = DataSet.dsPrintInfo;
+	
+	
+	var setDefaultData = function(){
+		//设置默认的查询时间
+		var startTime = moment().hour(0).minute(0).second(0).subtract(1, 'months').format("YYYY-MM-DD HH:mm:ss");
+
+		var endTime= moment().hour(23).minute(59).second(59).format("YYYY-MM-DD HH:mm:ss");
+		
+		//将默认时间绑定到field上
+		dsDataCriteria.setFieldValue('sendDate', new Date(startTime), 0);
+		dsDataCriteria.setFieldValue('sendDate',new Date(endTime), 1);
+	};
+	setDefaultData();
+
+	dsWayBill.queryUrl("/cl-restapi/backpaidadd/findwaybills.do");
+	
+	/**
+	 * 事件组
+	 */
+	var events = {
+		query : function() {
+			if(dsDataCriteria.confirm()){
+				var doneEvent = dsWayBill.query(dsDataCriteria.getRecord());
+				if (doneEvent) {
+					doneEvent.done(function(result) {
+						if(result.main.length==0){	//说明没有查询到数据，给出提示信息
+							Clui.show('无查询记录，请重新输入查询条件');
+						}
+					});
+				}
+			}
+		},
+		
+		submit : function(){
+			var map = {};
+			
+			var selectData = dsWayBill.selectedRecords();
+			if(!selectData){
+				Clui.show("请选择记录后再进行生成操作");
+				return;
+			}
+			$.each(selectData, function(key, value) {
+				if(value.senderCustomer){
+					var customer = value.senderCustomer;
+					if(map[customer]){	//为真,说明有这个客户了
+						if(value.backpaidAmount > 0){
+							map[customer] = Utils.accAdd(map[customer], value.backpaidAmount);	//累加
+						}else{
+							map[customer] = 0;
+						}
+					}else{
+						if(value.backpaidAmount > 0){
+							map[customer] = value.backpaidAmount;
+						}else{
+							map[customer] = 0;
+						}
+					}
+				}
+			});
+			
+			$("#content").empty();
+			for(var key in map){	//动态添加客户与回付金额的信息
+				var hiderow = $("#hiderow").clone();
+				hiderow.attr("hidden",false);
+				$("[name='customerName']",hiderow).text(key);
+				$("[name='backPaidTotal']",hiderow).text(map[key]);
+				$("#content").append(hiderow);
+			}
+			confirmDialog.show();
+		},
+		cancel : function(){
+			dsDataCriteria.cancel();
+			setDefaultData();
+		},
+		
+		closeDialog : function(){
+			confirmDialog.close();
+		},
+		
+		dialogSumbit : function(){
+			dsWayBill.submitSelected("/cl-restapi/backpaidadd/submit.do").done(function(result){
+				confirmDialog.close();
+				var extraInfo = result.extraInfo;
+				if(extraInfo){
+					$("#successContent").empty();
+					for(var key in extraInfo){	//动态添加客户与回付金额的信息
+						if(key == 'insertEntityList'){
+							continue;
+						}
+						var hiderow = $("#successhiderow").clone();
+						hiderow.attr("hidden",false);
+						$("[name='customerName']",hiderow).text(key);
+						$("[name='backPaidListNo']",hiderow).text(extraInfo[key]);
+						$("#successContent").append(hiderow);
+					}
+				}
+				dsWayBill.query(dsDataCriteria.getRecord());
+				dsPrintInfo.dataList(extraInfo.insertEntityList);
+				successDialog.show();
+			});
+		},
+		
+		exportData : function(){
+			Filesystem.init();
+		    Filesystem.done = function(root){
+		    	var time= moment().format("YYYYMMDDHHmmss"); 
+		    	var fileName =time + '回付清单.csv', data = dsPrintInfo.exportCsv(true, true);
+		    	this.writeFile(fileName,data,'text/csv');
+		    	var downUrl = root+'/'+fileName;
+		    	Clui.exports(downUrl);
+		    };
+		},
+		
+		printData : function(){
+			alert("打印待完成");
+		}
+	}
+	
+	/**
+	 * 动态给按钮加事件
+	 */
+	var eventMap = {
+		'#btnSearch click' : events.query,
+		'#btnSubmit click' : events.submit,
+		'#btnCancel click' : events.cancel,
+		"#btnDialogConfirm click" : events.dialogSumbit,
+		"#btnDialogCancel click" : events.closeDialog, 
+		"#btnExport click" : events.exportData, 
+		"#btnPrint click" : events.printData, 
+	};
+	Utils.fireEvent(eventMap);
+	
+	// 监听
+	dsWayBill.datasetListener(doDatasetEvent);
+
+	// 选择后调用的函数
+	function doDatasetEvent(evtType) {
+		if (evtType == jslet.data.DatasetEvent.AFTERSELECT) {// 当用户选择一条记录时
+			if (this.selected()) {
+				countMonthlFee();
+			} else {
+				countMonthlFee();
+			}
+		}
+	}
+	
+	//合计金额
+	function countMonthlFee(){
+		var selectData = dsWayBill.selectedRecords();
+		var count = 0;
+		$.each(selectData, function(key, value) {
+			if(value.backpaidAmount > 0){
+				count += value.backpaidAmount;
+			}
+		});
+		$('#backPaidAmount').text(count);
+	}
+	
+	//创建提交弹出框
+	var confirmDialog = Clui.createDialog({
+		title : '',
+		contentId : 'confirmDialog',
+		width : 500,
+		height : 300,
+		buttons: []
+	});
+	
+	// 创建弹出窗
+	var successDialog = Clui.createDialog({
+		title : '',
+		contentId : 'successDialog',
+		width : 550,
+		height : 300,
+		buttons: []
+	});
+	
+	window.showWayBillAction = function(wayBillNo){
+		DetailView.showPage(wayBillNo, 1);
+	};
+	
+	window.doGetCustomerFilterField = function(lkds, inputValue) {
+		var c = inputValue.substring(0, 1);
+		if (c >= '0' && c <= '9') return 'customerCode';
+		else return 'customerName';
+	};
+	
+	jslet.ui.install(null, parent.globalModule.pageDone);
+	
+});

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>签收录入</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+
+<style>
+#goodsClassId {
+	margin-top: 15px;
+	margin-left: 15px；
+}
+.panel-heading h2 {
+	margin-top: 7px!important;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<i class="fa fa-list">签收录入</i>
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="button button-default" id="btnQuery"  ><i class="fa fa-search"></i> 查询</button>
+					<button class="button button-default" id="btnCancel"  ><i class="fa fa-trash-o"></i> 清空</button>
+					<button class="button button-default" id="btnExportExcel"  ><i class="fa fa-download"></i> 导出</button>
+				</div>
+			</div>
+			<div class="panel-body form-horizontal">
+			    <div class="form-group fn-mt10">
+					<div class="col-sm-4 col-billno-strict">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [{field: 'orderNo'}]">
+						</div>
+					</div>
+					<div class="col-sm-7 col-xs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:3,onlySpecifiedFields: true,
+							  fields: [{field: 'customerId'}, {field: 'siteCode'}, {field: 'signExplanationId'}]">
+						</div>
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-sm-10 col-billno">
+						<div style="margin-left:26.5%;margin-top: -30.5px;" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [{field: 'createDate'}]">
+						</div>
+					</div>
+				</div>
+			  </div>
+		</div>
+
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<div class="form-horizontal fn-abs-left" id="inorderId">
+				</div>
+			</div>
+			<div class="panel-body form-group-sm">
+				<div data-jslet="signTableCfg" style='height: 650px !important'></div>
+			</div>
+		</div>
+	</div>
+	<div id="signImgShowDialog" class="fn-hide">'
+		<center>
+			<img alt="phote" src="" data-jslet="type: 'DBImage', dataset: 'dsSignBill', field: 'photograph', altField:'photograph'" style="margin:auto"  />
+		</center>
+	</div>
+                    
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("signbillquery");
+	</script>
+</body>
+</html>

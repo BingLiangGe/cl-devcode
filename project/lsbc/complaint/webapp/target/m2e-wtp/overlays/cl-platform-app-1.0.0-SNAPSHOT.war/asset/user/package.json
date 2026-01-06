@@ -1,0 +1,10 @@
+{
+    "name": "user",
+    "family": "pass",
+    "description": "用户模块",
+    "author": "terry",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["userpwd.js"]
+    }
+}

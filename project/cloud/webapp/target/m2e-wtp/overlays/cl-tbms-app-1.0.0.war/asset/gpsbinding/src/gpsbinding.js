@@ -1,0 +1,125 @@
+/**
+ * Title: gpsbinding
+ * Author: henry.liu
+ * Date: 2015-02-10
+ * */
+define(function(require){
+
+	// 引入所需要的第三方包
+	var $ = require("$"),
+		jslet = require("jslet-ui"),
+		Utils = require("utils"),
+		Clui = require("clui"),
+		DataSet = require("./gpsbinding-ds");
+		
+	var dialog = Clui.createDialog({
+		title: '新增车辆GPS绑定',
+		contentId: 'gpsBinding',
+		width: '92%',
+        height: 280
+	});
+	
+	DataSet.showEditDialog=function(){
+		dialog.saveHandler = function(){
+			var	doneEvent = dsGps.submit();
+			if(doneEvent){
+				doneEvent.done(function(result){
+					if(result.extraInfo.exist){
+						Clui.alert(result.extraInfo);
+					}else{
+						Clui.show("修改成功");
+						dialog.close();
+						dsGps.query();
+					}
+				})
+			}
+		};
+		dialog.closeHandler = function(){
+			dsGps.cancel();
+		};
+		dialog.show();
+	};
+
+	//取得数据集
+	var dsGps = DataSet.dsGps,
+		dsCriteria = DataSet.dsCriteria;	
+	// 初始化控件
+	dsGps.dataList(null);
+	dsGps.submitUrl('/cl-restapi/gps/save.do');
+	dsGps.queryUrl('/cl-restapi/gps/query.do');
+	dsGps.recordClass('com.chenlai.cloud.tms.transit.gps.GpsBinding');
+	
+	/**
+	 * 事件组
+	 */
+	var events = {
+		queryForm : function() {
+			dsGps.query(dsCriteria.getRecord()).done(function(result){
+				if(result.main.length==0){	//说明没有查询到数据，给出提示信息
+					Clui.show('无查询记录，请重新输入查询条件');
+				}
+			});
+		},
+		
+		appendRecord : function() {
+			dsGps.appendRecord();
+			dialog.saveHandler = function(){
+				var	doneEvent = dsGps.submit();
+				if(doneEvent){
+					doneEvent.done(function(result){
+						var backData = result.extraInfo;
+						if(backData){
+							if(backData.msg){
+								Clui.alert(result.extraInfo.msg);
+								 //删除该条数据记录
+								dsGps.deleteRecord();
+							}
+							if(backData.status=="success"){	//成功才关闭
+								dialog.close();
+							}
+						}
+					});
+					doneEvent.fail(function(result){
+						//Clui.alert("新增失败，请联系管理员");
+						dsGps.deleteRecord();  //新增失败,删除该条记录
+					});
+				}
+			};
+			dialog.closeHandler = function(){
+				dsGps.cancel();
+			};
+	        dialog.show();
+		},
+		
+		criteriaCancel : function() {
+			dsCriteria.cancel();
+		},
+	};
+	
+	var eventMap = {
+		"#btnSearch click" : events.queryForm,
+		"#btnCancel click" : events.criteriaCancel,
+		"#btnNew click" : events.appendRecord,
+	};
+	
+	DataSet.deleteRecord = function(){
+		Clui.confirm('您确认删除吗?',function(){
+			dsGps.deleteRecord();
+			var	doneEvent = dsGps.submit();
+			if(doneEvent){
+				doneEvent.done(function(result){
+					Clui.show("删除成功");
+				});
+				doneEvent.fail(function(result){
+					Clui.show("删除失败，请联系管理员");
+				});
+			}
+		});
+	};
+	
+	//启用事件
+	Utils.fireEvent(eventMap);
+	
+	// 展示jslet控件效果
+	jslet.ui.install(null,parent.globalModule.pageDone);
+});

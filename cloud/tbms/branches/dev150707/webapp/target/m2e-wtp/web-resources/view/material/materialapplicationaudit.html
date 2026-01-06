@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>物料申购</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<meta name="renderer" content="webkit">
+<style>
+.pro-white{
+	background-color: rgb(255,255,255);
+}
+.pro-red{
+	background-color: rgb(255,15,20);
+}
+.pro-blue{
+	background-color: rgb(48,143,250);
+}
+.pro-box{
+	display: inline-block;
+	width:60px;
+	height:10px;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  <div class="panel-body form-horizontal">		  
+		    <div class="form-group fn-mt5">
+				<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:3,onlySpecifiedFields: true,
+					  fields: [
+					  		{field: 'applyBranch'},
+					  		{field: 'materialId'},
+					  		{field: 'payMethod'},
+					  		{field: 'auditState'},
+					  		{field: 'cancelState'}
+					  							  		
+					  ]">
+				</div>				
+			</div>
+			    <div class="form-group fn-mt5">
+				 <div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:2,onlySpecifiedFields: true,
+					  fields: [					  	
+					  		{field: 'applyTime'}					  		
+					  ]">					  
+				</div>
+			</div>		
+		  </div>
+		</div>
+			
+		<div class="panel panel-default">
+		    <div class="panel-heading"><i class="fa fa-list"></i> 物料申购记录
+			  	<div class="fn-abs-right">	
+				    <span>未审核：</span><span class="pro-box pro-white"></span>
+		 	        <span>已审核：</span><span class="pro-box pro-blue"></span>
+		 	        <span>已作废：</span><span class="pro-box pro-red"></span>	 
+				    <div class="btn-group btn-group-sm">
+					    <button class="btn btn-default" id="btnAudit"><i class="fa fa-pencil-square-o"></i> 审核</button>			
+						<button class="btn btn-sm btn-default" id="btnAbolish"><i class="fa fa-trash-o"></i> 作废</button>
+						<button class="btn btn-default" id="btnExport"><i class="fa fa-download"></i> 导出</button>
+			  		</div>
+	  			</div>
+		    </div>			   	  		
+		  	<div class="panel-body">
+			  	<div class="result form-horizontal" data-jslet='type:"DBTable",dataset:"dsMaterialApplication",onFillRow: doDisposeState,hasSelectCol:true' role="form"></div>
+		  	</div>	
+		</div>	  	  
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("materialapplicationaudit");</script>
+</body>
+</html>

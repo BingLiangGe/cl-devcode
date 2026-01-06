@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.staff.dao.IStaffDao">
+    
+    
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.paas.staff.entity.Staff">
+		<result column="staffid" property="staffId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="staffcode" property="staffCode" />
+		<result column="staffname" property="staffName" />
+		<result column="stafftypeid" property="staffTypeId" />
+		<result column="sex" property="sex" />
+		<result column="birthday" property="birthday" />
+		<result column="branchcode" property="branchCode" />
+		<result column="deptid" property="deptId" />
+		<result column="mobile" property="mobile" />
+		<result column="positionid" property="positionId" />
+		<result column="domiciledarea" property="domiciledArea" />
+		<result column="address" property="address" />
+		<result column="idnumber" property="idNumber" />
+		<result column="pdapwd" property="pdaPwd" />
+		<result column="emergencycontactor" property="emergencyContactor" />
+		<result column="emergencycontacttel" property="emergencyContactTel" />
+		<result column="remark" property="remark" />
+		<result column="state" property="state" />
+		<result column="pushaccount" property="pushAccount" />
+		<result column="rolename" property="roleName" />
+		<result column="updated" property="updated" />
+	</resultMap>
+	
+	<!-- 表中所有的字段 -->
+	<sql id="SQL_COLUMNS">
+	    staffid, tenantid, staffcode, staffname, stafftypeid, sex, birthday, branchcode, deptid, mobile, positionid, domiciledarea, address, idnumber, pdapwd, emergencycontactor, emergencycontacttel, remark, state,pushaccount,rolename,updated
+	</sql>
+	
+	<!--  查询用户拥有的角色编号 -->
+	<select id="findByCode" parameterType="Object" resultMap="BaseResultMap">
+		SELECT 	<include refid="SQL_COLUMNS"/>
+		FROM	pub_staff 
+		WHERE 	tenantid = #{tenantId} AND staffcode = #{staffCode}
+	</select>
+	
+		<!--  查询用户拥有的角色编号 -->
+	<select id="findById" parameterType="Object" resultMap="BaseResultMap">
+		SELECT 	<include refid="SQL_COLUMNS"/>
+		FROM	pub_staff 
+		WHERE 	tenantid = #{tenantId} AND staffid = #{staffId}
+	</select>
+	
+	<!--   根据条件查询员工列表  -->
+	<select id="findList" parameterType="Object" resultMap="BaseResultMap">
+		SELECT 	<include refid="SQL_COLUMNS"/>
+		FROM	pub_staff t
+		WHERE 	tenantid = #{tenantId} 
+		<if test="staffCode != null and staffCode !=''"> 
+			and ( t.staffcode like CONCAT('%', #{staffCode}, '%') or t.staffname like CONCAT('%', #{staffCode}, '%') )
+		</if>
+		<if test="branchCode !=null and branchCode !=''">
+		    and t.branchcode like CONCAT('%', #{branchCode}, '%')
+		</if>
+		<if test="roleName !=null and roleName !=''">
+		    and t.roleName like CONCAT('%', #{roleName}, '%')
+		</if>
+	</select>
+	
+	<!-- 获取员工用户信息 -->
+	<select id="findUserList" resultType="java.util.Map">
+		SELECT 
+		  s.staffid staffId,
+		  s.staffcode staffCode,
+		  s.staffname staffName,
+		  s.rolename roleName,
+		  s.updated updated,
+		  u.userid userId,
+  		  u.usercode userCode,
+		  u.username userName,
+		  u.branchcode branchCode 
+		FROM
+		  pub_staff s,
+		  pub_user u 
+		WHERE s.tenantid = #{tenantId}  
+		  AND u.tenantid = #{tenantId} 
+		  AND s.staffid = u.staffid
+		<if test="userCode != null and userCode !=''"> 
+			AND (u.usercode like CONCAT('%', #{userCode}, '%') or u.username like CONCAT('%', #{userCode}, '%'))
+		</if>
+		<if test="branchCode !=null and branchCode !=''">
+		    and u.branchcode like CONCAT('%', #{branchCode}, '%')
+		</if>
+		<if test="roleName !=null and roleName !=''">
+		    and s.roleName like CONCAT('%', #{roleName}, '%')
+		</if>
+	</select>
+	
+	<!-- 修改用户角色和是否更新状态 -->
+	<update id="updateRoleAndUpdated" parameterType="Object">
+	    update pub_staff set rolename=#{roleName}, updated=#{updated} WHERE staffid = #{staffId} 
+	</update>
+	
+</mapper>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>费用报价查询</title>
+<link rel="stylesheet"
+	href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+<div class="container-fluid">
+
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search" ></i>查 询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i>清空</button>
+			</div>
+	  </div>
+	
+	 <div class="panel-body">
+	    <div class="fn-mt5">
+	    	<div class="col-sm-12">
+	    		<div class="form-horizontal" data-jslet='dataset:"quotePriceCriteria"'  style="margin:0">
+	    			<div class="form-group form-group-sm">
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"customerId"'></label>
+						<div class="col-sm-4">
+							<input type="text" data-jslet='type:"DBAutoComplete",field:"customerId"' />
+						</div>
+						 <label class="col-sm-2"data-jslet='type:"DBLabel",field:"branchName"'></label>
+						<div class="col-sm-4">
+							<input type="text" data-jslet='type:"DBAutoComplete",field:"branchName"' />
+						</div>
+					</div>
+					<div class="form-group form-group-sm">
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"sendBranchName"'></label>
+						<div class="col-sm-4">
+							<input type="text" data-jslet='type:"DBAutoComplete",field:"sendBranchName"' />
+						</div>
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"quoteType"'></label>
+						<div class="col-sm-4">
+						     <select data-jslet='type:"DBSelect",field:"quoteType"'></select>
+						</div>
+					</div>
+					<div class="form-group form-group-sm">
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"distBranchName"'></label>
+						<div class="col-sm-4">
+							 <input type="text" data-jslet='type:"DBAutoComplete",field:"distBranchName"' />
+						</div>
+					</div>
+	    		</div>
+    		</div>
+   		</div>
+	</div>
+	</div>
+	<!-- 显示数据结果按钮 -->
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 数据结果  </div>
+		<div class="clui-display">
+	   		<div class="form-group-sm" style="height: 260px;!important" data-jslet="quotePriceCfg"></div>
+		</div>
+	</div> 
+		<!-- 显示费用报价查询表格数据 -->
+	    <!-- 显示费用报价详细明细信息 -->			
+	<div id="detailDialog" class="fn-hide">
+		    <iframe id="detailFrame"  name="detailFrame"  height="100%"  width="100%" ></iframe>
+	</div>
+</div> 
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		    seajs.use("quotepricequery");
+	</script>
+</body>
+</html>

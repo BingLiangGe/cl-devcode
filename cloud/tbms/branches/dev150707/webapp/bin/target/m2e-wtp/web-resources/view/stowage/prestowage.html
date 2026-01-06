@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="renderer" content="webkit"/>
+	<title>预配载</title>
+	<link rel="stylesheet"
+		href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+	<div class="container-fluid">
+		
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+			</div>
+	  	</div>
+		  	
+	  <div class="panel-body">
+	    <div class="fn-mt5">
+			<div class="col-sm-12 form-horizontal">
+			 	<div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsQuery', columnCount:3"></div>
+			</div>
+		</div>
+	  </div>
+	</div>
+	
+	<div class="panel panel-default">
+	  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+	  	<div class="btn-toolbar fn-abs-right">
+			<div class="btn-group btn-group-sm">
+				<button class="btn btn-default" id="btnSuccess"><i class="fa fa-check"></i> 预配载</button>
+			</div>
+	  	</div>
+	  </div>
+	  <div class="panel-body">
+	  	<div id="preStowageTable" class="result form-group-sm" data-jslet="type:'DBTable',dataset:'dsPreStowageDetail',readOnly:false,fixedCols:0, hasSelectCol:true, hasSeqCol:true"></div>
+
+		<div class="clui-display-modify form-horizontal" data-jslet='dataset:"dsCount"' role="form">
+		
+		  <div class="form-group form-group-sm">
+			<div class="col-sm-6">
+				<div class="panel panel-default">
+		  			<div class="panel-heading"><i class="fa fa-calculator"></i> 合计信息</div>
+		  			   <div class="panel-body col-xxs">
+					  
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1"
+									data-jslet='type:"DBLabel",field:"waybillQuantityTotal"'></label>
+								<div class="col-sm-5">
+									<input type="text"
+										data-jslet='type:"DBText",field:"waybillQuantityTotal"'></input>
+								</div>
+				
+								<label class="col-sm-1"
+									data-jslet='type:"DBLabel",field:"quantityTotal"'></label>
+								<div class="col-sm-5">
+									<input type="text" data-jslet='type:"DBText",field:"quantityTotal"'></input>
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1"
+									data-jslet='type:"DBLabel",field:"volumeTotal"'></label>
+								<div class="col-sm-5">
+									<input type="text" data-jslet='type:"DBText",field:"volumeTotal"'></input>
+								</div>
+				
+								<label class="col-sm-1"
+									data-jslet='type:"DBLabel",field:"weightTotal"'></label>
+								<div class="col-sm-5">
+									<input type="text" data-jslet='type:"DBText",field:"weightTotal"'></input>
+								</div>
+				
+							</div>
+						</div>
+					</div>
+				</div>
+			
+			<div class="col-sm-6">
+				<div class="panel panel-default">
+		  			<div class="panel-heading"><i class="fa  fa-truck"></i> 车辆信息</div>
+		  			<div class="panel-body">
+			  			<div class=" form-horizontal col-xxs" data-jslet='dataset:"dsVehicletype"' role="form">
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1"
+									data-jslet='type:"DBLabel",field:"vehicleTypeName"'></label>
+								<div class="col-sm-5">
+									<input type="text"
+										data-jslet='type:"DBAutoComplete",dataset:"dsVehicletype",field:"vehicleTypeName",onGetFilterField:doGetFilterByVehicletype,matchMode:"any"' />
+								</div>
+			
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"length"'></label>
+								<div class="col-sm-5">
+									<input type="text" data-jslet='type:"DBText",field:"length"'></input>
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1"
+									data-jslet='type:"DBLabel",field:"volumeCapacity"'></label>
+								<div class="col-sm-5">
+									<input type="text"
+										data-jslet='type:"DBText",field:"volumeCapacity"'></input>
+								</div>
+			
+								<label class="col-sm-1"
+									data-jslet='type:"DBLabel",field:"weightCapacity"'></label>
+								<div class="col-sm-5">
+									<input type="text" data-jslet='type:"DBText",field:"weightCapacity"'></input>
+								</div>
+							</div>
+							
+						</div>
+					</div>
+				</div>
+			</div>
+			
+		  </div>
+		  
+          <div class="form-group form-group-sm">
+              <div class="panel panel-default">
+		  		<div class="panel-body">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"remark"'></label>
+					<div class="col-sm-9">
+						<textarea data-jslet="type:'DBTextArea',field:'remark'" style="height: 50px "></textarea>
+					</div>
+				</div>
+			  </div>
+		  </div>
+		  	
+		</div>
+	  </div>
+  </div>
+</div>
+
+	<!-- dialog dom -->
+<div id="dialogpreStowage" class="fn-hide">
+	<div class="panel panel-default">
+		<div class="clui-display-modify form-horizontal" data-jslet='dataset:"dsCount"' role="form">
+			<div class="form-group">
+
+				<label class="col-sm-4"
+					data-jslet='type:"DBLabel",field:"preStowageNo"'></label>
+				<div class="col-sm-6">
+					<input type="text" data-jslet='type:"DBText",field:"preStowageNo"'></input>
+				</div>
+			</div>
+			
+			<div class="form-group form-group-sm">
+				<label class="col-sm-4"
+					data-jslet='type:"DBLabel",field:"waybillQuantityTotal"'></label>
+				<div class="col-sm-6">
+					<input type="text"
+						data-jslet='type:"DBText",field:"waybillQuantityTotal"'></input>
+				</div>
+			</div>
+
+			<div class="form-group form-group-sm">
+				<label class="col-sm-4"
+					data-jslet='type:"DBLabel",field:"quantityTotal"'></label>
+				<div class="col-sm-6">
+					<input type="text" data-jslet='type:"DBText",field:"quantityTotal"'></input>
+				</div>
+			</div>
+
+			<div class="form-group form-group-sm">
+				<label class="col-sm-4"
+					data-jslet='type:"DBLabel",field:"volumeTotal"'></label>
+				<div class="col-sm-6">
+					<input type="text" data-jslet='type:"DBText",field:"volumeTotal"'></input>
+				</div>
+			</div>
+
+			<div class="form-group form-group-sm">
+				<label class="col-sm-4"
+					data-jslet='type:"DBLabel",field:"weightTotal"'></label>
+				<div class="col-sm-6">
+					<input type="text" data-jslet='type:"DBText",field:"weightTotal"'></input>
+				</div>
+			</div>
+		</div>
+	</div>
+	<label id="info" style="color:#FF9224"></label>
+	<div class="btn-group btn-group-sm" style = "margin-top: 40px;margin-left: 135px">
+				<button class="btn btn-default" id="save"><i class="fa fa-check"></i> 保存</button>
+				<button class="btn btn-default" id="cancle"  style = "margin-left: 5px"><i class="fa fa-check"></i> 取消</button>
+	</div>
+</div>
+
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("prestowage");
+	</script>
+</body>
+</html>

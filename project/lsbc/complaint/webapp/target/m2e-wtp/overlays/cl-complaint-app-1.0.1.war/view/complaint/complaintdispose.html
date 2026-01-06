@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>投诉处理</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<style>
+.pro-undeal{
+	background-color: rgb(255, 255, 255);
+}
+.pro-dealing{
+	background-color: rgb(201, 254, 254);
+}
+.pro-dealed{
+	background-color: rgb(252, 255, 206);
+}
+.pro-box{
+	display: inline-block;
+	width:60px;
+	height:10px;
+}
+</style>
+<body>
+<div class="container-fluid" >
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+				<button class="btn btn-sm btn-default" id="btnExports" type="button" ><i class="fa fa-download"></i> 导出</button>
+			</div>
+		  </div>
+		  
+		   <div class="panel-body form-horizontal">
+		    <div class="form-group fn-mt5">
+				<div class="col-sm-4 col-billno-strict" id="billNo">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [
+						  		{field: 'wayBillNo'}
+						  		
+						  ]">
+					</div>
+				</div>
+				<div class="col-sm-8 col-xs">
+					<div class="form-horizontal" data-jslet='dataset:"dsCriteria"'>
+					<div class="form-group form-group-sm">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintBranch"'></label>
+						<div class="col-sm-3">
+							<input type="text" data-jslet='type:"DBAutoComplete",field:"complaintBranch"' ></input>
+						</div>	
+						
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complainter"'></label>
+						<div class="col-sm-3">
+							 <input type="text" data-jslet='type:"DBAutoComplete",field:"complainter"'></input>
+						</div>
+						
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintType"'></label>
+						<div class="col-sm-3">
+							 <select type="text" data-jslet='type:"DBSelect",field:"complaintType"'></select>
+						</div>
+					</div>
+					
+					<div class="form-group form-group-sm">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintedBranch"'></label>
+						<div class="col-sm-3">
+							<input type="text" data-jslet='type:"DBAutoComplete",field:"complaintedBranch"' ></input>
+						</div>	
+						
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintedPeople"'></label>
+						<div class="col-sm-3">
+							 <input type="text" data-jslet='type:"DBAutoComplete", field:"complaintedPeople"' />
+						</div> 
+						
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"auditState"'></label>
+						<div class="col-sm-3">
+							 <select type="text" data-jslet='type:"DBSelect",field:"auditState"'></select>
+						</div>
+					</div>
+				</div>
+				</div>
+			</div>
+			<div class="form-group">
+				<div class="col-sm-12 col-billno">
+					<div style = "margin-left: 16.2%;margin-top: -29px" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:2,onlySpecifiedFields: true,
+						  fields: [
+						  			{field: 'complaintTime'}
+						  ]">
+					</div>
+				</div>
+			</div>
+		  </div>
+		</div>
+ 
+ 	<div class="panel panel-default">
+		 <div class="panel-heading"><i class="fa fa-search"></i> 数据结果
+		 <div class="fn-abs-right">
+			  	<span>未处理：</span><span class="pro-box pro-undeal"></span>
+			  	<span>已处理：</span><span class="pro-box pro-dealing"></span>
+			  	<span>已审批：</span><span class="pro-box pro-dealed"></span>
+		  	</div>
+		 </div>
+		  
+	     <div class="panel-body">
+	     	<div class="result" id="complaintsTable" data-jslet="tblCfg"></div> 
+	     </div>
+</div> 
+
+<!--处理 弹出窗 -->
+<div id = "dialogToDispose" class ="fn-hide">
+	<div class="form-horizontal"data-jslet='dataset:"dsComplaintsDetail"' id = "reply" role="form">
+		<div class="form-group form-group-sm">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintNo"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"complaintNo"'></input>
+			</div>	
+			
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintTime"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"complaintTime"'></input>
+			</div>
+			
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintBranch"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"complaintBranch"'></input>
+			</div>
+			
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complainter"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"complainter"'></input>
+			</div>
+		</div>
+		
+		<div class="form-group form-group-sm">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"contactsPhone"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"contactsPhone"'></input>
+			</div>
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintWayNoTypeId"'></label>
+			<div class="col-sm-2">
+			   <select data-jslet='type:"DBSelect",field:"complaintWayNoTypeId"'></select>
+			</div>
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"wayBillNo"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"wayBillNo"'></input>
+			</div>	
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintType"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"complaintType"'></input>
+			</div>
+		</div>
+		
+		<div class="form-group form-group-sm">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintedBranch"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"complaintedBranch"'></input>
+			</div>	
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintedPeople"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"complaintedPeople"'></input>
+			</div>
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"claimAmount"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"claimAmount"'></input>
+			</div>	
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"payforAmount"'></label>
+			<div class="col-sm-2">
+				   <input id= "paforAmount" data-jslet='type:"DBText",field:"payforAmount"'></input>
+			</div>
+		</div>
+		
+		<div class="form-group form-group-sm">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintContent"'></label>
+			<div class="col-sm-11">
+				<textarea name="content" data-jslet="type:'DBTextArea',field:'complaintContent'" style="height: 50px "></textarea>
+			</div>	
+		</div>
+		<div class="form-group form-group-sm">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"attachUrlShow"'></label>
+			<div class="col-sm-11">
+				<label data-jslet='type:"DBDataLabel",field:"attachUrlShow"' ></label>
+			</div>
+		</div>
+		<div class="form-group form-group-sm">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"replyInfo"'></label>
+			<div class="col-sm-11">
+				<textarea name="content" data-jslet="type:'DBTextArea',field:'replyInfo'" style="height: 80px "></textarea>
+			</div>	
+		</div>
+		
+		<div class="form-group form-group-sm">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"handleResult"'></label>
+			<div class="col-sm-11">
+				<textarea name="content" id= "handleResult" data-jslet="type:'DBTextArea',field:'handleResult'" style="height: 80px "></textarea>
+			</div>	
+		</div>
+		
+		<div class="form-group form-group-sm">
+		    <div class="col-sm-1 fn-tr">
+			   <input type="checkbox" data-jslet='type:"DBCheckBox",field:"tongyichuli"'></input>
+			</div>
+			<label class="col-sm-2 fn-tl" data-jslet='type:"DBLabel",field:"tongyichuli"'></label>
+			
+		
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"handler"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"handler"'></input>
+			</div>
+		
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"handleTime"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"handleTime"'></input>
+			</div>	
+			
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"handleBranch"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"handleBranch"'></input>
+			</div>
+		</div>
+		
+		<div class="form-group form-group-sm">
+		  	<div class="col-sm-1 fn-tr">
+				   <input type="checkbox" data-jslet='type:"DBCheckBox",field:"shenpitongguo"'></input>
+			</div>
+			<label class="col-sm-2 fn-tl" data-jslet='type:"DBLabel",field:"shenpitongguo"'></label>
+			
+		
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"auditor"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"auditor"'></input>
+			</div>
+		
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"auditTime"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"auditTime"'></input>
+			</div>	
+			
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"auditBranch"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"auditBranch"'></input>
+			</div>
+		</div>
+		
+	</div>
+</div>
+
+<div id = "dialogToDetail" class ="fn-hide">
+	<div class="form-horizontal"data-jslet='dataset:"dsComplaintsDetail"'  role="form">
+		<div class="form-group form-group-sm">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintNo"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"complaintNo"'></input>
+			</div>	
+			
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintTime"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"complaintTime"'></input>
+			</div>
+			
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintBranch"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"complaintBranch"'></input>
+			</div>
+			
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complainter"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"complainter"'></input>
+			</div>
+		</div>
+		
+		<div class="form-group form-group-sm">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"contactsPhone"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"contactsPhone"'></input>
+			</div>
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintWayNoTypeId"'></label>
+			<div class="col-sm-2">
+			   <select data-jslet='type:"DBSelect",field:"complaintWayNoTypeId"'></select>
+			</div>
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"wayBillNo"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"wayBillNo"'></input>
+			</div>	
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintType"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"complaintType"'></input>
+			</div>
+		</div>
+		<div class="form-group form-group-sm">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintedBranch"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"complaintedBranch"'></input>
+			</div>
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintedPeople"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"complaintedPeople"'></input>
+			</div>
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"claimAmount"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"claimAmount"'></input>
+			</div>	
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"payforAmount"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"payforAmount"'></input>
+			</div>
+		</div>
+		
+		<div class="form-group form-group-sm">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"complaintContent"'></label>
+			<div class="col-sm-11">
+				<textarea name="content" data-jslet="type:'DBTextArea',field:'complaintContent'" style="height: 50px "></textarea>
+			</div>	
+		</div>
+		<div class="form-group form-group-sm">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"attachUrlShow"'></label>
+			<div class="col-sm-11">
+				<label data-jslet='type:"DBDataLabel",field:"attachUrlShow"' ></label>
+			</div>
+		</div>
+		<div class="form-group form-group-sm">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"replyInfo"'></label>
+			<div class="col-sm-11">
+				<textarea name="content" data-jslet="type:'DBTextArea',field:'replyInfo'" style="height: 80px "></textarea>
+			</div>	
+		</div>
+		
+		<div class="form-group form-group-sm">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"handleResult"'></label>
+			<div class="col-sm-11">
+				<textarea name="content" data-jslet="type:'DBTextArea',field:'handleResult'" style="height: 80px "></textarea>
+			</div>	
+		</div>
+		
+		<div class="form-group form-group-sm">
+		   <div class="col-sm-1 fn-tr">
+			   <input type="checkbox" data-jslet='type:"DBCheckBox",field:"tongyichuli"'></input>
+			</div>
+			<label class="col-sm-2 fn-tl" data-jslet='type:"DBLabel",field:"tongyichuli"'></label>
+			
+		
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"handler"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"handler"'></input>
+			</div>
+		
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"handleTime"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"handleTime"'></input>
+			</div>	
+			
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"handleBranch"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"handleBranch"'></input>
+			</div>
+		</div>
+		
+		<div class="form-group form-group-sm">
+			<div class="col-sm-1 fn-tr">
+				   <input type="checkbox" data-jslet='type:"DBCheckBox",field:"shenpitongguo"'></input>
+			</div>
+			<label class="col-sm-2 fn-tl" data-jslet='type:"DBLabel",field:"shenpitongguo"'></label>
+			
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"auditor"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"auditor"'></input>
+			</div>
+		
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"auditTime"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"auditTime"'></input>
+			</div>	
+			
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"auditBranch"'></label>
+			<div class="col-sm-2">
+				   <input data-jslet='type:"DBText",field:"auditBranch"'></input>
+			</div>
+		</div>
+	</div>
+</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/dbms/sea-config.js"></script>
+	<script>
+		seajs.use("complaintdispose");
+	</script>
+</body>
+</html>

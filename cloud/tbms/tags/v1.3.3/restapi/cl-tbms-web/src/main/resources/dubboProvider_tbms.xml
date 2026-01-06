@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+	xmlns:dubbo="http://code.alibabatech.com/schema/dubbo"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://code.alibabatech.com/schema/dubbo
+        http://code.alibabatech.com/schema/dubbo/dubbo.xsd">
+
+	<!--  <dubbo:registry  protocol="zookeeper"  address="192.168.10.241:2181,192.168.10.231:2181" /> 
+  	 <dubbo:service interface="com.chenlai.cloud.tms.pdascan.IPdaScanService"  ref="IPdaScanService" executes="800"/>    
+     <dubbo:service interface="com.chenlai.cloud.tms.waybill.IWayBillService"  ref="wayBillService" executes="800"/>  -->
+     
+     
+     <!--          启动时检查服务是否存在，true报错，false忽略
+      <dubbo:consumer check="false" />  
+	   <dubbo:reference id="pdaScanService" interface="com.chenlai.cloud.ttms.express.service.ITransitBillService" timeout="120000" /> 
+	     -->
+</beans>
+        

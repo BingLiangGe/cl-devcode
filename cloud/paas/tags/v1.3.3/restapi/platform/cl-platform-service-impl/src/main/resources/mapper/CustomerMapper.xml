@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.customer.ICustomerDao">
+    <!-- 客户资料map -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.paas.customer.Customer">
+		<result column="customerid" property="customerId"/>
+		<result column="tenantid"  property="tenantId" />
+		<result column="branchcode"  property="branchCode" />
+		<result column="customercode"  property="customerCode" />
+		<result column="customername"  property="customerName" />
+		<result column="customershortname"  property="customerShortName" />
+		<result column="customertypeid"  property="customerTypeId" />
+		<result column="tel"  property="tel" />
+		<result column="chief"  property="chief" />
+		<result column="contactor"  property="contactor" />
+		<result column="contacttel"  property="contactTel" />
+		<result column="salesman"  property="salesman" />
+		<result column="settlementtypeid"  property="settlementTypeId" />
+		<result column="bankaccount"  property="bankAccount" />
+		<result column="settlementperiod"  property="settlementPeriod" />
+		<result column="settlementfrom"  property="settlementFrom" />
+		<result column="receiptareacode"  property="receiptAreaCode" />
+		<result column="receiptplace"  property="receiptPlace" />
+		<result column="areacode"  property="areaCode" />
+		<result column="address"  property="address" />
+		<result column="maxarreasamount"  property="maxArreasAmount" />
+		<result column="arreasamount"  property="arreasAmount" />
+		<result column="remark"  property="remark" />
+	</resultMap>
+	
+	<!-- 根据用户编码查询用户信息 -->
+	<select id="find" resultMap="BaseResultMap">
+	    select * from pub_customer
+	    where 1=1
+	    <if test="tenantId != null">
+	        and tenantid = #{tenantId}
+	    </if>
+	    <if test="customerId != null">
+	        and customerid = #{customerId}
+	    </if>
+	</select>
+	
+	<!-- 根据当前登录用户信息 查询出客户 -->
+	<select id="findCustomers" resultMap="BaseResultMap">
+	    select * from pub_customer
+	    where 1=1
+	    <if test="tenantId != null">
+	        and tenantid = #{tenantId}
+	    </if>
+   	    <if test="branchCode != null">
+	        and branchcode like CONCAT('%', #{branchCode}, '%')
+	    </if>
+	</select>
+	
+	<!-- 根据条件统计记录数 -->
+	<select id="findCustomerCount" resultType="int">
+		SELECT count(1) FROM pub_customer
+	    <if test="customerId != -1">
+			<![CDATA[ WHERE tenantid = #{tenantId} AND branchcode = #{branchCode} AND customerid <> #{customerId} AND customercode = #{customerCode} ]]>
+		</if>
+		<if test="customerId == -1">
+			<![CDATA[ WHERE tenantid = #{tenantId} AND branchcode = #{branchCode} AND customercode = #{customerCode} ]]>
+		</if>
+	</select>
+</mapper>

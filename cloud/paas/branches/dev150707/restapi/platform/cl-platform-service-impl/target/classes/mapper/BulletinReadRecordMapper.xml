@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper
+	namespace="com.chenlai.cloud.paas.bulletin.IBulletinReadRecordDao">
+	<!-- 公告阅读记录map -->
+	<resultMap id="BulletinReadRecordMap"
+		type="com.chenlai.cloud.paas.bulletin.BulletinReadRecord">
+		<result column="recordid" property="recordId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="bulletinid" property="bulletinId" />
+		<result column="branchcode" property="branchCode"/>
+		<result column="userid" property="userId" />
+		<result column="readtime" property="readTime" />
+		
+		<result column="branchcode" property="branchCode" />
+	</resultMap>
+
+	<!--新增 -->
+	<insert id="insertBulletinReadRecord" parameterType="Object">
+		insert into
+		pub_bulletinreadrecord
+		(tenantid , bulletinid , userid , readtime , branchcode)
+		values(#{tenantId} , #{bulletinId} , #{userId} , now() , #{branchCode})
+	</insert>
+
+	<!-- 删除 -->
+	<delete id="deleteBulletinReadRecordById" parameterType="Object">
+		delete
+		from
+		pub_bulletinreadrecord where recordid=#{recordId}
+	</delete>
+
+	<!-- 修改 -->
+	<update id="updateBulletinReadRecord" parameterType="Object">
+		update
+		pub_bulletinreadrecord set
+		tenantid=#{tenantId},
+		bulletinid=#{bulletinId},
+		branchcode=#{branchCode},
+		userid=#{userId},
+		readtime=#{readTime}
+		where
+		recordid=#{recordId}
+	</update>
+
+	<select id="findBrrByBulletinId" parameterType="Object"
+		resultMap="BulletinReadRecordMap">
+		select
+		recordid,tenantid,bulletinid,userid,readtime,branchcode
+		from
+		pub_bulletinreadrecord where bulletinid = #{bulletinId}
+	</select>
+
+</mapper>

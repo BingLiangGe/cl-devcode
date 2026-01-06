@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.dms.addkeyword.dao.IAddKeywordDao">
+	
+	<resultMap type="com.chenlai.cloud.dms.addkeyword.entity.AddKeyword" id="baseMap">
+	    <result column="keyid" property="keyId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="provincecode" property="provinceCode" />
+		<result column="citycode" property="cityCode" />
+		<result column="districtcode" property="districtCode" />
+		<result column="keyword1" property="keyword1" />
+		<result column="keyword2" property="keyword2" />
+		<result column="keyword3" property="keyword3" />
+		<result column="keyword4" property="keyword4" />
+		<result column="branchcode" property="branchCode" />
+	</resultMap>
+	
+	<sql id="BASE_COLUMNS">
+		keyid,tenantid,provincecode,citycode,districtcode,keyword1,keyword2,keyword3,keyword4,branchcode,destinationcode
+	</sql>
+	
+	<!-- 根据城市编号 查询关键字 -->
+	<select id="getListByCity" resultMap="baseMap">
+		select <include refid="BASE_COLUMNS"/> from add_keyword
+		where tenantid = #{tenantId} and citycode = #{cityCode}
+	</select>
+	
+	<!-- 根据县，区，地级市编号查询关键字 -->
+	<select id="getListByDistrict" resultMap="baseMap">
+		select <include refid="BASE_COLUMNS"/> from add_keyword
+		where tenantid = #{tenantId} and districtcode = #{districtCode}
+	</select>
+	
+	<!--  -->
+	<select id="queryList" resultMap="baseMap">
+		select <include refid="BASE_COLUMNS"/> from add_keyword
+		where tenantid = #{tenantId} 
+		<if test="provinceCode != null and provinceCode != ''">
+			and provincecode = #{provinceCode}
+		</if>
+		<if test="cityCode != null and cityCode != ''">
+			and citycode = #{cityCode}
+		</if>
+		<if test="branchCode != null and branchCode != ''">
+			and branchcode = #{branchCode}
+		</if>
+		<if test="districtCode != null and districtCode != ''">
+			and districtcode = #{districtCode}
+		</if>
+		<if test="keyword1 != null and keyword1 != ''">
+			and ( 
+				keyword1 like CONCAT('%',#{keyword1},'%') or keyword2 like CONCAT('%',#{keyword1},'%') or 
+				keyword3 like CONCAT('%',#{keyword1},'%') or keyword4 like CONCAT('%',#{keyword1},'%')
+			 )  
+		</if>
+	</select>
+	
+	
+	<!-- 批量保存关键字  -->
+	<insert id="saveBatch" parameterType="java.util.List">
+		INSERT INTO add_keyword (keyid,tenantid,provincecode,citycode,districtcode,keyword1,keyword2,keyword3,keyword4,branchcode,destinationcode) 
+		VALUES 
+		<foreach collection="list" item="item" index="index" separator=",">
+	   	(#{item.keyId},#{item.tenantId},#{item.provinceCode},#{item.cityCode},#{item.districtCode},#{item.keyword1},#{item.keyword2},#{item.keyword3},#{item.keyword4},#{item.branchCode},#{item.destinationCode})
+	    </foreach>
+	</insert>
+	
+	
+	<!-- 修改信息  -->
+	<update id="update" parameterType="Object">
+		UPDATE add_keyword SET provincecode = #{provinceCode},citycode = #{cityCode},districtcode = #{districtCode},keyword1 = #{keyword1},keyword2 = #{keyword2},keyword3 = #{keyword3},keyword4 = #{keyword4},branchcode = #{branchCode},destinationcode = #{destinationCode} 
+		WHERE tenantid = #{tenantId} and keyid = #{keyId} 
+	</update>
+	
+	
+	<!-- 修改信息  -->
+	<delete id="delete" parameterType="Object">
+		DELETE FROM add_keyword WHERE tenantid = #{tenantId} and 
+		keyid in 
+		<foreach collection="keyIds" item="item" open="(" separator="," close=")">
+			#{item}
+		</foreach> 
+	</delete>
+</mapper>

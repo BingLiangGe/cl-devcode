@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.lsbc.material.IMaterialReleaseDao">
+    <resultMap id="MaterialReleaseMap" type="com.chenlai.cloud.lsbc.material.MaterialRelease">
+	    <result column="tenantid"  property="tenantId" />
+		<result column="releaseno"  property="releaseNo" />
+		<result column="releasedate"  property="releaseDate" />
+		<result column="materialid"  property="materialId" />
+		<result column="useofbranch"  property="useofBranch" />
+		<result column="packs"  property="packs" />
+		<result column="quantity"  property="quantity" />
+		<result column="needreceive"  property="needReceive" />
+		<result column="receivestate"  property="receiveState" />
+		<result column="startno"  property="startNo" />
+		<result column="endno"  property="endNo" />
+		<result column="remark"  property="remark" />
+		<result column="checkexisting"  property="checkExisting" />
+		<result column="operator"  property="operator" />
+		<result column="operatebranch"  property="operateBranch" />
+		<result column="operatetime"  property="operateTime" />
+	</resultMap>
+    <insert id="insert" parameterType="Object" >
+        INSERT INTO ma_materialrelease 
+        	(tenantid,releaseno,releasedate,materialid,useofbranch,packs,quantity,needreceive,receivestate,startno,endno
+        	,remark,checkexisting,operator,operatebranch,operatetime)
+		VALUES(
+		#{tenantId}
+		,#{releaseNo}
+		,#{releaseDate}
+		,#{materialId}
+		,#{useofBranch}
+		,#{packs}
+		,#{quantity}
+		,#{needReceive}
+		,#{receiveState}
+		,#{startNo}
+		,#{endNo}
+		,#{remark}
+		,#{checkExisting}
+		,#{operator}
+		,#{operateBranch}
+		,#{operateTime}
+		)
+    </insert>
+    
+    <insert id="insertMaReceipts" parameterType="Object">
+       INSERT INTO ma_materialreceipts
+        ( tenantid, receiptsno, branchcode, receiptdate, materialid, packquantity, quantity, 
+        needpay, supplier, paystate, startno, endno, operator, operatebranch, operatetime, remark) 
+        VALUES(
+        #{tenantId},
+        #{receiptsNo},
+        #{branchCode},
+        #{receiptDate},
+        #{materialId},
+        #{packQuantity},
+     	 #{quantity},
+        #{needPay},
+        #{supplier},
+        #{payState},
+        #{startNo},
+        #{endNo},
+        #{operator},
+        #{operateBranch},
+        #{operateTime},
+        #{remark}
+        );
+    </insert>
+    
+    <insert id="insertMaterialStock" parameterType="Object" >
+          INSERT INTO ma_materialstock
+          (tenantid,branchcode,materialid,quantity,updatetime,version)
+		VALUES(
+		#{tenantId},
+		#{useofBranch},
+		#{materialId},
+		#{quantity},
+		#{operateTime},
+		#{version})
+    </insert>
+  
+     <select id="findMaStockById" parameterType="Object" resultMap="findGroupInfoMap">
+        SELECT  tenantid,
+		        branchcode,
+		        materialid,
+		        quantity,
+		        version
+        FROM ma_materialstock 
+        WHERE 
+        	tenantid = #{tenantId} 
+        	AND materialid = #{materialId} 
+        	AND branchcode = #{operateBranch}
+    </select>
+    
+     <select id="findMaReceiptByBranch" parameterType="Object" resultMap="findGroupInfoMap">
+         SELECT tenantid,
+	         receiptsno,
+	         branchcode,
+	         materialid,
+	         packquantity,
+	         quantity,
+	         needpay,
+	         supplier,
+	         paystate,
+	         startno,
+	         endno 
+         FROM ma_materialreceipts
+		WHERE 
+			tenantid = #{tenantId} 
+		 AND branchcode = #{operateBranch}
+		 AND materialid = #{materialId}
+     </select>
+     
+     <!-- 查询入库登记单号 -->
+     <select id="findMaReceiptBillNumber" parameterType="Object" resultMap="findGroupInfoMap">
+		SELECT tenantid,materialid,receiptsno,startno,endno 
+		FROM ma_materialreceipts
+		WHERE  materialid = #{materialId}
+					 AND tenantid = #{tenantId}  
+     </select>
+     
+     <!-- 查询物料发放单号 -->
+     <select id="findMaReleaseBillNumber" parameterType="Object" resultMap="findGroupInfoMap">
+         SELECT tenantid,releaseno,materialid,startno,endno 
+         FROM ma_materialrelease
+         WHERE materialid =#{materialId}
+         			AND tenantid =#{tenantId}
+     </select>
+        	<!-- 用于select查询公用抽取的列 -->
+	<sql id="MaterialReleaseColumns">
+	    <![CDATA[
+		mr.tenantid,mr.releaseno,mr.releasedate,mr.materialid,mr.useofbranch,mr.packs,mr.quantity,mr.needreceive
+		,mr.receivestate,mr.startno,mr.endno,mr.remark,mr.checkexisting,mr.operator,mr.operatebranch,mr.operatetime
+	    ]]>
+	</sql>
+	
+	<sql id="MaterialRelease_Where_Clause">
+	    WHERE mr.tenantid = #{tenantId}
+	    <choose>
+		    <when test="releaseNos != null and releaseNos.size>0">
+	        	AND (
+		        <foreach collection="releaseNos" index="index" item="item" open="(" separator=" OR" close=")">
+		          	#{item} BETWEEN mr.startno AND mr.endno 
+		          	<![CDATA[AND length(mr.startno)<=length(#{item}) AND length(#{item})<=length(mr.endno)]]> 
+		      	</foreach>
+		      	)
+		    </when>
+		    <otherwise>
+	    <if test="materialId != null and materialId != ''">
+					AND mr.materialid = #{materialId}
+		</if>
+		<if test="useofBranch != null and useofBranch != ''">
+					AND mr.useofbranch = #{useofBranch}
+		</if>
+		<if test="(receiveState != null and receiveState != ''  ) or receiveState == 0">
+					AND mr.receivestate = #{receiveState}
+		</if>
+		<if test="operateBranch != null and operateBranch != ''">
+					AND (mr.operatebranch = #{operateBranch} or mr.useofbranch = #{branchCode})
+		</if>
+		<if test="startOperateTime != null and startOperateTime != ''">
+		   			 <![CDATA[ AND mr.operatetime >= #{startOperateTime} ]]>
+		</if>
+		<if test="endOperateTime != null and endOperateTime != ''">
+		    	 <![CDATA[ AND mr.operatetime <=  #{endOperateTime} ]]>
+		</if>
+		</otherwise>
+	</choose>
+	</sql>
+	
+      <select id="findMaRelease" parameterType="com.chenlai.cloud.lsbc.material.MaterialRelease" resultMap="MaterialReleaseMap">
+    	SELECT 
+    		<include refid ="MaterialReleaseColumns"/>
+    	FROM ma_materialrelease mr
+    	<include refid="MaterialRelease_Where_Clause"/>
+    	ORDER BY mr.operatetime DESC
+      </select>
+    
+    <update id="updateMaStockById" parameterType="Object">
+		UPDATE ma_materialstock 
+		SET quantity = #{upQuantity},
+				updatetime = #{updateTime},
+				version = #{version}
+		WHERE 
+			tenantid = #{tenantId} 
+			AND materialid = #{materialId} 
+			AND branchcode = #{operateBranch}
+    </update>
+
+    <update id="updateMaRelease" parameterType="Object">
+        UPDATE ma_materialrelease 
+		SET releasedate =  #{releaseDate},
+			 packs =  #{packs},
+			 quantity=  #{quantity},
+			 needreceive = #{needReceive},
+			 receivestate =  #{receiveState},
+			 startno =  #{startNo},
+			 endno =  #{endNo},
+			 remark =  #{remark},
+			 checkexisting =  #{checkExisting}
+		WHERE 
+			tenantid = #{tenantId} 
+			AND materialid =#{materialId}  
+			AND releaseno = #{releaseNo}
+			AND operatebranch =#{operateBranch}
+    </update>
+    
+    <delete id="deleteMaRelease" parameterType="com.chenlai.cloud.lsbc.material.MaterialRelease" >
+		DELETE FROM  ma_materialrelease 
+		WHERE 
+			tenantid = #{tenantId} 
+			AND releaseno = #{releaseNo}
+			AND operatebranch =#{operateBranch}
+	</delete>
+    
+    <resultMap type="java.util.HashMap" id="findGroupInfoMap">
+        <result column="groupid" property="groupId"/>
+        <result column="tenantid" property="tenantId"/>
+        <result column="groupname" property="groupName"/>
+        <result column="customer" property="customer"/>
+    </resultMap>
+   
+</mapper>

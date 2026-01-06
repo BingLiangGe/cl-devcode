@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockout.order.dao.IPackScanDao">
+    
+    <!-- 装箱单打印（视图） -->
+    <resultMap id="packScanMap" type="com.chenlai.cloud.wms.stockout.order.entity.PackScan" >
+        <result column="orderid" property="orderId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="cartonno" property="cartonNo" />
+		<result column="goodsid" property="goodsId" />
+		<result column="quantity" property="quantity" />
+		<result column="operatetime" property="operateTime" />
+		<result column="operatorid" property="operatorId" />
+		<result column="operatorname" property="operatorName" />
+		<result column="barcode" property="barCode" />
+		<result column="goodsname" property="goodsName" />
+		<result column="packagetypeid" property="packageTypeId" />
+		<result column="packagetypename" property="packageTypeName" />
+		<result column="brand" property="brand" />
+		<result column="suppliername" property="supplierName" />
+		<result column="remark" property="remark" />
+		<result column="properties" property="properties" />
+		<result column="goodsno" property="goodsNo" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+		tenantid,orderid,branchcode,cartonno,goodsno,goodsid,deviceno,operatorid,operatetime
+	</sql>
+
+	<!-- 保存从PDA上传的装箱数据 -->
+	<insert id="commitOutPackScan" parameterType="java.util.List">
+		INSERT INTO
+		out_packscan(tenantid,orderid,branchcode,cartonno,goodsno,goodsid,deviceno,operatorid,operatetime)
+		VALUES
+		<foreach collection="packScans" item="item" index="index" separator=",">
+			(#{item.tenantId},#{item.orderId},#{item.branchCode},#{item.cartonNo},#{item.goodsNo},#{item.goodsId},
+			#{item.deviceNo},#{item.operatorId},#{item.operateTime})
+		</foreach>
+		ON DUPLICATE KEY UPDATE orderid=values(orderid),branchcode=values(branchcode),cartonno=values(cartonno),goodsid=values(goodsid),
+		                        operatorid=values(operatorid),operatetime=values(operatetime),deviceno=values(deviceno)
+	</insert>
+	<!-- 查询满足条件的列的统计记录数 -->
+	<select id="findOutPackCountByOrderId" resultType="java.lang.Integer">
+		SELECT COUNT(1) as quantity
+		FROM out_packscan
+		WHERE tenantid= #{tenantId} AND orderid= #{orderId}
+	</select>
+    
+    <!-- 用于select查询公用抽取的列 -->
+	<sql id="PackScanColumns">
+	    <![CDATA[
+			orderid,tenantid,cartonno,goodsid,quantity,operatetime,
+			operatorid,operatorname,barcode,goodsname,packagetypeid,
+			packagetypename,brand,suppliername,remark,properties,goodsno
+	    ]]>
+	</sql>
+    
+	<!-- 根据条件查询装箱打印视图列表 -->
+	<select id="findPackScan" resultMap="packScanMap" parameterType="com.chenlai.cloud.wms.stockout.order.entity.PackScan">
+		SELECT 
+			<include refid="PackScanColumns" />
+		FROM view_packscan WHERE tenantid = #{tenantId} AND orderid = #{orderId} ORDER BY cartonno
+	</select>
+	
+	 <!-- 装箱扫描scanMap -->
+    <resultMap type="com.chenlai.cloud.wms.stockin.prestockin.entity.Scan"  id="scanMap">
+       <result column="tenantid"  property="tenantId"/>
+       <result column="orderid"  property="orderId"/>
+       <result column="goodsno" property="goodsNo"/>
+       <result column="ordercode" property="orderCode"/>
+       <result column="customerid" property="customerId"/>
+       <result column="operatetime" property="operateTime"/>
+       <result column="goodsid" property="goodsId"/>
+       <result column="goodsname" property="goodsName"/>
+       <result column="barcode" property="barCode"/>
+       <result column="packagetypeid" property="packageTypeId"/>
+       <result column="brand" property="brand"/>
+       <result column="suppliername" property="supplierName"/>
+       <result column="properties" property="properties"/>
+       <result column="cartonno" property="cartonNo"/>
+    </resultMap>
+	
+	<!-- 查询条件 -->
+	<sql id="Scan_Query_Where_Clause">
+		WHERE g.tenantid = p.tenantid AND g.goodsid = p.goodsid AND s.tenantid = p.tenantid AND s.orderid = p.orderid 
+		AND p.tenantid = #{tenantId} AND p.branchcode = #{branchCode}
+		<choose>
+		    <when test="goodsNos != null">
+		        AND p.goodsNo in 
+		        <foreach collection="goodsNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <otherwise>
+		        <choose>
+				    <when test="orderCode != null">
+				        AND s.ordercode = #{orderCode} 
+				    </when>
+				    <otherwise>
+						<if test="customerId != null and customerId != ''">
+						    AND s.customerid = #{customerId}
+						</if>
+						<if test="startTime != null">
+							<![CDATA[ AND p.operatetime >= #{startTime} ]]>
+						</if>
+						<if test="endTime != null">
+							<![CDATA[ AND p.operatetime <= #{endTime} ]]>
+						</if>
+				    </otherwise>
+				</choose>
+		    </otherwise>
+		</choose>
+	</sql>
+	
+	<!-- 查询装箱扫描 -->
+	<select id="findPackScanDetailed" resultMap="scanMap">
+		SELECT  p.tenantid,p.orderid,p.goodsno,p.cartonno,s.ordercode,s.customerid,p.operatetime,p.goodsid,g.goodsname,g.barcode,g.packagetypeid,g.brand,g.suppliername,
+		CONCAT(
+			(CASE WHEN g.ext1 IS NOT NULL THEN g.ext1 ELSE '' END),
+			(CASE WHEN g.ext2 IS NOT NULL THEN CONCAT(',',g.ext2) ELSE '' END),
+			(CASE WHEN g.ext3 IS NOT NULL THEN CONCAT(',',g.ext3) ELSE '' END),
+			(CASE WHEN g.ext4 IS NOT NULL THEN CONCAT(',',g.ext4) ELSE '' END),
+			(CASE WHEN g.ext5 IS NOT NULL THEN CONCAT(',',g.ext5) ELSE '' END),
+			(CASE WHEN g.ext6 IS NOT NULL THEN CONCAT(',',g.ext6) ELSE '' END),
+			(CASE WHEN g.ext7 IS NOT NULL THEN CONCAT(',',g.ext7) ELSE '' END),
+			(CASE WHEN g.ext8 IS NOT NULL THEN CONCAT(',',g.ext8) ELSE '' END),
+			(CASE WHEN g.ext9 IS NOT NULL THEN CONCAT(',',g.ext9) ELSE '' END),
+			(CASE WHEN g.ext10 IS NOT NULL THEN CONCAT(',',g.ext10) ELSE '' END)
+			) properties 
+		FROM pub_goods g,out_packscan p ,out_stockoutorder s
+		<include refid="Scan_Query_Where_Clause"/>
+	</select>
+	
+	<!-- 根据租户ID与条码、所属仓库删除装箱扫描记录 -->
+	<delete id="delete">
+		DELETE FROM out_packscan
+		WHERE tenantid = #{tenantId} AND goodsno = #{goodsNo} AND branchcode = #{branchCode}
+	</delete>
+	<!-- 根据goodsNos集删除多条记录 -->
+	<delete id="deleteInList">
+	    DELETE FROM out_packscan
+	    WHERE tenantid = #{tenantId} AND goodsno IN 
+	      <foreach collection="goodsNos" index="index" item="item" open="(" separator="," close=")">
+            	#{item,jdbcType=VARCHAR}
+          </foreach>
+	</delete>
+</mapper>

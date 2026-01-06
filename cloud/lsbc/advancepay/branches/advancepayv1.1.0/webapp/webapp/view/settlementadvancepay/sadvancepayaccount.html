@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>货款预付款帐户管理</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<meta name="renderer" content="webkit">
+<style>
+#replyContent textarea{
+  height:44px!important;
+}
+#replyInfo textarea{
+  height:115px!important;
+}
+.pro-unstart{
+	background-color: rgb(255, 255, 255);
+}
+.pro-shut{
+	background-color: rgb(151, 230, 255);
+}
+.pro-closesys{
+	background-color: rgb(238, 174, 238);
+}
+.pro-alert{
+	background-color: rgb(255, 255, 86);
+}
+.pro-box{
+	display: inline-block;
+	width:60px;
+	height:10px;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+	
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  <div class="panel-body form-horizontal">
+		    <div class="form-group fn-mt5">
+				
+				<div class="col-sm-12 col-xs">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:4,onlySpecifiedFields: true,
+						  fields: [
+						  		{field: 'branchCode'},{field: 'accountState'},
+						  		{field: 'alertBalance'},{field: 'closeSysAmount'}
+						  ]">
+					</div>
+				</div>
+			</div>
+
+		  </div>
+		</div>
+		<!-- panel -->
+		<div class="panel panel-default">
+		<!-- head -->
+		  <div class="panel-heading"><i class="fa fa-list"></i>数据结果
+		  	<div class="fn-abs-right">
+			  	<span>已启用：</span><span class="pro-box pro-unstart"></span>
+			  	<span>当前金额已低于警戒金额：</span><span class="pro-box pro-alert"></span>
+			  	<span>当前金额已低于关闭金额：</span><span class="pro-box pro-closesys"></span>
+			  	<span>停用：</span><span class="pro-box pro-shut"></span>
+			  	<button class="btn btn-sm btn-default" id="btnAdd"><i class="fa fa-plus"></i> 新增</button>
+		  	</div>
+		  </div>
+		<!-- body -->
+		<div class="panel-body">
+		  	<div id="advancepayaccount" class="result form-horizontal" data-jslet="childFldCfg"></div>
+		  </div>
+		  
+		</div>	
+		
+		<!-- dialog dom -->
+		<!-- ============================ 账户新增Start================================================================= -->
+<div id="advanceAccountAdd" class="hide">
+   	 	  <div class="panel-body form-horizontal">
+   	 	    <div class="form-horizontal" data-jslet='dataset:"dsAddList"'>
+   	 	    		
+   	 	    	<div class="form-group form-group-sm" >
+	   	 	    	<label class="col-sm-3" data-jslet='type:"DBLabel",field:"branchCode"'></label>
+					<div class="col-sm-6">
+						<div id="dlgDepartment"  data-jslet='type:"DBComboSelect",field:"branchCode"'></div>
+					</div>
+				</div>
+				
+				<!-- <div class="form-group form-group-sm" >
+	   	 	    	<label class="col-sm-3" data-jslet='type:"DBLabel",field:"accountName"'></label>
+					<div class="col-sm-6">
+						<input type="text"  data-jslet='type:"DBText",field:"accountName"'></input>
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm" >
+	   	 	    	<label class="col-sm-3" data-jslet='type:"DBLabel",field:"accountType"'></label>
+					<div class="col-sm-6">
+						<select id="accountTypeDiv" type="text" data-jslet='type:"DBSelect",field:"accountType"' ></select>
+					</div>
+				</div> -->
+			
+				<div class="form-group form-group-sm" >
+					<label class="col-sm-3" data-jslet='type:"DBLabel",field:"alertBalance"'></label>
+					<div class="col-sm-6">
+						<input type="text" data-jslet='type:"DBText",field:"alertBalance"' />
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm" >
+					<label class="col-sm-3" data-jslet='type:"DBLabel",field:"closeSysAmount"'></label>
+					<div class="col-sm-6">
+						<input data-jslet='type:"DBText",field:"closeSysAmount"'/>
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm" >
+					<label class="col-sm-3" data-jslet='type:"DBLabel",field:"startTime"'></label>
+					<div class="col-sm-6">
+						<input type="text" data-jslet='type:"DBText",field:"startTime"' />
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm" >
+					<label class="col-sm-3" data-jslet='type:"DBLabel",field:"remark"'></label>
+					<div class="col-sm-6">
+						<input type="text" data-jslet='type:"DBText",field:"remark"' />
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm">	
+					<label class="col-sm-3"></label>
+					<div class="col-sm-9">
+						<div class="btn-toolbar">
+							<div class="btn-group btn-group-sm">
+								<button id="btnSave"  type="button" class="btn btn-default"><i class="fa fa-check"></i> 保存 </button>
+								<button id="btnSaveCancel"  type="button" class="btn btn-default"><i class="fa fa-trash-o"></i>取消</button>
+							</div>
+						</div>
+					</div>
+				</div>
+	    	  
+   	 	    </div>
+   	 	  </div>
+ </div>
+<!-- ============================ 账户新增End================================================================= -->
+<!-- ============================ 账户修改Start================================================================= -->
+<div id="advanceAccountUpdate" class="hide">
+   	 	  <div class="panel-body form-horizontal">
+   	 	    <div class="form-horizontal" data-jslet='dataset:"dsMainList"'>
+   	 	    
+   	 	    	<div class="form-group form-group-sm" >
+	   	 	    	<label class="col-sm-3" data-jslet='type:"DBLabel",field:"accountId"'></label>
+					<div class="col-sm-6">
+						<input type="text" data-jslet='type:"DBText",field:"accountId"'></input>
+					</div>
+				</div>
+					
+   	 	    	<div class="form-group form-group-sm" >
+	   	 	    	<label class="col-sm-3" data-jslet='type:"DBLabel",field:"branchCode"'></label>
+					<div class="col-sm-6">
+						<input type="text" data-jslet='type:"DBAutoComplete",field:"branchCode"'></input>
+					</div>
+				</div>
+				
+				<!-- <div class="form-group form-group-sm" >
+	   	 	    	<label class="col-sm-3" data-jslet='type:"DBLabel",field:"accountName"'></label>
+					<div class="col-sm-6">
+						<input type="text"  data-jslet='type:"DBText",field:"accountName"'></input>
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm" >
+	   	 	    	<label class="col-sm-3" data-jslet='type:"DBLabel",field:"accountType"'></label>
+					<div class="col-sm-6">
+						<select type="text" data-jslet='type:"DBSelect",field:"accountType"' ></select>
+					</div>
+				</div> -->
+			
+				<div class="form-group form-group-sm" >
+					<label class="col-sm-3" data-jslet='type:"DBLabel",field:"alertBalance"'></label>
+					<div class="col-sm-6">
+						<input type="text" data-jslet='type:"DBText",field:"alertBalance"' />
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm" >
+					<label class="col-sm-3" data-jslet='type:"DBLabel",field:"closeSysAmount"'></label>
+					<div class="col-sm-6">
+						<input data-jslet='type:"DBText",field:"closeSysAmount"'/>
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm" >
+					<label class="col-sm-3" data-jslet='type:"DBLabel",field:"accountState"'></label>
+					<div class="col-sm-6">
+						<select type="text" data-jslet='type:"DBSelect",field:"accountState"' ></select>
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm" >
+					<label class="col-sm-3" data-jslet='type:"DBLabel",field:"startTime"'></label>
+					<div class="col-sm-6">  
+						<input type="text" data-jslet='type:"DBText",field:"startTime"' />
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm" >
+					<label class="col-sm-3" data-jslet='type:"DBLabel",field:"remark"'></label>
+					<div class="col-sm-6">
+						<input type="text" data-jslet='type:"DBText",field:"remark"' />
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm">	
+					<label class="col-sm-3"></label>
+					<div class="col-sm-9">
+						<div class="btn-toolbar">
+							<div class="btn-group btn-group-sm">
+								<button id="btnUpdate"  type="button" class="btn btn-default"><i class="fa fa-check"></i> 保存 </button>
+								<button id="btnUpdateCancel"  type="button" class="btn btn-default"><i class="fa fa-trash-o"></i>取消</button>
+							</div>
+						</div>
+					</div>
+				</div>
+	    	  
+   	 	    </div>
+   	 	  </div>
+ </div>
+<!-- ============================ 账户修改End================================================================= -->		
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/dbms/sea-config.js"></script>
+	<script>seajs.use("advancepayaccount");</script>
+</body>
+</html>

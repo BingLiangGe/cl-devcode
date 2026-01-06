@@ -1,0 +1,10 @@
+{
+    "name": "customerstockinfo",
+    "family": "wms",
+    "description": "库存查询模块",
+    "author": "bruce.li",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["customerstockinfo.js"]
+    }
+}

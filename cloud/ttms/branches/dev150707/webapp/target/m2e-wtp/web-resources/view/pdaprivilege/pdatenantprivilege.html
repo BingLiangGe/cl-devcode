@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>租户授权表</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+	<div class="container-fluid">	
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa"></i>
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnSave"><i class="fa fa-check"></i> 保存</button>
+					<button class="btn btn-sm btn-default" id="btnSelect"><i class="fa fa-check-square-o"></i> 全选</button>
+					<button class="btn btn-sm btn-default" id="btnCancle" title="清空表单值"><i class="fa fa-trash-o"></i> 清空</button>
+				</div>
+			</div>
+		
+			<div class="panel-body">
+				<div class="clui-display-modify form-horizontal" data-jslet='dataset:"dataDs"' role="form">
+					<div class="form-group form-group-sm">
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"tenantId"'></label>
+						<div class="col-sm-4">
+								<select data-jslet="type:'DBSelect',field:'tenantId'"></select>
+								<div class="filelist"></div>
+						</div>
+					</div>
+					
+					<div class="form-group form-group-sm">
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"privilegeIds"'></label>
+						<div class="col-sm-4">
+								<div id="cbg" data-jslet='type:"DBCheckBoxGroup",field:"privilegeIds",columnCount:3' ></div>
+								<div class="filelist"></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("pdatenantprivilege");</script>
+</body>
+</html>

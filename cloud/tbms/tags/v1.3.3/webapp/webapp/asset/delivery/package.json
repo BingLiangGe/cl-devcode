@@ -1,0 +1,10 @@
+{
+    "name": "delivery",
+    "family": "tms",
+    "description": "送货登记模块",
+    "author": "jerry",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["delivery.js","deliveryquery.js","deliveryverify.js"]
+    }
+}

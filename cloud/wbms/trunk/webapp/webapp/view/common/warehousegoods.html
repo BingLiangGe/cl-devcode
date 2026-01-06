@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>库存分配</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<style>
+#orderCode textarea{
+	height:100px!important;
+}
+.jl-tbl-contentcol .jl-tbl-cell-div {
+  line-height: 1!important;
+}
+</style>
+</head>
+<body>
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 库位商品明细
+	  		<div class="btn-group btn-group-sm fn-abs-right">
+	  		</div>
+		</div>
+		<div class="panel-body">
+			<div class="clui-display-form" data-jslet="type:'DBTable',dataset:'dsGoods',readOnly:false,fixedCols:0" style="height:145px!important"></div>
+		</div>
+	</div>
+	<!-- <div class="container-fluid">
+		库位中的货物明细
+		
+		<div class="clui-display-form" data-jslet="type:'DBTable',dataset:'dsGoods',readOnly:false,fixedCols:0" style="height:145px!important"></div>
+	</div> -->
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/wbms/sea-config.js"></script>
+	<script>seajs.use("warehousegoods");</script>
+</body>
+</html>

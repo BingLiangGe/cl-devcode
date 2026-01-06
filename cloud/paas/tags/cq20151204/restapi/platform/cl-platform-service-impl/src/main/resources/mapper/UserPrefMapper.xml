@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.ui.userpref.dao.IUserPrefDao">
+	<resultMap type="com.chenlai.cloud.paas.ui.userpref.entity.UserPref" id="baseMap">
+	    <result column="menuid" property="menuId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="userid" property="userId" />
+		<result column="preftype" property="prefType" />
+		<result column="perfitemcode" property="perfItemCode" />
+		<result column="settings" property="settings" />
+	</resultMap>
+	<!-- 新增用户偏好设置 -->
+	<insert id="insert" parameterType="Object">
+		INSERT INTO
+		ui_userpreference(tenantid,userId,menuId,prefType,prefitemCode,settings)
+		values(#{tenantId},#{userId},#{menuId},#{prefType},#{prefItemCode},#{settings})
+	</insert>
+	<!-- 更新用户偏好设置 -->
+	<update id="update" parameterType="com.chenlai.cloud.paas.ui.userpref.entity.UserPref">
+		UPDATE ui_userpreference
+		set settings = #{settings}
+		WHERE tenantid = #{tenantId} AND userid = #{userId} AND menuid = #{menuId} AND preftype = #{prefType}  AND prefitemCode = #{prefItemCode}
+	</update>
+	<!-- 查询用户偏好设置 -->
+	<select id="query" parameterType="Object" resultMap="baseMap">
+		SELECT 	*
+		FROM ui_userpreference 
+		where tenantid = #{tenantId} AND userid = #{userId} AND menuid = #{menuId}
+	</select>
+</mapper>

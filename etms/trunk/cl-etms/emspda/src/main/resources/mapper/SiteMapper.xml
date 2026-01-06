@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.site.ISiteDao">
+	<!-- 网点map -->
+	<resultMap id="siteMap" type="com.chenlai.cloud.ems.site.Site">
+	    <result column="siteid"  	property="siteId" />
+		<result column="tenantid"  	property="tenantId" />
+		<result column="sitecode"  	property="siteCode" />
+		<result column="sitename"  	property="siteName" />
+		<result column="province"  	property="province" />
+		<result column="city" 	 	property="city" />
+		<result column="remark"  	property="remark" />
+		<result column="status"  	property="status" />
+		<result column="updatetime"  	property="updateTime" />
+		<result column="parentsitecode"  	property="parentsiteCode" />
+		<result column="paycenter"  	property="payCenter" />
+		<!-- 基础资料需要的字段 -->
+		<result column="syntime"  property="synTime" />
+		<result column="deleteflag" property="deleteFlag" />
+	</resultMap>
+	
+	<resultMap type="com.chenlai.cloud.ems.site.Site" id="extMap" extends="siteMap">
+	    <result column="parentsitename"  	property="parentSiteName" />
+	</resultMap>
+	
+	<sql id="BASIC_COLUMN_SQL">
+		siteid, tenantid, sitecode, sitename, province, city, remark, status, updatetime, parentsitecode, paycenter, syntime, deleteflag
+	</sql>
+	
+	
+	<!-- 查询网点名称信息 -->
+	<select id="getNameByCode" resultMap="siteMap">
+	    SELECT siteid,sitename FROM site WHERE sitecode=#{siteCode} 
+	    <if test="tenantId != null">
+	        AND tenantid = #{tenantId}
+	    </if>
+	</select>
+
+	
+	<!-- 根据机构查询网点 -->
+	<select id="getSiteAllByTenantId" resultMap="siteMap">
+	    select <include refid="BASIC_COLUMN_SQL"/> from site
+	    where 1=1
+	    <if test="tenantId != null">
+	        AND tenantid = #{tenantId}
+	    </if>
+	</select>
+	
+	<!-- 查询网点信息 -->
+	<select id="getSiteByCriteria"  resultMap="extMap">
+	    select 
+	    	<include refid="BASIC_COLUMN_SQL"/>,
+	     	(select sitename from site p where p.sitecode = s.parentsitecode and p.tenantid = t.tenantid limit 1 ) parentsitename
+		from site s 
+	    where 1=1 
+	    <if test="siteCode != null and siteCode != ''">
+			AND 
+				(s.sitecode like UPPER(CONCAT('%', #{siteCode}, '%'))  
+			OR 
+				 s.sitename like UPPER(CONCAT('%', #{siteName}, '%')) ) 
+		</if>
+	</select>
+	
+	
+	<!-- 获取更新站点数据 -->
+	<select id="getSiteUpdateRecords" parameterType="Object" resultMap="siteMap">
+		SELECT 
+			<include refid="BASIC_COLUMN_SQL"/> 
+		FROM site
+		WHERE  1 = 1
+		<if test="tenantId != null">
+			AND tenantid=#{tenantId}  
+		</if>
+		<choose>
+			<!--  时间为空则，则查询所有可用未删除的记录  -->
+			<when test="synTime != null">AND syntime > #{synTime}  </when>
+			<otherwise>AND deleteFlag = 0 </otherwise>
+		</choose>
+	</select>
+	<!-- 批量添加数据 -->
+	<insert id="addSites" parameterType="java.util.List">
+	    INSERT INTO 
+	       site(siteid,tenantid,sitecode,sitename,province,city,remark,status,updatetime,parentsitecode,paycenter,syntime,deleteflag)
+	    	VALUES
+	    	<foreach collection="sites" item="item" index="index" separator=",">
+	    	    (#{item.siteId},#{item.tenantId},#{item.siteCode},#{item.siteName},#{item.province},#{item.city},
+	    	    #{item.remark},#{item.status},#{item.updateTime},#{item.parentsiteCode},#{item.payCenter},#{item.synTime},#{item.deleteFlag})
+	    	</foreach>
+	</insert>
+	<!-- 删除全表数据 -->
+	<delete id="deleteSiteAllData">
+	    delete from site
+	</delete>
+	<!-- 查询所有网点编码 -->
+	<select id="getAllSiteCodes" resultType="java.lang.String">
+	    SELECT sitecode FROM site
+	</select>
+	<select id="findSiteLastSynTime" resultType="java.lang.String">
+	     SELECT max(syntime) FROM site
+	</select>
+	
+	<select id="getSiteAllCount" resultType="java.lang.Integer">
+	     select count(sitecode) from site
+	</select>
+</mapper>

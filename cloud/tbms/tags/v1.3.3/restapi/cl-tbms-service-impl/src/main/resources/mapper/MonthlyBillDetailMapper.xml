@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.monthlybillmanage.IMonthlyBillDetailDao">
+
+	<resultMap id="monthlyBillDetailResultMap" type="com.chenlai.cloud.tms.monthlybillmanage.MonthlyBillDetail">
+	    <result column="monthlydetailid" property="monthlyDetailId" />
+		<result column="monthlybillno" property="monthlyBillNo" />
+		<result column="tenantid" property="tenantId" />
+		<result column="waybillno" property="wayBillNo" />
+	</resultMap>
+
+	<!-- 新增 -->
+	<insert id="insert" parameterType="Object" >
+		INSERT INTO fin_monthlybilldetail(monthlybillno,tenantid,waybillno) VALUES(#{monthlyBillNo},#{tenantId},#{wayBillNo})
+	</insert>
+
+	<!-- 修改 -->
+	<update id="update" parameterType="Object">
+		UPDATE fin_monthlybilldetail set monthlybillno=#{monthlyBillNo},tenantid=#{tenantId},waybillno=#{wayBillNo}
+		where
+		monthlydetailid=#{monthlyDetailId}
+	</update>
+
+ 	<!-- 根据月结单号集合查询 -->
+	 <select id="findWayBillNoByMonthlyBillNo" parameterType="Object" resultType="String">
+		select waybillno
+		from fin_monthlybilldetail
+		where 
+		tenantid = #{tenantId}
+		<include refid="monthlyBillDetail_Query_Where_Clause" /> 
+	 </select>
+	 
+	 <sql id="monthlyBillDetail_Query_Where_Clause">
+	     <trim suffixOverrides=",">
+			<if test="monthlyBillNo !=null and monthlyBillNo !=''">
+			 and monthlybillno = #{monthlyBillNo}
+			</if>
+		</trim>
+	</sql>  
+	
+	 <!-- 通过月结单号租户ID运单号删除月结单明细 -->
+	<delete id="deleteByEntity"  parameterType="Object" >
+	    delete from
+	    fin_monthlybilldetail
+	    where
+	    monthlybillno = #{monthlyBillNo}
+	    and tenantid = #{tenantId}
+	    and waybillno = #{wayBillNo}
+	</delete>
+	 
+	<!-- 月结单明细表查询 -->
+    <select id="findMonthlyBillDetailByNo" resultType="String">
+        SELECT waybillno FROM fin_monthlybilldetail
+		WHERE tenantid = #{tenantId}
+		AND monthlybillno = #{monthlyBillNo}
+    </select>
+    
+    <!-- 通过租户ID，运单编号查找月结单明细ID -->
+    <select id="findByWayBillNo" resultMap="monthlyBillDetailResultMap" parameterType = "Object">
+	    select * from fin_monthlybilldetail
+	    where tenantid = #{tenantId}
+	    and waybillno = #{wayBillNo}
+	</select>
+</mapper>

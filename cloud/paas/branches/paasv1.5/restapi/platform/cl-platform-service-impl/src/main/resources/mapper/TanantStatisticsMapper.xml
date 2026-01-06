@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.tenant.dao.ITenantStatisticsDao">
+	<!-- 租户统计map -->
+	<resultMap id="TenantStatisticsMap" type="com.chenlai.cloud.paas.tenant.entity.TenantStatistics">
+		<result column="typeItem"  property="typeItem" />
+		<result column="tanantCount"  property="tanantCount" />
+	</resultMap>
+	
+	<!-- 查询各省份租户数量 -->
+	<select id="queryProvinceTenant" resultMap="TenantStatisticsMap">
+	    SELECT p.areaname name, COUNT(1) value
+		FROM sys_tenant t, pub_companyarea p
+		WHERE t.province = p.areacode 
+		AND t.tenantid = p.tenantid 
+		AND p.arealevel = '20'
+		<if test="tenantState != null">
+			AND t.status = #{tenantState}
+		</if>
+		GROUP BY t.province
+		ORDER BY VALUE DESC
+	</select>
+	
+	<!-- 查询各产品租户数量 -->
+	<select id="queryProductTenant" resultMap="TenantStatisticsMap">
+		SELECT p.productname name, COUNT(1) value 
+		FROM sys_tenantproduct t, sys_product p, sys_tenant t2
+		WHERE t.productcode = p.productcode 
+		AND t.state = '1'
+		AND t.tenantid = t2.tenantid 
+		<if test="tenantState != null">
+		    AND t2.status = #{tenantState}
+		</if>
+		GROUP BY t.productcode
+		ORDER BY VALUE DESC
+	</select>
+</mapper>

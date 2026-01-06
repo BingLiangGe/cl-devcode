@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>基础资料-目的地-页面</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+	<!--[if lt IE 8]>
+	<p class="chromeframe">Jslet framework only supports IE 8+. <a href="http://browsehappy.com/">Upgrade your browser today</a> or <a href="http://www.google.com/chromeframe/?redirect=true">install Google Chrome Frame</a> to better experience this site.</p>
+	<![endif]-->
+<div class="container-fluid">
+	<div class="form-group">
+		<div class="col-sm-12">
+			<div class="panel panel-default">
+				  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+					<div class="btn-group btn-group-sm fn-abs-right">
+						<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+						<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+					</div>
+				  </div>
+				  <div class="panel-body form-horizontal">
+				    <div class="form-group fn-mt5">
+						<div class="col-sm-6 col-billno-strict" id="billNo">
+							<div data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+								  fields: [{field: 'destinationName'}]">
+							</div>
+						</div>
+					</div>
+				  </div>
+			 </div>	
+		</div>	 
+			<!--  <div class="panel panel-default">
+			 	 <div class="panel-heading"><i class="fa"></i> 数据结果
+			 	 <div class="btn-group btn-group-sm fn-abs-right">
+							<button class="btn btn-sm btn-default" id="btnexport"><i class="fa fa-download"></i> 导 出</button>
+					</div>
+			 	 </div>
+			 	 <div class="panel-body form-horizontal">
+			 	  	<div id="destination" class="result form-horizontal" data-jslet='childFldCfg' role="form"></div>
+			 	 </div>
+			 </div> -->
+		<div class="col-sm-3">
+			<div class="panel panel-default">
+				<div class="panel-heading"><i class="fa fa-search"></i> 目的地组织结构</div>
+				<div class="panel-body">
+					<div id="trvRegion" data-jslet="treeCfg" style="height: 430px;"></div>
+				</div>
+			</div>
+		</div>
+		<div class="col-sm-9">	 
+			 <div class="panel panel-default">
+			 	 <div class="panel-heading"><i class="fa"></i>数据维护
+				 	 <div class="btn-group btn-group-sm fn-abs-right">
+							<button class="btn btn-sm btn-default" id="btnAdd"><i class="fa fa-plus"></i> 新 增</button>
+							<button class="btn btn-sm btn-default" id="btnUpdate"><i class="fa fa-pencil"></i> 编 辑</button>
+							<button class="btn btn-sm btn-default" id="btnCancelEdit"><i class="fa fa-undo"></i> 取消</button>
+							<button class="btn btn-sm btn-default"  id="btnDelete" disabled="disabled"><i class="fa fa-trash-o"></i> 删 除</button>
+					 	 	<button class="btn btn-sm btn-default" id="btnSubmit"  disabled="disabled"><i class="fa fa-check"></i> 保 存</button>
+					 </div>
+			 	 </div>
+			 	 <div class="panel-body form-horizontal">
+			 	     <div class="form-horizontal" data-jslet='dataset:"dsDestination"' role="form">
+			 	  		  <div class="form-group form-group-sm">
+			           	   	    <label class="col-sm-2" data-jslet='type:"DBLabel",field:"destinationCode"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"destinationCode"'></input>
+					            </div>
+					            
+					            <label class="col-sm-2" data-jslet='type:"DBLabel",field:"destinationName"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"destinationName"'></input>
+					            </div>
+			              </div>
+			 	  	
+			 	  		   <div class="form-group form-group-sm">
+			           	   	    <label class="col-sm-2" data-jslet='type:"DBLabel",field:"province"' ></label>
+					            <div class="col-sm-3">
+								    <input type="text" data-jslet='type:"DBAutoComplete",field:"province", onGetFilterField:"doGetFilterByCompanyArea"'></input>
+					            </div>
+					            
+					            <label class="col-sm-2" data-jslet='type:"DBLabel",field:"city"' ></label>
+					            <div class="col-sm-3">
+					                <input type="text" data-jslet='type:"DBAutoComplete",field:"city", onGetFilterField:"doGetFilterByCompanyArea"'></input>
+					            </div>
+			              </div>
+			              
+			               <div class="form-group form-group-sm">
+			           	   	    <label class="col-sm-2" data-jslet='type:"DBLabel",field:"branchCode"' ></label>
+					            <div class="col-sm-3">
+					                <input type="text" data-jslet='type:"DBAutoComplete", field:"branchCode", onGetFilterField:"doGetFilterByBranch"'></input>
+					            </div>
+			              </div>
+			              
+			              <div class="form-group form-group-sm">
+			              <label class="col-sm-2" data-jslet='type:"DBLabel",field:"remark"' ></label>
+					            <div class="col-sm-8">
+					                  <textarea data-jslet="type:'DBTextArea',field:'remark'" style="height: 55px "></textarea>
+					            </div>
+			 	  		</div>
+			 	  		
+			 	  	</div>
+			 	 </div>
+			 </div>
+		 </div>
+	 </div>
+ </div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/paas/sea-config.js"></script>
+	<script>
+	    seajs.use("destination");
+	</script>
+</body>
+</html>

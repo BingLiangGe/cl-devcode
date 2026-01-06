@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>装箱单打印</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<style>
+#orderCode textarea{
+	height:100px!important;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  <div class="panel-body form-horizontal">
+		    <div class="form-group fn-mt5">
+				<div class="col-sm-4 col-billno-strict">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'orderCode'}]">
+					</div>
+				</div>
+				<div class="col-sm-8 col-xs">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:3,onlySpecifiedFields: true,
+						  fields: [{field: 'customerId'},{field: 'receiverName'}]">
+					</div>
+				</div>
+			</div>
+			<div class="form-group">
+				<div class="col-sm-10 col-billno">
+					<div style="margin-left:28.3%;margin-top:-30.5px" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'orderDate'}]">
+					</div>
+				</div>
+			</div>
+		  </div>
+		</div>
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			  <div class="btn-group btn-group-sm fn-abs-right">
+			  	<button id="btnPrint" type="button" class="btn btn-default btm-sm"><i class="fa fa-print"></i> 打印装箱单</button>
+			  	<!-- <button id="btnOutOrderExport" type="button" class="btn btn-default btm-sm"><i class="fa fa-download"></i> 导 出</button> -->
+			  </div>
+		  </div>
+		  <div class="panel-body">
+		  	<div id="device_fix" class="result form-horizontal"  data-jslet="childFldCfg"></div>
+		  </div>
+		</div>	
+	</div>
+	
+	<div id="dialogDeliveryGoods" class="fn-hide">
+		<div class="panel panel-default">
+			<div id="goodsDetailWin"></div>
+		</div>
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/wbms/sea-config.js"></script>
+	<script>seajs.use("packscan");</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>备用金登记</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<div class="container-fluid">
+	
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-check"></i> 备用金登记（中心）
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSave"><i class="fa fa-check"></i> 保 存</button>
+				<button class="btn btn-sm btn-default" id="btnCancel"><i class="fa fa-trash-o"></i> 清 空</button>
+			</div>
+		</div>
+		<div class="panel-body">
+			<div class="col-sm-8 col-xxs">
+				<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'pettyCashBookDs',columnCount:2,onlySpecifiedFields: true,
+					  fields: [{field: 'center'},{field: 'branchCode'},{field: 'beforeAmount'},{field: 'tradeAmount'},{field: 'afterAmount'}]">
+				</div>
+			</div>
+			<div class="col-sm-4 col-xxs">
+				<div class="clui-search-panel" data-jslet="dataset:'pettyCashBookDs',columnCount:1">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"remark"'></label>
+					<div class="col-sm-11">
+						<textarea rows="5" cols="30" data-jslet="type:'DBTextArea',field:'remark'"></textarea>
+					</div>
+				</div>	
+			</div>
+		</div>
+	</div>
+</div>
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>
+    seajs.use("pettycashbookadd");
+</script>
+</body>
+</html>

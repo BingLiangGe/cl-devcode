@@ -1,0 +1,11 @@
+{
+    "name": "collectionfee",
+    "family": "tms",
+    "description": "代收货款模块",
+    "author": "jerry",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["sendpiecesfee.js","sendgoodspayfeeconfirm.js","sendgoodspayfeemodify.js","goodspaymentaccount.js",
+        "goodspaymentreceive.js","paymentmonitor.js","paymentsearch.js"]
+    }
+}

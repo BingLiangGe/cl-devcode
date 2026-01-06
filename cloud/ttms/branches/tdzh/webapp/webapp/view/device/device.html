@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>设备管理</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<meta name="renderer" content="webkit">
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  <div id="criteriaPanel" class="panel-body form-horizontal" data-jslet="type:'DBEditPanel',dataset:'criteria', fields:[{field: 'purchesDate', dataCols: 5},{field: 'getDate', dataCols: 5}], columnCount:4"></div>
+		</div>
+			
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+		  	<div class="btn-toolbar fn-abs-right">
+				<div class="btn-group btn-group-sm">
+					<button id="btnNew" type="button" class="btn btn-default"><i class="fa fa-plus"></i> 新增</button>
+					<button id="btnDelete" type="button" class="btn btn-default"><i class="fa fa-undo"></i> 取消</button>
+					<button id="btnSubmit" type="button" class="btn btn-default"><i class="fa fa-check"></i> 提交</button>
+				</div>
+			 </div>
+		  </div>
+		  <div class="panel-body">
+		  	<div id="device_fix" class="clui-display-form form-horizontal" data-jslet='type:"DBTable",dataset:"device"' role="form"></div>
+		  </div>
+		  <div class="panel panel-default">
+			<div id="editPanel" class="form-horizontal panel-body fn-prl10" data-jslet='type:"DBEditPanel",dataset:"device"'></div>
+		  </div>
+	   </div>	
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("device");</script>
+</body>
+</html>

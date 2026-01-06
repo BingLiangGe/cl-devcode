@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.tenant.dao.IInitializerDao">	
+	
+    <!-- 报表模板主表数据 -->
+    <resultMap id="reportTemplateMap" type="java.util.HashMap">
+        <result column="reporttemplateid" property="reportTemplateId"/>
+        <result column="tenantid" property="tenantId"/>
+        <result column="tempaltename" property="tempalteName"/>       
+        <result column="tablerelationship" property="tableRelationShip"/>
+        <result column="createdby" property="createdBy"/>
+    </resultMap>
+    
+	<!-- 初始化租户的网点数据 -->
+	<insert id="initBranchData" parameterType="com.chenlai.cloud.paas.branch.Branch">
+		INSERT INTO pub_branch(tenantid,branchcode,parentbranch,branchname,innercode,
+							   branchtype,issettlementcenter,settlementcenter,largearea,province,
+							   area,city,district,managemode,currencyid,
+							   address,chief,chieftel,servicetel,transferpwd,
+							   remark,isenabled)
+		values(#{tenantId},#{branchCode},#{parentBranch},#{branchName},#{innerCode},
+			   #{branchType},#{isSettlementCenter},#{settlementCenter},#{largeArea},#{province},
+			   #{area},#{city},#{district},#{manageMode},#{currencyId},
+			   #{address},#{chief},#{chiefTel},#{serviceTel},#{transferPwd},
+			   #{remark},#{isEnabled})
+	</insert>
+	
+	<!-- 初始化租户的用户数据 -->
+	<insert id="initUserData" parameterType="com.chenlai.cloud.paas.user.User" useGeneratedKeys="true" keyProperty="userId">
+		INSERT INTO pub_user(tenantid,branchcode,staffid,usercode,isadmin,
+							 username,password,tel,computermarkup,computermarkupenabled,
+							 remark,isenabled)
+		values(#{tenantId},#{branchCode},#{staffId},#{userCode},#{isAdmin},
+		       #{userName},#{password},#{tel},#{computerMarkup},#{computerMarkupEnabled},
+		       #{remark},#{isEnabled})
+	</insert>
+	
+	<!-- 初始化租户的业务对象数据 -->
+	<insert id="initObjectMetaData">
+		INSERT INTO bo_bizobjectmeta(tenantid,productcode,bocode,boname,moduleid,keyfield,
+									 codefield,namefield,parentfield,templates,dbschema,
+									 dbtable,dbidentifycolumn,contextrule,querycontextrule,autoincfield,
+									 dbpk,recordclass,fixedindexfields,indexfields,filter,
+									 readonly,remark,versionfield,datasource
+		) SELECT #{tenantId},productcode,bocode,boname,moduleid,keyfield,
+			     codefield,namefield,parentfield,templates,dbschema,
+			     dbtable,dbidentifycolumn,contextrule,querycontextrule,autoincfield,
+			     dbpk,recordclass,fixedindexfields,indexfields,filter,
+			     readonly,remark,versionfield,datasource 
+			     FROM bo_bizobjectmeta t where t.tenantid = 0 AND t.productcode in (#{productCode},'PAAS') 
+	</insert>
+	
+	<!-- 初始化租户的业务对象属性数据 -->
+	<insert id="initFieldMetaData">
+		INSERT INTO bo_bizfieldmeta(tenantid,productcode,bocode,fieldcode,fieldname,displayname,
+									fieldtype,datatype,dbcolumn,length,scale,
+									displayorder,displaywidth,displaytip,uniqued,required,
+									readonly,disabled,visible,displayformat,editmask,
+									defaultexpr,defaultvalue,valuestyle,valuecountlimit,parentfieldcode,
+									nulltext,editcontrol,formula,urlexpr,urltarget,
+									lookupsource,realsource,lookupparam,datarange,customvalidator,
+									regularexpr,regularmessage,i18nsupport,predefined,detailbocode,
+								    sysdefined,mergesame,mergesameby,aggraded,aggradedby,
+									remark,queryoperator
+		) SELECT #{tenantId},productcode,bocode,fieldcode,fieldname,displayname,
+				 fieldtype,datatype,dbcolumn,length,scale,
+				 displayorder,displaywidth,displaytip,uniqued,required,
+				 readonly,disabled,visible,displayformat,editmask,
+				 defaultexpr,defaultvalue,valuestyle,valuecountlimit,parentfieldcode,
+				 nulltext,editcontrol,formula,urlexpr,urltarget,
+				 lookupsource,realsource,lookupparam,datarange,customvalidator,
+				 regularexpr,regularmessage,i18nsupport,predefined,detailbocode,
+			     sysdefined,mergesame,mergesameby,aggraded,aggradedby,
+				 remark,queryoperator 
+			     FROM bo_bizfieldmeta t where t.tenantid = 0 AND t.productcode in (#{productCode},'PAAS') 
+	</insert>
+	
+	<!-- 初始化租户的业务动作数据 -->
+	<insert id="initBizActionData">
+		INSERT INTO bo_bizaction(tenantid,bocode,actioncode,actionname,remark
+		) SELECT #{tenantId},bocode,actioncode,actionname,remark
+			     FROM bo_bizaction t where t.tenantid = 0
+	</insert>
+	
+	<!-- 初始化租户的业务对象缓存配置数据 -->
+	<insert id="initCacheConfigData">
+		INSERT INTO bo_cacheconfig(tenantid,bocode,location,updatealone,includefields,excludefields
+		) SELECT #{tenantId},bocode,location,updatealone,includefields,excludefields
+			     FROM bo_cacheconfig t where t.tenantid = 0
+	</insert>
+	
+	<!-- 初始化租户的缓存配置变更记录数据 -->
+	<insert id="initChangeVersionData">
+		INSERT INTO bo_changeversion(tenantid,bocode,version
+		) SELECT #{tenantId},bocode,version
+			     FROM bo_changeversion t where t.tenantid = 0
+	</insert>
+	
+	<!-- 初始化租户的权限数据 -->
+	<insert id="initAuthPermissionData">
+		INSERT INTO auth_permission(tenantid,ownertype,owner,bocode,actioncode,state
+		) SELECT #{tenantId},ownertype, #{owner},bocode,actioncode,state
+			     FROM auth_permission t where t.tenantid = 0 
+			     AND t.bocode NOT IN('bo_cacheconfig','ui_menu','bo_bizobjectmeta','sys_tenant','pub_paymethod','pub_settlementtype','pub_weighingmethod',
+			                         'bo_sequence','sys_tenant_logo','pub_reporttemplate','pub_printtemplate','pub_printtemplate_edit','pub_tenantsetting')
+	</insert>
+	
+	<!-- 初始化租户的角色数据 -->
+	<insert id="initAuthRoleData" parameterType = "Object" useGeneratedKeys="true" keyProperty="roleId">
+		INSERT INTO auth_role(tenantid,branchcode,rolename,remark,createtime,state,creator,delflag
+		) VALUES (#{tenantId},#{branchCode},#{roleName},#{remark},now(),#{state},#{creator},#{delFlag})
+	</insert>
+	
+	<!-- 初始化租户的用户角色数据 -->
+	<insert id="initAuthUserRoleData">
+		INSERT INTO auth_userrole(roleid,userid) VALUES (#{roleId}, #{userId})
+	</insert>
+	
+	<!-- 初始化租户的业务场景配置数据 -->
+	<insert id="initBizConfigData">
+		INSERT INTO bo_bizconfig(tenantid,businesstype,bocode,fieldcode,required,tabindex,lookupsource
+		) SELECT #{tenantId},businesstype,bocode,fieldcode,required,tabindex,lookupsource
+			     FROM bo_bizconfig t WHERE t.tenantid = 0
+	</insert>
+	
+	<!-- 初始化租户的报表模板主表数据 -->
+	<insert id="initReportTemplateData">
+		INSERT INTO pub_reporttemplate(tenantid,tempaltename,tablerelationship,createdby,createtime,templatexml
+		) SELECT #{tenantId},tempaltename,tablerelationship,createdby,now(),templatexml
+			     FROM pub_reporttemplate t WHERE t.tenantid = 0
+	</insert>
+	
+	<!-- 查询租户的报表模板主表数据 -->
+	<select id="findReportTemplateData" resultMap="reportTemplateMap">
+		SELECT reporttemplateid,tenantid,tempaltename,tablerelationship,createdby
+			     FROM pub_reporttemplate t WHERE t.tenantid = #{tenantId}
+	</select>
+	
+	<!-- 初始化租户的打印模板相关表的数据 -->
+	<insert id="initReportTemplateTableData">
+		INSERT INTO pub_reporttemplatetable(reporttemplateid,tablename,talbealias,ismaster
+		) SELECT #{reportTemplateId},tablename,talbealias,ismaster
+			     FROM pub_reporttemplatetable t WHERE t.reporttemplateid in (SELECT rt.reporttemplateid FROM pub_reporttemplate rt WHERE rt.tenantid = 0 AND rt.tempaltename = #{reportTemplateName})
+	</insert>
+	
+	<!-- 初始化租户的报表子表的数据 -->
+	<insert id="initReportUserDefinedFieldData">
+		INSERT INTO pub_reportuserdefinedfield(reporttemplateid,userdefinedfieddname,userdefinedfieldvalue
+		) SELECT #{reportTemplateId},userdefinedfieddname,userdefinedfieldvalue
+			     FROM pub_reportuserdefinedfield t WHERE t.reporttemplateid in (SELECT rt.reporttemplateid FROM pub_reporttemplate rt WHERE rt.tenantid = 0 AND rt.tempaltename = #{reportTemplateName})
+	</insert>
+	
+	<!-- 初始化租户的公司区域表数据 -->
+	<insert id="initCompanyAreaData">
+		INSERT INTO pub_companyarea(tenantid,areacode,areaname,arealevel,parentarea,remark
+		) SELECT #{tenantId},areacode,areaname,arealevel,parentarea,remark
+			     FROM pub_companyarea t WHERE t.tenantid = 0
+	</insert>
+	
+	<!-- 初始化租户的问题件类型表数据 -->
+	<insert id="initTroubleTypeData">
+		INSERT INTO pub_troubletype(tenantid,troubletypecode,troubletypename,remark,sysdefined
+		) SELECT #{tenantId},troubletypecode,troubletypename,remark,sysdefined
+			     FROM pub_troubletype t WHERE t.tenantid = 0
+	</insert>
+	
+	<!-- 初始化租户的币种数据 -->
+	<insert id="initCurrencyData">
+		INSERT INTO pub_currency (
+		  tenantid,
+		  currencycode,
+		  currencyname,
+		  rate
+		)
+		SELECT 
+		  #{tenantId},
+		  currencycode,
+		  currencyname,
+		  rate
+		FROM pub_currency t WHERE t.tenantid = 0
+	</insert>
+	
+	<!-- 初始化租户的部门表数据 -->
+	<insert id="initDepartmentData" parameterType="com.chenlai.cloud.paas.department.Department" useGeneratedKeys="true" keyProperty="deptId">
+		INSERT INTO pub_department (
+		  tenantid,
+		  deptcode,
+		  deptname,
+		  branchcode
+		) 
+		SELECT 
+		  #{tenantId},
+		  deptcode,
+		  deptname,
+		  #{branchCode}
+		FROM pub_department t WHERE t.tenantid = 0
+	</insert>
+	
+	<!-- 初始化租户的职位表数据 -->
+	<insert id="initPositionData">
+		INSERT INTO pub_position (
+		  tenantid,
+		  branchcode,
+		  positioncode,
+		  positionname,
+		  positionlevel,
+		  deptid,
+		  state
+		) 
+		SELECT 
+		  #{tenantId},
+		  #{branchCode},
+		  positioncode,
+		  positionname,
+		  positionlevel,
+		  #{deptId},
+		  state
+		FROM pub_position t WHERE t.tenantid = 0
+	</insert>
+	
+	<!-- 初始化租户的员工类型表数据 -->
+	<insert id="initStaffTypeData">
+		INSERT INTO pub_stafftype (
+		  tenantid,
+		  stafftypecode,
+		  stafftypename
+		) 
+		SELECT 
+		  #{tenantId},
+		  stafftypecode,
+		  stafftypename
+		FROM pub_stafftype t WHERE t.tenantid = 0
+	</insert>
+	
+	<!-- 初始化租户的客户类型表数据 -->
+	<insert id="initCustomerTypeData">
+		INSERT INTO pub_customertype (
+		  tenantid,
+		  branchcode,
+		  customertypecode,
+		  customertypename
+		) 
+		SELECT 
+		  #{tenantId},
+		  #{branchCode},
+		  customertypecode,
+		  customertypename
+		FROM pub_customertype t WHERE t.tenantid = 0
+	</insert>
+	
+	<!-- 初始化租户的送货方式表数据 -->
+	<insert id="initShippingMethodData">
+		INSERT INTO pub_shippingmethod (
+		  tenantid,
+		  shippingmethodcode,
+		  shippingmethodname,
+		  shippingtype
+		) 
+		SELECT 
+		  #{tenantId},
+		  shippingmethodcode,
+		  shippingmethodname,
+		  shippingtype
+		FROM pub_shippingmethod t WHERE t.tenantid = 0
+	</insert>
+	
+	<!-- 初始化租户的运输类型表数据 -->
+	<insert id="initTransportTypeData">
+		INSERT INTO pub_transporttype (
+		  tenantid,
+		  transporttypecode,
+		  transporttypename
+		) 
+		SELECT 
+		  #{tenantId},
+		  transporttypecode,
+		  transporttypename
+		FROM pub_transporttype t WHERE t.tenantid = 0
+	</insert>
+	
+</mapper>

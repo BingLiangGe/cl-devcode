@@ -1,0 +1,10 @@
+{
+    "name": "cashinoutconfirm",
+    "family": "tms",
+    "description": "网点现金收支确认模块",
+    "author": "lance",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["sendepaycashconfirm.js","topaycashconfirm.js","backpaidcash.js","expenddelivery.js","expendstowage.js","expendshipping.js","monthlybill.js"]
+    }
+}

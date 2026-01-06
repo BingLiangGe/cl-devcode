@@ -1,0 +1,103 @@
+define(function(require,exports,module){
+	// 引入jslet包
+	var jslet = require('jslet-ui');
+	
+	// 定义数据集对象
+	var DataSet = {};
+	
+	// 数据类型下拉框数据集处理状态#可选值：0-未处理，1-处理中，2-已处理
+	DataSet.dsState = jslet.data.createEnumDataset('state','0:未处理,1:处理中,2:已处理');
+	
+	//网点
+	var branchFldCfg =[{ name: 'branchCode', type: 'S', length: 30, displayWidth:10},{ name: 'branchName', type: 'S', length: 30, displayWidth:10}];
+	DataSet.dsBranch = jslet.data.createDataset('dsBranch', branchFldCfg, {keyField: 'branchCode', codeField: 'branchName', nameField: 'branchName', autoRefreshHostDataset:true});
+	
+	//问题件类型
+	var troubleTypeIdFldCfg =[{ name: 'troubleTypeId', type: 'N', length: 30, displayWidth:10},{ name: 'troubleTypeName', type: 'S', length: 30, displayWidth:10}];
+	DataSet.dsTroubleTypeId = jslet.data.createDataset('fieldTroubleTypeId', troubleTypeIdFldCfg, {keyField: 'troubleTypeId', codeField: 'troubleTypeId', nameField: 'troubleTypeName', autoRefreshHostDataset:true});
+	
+	//寄件客户下拉框
+	var senderCustomerFldCfg =[{ name: 'wayBillNo', type: 'S', length: 30, displayWidth:10},{ name: 'senderCustomer', type: 'S', length: 30, displayWidth:10}];
+	DataSet.dsSenderCustomer = jslet.data.createDataset('fieldSenderCustomer', senderCustomerFldCfg, {keyField: 'wayBillNo', codeField: 'senderCustomer', nameField: 'senderCustomer', autoRefreshHostDataset:true});
+	
+	//登记人  处理人
+	var staffFldCfg =[{ name: 'staffName', type: 'S', length: 30, displayWidth:10},{ name: 'staffId', type: 'N', length: 30, displayWidth:10}];
+	DataSet.dsStaff = jslet.data.createDataset('dsStaff', staffFldCfg, {keyField: 'staffId', codeField: 'staffName', nameField: 'staffName', autoRefreshHostDataset:true});
+	
+	//回复人下拉框
+	var ReplyerFldCfg =[{ name: 'userId', type: 'S', length: 30, displayWidth:10},{ name: 'userName', type: 'N', length: 30, displayWidth:10}];
+	DataSet.dsReplyer = jslet.data.createDataset('fieldReplyer', ReplyerFldCfg, {keyField: 'userId', codeField: 'userId', nameField: 'userName', autoRefreshHostDataset:true});
+	
+	//查询条件
+	var troublePackageFldCfg = [
+		{ name: 'wayBillNo', type: 'S', length: 5000, label: '运单号', displayWidth: 12,editControl:'DBTextArea'},
+		{ name: 'state', type: 'S', length: 4, label: '处理状态', displayWidth: 6,lookup: {dataset:"state"}, nullText:'(空)'},
+ 	   	{ name: 'senderCustomer', type: 'S', length: 60, lookup: {dataset:"fieldSenderCustomer"},editControl:'DBAutoComplete',label: '寄件客户', displayWidth: 12},
+ 	   	{ name: 'troubleTypeId', type: 'S', length: 14, label: '问题件类型', displayWidth: 10,lookup: {dataset:"fieldTroubleTypeId"}},
+ 	   	{ name: 'bookTime', type: 'D', label: '登记时间',displayFormat:'yyyy-MM-dd hh:mm:ss' ,length : 19,displayWidth: 12,valueStyle: 1,readOnly:false,required: true},
+	];
+	DataSet.dsCriteria = jslet.data.createDataset('criteria',troublePackageFldCfg)
+	
+	
+	//列的表头属性 
+	troublePackageFldCfg = [
+        { name: 'wayBillEditAction',  type: 'S', length: 30, label: '操作', fixedValue: '<span class="tbl-cell-event">处理</span>', displayWidth: 5, readOnly:true, urlExpr: '"javascript:rowEditAction(\'" +[troublePackageId] + "\',\'" + [state] + "\')"', urlTarget:'_self',alignment:'center'},
+        { name: 'wayBillDetailAction',  type: 'S', length: 30, label: '回复内容', fixedValue: '<span class="tbl-cell-event">详细</span>', displayWidth: 5, readOnly:true, urlExpr: '"javascript:rowDetailAction(\'" + [wayBillNo] + "\',\'" + [state] + "\',\'" + [troubleTypeId] + "\',\'" + [troublePackageId] + "\')"', urlTarget:'_self',alignment:'center'},
+    	{ name: 'troublePackageId', type: 'N', length: 11,label: '问题件ID',displayWidth: 6,visible : false},
+        { name: 'wayBillNo', type: 'S', length: 2000, label: '运单号', displayWidth: 10, editControl:'DBTextArea',readOnly:true},
+ 	   	{ name: 'state', type: 'N', length: 4,label: '处理状态',lookup: {dataset:"state"},displayWidth: 6,readOnly:true,required: true},
+ 	   	{ name: 'receiveBranchCode', type: 'S', length: 30, lookup: {dataset:"dsBranch"},label: '接收网点', displayWidth: 10,readOnly:true},
+ 	   	{ name: 'troubleTypeId', type: 'N', length: 14, label: '问题件类型', lookup: {dataset:"fieldTroubleTypeId"},displayWidth: 10,readOnly:true},
+ 	   	{ name: 'remark', type: 'S', length: 500, label: '问题描述', displayWidth: 20,readOnly:true},
+ 	   	{ name: 'handleResult', type: 'S', length: 500, label: '处理结果', displayWidth: 20,readOnly:true},
+ 	   	{ name: 'attachUrl', type: 'S', length: 200, label: '附件', displayWidth: 20,visible:false},
+ 	   	{ name: 'attachName', type: 'S', length: 100, label: '附件名称', displayWidth: 20,visible:false},
+ 	   	{ name: 'attachNameShow', type: 'S', length: 200, label: '附件', displayWidth: 6, formula: '"<a target=\'_blank\'  style=\'color:blue!important\' href=\'" +[attachUrl]+ "\'>" +[attachName]+ "</a>"'},
+ 	   	{ name: 'senderCustomer', type: 'S', length: 60, lookup: {dataset:"fieldSenderCustomer"},editControl:'DBAutoComplete',label: '寄件客户', displayWidth: 12},
+ 	    { name: 'booker', type: 'N', length: 11, label: '登记人',lookup: {dataset:"dsStaff"},editControl:'DBAutoComplete', displayWidth: 8},
+ 	   	{ name: 'bookBranchCode', type: 'S', length: 30, lookup: {dataset:"dsBranch"},editControl:'DBAutoComplete',label: '登记网点', displayWidth: 10},
+ 	   	{ name: 'bookTime', type: 'D', label: '登记时间',displayFormat:'yyyy-MM-dd hh:mm:ss' ,displayWidth: 12},
+ 	   	{ name: 'handleBranchCode', type: 'S', length: 30, lookup: {dataset:"dsBranch"},editControl:'DBAutoComplete',label: '处理网点', displayWidth: 10},
+ 	   	{ name: 'handleTime', type: 'D', label: '处理时间',displayFormat:'yyyy-MM-dd hh:mm:ss' ,displayWidth: 12},
+ 	   	{ name: 'handler', type: 'N', length: 11, label: '处理人',lookup: {dataset:"dsStaff"}, displayWidth: 8},
+ 	   	{ name: 'reduce', type: 'N', length: 11, label: '处理时减1所用',lookup: {dataset:"dsStaff"}, displayWidth: 8,visible : false}
+ 	]; 
+	DataSet.dsTroublePackage = jslet.data.createDataset('troublepackage',troublePackageFldCfg, {autoRefreshHostDataset : false});
+	
+	troublePackageFldCfg = [
+        { name: 'wayBillNo', type: 'S', length: 30, label: '运单号', displayWidth: 10,readOnly:true},
+ 	   	{ name: 'state', type: 'N', length: 4,label: '处理状态',lookup: {dataset:"state"},displayWidth: 6,readOnly:true},
+ 	   	{ name: 'troubleTypeId', type: 'N', length: 14, label: '问题件类型', lookup: {dataset:"fieldTroubleTypeId"},displayWidth: 10,readOnly:true},
+ 	]; 
+	DataSet.dsTrouble = jslet.data.createDataset('trouble',troublePackageFldCfg, {autoRefreshHostDataset : false});
+
+	troublePackageFldCfg = [
+	    { name: 'replyBranchCode', type: 'S', length: 30,label: '回复网点',lookup: {dataset:"dsBranch"}, displayWidth: 10},
+ 	   	{ name: 'replyer', type: 'N', length: 11, label: '回复人',lookup: {dataset:"fieldReplyer"}, displayWidth: 8},
+ 	   	{ name: 'replyTime', type: 'D', label: '回复时间',displayFormat:'yyyy-MM-dd hh:mm:ss' ,displayWidth: 12},
+ 	   	{ name: 'replyContent', type: 'S', length: 500, label: '回复内容', displayWidth: 10}
+ 	]; 
+	DataSet.dsReply = jslet.data.createDataset('reply',troublePackageFldCfg, {autoRefreshHostDataset : false});
+	
+	troublePackageFldCfg = [
+        { name: 'troublePackageId', type: 'N', length: 11,label: '问题件ID',displayWidth: 6,visible : false},
+        { name: 'replyBranchCode', type: 'S', length: 30, label: '回复网点', lookup: {dataset:"dsBranch"},editControl:'DBAutoComplete',displayWidth: 10,readOnly:true},
+ 	   	{ name: 'replyer', type: 'N', length: 4,label: '回复人',lookup: {dataset:"fieldReplyer"},editControl:'DBAutoComplete',displayWidth: 6,readOnly:true},
+ 	   	{ name: 'replyTime', type: 'D', label: '回复时间',displayFormat:'yyyy-MM-dd hh:mm:ss' ,displayWidth: 12,readOnly:true},
+        { name: 'replyContent', type: 'S', length: 30, label: '回复内容', displayWidth: 10, editControl:'DBTextArea'},
+        { name: 'replyInfo', type: 'S', length: 30,label: ' ', displayWidth: 10, editControl:'DBTextArea',readOnly:true},
+ 	]; 
+	DataSet.dsReplyWindow = jslet.data.createDataset('criteriareply',troublePackageFldCfg, {autoRefreshHostDataset : false});
+	
+	// 明细列
+	window.rowDetailAction = function(wayBillNo, state, troubleTypeId,troublePackageId) {
+		DataSet.showPage(wayBillNo,state,troubleTypeId,troublePackageId,1);
+	};
+	
+	// 回复
+	window.rowEditAction = function(troublePackageId,state) {
+		DataSet.showPage('',state,'',troublePackageId);
+	};
+	
+	module.exports = DataSet;
+});

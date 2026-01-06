@@ -1,0 +1,10 @@
+{
+    "name": "complaint",
+    "family": "tms",
+    "description": "投诉管理模块",
+    "author": "Summer.Wu",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["complaintquery.js"]
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "name": "shortlinedit",
+    "family": "tbms",
+    "description": "短驳作业单修改",
+    "author": "summer.wu",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["shortlinedit.js","shortlinedit.css"]
+    }
+}

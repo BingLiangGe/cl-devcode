@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>欢迎页</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+    <link href="welcome.css" rel="stylesheet" type="text/css" />
+    <style type="text/css">
+    	
+    </style>
+</head>
+<body>
+
+<img id="welcome" alt="辰来欢迎页" src="welcome.jpg">
+
+<a class = "_data" id ="waybillcount" ></a><!-- 运单数 -->
+<a class = "_data" id ="onwayvehicle" ></a><!-- 在途车辆 -->
+<a class = "_data" id ="notsign" ></a><!-- 待签收 -->
+<a class = "_data" id ="notbackbill" ></a>    <!--未返回单  -->
+<a class = "_data" id ="notpaidgoods" ></a><!-- 未收货款 -->
+<a class = "_data" id ="bulletin" ></a><!-- 公告 -->
+<a class = "_data" id ="troublepackage" ></a> <!-- 问题件 -->         
+<a class = "_turnTo"  id ="waybilladd" ></a><!--运单录入  -->
+<a class = "_turnTo"  id ="pickupdispatch" ></a> <!-- 提货派车 -->
+<a class = "_turnTo"  id ="prestowage" ></a> <!-- 预配载 -->
+<a class = "_turnTo"  id ="affirmstowage" ></a> <!-- 预配载确认 -->
+<a class = "_turnTo"  id ="shortline" ></a> <!-- 短驳 -->
+<a class = "_turnTo"  id ="vehiclearrive" ></a> <!-- 车辆到达确认 -->
+<a class = "_turnTo"  id ="vehiclearrive2" ></a> <!-- 车辆到达确认 -->
+<a class = "_turnTo"  id ="goodsarrive" ></a> <!-- 货物到达 -->
+<a class = "_turnTo"  id ="goodsarrive2" ></a> <!-- 货物到达 -->
+<a class = "_turnTo"  id ="delivery" ></a><!--  送货安排 -->
+<a class = "_turnTo"  id ="sign" ></a><!-- 自提管理 -->
+<a class = "_turnTo"  id ="sign2" ></a><!-- 客户自提 (自提管理) -->
+<a class = "_turnTo"  id ="stowage" ></a><!-- 事后配载 (配载装车)-->
+<a class = "_turnTo"  id ="goodstrackquery" ></a><!-- 在途车辆（跟踪信息查询）-->
+<a class = "_turnTo"  id ="deliveryverify" ></a><!--签收（送货确认）-->
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="/paas/sea-config.js"></script>
+<script>seajs.use('welcome');</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang= "zh">
+<head>
+	<meta charset="UTF-8">
+	<title>发货监控</title>
+	<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+	<style >
+	.jl-tbl-cell a {
+	 color: blue!important; 
+	}
+	</style>
+</head>
+<body>
+<div class="container-fluid">
+	<div class="panel panel-default">
+	
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  
+		  <div class="panel-body form-horizontal">
+		  	<div class="form-group fn-mt5">
+		  	
+		  		<div class="col-sm-4 col-billno-strict" id="releaseNo">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsStowageCriteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'stowageNo'}]">
+					</div>
+				</div>
+				
+				<div class="col-sm-8 col-xs">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsStowageCriteria',columnCount:3,onlySpecifiedFields: true,
+						  fields: [{field: 'depatureBranch'},{field: 'targetBranch'},{field: 'vehicleNo'},
+						  		   {field: 'truckNo'}
+						  ]">
+					</div>
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsStowageCriteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'etd'}]">
+					</div>
+				</div>
+				
+		  	</div>
+		  </div>
+		  
+	</div>
+	
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnExport" ><i class="fa fa-download"></i> 导出</button>
+			  </div>
+		</div>
+		<div class="panel-body">
+			<div class="clui-display">
+				<div class="result"  data-jslet="type:'DBTable',dataset:'dsMainList'"></div>
+			</div>
+		</div>
+		  
+	</div><!-- 44panel -->
+</div> 
+
+<div id="stowageDetail" class="fn-hide">
+	<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+				<div class="btn-group btn-group-sm fn-abs-right">
+				  	<button id="btnSendStExports" type="button" class="btn btn-default btm-sm"><i class="fa fa-download"></i> 导出</button>
+				  </div>
+	</div>
+	<div class="form-group-sm" style="height: 320px;" data-jslet="type:'DBTable',dataset:'dsStowageDetail'"></div>
+</div>
+
+<div id="transitDetail" class="fn-hide">
+	<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+				<div class="btn-group btn-group-sm fn-abs-right">
+				  	<button id="btnSendTrExports" type="button" class="btn btn-default btm-sm"><i class="fa fa-download"></i> 导出</button>
+				  </div>
+	</div>
+	<div class="form-group-sm" style="height: 320px;" data-jslet="type:'DBTable',dataset:'billScanDs'"></div>
+</div>
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>
+    seajs.use("sendmonitor");
+</script>
+</body>
+</html>

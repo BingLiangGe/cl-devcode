@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Demeostrate how to use UI widget: SplitPanel">
+    <title>权限管理 - 辰来科技</title>
+   
+    <style type="text/css">
+    	.seachbox .fields { text-align: right;}
+    	.seachbox .buttons { text-align: right;}
+    </style>
+    <script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+</head>
+
+  <script type="text/javascript">
+    	var tblCfg = null;
+    	
+    	/***** 页面方法  ******/
+		var Z = function() {
+			var DataSet = {};
+			
+			
+			//定义列的表头属性
+			var fldCfg = [
+			    { name: 'privilegeId', type: 'N', length: 12, label: '角色ID'},
+			    { name: 'privilegeCode', type: 'N', length: 2, label: '权限编号',required: true, unique: true,displayWidth: 12},
+			    { name: 'privilegeName', type: 'S', length: 40, label: '权限名称',required: true, unique: true,displayWidth: 25}
+			]; 
+			
+			//处理方法
+		 	var Methods = {
+		 		initTbl : function(){
+		 			DataSet.ds= jslet.data.createDataset('privilege',fldCfg);
+	    			// 带有特殊列表格，如编辑图标等
+	    		  	tblCfg = { type: "DBTable", dataset: "privilege", hasSeqCol: false,onlySpecifiedCol: true, rowHeight:28,
+	    			  		columns: [
+	    			              {field: "privilegeCode"},
+	    			              {field: "privilegeName"}
+	    			        ]
+	    		    };
+	    			// 初始化控件
+	    			DataSet.ds.recordClass('com.chenlai.cloud.ems.pdaprivilege.PdaPrivilege');
+	    			DataSet.ds.submitUrl('../../pdaprivilege/save.do');
+	    			DataSet.ds.queryUrl('../../pdaprivilege/datalist.do');
+	    			DataSet.ds.autoShowError(true);
+	    			DataSet.ds.query();
+	    			DataSet.ds.datasetListener(function(evtType){
+	    				if (evtType == jslet.data.DatasetEvent.AFTERSCROLL) {
+	    	               var row = this.getRecord();
+	    	               if(row.privilegeId){
+	    	            	   $("#opt-del").attr("disabled","true");
+	    	               }else{
+	    	            	   $("#opt-del").removeAttr("disabled");
+	    	               }
+	    	            }
+	    			});
+		 		},
+		 		initButton: function(){
+		 			
+					$("#opt-new").on("click",function(){
+						DataSet.ds.appendRecord();
+					});
+					
+					$("#opt-del").on("click",function(){
+						DataSet.ds.deleteRecord();
+					});
+					
+					$("#opt-submit").on("click",function(){
+						var submit = DataSet.ds.submit();
+						if(submit){
+							submit.done(function(data){
+								EMSUI.Message.Alert("保存成功。","success");
+							});
+						}
+					});
+		 		}
+		 	}
+			
+    		this.init = function(){
+		 		Methods.initTbl();
+		 		Methods.initButton();
+    		}
+			
+    		return this;
+		}();
+    	
+		//jslet 登录权限处理
+		jslet.define('filter', '../../js/filter.js');
+    	//初始化
+        jslet.require("jslet,filter", function(){
+        	Z.init();
+        });
+    </script>
+
+<body onunload="jslet.ui.uninstall()">
+	<div class="userpage">
+	
+		<div class="row-bottom">
+			<!-- ********************************* 列表 start ********************************* ,columns:[{field:"tenantName"}],onlySpecifiedCol:true-->
+			<div id="tenantTable" data-jslet="tblCfg" style="width: 100%;background:#fff;height: 320px;" ></div>
+			<!-- ********************************* 列表 end ********************************* -->
+			<!-- ********************************* 列表编辑 start ********************************* -->
+			<div class="form-horizontal w990" data-jslet='dataset:"privilege"' role="form">
+				<div class="form-group">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"privilegeCode"'></label>
+					<div class="col-sm-3">
+						<input type="text" data-jslet='type:"DBText",field:"privilegeCode"' />
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"privilegeName"'></label>
+					<div class="col-sm-3">
+						<input type="text" data-jslet='type:"DBText",field:"privilegeName"' />
+					</div>
+				</div>
+				
+				<div class="form-group">
+					<label class="col-sm-1"></label>
+					<div class="col-sm-3">
+						<button id="opt-new"  type="button" class="btn btn-default"><i class="fa fa-plus"></i> 新增 </button>
+						<button id="opt-del" type="button" class="btn btn-default" ><i class="fa fa-times"></i> 取消</button>
+						<button id="opt-submit" type="button" class="btn btn-default"><i class="fa fa-check"></i> 提交</button>
+					</div>
+				</div>
+			</div>
+			<!-- ********************************* 列表编辑 end ********************************* -->
+	</div>
+	<link rel="stylesheet" href="../../css/reset-jl-ui.css" />
+</body>
+</html>

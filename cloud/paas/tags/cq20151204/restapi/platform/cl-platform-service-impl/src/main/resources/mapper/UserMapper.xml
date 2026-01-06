@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.user.IUserDao">
+	<!-- 用户map -->
+	<resultMap id="UserMap" type="com.chenlai.cloud.paas.user.User">
+		<result column="userId" property="userId"/>
+		<result column="tenantId"  property="tenantId" />
+		<result column="usertype"  property="userType" />
+		<result column="staffId"  property="staffId" />
+		<result column="customerid"  property="customerId" />
+		<result column="userCode"  property="userCode" />
+		<result column="userName"  property="userName" />
+		<result column="password"  property="password" />
+		<result column="branchCode"  property="branchCode" />
+		<result column="tel"  property="tel" />
+		<result column="computerMarkup"  property="computerMarkup" />
+		<result column="computerMarkupEnabled"  property="computerMarkupEnabled" />
+		<result column="remark"  property="remark" />
+		<result column="isEnabled"  property="isEnabled" />
+		<result column="innercode" property="innerCode" />
+		<result column="isadmin" property="isAdmin" />
+	</resultMap>
+	
+	<!-- 根据用户公司编码和用户编码查询用户信息  infi.wang添加了一个字段innercode -->
+	<select id="findByUserCode" parameterType="Object" resultMap="UserMap">
+		SELECT 
+		    pu.userid,
+		    pu.tenantid,
+		    pu.usertype,
+		    pu.staffid,
+		    pu.customerid,
+		    pu.usercode,
+		    pu.username,
+		    pu.password,
+		    pu.branchCode,
+		    pu.tel,
+		    pu.computermarkup,
+		    pu.computermarkupenabled,
+		    pu.remark,
+		    pu.isenabled,
+		    pb.innercode,
+		    pu.isadmin
+		FROM
+		    pub_user pu LEFT JOIN pub_branch pb ON pu.branchcode = pb.branchcode AND pu.tenantid = pb.tenantid
+		WHERE pu.usercode=#{userCode} AND pb.tenantid = #{tenantId}
+	</select>
+	
+	<!-- 根据用户公司编码和用户名查询用户信息  infi.wang添加了一个字段innercode -->
+	<select id="findByUserName" parameterType="Object" resultMap="UserMap">
+		SELECT 
+		    pu.userid,
+		    pu.tenantid,
+		    pu.usertype,
+		    pu.staffid,
+		    pu.customerid,
+		    pu.usercode,
+		    pu.username,
+		    pu.password,
+		    pu.branchCode,
+		    pu.tel,
+		    pu.computermarkup,
+		    pu.computermarkupenabled,
+		    pu.remark,
+		    pu.isenabled,
+		    pb.innercode,
+		    pu.isadmin
+		FROM
+		    pub_user pu LEFT JOIN pub_branch pb ON pu.branchcode = pb.branchcode AND pu.tenantid = pb.tenantid
+		WHERE pu.username=#{userName} AND pu.tenantid = #{tenantId}
+	</select>
+	
+	<!-- 查询用户列表信息信息 -->
+	<select id="findUserList" resultMap="UserMap">
+		SELECT 
+			userid,tenantid,usertype,staffid,customerid,usercode,username,
+			password,branchCode,tel,computermarkup,computermarkupenabled,
+			remark,isenabled,isadmin
+		FROM
+		pub_user WHERE tenantid = #{tenantId}
+	</select>
+	
+	<!-- 查询网点的用户 -->
+	<select id="findByBranch" resultMap="UserMap" parameterType="Object">
+		SELECT 	tenantid,userid,usercode,username,branchcode,tel
+		FROM 	pub_user 
+		WHERE 	isenabled = 1
+		AND 	tenantid = #{tenantId} 
+		AND 	branchcode =#{branchCode}
+	</select>
+	
+	<!-- 查询网点的用户 -->
+	<select id="findInBranchs" resultMap="UserMap" parameterType="Object">
+		SELECT 	tenantid,userid,usercode,username,branchcode,tel
+		FROM 	pub_user 
+		WHERE 	isenabled = 1
+		AND 	tenantid = #{tenantId} 
+		AND 	branchcode IN
+		<foreach item="item" index="index" collection="branchCodes" open="(" separator="," close=")">  
+		  #{item} 
+		</foreach>
+	</select>
+	
+	<!-- 根据条件统计记录数 -->
+	<select id="findUserCount" resultType="int">
+		SELECT count(1) FROM pub_user
+	    <if test="userId != -1">
+			<![CDATA[ WHERE tenantid = #{tenantId} AND branchcode = #{branchCode} AND userid <> #{userId} AND (usercode = #{userCode} OR username = #{userName}) ]]>
+		</if>
+		<if test="userId == -1">
+			<![CDATA[ WHERE tenantid = #{tenantId} AND branchcode = #{branchCode} AND (usercode = #{userCode} OR username = #{userName}) ]]>
+		</if>
+	</select>
+	
+	<!-- 根据用户ID更新用户密码 -->
+	<update id="modifyPasswordByUserId" parameterType="com.chenlai.cloud.paas.user.User">
+		update pub_user set password = #{password} WHERE userid = #{userId}
+	</update>
+	
+	<!-- 判断员工编号是否已经关联了用户 -->
+	<select id="findUserByStaffId" resultType="int">
+		SELECT count(1) FROM pub_user
+	    <if test="userId != -1">
+			<![CDATA[ WHERE tenantid = #{tenantId} AND branchcode = #{branchCode} AND userid <> #{userId} AND staffid = #{staffId} ]]>
+		</if>
+		<if test="userId == -1">
+			<![CDATA[ WHERE tenantid = #{tenantId} AND branchcode = #{branchCode} AND staffid = #{staffId} ]]>
+		</if>
+	</select>
+</mapper>

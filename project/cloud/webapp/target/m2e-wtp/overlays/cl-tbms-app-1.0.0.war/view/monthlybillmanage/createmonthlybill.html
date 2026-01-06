@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>月结单生成</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+    
+</head>
+<body>
+
+	<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-search"></i> 信息搜索
+		    </div>
+		  	<div class="panel-body">
+		  		<div class="fn-mt5">
+				<div class="col-sm-10">
+					 <div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsDataCriteria', columnCount:2"></div>
+				</div> 
+				</div>
+				<div class="col-sm-2 fn-tc">
+					<div class="btn-group btn-group-sm">
+						<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+						<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+					</div>
+				</div>
+		  	</div>
+		</div>
+		<button class="btn btn-sm btn-default" id="btnSubmit" title="生成月结单"><i class="fa fa-check"></i> <font style="color: #556B2F">生成月结单</font></button>
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-search"></i> 数据展示
+		    </div>
+		  	<div class="panel-body">
+		  		<div class="clui-display-form" id="tblField" data-jslet="type:'DBTable',dataset:'dsWayBill', readOnly:true,fixedCols:0, hasSelectCol:true, hasSeqCol:true"></div>
+		  	</div>
+		</div>
+			
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-calculator"></i> 已勾选合计</div>
+			<div class="panel-body">
+				<label class="col-sm-1"></label>
+				<label class="col-sm-1 control-label"></label>
+				<label class="col-sm-1" id="quantitySumLab"></label>
+				<label class="col-sm-1 control-label">月结金额合计 :</label>
+				<label class="col-sm-1" id="monthlyAmount"><font style="color: blue">0</font></label>
+				<label class="col-sm-2 control-label"></label>
+				<label class="col-sm-2" id="volumeSumLab"></label>
+			</div>
+	   	</div>
+		
+	</div>
+	<!-- dialog dom -->
+	<div id="dialogMonthlyBill" class="fn-hide">
+		<div style="margin-top: 20px">
+			<div class="col-xs-12 fn-tc fn-mt80"><label class="control-label" style="font-size: 20px"><strong>月结单生成成功!</strong></label></div>
+			<div class="col-xs-12 fn-tc"><label class="control-label" id="monthlyAmount" style="color: black;font-size: 20px"><strong>月结单号：</strong><i id="monthlyBillNo" style="color: blue"></i></label></div>
+			<div class="col-xs-12 fn-tc">
+				<div class="btn-group btn-group-sm fn-mt15">
+					<button class="btn btn-sm btn-default" id="btnexport"><i class="fa fa-download"></i> 导 出</button>
+					<button class="btn btn-sm btn-default" id="btnPrint" style="margin-left: 20px"><i class="fa fa-print"></i> 打 印</button>
+				</div>
+			</div>
+		</div>>
+	</div>
+	
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>seajs.use('createmonthlybill');</script>
+</body>
+</html>

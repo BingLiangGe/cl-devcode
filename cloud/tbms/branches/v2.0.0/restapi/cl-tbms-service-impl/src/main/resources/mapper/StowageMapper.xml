@@ -1,0 +1,914 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.stowage.IStowageDao">
+	<!-- 可配载运单Map -->
+	<resultMap type="com.chenlai.cloud.tms.stowage.StowageDetail" id="BillDetailMap">
+		<result column="tenantid" property="tenantId" />
+		<result column="receivercustomerid" property="receiveRcustomerId" />
+		<result column="receivercustomer" property="receiveRcustomer" />
+		<result column="senderbranch" property="senderBranch" />
+		<result column="senderbranchname" property="senderBranchName" />
+		<result column="receiverbranch" property="receiverBranch" />
+		<result column="receiverbranchname" property="receiverBranchName" />
+		<result column="createtime" property="createTime" />
+		<result column="waybillno" property="waybillNo" />
+		<result column="goodsid" property="goodsId" />
+		<result column="billdetailid" property="billDetailId" />
+		<result column="goodsname" property="goodsName" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="totalvolume" property="totalVolume" />
+		<result column="totalweight" property="totalWeight" />
+		<result column="currstock" property="currStock" />
+		<result column="quantity" property="quantity" />
+		<result column="volume" property="volume" />
+		<result column="weight" property="weight" />
+		<result column="transporttypeid" property="transPortTypeId" />
+		<result column="transporttypename" property="transPortTypeName" />
+		<result column="shippingmethodid" property="shippingMethodId" />
+		<result column="shippingmethodname" property="shippingMethodName" />
+		<result column="pickupmethodid" property="pickupMethodId" />
+		<result column="pickupmethodname" property="pickupMethodName" />
+		<result column="receiver" property="receiver" />
+		<result column="receiverdestination" property="receiverDestination" />
+		<result column="destinationname" property="destinationName" />
+		<result column="stockquantity" property="stockQuantity" />
+		<result column="stockvolume" property="stockVolume" />
+		<result column="stockweight" property="stockWeight" />
+		<result column="remark" property="remark" />
+		<result column="stockbranchcode" property="stockBranchCode" />
+		<result column="stockbranchname" property="stockBranchName" />
+		<result column="prestowageno" property="preStowageNo" />
+		<result column="keystr" property="keyStr" />
+		<result column="arrivalcount" property="arrivalCount" />
+		<result column="arrivalvolume" property="arrivalVolume" />
+		<result column="arrivalweight" property="arrivalWeight" />
+		<result column="unitofvolume" property="unitOfVolume" />
+		<result column="unitofweight" property="unitOfWeight" />
+		<result column="permissionquantity" property="permissionQuantity" />
+		<result column="permissionvolume" property="permissionVolume" />
+		<result column="permissionweight" property="permissionWeight" />
+		<result column="subsidiaryquantity" property="subsidiaryQuantity" />
+		<result column="isstowed" property="isStowed" />
+	</resultMap>
+	
+	<!-- 这个方法被修改20140428(用到的地方，事后配载查询运单)。可配载运单查询（预配载确认页面的配载明细）（运输作业单修改，添加运单明细）-->
+	<select id="findStowageDetails" parameterType="Object" resultMap="BillDetailMap">
+		SELECT DISTINCT
+		    wb.tenantid,
+		    wb.receiver,
+		    wb.receivercustomerid,
+		    wb.receivercustomer,
+		    wb.senderbranch,
+            wb.receiverdestination,
+		    pds.destinationname,
+		    wb.receiverbranch,
+		    wb.createtime,
+		    wb.waybillno,
+		    st.billdetailid,
+		    st.branchcode stockBranchCode,
+		    wbg.goodsid,
+		    wbg.goodsname,
+		    wbg.quantity AS totalquantity,
+		    ROUND( (st.currstock * wbg.volume / wbg.quantity),2) AS totalvolume,
+		    ROUND((st.currstock * wbg.weight / wbg.quantity),2) AS totalweight,
+		    st.currstock,
+		    st.currstock quantity,
+   		    ROUND((wbg.volume / wbg.quantity), 2) unitofvolume,
+		    ROUND((wbg.weight / wbg.quantity), 2) unitofweight,
+		    ROUND( (st.currstock * wbg.volume / wbg.quantity),2) volume,
+		    ROUND((st.currstock * wbg.weight / wbg.quantity),2) weight,
+		    wb.transporttypeid,
+		    put.transporttypename,
+		    wb.shippingmethodid,
+		    pus.shippingmethodname,
+		    wb.pickupmethodid,
+		    pup.pickupmethodname,
+		    CONCAT('配载',
+		            IFNULL(st.currstock, ''),
+		            '件',
+		            IFNULL(wbg.goodsname, '')) remark
+		FROM
+		    st_stock st
+		        LEFT JOIN
+		    wb_waybill wb ON st.tenantid = wb.tenantid
+		        AND st.waybillno = wb.waybillno
+		        LEFT JOIN
+			pub_destination pds ON wb.receiverdestination = pds.destinationcode AND wb.tenantid = pds.tenantid
+		        LEFT JOIN
+		    pub_transporttype put ON wb.transPortTypeId = put.transporttypeid AND put.tenantid = wb.tenantid
+		        LEFT JOIN
+		    pub_shippingmethod pus ON wb.shippingMethodId = pus.shippingMethodId AND pus.tenantid = wb.tenantid
+		        LEFT JOIN
+		    pub_pickupmethod pup ON wb.pickupmethodid = pup.pickupmethodid AND pup.tenantid = wb.tenantid
+		        LEFT JOIN
+		    wb_waybillgoods wbg ON wb.tenantid = wbg.tenantid
+		        AND wb.waybillno = wbg.waybillno
+		        AND st.billdetailid = wbg.billdetailid
+		    LEFT JOIN 
+				pub_branch prb ON st.branchcode = prb.branchcode
+				AND st.tenantid = prb.tenantid
+		<include refid="BillDetail_Query_Where_Clause"/>
+	</select>
+	
+	<sql id="BillDetail_Query_Where_Clause">
+		WHERE
+		    st.currstock > 0
+		    AND st.branchcode = #{branchCode} <!-- 用户网点和库存网点匹配 -->
+		    AND st.tenantid = #{tenantId}
+		<trim suffixOverrides=","><!-- 选择的寄件网点和运单的寄件网点匹配 -->
+			<if test="senderBranch != null and senderBranch.size() > 0">
+			    AND	wb.senderbranch in 
+			    <foreach collection="senderBranch" index="index" item="item" open="(" separator="," close=")">
+				    #{item} 
+				</foreach>
+			</if>
+			<if test="receiverDestinations != null and receiverDestinations.size() > 0">
+			    AND	wb.receiverdestination in 
+			    <foreach collection="receiverDestinations" index="index" item="item" open="(" separator="," close=")">
+				    #{item} 
+				</foreach>
+			</if>
+			<if test="receiverBranchs != null and receiverBranchs.size() > 0">
+			    AND	wb.receiverbranch in 
+			    <foreach collection="receiverBranchs" index="index" item="item" open="(" separator="," close=")">
+				    #{item} 
+				</foreach>
+			</if>
+		</trim>
+	</sql>
+	
+	
+	
+	<!-- 预配载数据查询 resultMap-->
+	<resultMap type="com.chenlai.cloud.tms.stowage.prestowage.PreStowage" id="PreStowageMap">
+	    <result column="tenantid" property="tenantId" />
+		<result column="prestowageno" property="preStowageNo" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="totalvolume" property="totalVolume" />
+		<result column="totalweight" property="totalWeight" />
+		<result column="remark" property="remark" />
+		<result column="creator" property="creator" />
+		<result column="createtime" property="createTime" />
+		<result column="branchcode" property="branchCode" />
+		<result column="status" property="status" />
+		<result column="waybillno" property="wayBillNo" />
+		<result column="currstock" property="currStock" />
+		<result column="stockflag" property="stockFlag" />
+	</resultMap>
+	<!-- 预配载数据查询语句 （预配载确认页面的预配载数据）-->
+	<select id="findPreStowages" parameterType="Object" resultMap="PreStowageMap">
+	    SELECT 
+		    sp.tenantid,
+		    (case when sw.stowageno is null then '未确认' else '已确认' end) status,
+		    sp.prestowageno,
+		    wb.receiverbranch AS branchcode,
+		    sp.totalquantity,
+		    sp.totalvolume,
+		    sp.totalweight,
+		    wb.waybillno,
+  			(SELECT  SUM(st.currstock) FROM st_stock st WHERE st.waybillno = spd.waybillno AND st.branchcode = #{branchCode} AND st.tenantid = #{tenantId}) AS currstock,
+  			(CASE
+			   WHEN '0' IN (SELECT IFNULL(st1.currstock, 0) permissionquantity FROM
+				    sw_prestowage sp1
+					LEFT JOIN
+				    sw_prestowagedetail spd1 ON sp1.tenantid = spd1.tenantid
+					AND sp1.prestowageno = spd1.prestowageno
+					LEFT JOIN
+				    sw_prestowagesubdetail spu1 ON sp1.tenantid = spd1.tenantid
+					AND spd1.prestowageno = spu1.prestowageno
+					AND spd1.waybillno = spu1.waybillno
+					LEFT JOIN
+				    wb_waybill wb1 ON spd1.tenantid = wb1.tenantid
+					AND spd1.waybillno = wb1.waybillno
+					LEFT JOIN
+				    st_stock st1 ON spd1.tenantid = st1.tenantid
+					AND spd1.waybillno = st1.waybillno
+					AND spu1.billdetailid = st1.billdetailid
+					AND st1.branchcode = #{branchCode}
+					LEFT JOIN
+				    wb_waybillgoods wbg1 ON wb1.tenantid = wbg1.tenantid
+					AND wb1.waybillno = wbg1.waybillno
+					AND spu1.billdetailid = wbg1.billdetailid
+				WHERE
+				    sp1.prestowageno = sp.prestowageno)
+			   THEN '0'
+			   ELSE '1'
+			   END) AS stockflag
+		FROM
+		    sw_prestowage sp
+		        LEFT JOIN
+		    sw_prestowagedetail spd ON sp.prestowageno = spd.prestowageno AND sp.tenantid = spd.tenantid
+		        LEFT JOIN
+		    wb_waybill wb ON spd.waybillno = wb.waybillno AND wb.tenantid = spd.tenantid
+				LEFT JOIN 
+		    sw_stowage sw on sp.prestowageno = sw.prestowageno AND sw.tenantid = sp.tenantid
+		WHERE
+			sw.stowageno is null
+		    AND
+		    sp.tenantid = #{tenantId}
+		    AND
+		    sp.branchcode = #{branchCode}<!-- 当前网点只能操作本网点的预配载数据 -->
+		ORDER BY sp.prestowageno   DESC    
+	</select>
+	
+	<!-- 预配载确认页面，点击明细查看该预配载单的货物明细，（预配载页面独立使用，别的页面不能使用此方法）-->
+	<select id="findPreStowageSubDetails" parameterType="Object" resultMap="BillDetailMap">
+	    SELECT DISTINCT
+		    sp.prestowageno,
+		    st.branchcode stockbranchcode,
+		    wb.tenantid,
+		    wb.receivercustomerid,
+		    wb.receivercustomer,
+		    wb.receiverdestination,
+		    wb.receiverbranch,
+		    wb.senderbranch,
+		    wb.createtime,
+		    wb.waybillno,
+		    st.billdetailid,
+		    st.branchcode stockBranchCode,
+		    wbg.goodsid,
+		    wbg.goodsname,
+		    IFNULL(st.currstock, 0) permissionquantity,
+		    ROUND((IFNULL(st.currstock, 0) * wbg.volume / wbg.quantity),
+		            2) permissionvolume,
+		    ROUND((IFNULL(st.currstock, 0) * wbg.weight / wbg.quantity),
+		            2) permissionweight,
+		    spu.quantity subsidiaryquantity,
+		    spu.quantity,
+		    spu.volume,
+		    spu.weight,
+		    ROUND((wbg.volume / wbg.quantity), 2) unitofvolume,
+		    ROUND((wbg.weight / wbg.quantity), 2) unitofweight,
+		    wb.transporttypeid,
+		    wb.shippingmethodid,
+		    wb.pickupmethodid,
+		    CONCAT('配载',
+		            IFNULL(spu.quantity, ''),
+		            '件',
+		            IFNULL(wbg.goodsname, '')) remark,
+		    CONCAT(IFNULL(st.waybillno, ''),
+		            '-',
+		            IFNULL(st.billdetailid, '')) keyStr, 
+		    1 isstowed
+		FROM
+		    sw_prestowage sp
+		        LEFT JOIN
+		    sw_prestowagedetail spd ON sp.tenantid = spd.tenantid
+		        AND sp.prestowageno = spd.prestowageno
+		        LEFT JOIN
+		    sw_prestowagesubdetail spu ON sp.tenantid = spd.tenantid
+		        AND spd.prestowageno = spu.prestowageno
+		        AND spd.waybillno = spu.waybillno
+		        LEFT JOIN
+		    wb_waybill wb ON spd.tenantid = wb.tenantid
+		        AND spd.waybillno = wb.waybillno
+		        LEFT JOIN
+		    st_stock st ON spd.tenantid = st.tenantid
+		        AND spd.waybillno = st.waybillno
+		        AND spu.billdetailid = st.billdetailid
+		        AND st.branchcode = #{branchCode}
+		        LEFT JOIN
+		    wb_waybillgoods wbg ON wb.tenantid = wbg.tenantid
+		        AND wb.waybillno = wbg.waybillno
+		        AND spu.billdetailid = wbg.billdetailid
+		WHERE
+		    sp.prestowageno = #{preStowageNo}
+		    AND sp.tenantid = #{tenantId}
+			
+	</select>
+	
+	<!-- 查询运单。用在预配载确认页面，预配载明细窗口添加运单。（预配载页面独立使用，其它页面不能使用此功能） -->
+	<select id="findWayBillsByPreStowage" parameterType="Object" resultMap="BillDetailMap">
+		SELECT DISTINCT
+		    '' prestowageno,
+		    st.branchcode stockbranchcode,
+		    wb.tenantid,
+		    wb.receivercustomerid,
+		    wb.receivercustomer,
+		    wb.receiverdestination,
+		    wb.receiverbranch,
+		    wb.senderbranch,
+		    wb.createtime,
+		    wb.waybillno,
+		    st.billdetailid,
+		    st.branchcode stockBranchCode,
+		    wbg.goodsid,
+		    wbg.goodsname,
+		    IFNULL(st.currstock, 0) permissionquantity,
+		    ROUND((st.currstock * wbg.volume / wbg.quantity),
+		            2) permissionvolume,
+		    ROUND((st.currstock * wbg.weight / wbg.quantity),
+		            2) permissionweight,
+		    0 subsidiaryquantity,
+		    st.currstock quantity,
+		    ROUND((st.currstock * wbg.volume / wbg.quantity),
+		            2) volume,
+		    ROUND((st.currstock * wbg.weight / wbg.quantity),
+		            2) weight,
+		    ROUND((wbg.volume / wbg.quantity), 2) unitofvolume,
+		    ROUND((wbg.weight / wbg.quantity), 2) unitofweight,
+		    wb.transporttypeid,
+		    wb.shippingmethodid,
+		    wb.pickupmethodid,
+		    CONCAT('配载',
+		            IFNULL(st.currstock, ''),
+		            '件',
+		            IFNULL(wbg.goodsname, '')) remark,
+		    CONCAT(IFNULL(st.waybillno, ''),
+		            '-',
+		            IFNULL(st.billdetailid, '')) keyStr,   
+		    <!-- st.stockid keyStr, 以前的主键 -->
+		    0 isstowed
+		FROM
+		    st_stock st
+		        LEFT JOIN
+		    wb_waybill wb ON st.tenantid = wb.tenantid
+		        AND st.waybillno = wb.waybillno
+		        LEFT JOIN
+		    wb_waybillgoods wbg ON wb.tenantid = wbg.tenantid
+		        AND wb.waybillno = wbg.waybillno
+		        AND st.billdetailid = wbg.billdetailid
+		        LEFT JOIN
+		    sw_prestowagesubdetail spu ON spu.waybillno = wb.waybillno
+		        AND spu.billdetailid = wbg.billdetailid
+		        AND spu.prestowageno = #{preStowageNo}
+		        AND spu.tenantid = wb.tenantid
+		        LEFT JOIN
+		    pub_branch pb
+		    	ON st.branchcode = pb.branchcode
+		    	AND st.tenantid = pb.tenantid
+		WHERE
+		    <![CDATA[ st.currstock > 0 ]]>
+		    AND st.branchcode = #{branchCode} <!-- 用户网点和库存网点匹配 update by wolf 2015-06-01 -->
+		    AND pb.innercode LIKE CONCAT(#{innerCode}, '%')
+		    AND st.tenantid = #{tenantId}
+		    <![CDATA[ 
+		        AND (CASE
+			        WHEN spu.prestowageno IS NULL THEN TRUE
+			        ELSE (spu.prestowageno <> #{preStowageNo})
+			    END) ]]>
+			<if test="senderBranch != null and senderBranch.size() > 0">
+			    AND	wb.senderbranch in 
+			    <foreach collection="senderBranch" index="index" item="item" open="(" separator="," close=")">
+				    #{item} 
+				</foreach>
+			</if>
+			<if test="receiverBranchs != null and receiverBranchs.size() > 0">
+			    AND	wb.receiverbranch in 
+			    <foreach collection="receiverBranchs" index="index" item="item" open="(" separator="," close=")">
+				    #{item} 
+				</foreach>
+			</if>
+		UNION SELECT DISTINCT
+		    sp.prestowageno,
+		    st.branchcode stockbranchcode,
+		    wb.tenantid,
+		    wb.receivercustomerid,
+		    wb.receivercustomer,
+		    wb.receiverdestination,
+		    wb.receiverbranch,
+		    wb.senderbranch,
+		    wb.createtime,
+		    wb.waybillno,
+		    st.billdetailid,
+		    st.branchcode stockBranchCode,
+		    wbg.goodsid,
+		    wbg.goodsname,
+		    IFNULL(st.currstock, 0) permissionquantity,
+		    ROUND((IFNULL(st.currstock, 0) * wbg.volume / wbg.quantity),
+		            2) permissionvolume,
+		    ROUND((IFNULL(st.currstock, 0) * wbg.weight / wbg.quantity),
+		            2) permissionweight,
+		    spu.quantity subsidiaryquantity,
+		    spu.quantity,
+		    spu.volume,
+		    spu.weight,
+		    ROUND((wbg.volume / wbg.quantity), 2) unitofvolume,
+		    ROUND((wbg.weight / wbg.quantity), 2) unitofweight,
+		    wb.transporttypeid,
+		    wb.shippingmethodid,
+		    wb.pickupmethodid,
+		    CONCAT('配载',
+		            IFNULL(spu.quantity, ''),
+		            '件',
+		            IFNULL(wbg.goodsname, '')) remark,
+		    CONCAT(IFNULL(st.waybillno, ''),
+		            '-',
+		            IFNULL(st.billdetailid, '')) keyStr,  
+		    1 isstowed
+		FROM
+		    sw_prestowage sp
+		        LEFT JOIN
+		    sw_prestowagedetail spd ON sp.tenantid = spd.tenantid
+		        AND sp.prestowageno = spd.prestowageno
+		        LEFT JOIN
+		    sw_prestowagesubdetail spu ON sp.tenantid = spd.tenantid
+		        AND spd.prestowageno = spu.prestowageno
+		        AND spd.waybillno = spu.waybillno
+		        LEFT JOIN
+		    wb_waybill wb ON spd.tenantid = wb.tenantid
+		        AND spd.waybillno = wb.waybillno
+		        LEFT JOIN
+		    st_stock st ON spd.tenantid = st.tenantid
+		        AND spd.waybillno = st.waybillno
+		        AND spu.billdetailid = st.billdetailid
+		        LEFT JOIN
+		    wb_waybillgoods wbg ON wb.tenantid = wbg.tenantid
+		        AND wb.waybillno = wbg.waybillno
+		        AND st.billdetailid = wbg.billdetailid
+		WHERE
+		    sp.prestowageno = #{preStowageNo}
+		    AND st.branchcode = #{branchCode}
+		    AND sp.tenantid = #{tenantId}
+	</select>
+	
+	
+
+	<!-- 可预配载运单查询 -->
+	<select id="findPreStowageDetails" parameterType="Object"
+		resultMap="BillDetailMap">
+		SELECT t.* from (
+			select 
+			 ts.stockid,
+	 	     ts.receivercustomerid,
+			 ts.receivercustomer,
+			 ts.senderbranch,
+			 ts.receiverbranch,
+			 ts.receiverdestination,
+		
+			 ts.createtime,
+			 ts.waybillno,
+			 ts.goodsid,
+			 ts.goodsname,
+			 
+			 (ts.currstock - IFNULL(SUM(ts.quantity),0)) currstock, 
+			 ts.branchcode stockBranchCode,
+			 round(((ts.currstock - IFNULL(SUM(ts.quantity),0)) * ts.tvolume / ts.tquantity),2) totalvolume,
+			 round(((ts.currstock - IFNULL(SUM(ts.quantity),0)) * ts.tweight / ts.tquantity),2) totalweight,
+			 
+			 (ts.currstock - IFNULL(SUM(ts.quantity),0)) quantity,
+			 round(((ts.currstock - IFNULL(SUM(ts.quantity),0)) * ts.tvolume / ts.tquantity),2) volume,
+			 round(((ts.currstock - IFNULL(SUM(ts.quantity),0)) * ts.tweight / ts.tquantity),2) weight,
+			 
+			 ts.unitofvolume,
+			 ts.unitofweight,
+			 
+			 ts.transporttypeid,
+			 ts.transporttypename,
+			 ts.shippingmethodid,
+			 
+			 ts.shippingmethodname,
+			 ts.pickupmethodid,
+			 ts.pickupmethodname,
+			 ts.remark,
+			 ts.billdetailid
+	         FROM
+				(SELECT 
+				st.stockid,
+				st.billdetailid,
+				st.tenantid sttenantid,
+				wb.receivercustomerid,
+				wb.receivercustomer,
+				wb.senderbranch,
+				wb.receiverbranch,
+				wb.receiverdestination,
+				wb.createtime,
+				wb.waybillno,
+				wbg.goodsid,
+				wbg.goodsname,
+				st.currstock,
+				(CASE WHEN swt.prestowageno IS NULL THEN sps.quantity WHEN swt.prestowageno = "" THEN sps.quantity ELSE 0 END) quantity,
+				st.branchcode,
+				wbg.volume as tvolume,
+				wbg.quantity as tquantity,
+				wbg.weight as tweight,
+				ROUND((wbg.volume / wbg.quantity), 2) unitofvolume,
+		    	ROUND((wbg.weight / wbg.quantity), 2) unitofweight,
+				wb.transporttypeid,
+				put.transporttypename,
+				wb.shippingmethodid,
+				pus.shippingmethodname,
+				wb.pickupmethodid,
+				pup.pickupmethodname,
+				wb.remark,
+				pub.innercode
+				FROM
+				st_stock st
+				LEFT JOIN sw_prestowagesubdetail sps ON sps.billdetailid = st.billdetailid AND st.branchcode=sps.stockbranchcode AND st.tenantid = sps.tenantid
+				LEFT JOIN sw_stowage swt ON sps.prestowageno = swt.prestowageno AND swt.tenantid = sps.tenantid
+				LEFT JOIN wb_waybillgoods wbg ON wbg.billdetailid = st.billdetailid AND wbg.tenantid = st.tenantid
+				LEFT JOIN wb_waybill wb ON wb.waybillno = wbg.waybillno AND wbg.tenantid = wb.tenantid
+				LEFT JOIN pub_transporttype put ON wb.transporttypeid = put.transporttypeid AND put.tenantid = wb.tenantid
+				LEFT JOIN pub_shippingmethod pus ON wb.shippingMethodId = pus.shippingMethodId AND pus.tenantid = wb.tenantid
+				LEFT JOIN pub_pickupmethod pup ON wb.pickupmethodid = pup.pickupmethodid AND pup.tenantid = wb.tenantid
+				LEFT JOIN pub_branch pub ON st.branchcode = pub.branchcode AND st.tenantid = pub.tenantid
+				WHERE
+				st.currstock > 0 
+				AND st.tenantid = #{tenantId} 
+				AND pub.branchtype != '9'
+				AND pub.innercode LIKE CONCAT(#{innerCode}, '%')
+				 ) 
+				AS ts 
+				where 1=1
+			<include refid="PreBillDetail_Query_Where_Clause" />
+			)  t
+			where 
+			t.currstock > 0
+	</select>
+	
+	<sql id="PreBillDetail_Query_Where_Clause" >
+			<trim suffixOverrides=",">
+			<if test="senderBranch != null and senderBranch.size() > 0">
+			    AND	ts.senderbranch in 
+			    <foreach collection="senderBranch" index="index" item="item" open="(" separator="," close=")">
+				    #{item} 
+				</foreach>
+			</if>
+			<if test="receiverBranchs != null and receiverBranchs.size() > 0">
+			    AND	ts.receiverbranch in 
+			    <foreach collection="receiverBranchs" index="index" item="item" open="(" separator="," close=")">
+				    #{item} 
+				</foreach>
+			</if>
+		</trim>
+			GROUP BY ts.stockid	<!-- update by wolf bug 740-->
+		ORDER BY ts.createtime DESC, ts.waybillno
+	</sql>
+	
+	
+	
+	
+	<!-- 事后配载数据resultMap -->
+	<resultMap type="com.chenlai.cloud.tms.stowage.StowageStatic" id="StowageMap">
+	    <result column="tenantid" property="tenantId" />
+		<result column="prestowageno" property="preStowageNo" />
+		<result column="stowagetype" property="stowageType" />
+		<result column="jobtype" property="jobType" />
+		<result column="stowageno" property="stowageNo" />
+		<result column="transportjobno" property="transportJobNo" />
+		<result column="etd" property="etd" />
+		<result column="eta" property="eta" />
+		<result column="depaturebranch" property="depatureBranch" />
+		<result column="viabranch" property="viaBranch" />
+		<result column="targetbranch" property="targetBranch" />
+		<result column="vehiclesupplierid" property="vehicleSupplierId" />
+		<result column="vehiclesupplier" property="vehicleSupplier" />
+		<result column="contactor" property="contactor" />
+		<result column="tel" property="tel" />
+		<result column="vehicleno" property="vehicleNo" />
+		<result column="vehiclelicense" property="vehicleLicense" />
+		<result column="vehiclelicenseattach" property="vehicleLicenseAttach" />
+		<result column="driver" property="driver" />
+		<result column="drivinglicense" property="drivingLicense" />
+		<result column="drivinglicenseattach" property="drivingLicenseAttach" />
+		<result column="branchcode" property="branchCode" />
+		<result column="remark" property="remark" />
+		<result column="creator" property="creator" />
+		<result column="createtime" property="createTime" />
+	</resultMap>
+	<!-- AND s.depaturebranch = #{depatureBranch} TODO.按理说要查询该用户管辖网点之内的配载单数据 -->
+	<!-- 预配载确认明细 -->
+	<select id="findStowages" parameterType="com.chenlai.cloud.tms.stowage.StowageStatic" resultMap="StowageMap">
+	    SELECT DISTINCT
+		    s.tenantid,
+			s.prestowageno,
+			s.stowagetype,
+			s.jobtype,
+			s.stowageno,
+			s.transportjobno,
+			s.etd,
+			s.eta,
+			s.depaturebranch,
+			s.viabranch,
+			s.targetbranch,
+			s.vehiclesupplierid,
+			s.vehiclesupplier,
+			s.contactor,
+			s.tel,
+			s.vehicleno,
+			s.vehiclelicense,
+			s.vehiclelicenseattach,
+			s.driver,
+			s.drivinglicense,
+			s.drivinglicenseattach,
+			s.branchcode,
+			s.remark,
+			pb.innercode,
+			SUM(stg.arrivalcount) arrivalcount
+		FROM
+		    sw_stowage s
+		        LEFT JOIN
+		    pub_branch pb ON s.branchcode = pb.branchcode AND pb.tenantid = s.tenantid
+		     	LEFT JOIN
+		    sw_stowagesubdetail sws ON sws.stowageno = s.stowageno  AND sws.tenantid = s.tenantid
+		    	LEFT JOIN 
+		   	st_stock st ON st.billdetailid = sws.billdetailid  AND sws.tenantid = st.tenantid
+		   	 	LEFT JOIN
+    		st_goodsarrival stg ON s.tenantid = stg.tenantid
+        		AND s.stowageno = stg.stowageno
+        		LEFT JOIN
+        	st_vehiclearrival stv ON stv.stowageno = s.stowageno AND stv.tenantid = s.tenantid
+		WHERE s.tenantid = #{tenantId}
+			<if test="innerCode != null and innerCode != ''">
+	            AND pb.innercode like CONCAT(#{innerCode}, '%')
+	        </if>
+	        <if test="arrivalState != null and arrivalState != ''">
+	            AND stv.arrivalstate =#{arrivalState}
+	        </if>
+			<choose>
+			    <when test="stowageNos != null and stowageNos.size() > 0">
+			        AND s.stowageno IN
+			        <foreach collection="stowageNos" open="(" close=")" item="s" separator=",">
+			            #{s}
+			        </foreach>
+			    </when>
+			    <otherwise>
+			        <!-- and st.branchcode = #{branchCode} 这个条件不用 -->
+			        <if test="depatureBranch != null and depatureBranch != ''">
+			            AND s.depaturebranch = #{depatureBranch}
+			        </if>
+			       <!--  <if test="stowageNo != null and stowageNo != ''">
+			            AND s.stowageno like CONCAT('%', #{stowageNo}, '%')
+			        </if> -->
+			        <if test="etdStart != null and etdStart != ''">
+			            <![CDATA[ AND s.etd >= #{etdStart} ]]>
+			        </if>
+			        <if test="etdEnd != null and etdEnd != ''">
+			            <![CDATA[ AND s.etd <= #{etdEnd} ]]>
+			        </if>
+			        <if test="vehicleSupplierId != null and vehicleSupplierId != ''">
+			            AND s.vehiclesupplierid = #{vehicleSupplierId}
+			        </if>
+			        <if test="vehicleSupplier !=null and vehicleSupplier !=''">
+			            AND s.vehiclesupplier like CONCAT('%',#{vehicleSupplier},'%') 
+			        </if>
+			        <if test="contactor != null and contactor != ''">
+			            AND s.contactor like CONCAT('%',#{contactor},'%') 
+			        </if>
+			        <if test="viaBranch != null and viaBranch!=''">
+			            AND  s.viaBranch like CONCAT('%',#{viaBranch}, ',%') or s.viaBranch = #{viaBranch}
+					</if>
+					<if test="vehicleNo != null and vehicleNo != ''">
+			            AND s.vehicleno like CONCAT('%',#{vehicleNo},'%')
+			        </if>
+			        <if test="tel != null and tel != ''">
+			            AND s.tel like CONCAT('%',#{tel},'%')
+			        </if>
+			        <if test="targetBranch != null and targetBranch != ''">
+			            AND s.targetbranch = #{targetBranch}
+			        </if>
+			        <if test="driver != null and driver != ''">
+			            AND s.driver like CONCAT('%', #{driver}, '%')
+			        </if>
+			        <if test="jobType != null and jobType != ''">
+			            AND s.jobtype like CONCAT('%', #{jobType}, '%')
+			        </if>
+			    </otherwise>
+			</choose>
+		GROUP BY s.tenantid , s.prestowageno , s.stowagetype , s.jobtype , s.stowageno , s.transportjobno , 
+				 s.etd , s.eta , s.depaturebranch , s.viabranch , s.targetbranch , s.vehiclesupplierid , 
+		         s.vehiclesupplier , s.contactor , s.tel , s.vehicleno , s.vehiclelicense , s.vehiclelicenseattach , 
+		         s.driver , s.drivinglicense , s.drivinglicenseattach , s.branchcode , s.remark , pb.innercode
+		ORDER BY s.createtime DESC
+	</select>
+	
+	
+	<!-- 运输作业单修改，添加运单明细-->
+	<select id="findStockByBranchForStowageDit" parameterType="Object" resultMap="BillDetailMap">
+		SELECT 
+			DISTINCT
+		    '' stowageno,
+		    st.branchcode stockbranchcode,
+		    wb.tenantid,
+		    wb.receivercustomerid,
+		    wb.receivercustomer,
+		    wb.receiverdestination,
+		    wb.receiverbranch,
+		    wb.senderbranch,
+		    wb.createtime,
+		    wb.waybillno,
+		    st.billdetailid,
+		    st.branchcode stockBranchCode,
+		    wbg.goodsid,
+		    wbg.goodsname,
+		    IFNULL(st.currstock, 0) permissionquantity,
+		    ROUND((st.currstock * wbg.volume / wbg.quantity),
+		            2) permissionvolume,
+		    ROUND((st.currstock * wbg.weight / wbg.quantity),
+		            2) permissionweight,
+		    0 subsidiaryquantity,
+		    st.currstock quantity,
+		    ROUND((st.currstock * wbg.volume / wbg.quantity),
+		            2) volume,
+		    ROUND((st.currstock * wbg.weight / wbg.quantity),
+		            2) weight,
+		    0 arrivalcount,
+		    0 arrivalvolume,
+		    0 arrivalweight,
+		    ROUND((wbg.volume / wbg.quantity), 2) unitofvolume,
+		    ROUND((wbg.weight / wbg.quantity), 2) unitofweight,
+		    wb.transporttypeid,
+		    wb.shippingmethodid,
+		    wb.pickupmethodid,
+		    CONCAT('配载',
+		            IFNULL(st.currstock, ''),
+		            '件',
+		            IFNULL(wbg.goodsname, '')) remark,
+		    st.stockid keyStr,
+		    0 isstowed
+		FROM
+		    st_stock st
+		        LEFT JOIN
+		    wb_waybill wb ON st.tenantid = wb.tenantid
+		        AND st.waybillno = wb.waybillno
+		        LEFT JOIN
+		    wb_waybillgoods wbg ON wb.tenantid = wbg.tenantid
+		        AND wb.waybillno = wbg.waybillno
+		        AND st.billdetailid = wbg.billdetailid
+		        LEFT JOIN
+		    sw_stowagesubdetail swu ON swu.waybillno = wb.waybillno
+		        AND swu.billdetailid = wbg.billdetailid
+		         AND swu.tenantid = wb.tenantid
+		WHERE
+		    <![CDATA[ st.currstock > 0 ]]>
+		    AND st.branchcode = #{branchCode} <!-- 用户网点和库存网点匹配 -->
+		    AND st.tenantid = #{tenantId}
+		    <![CDATA[ AND (CASE
+					        WHEN swu.stowageno IS NULL THEN TRUE
+					        ELSE (swu.stowageno <> #{stowageNo})
+					    	END) ]]>
+			<if test="senderBranch != null and senderBranch.size() > 0">
+			    AND	wb.senderbranch in 
+			    <foreach collection="senderBranch" index="index" item="item" open="(" separator="," close=")">
+				    #{item} 
+				</foreach>
+			</if>
+			<if test="receiverBranchs != null and receiverBranchs.size() > 0">
+			    AND	wb.receiverbranch in 
+			    <foreach collection="receiverBranchs" index="index" item="item" open="(" separator="," close=")">
+				    #{item} 
+				</foreach>
+			</if>
+		UNION 
+		SELECT 
+			DISTINCT
+		    swt.stowageno,
+		    st.branchcode stockbranchcode,
+		    wb.tenantid,
+		    wb.receivercustomerid,
+		    wb.receivercustomer,
+		    wb.receiverdestination,
+		    wb.receiverbranch,
+		    wb.senderbranch,
+		    wb.createtime,
+		    wb.waybillno,
+		    st.billdetailid,
+		    st.branchcode stockBranchCode,
+		    wbg.goodsid,
+		    wbg.goodsname,
+		    (IFNULL(stu.quantity, 0) + IFNULL(st.currstock, 0)) permissionquantity,
+		    ROUND(((IFNULL(stu.quantity, 0) + IFNULL(st.currstock, 0)) * wbg.volume / wbg.quantity),
+		            2) permissionvolume,
+		    ROUND(((IFNULL(stu.quantity, 0) + IFNULL(st.currstock, 0)) * wbg.weight / wbg.quantity),
+		            2) permissionweight,
+		    stu.quantity subsidiaryquantity,
+		    stu.quantity,
+		    stu.volume,
+		    stu.weight,
+		    stg.arrivalcount,
+		    ROUND((stg.arrivalcount * wbg.volume / wbg.quantity),
+            		2) arrivalvolume,
+    		ROUND((stg.arrivalcount * wbg.weight / wbg.quantity),
+            		2) arrivalweight,
+		    ROUND((wbg.volume / wbg.quantity), 2) unitofvolume,
+		    ROUND((wbg.weight / wbg.quantity), 2) unitofweight,
+		    wb.transporttypeid,
+		    wb.shippingmethodid,
+		    wb.pickupmethodid,
+		    CONCAT('配载',
+		            IFNULL(stu.quantity, ''),
+		            '件',
+		            IFNULL(wbg.goodsname, '')) remark,
+		    st.stockid keyStr,
+		    1 isstowed
+		FROM
+		    sw_stowage swt
+		        LEFT JOIN
+		    sw_stowagedetail std ON swt.tenantid = std.tenantid
+		        AND swt.stowageno = std.stowageno
+		        LEFT JOIN
+		    sw_stowagesubdetail stu ON std.tenantid = stu.tenantid
+		        AND std.stowageno = stu.stowageno
+		        AND std.waybillno = stu.waybillno
+		        LEFT JOIN
+		    wb_waybill wb ON std.tenantid = wb.tenantid
+		        AND std.waybillno = wb.waybillno
+		        LEFT JOIN
+		    st_stock st ON std.tenantid = st.tenantid
+		        AND std.waybillno = st.waybillno
+		        AND stu.billdetailid = st.billdetailid
+		        LEFT JOIN
+		    wb_waybillgoods wbg ON wb.tenantid = wbg.tenantid
+		        AND wb.waybillno = wbg.waybillno
+		        AND st.billdetailid = wbg.billdetailid
+		        LEFT JOIN
+		    st_goodsarrival stg ON stu.tenantid = stg.tenantid
+		        AND stu.stowageno = stg.stowageno
+		        AND stu.billdetailid = stg.billdetailid
+		WHERE
+		    swt.stowageno = #{stowageNo}
+		    AND st.branchcode = #{branchCode}
+		    AND swt.tenantid = #{tenantId}
+		    AND stu.billdetailid IS NOT NULL
+	</select>
+	
+	<!-- 根据配载编号查询配载明细数据 （运输作业单修改，查询指定配载单的明细）。说明：(stu.quantity + st.currstock) currstock,可拆件数 = 配载件数 + 当前库存件数，
+		   因为它已经配载过，所以修改配载 数的时候，可拆件数就包括配载数
+		   运输作业单修改页面 >> 数据库库存更新：库存数  = 可拆件数，已经配载数 = 配载数-->
+	<select id="findStowageSubDetailsByNo" parameterType="Object" resultMap="BillDetailMap">
+	    SELECT 
+	    	DISTINCT
+		    swt.stowageno,
+		    st.branchcode stockbranchcode,
+		    wb.tenantid,
+		    wb.receivercustomerid,
+		    wb.receivercustomer,
+		    wb.receiverdestination,
+		    wb.receiverbranch,
+		    wb.senderbranch,
+		    wb.createtime,
+		    wb.waybillno,
+		    st.billdetailid,
+		    st.branchcode stockBranchCode,
+		    wbg.goodsid,
+		    wbg.goodsname,
+		    (IFNULL(stu.quantity, 0) + IFNULL(st.currstock, 0)) permissionquantity,
+		    ROUND(((IFNULL(stu.quantity, 0) + IFNULL(st.currstock, 0)) * wbg.volume / wbg.quantity),
+		            2) permissionvolume,
+		    ROUND(((IFNULL(stu.quantity, 0) + IFNULL(st.currstock, 0)) * wbg.weight / wbg.quantity),
+		            2) permissionweight,
+		    stu.quantity subsidiaryquantity,
+		    stu.quantity,
+		    stu.volume,
+		    stu.weight,
+		    stg.arrivalcount,
+		    ROUND((stg.arrivalcount * wbg.volume / wbg.quantity),
+            		2) arrivalvolume,
+    		ROUND((stg.arrivalcount * wbg.weight / wbg.quantity),
+            		2) arrivalweight,
+		    ROUND((wbg.volume / wbg.quantity), 2) unitofvolume,
+		    ROUND((wbg.weight / wbg.quantity), 2) unitofweight,
+		    wb.transporttypeid,
+		    wb.shippingmethodid,
+		    wb.pickupmethodid,
+		    CONCAT('配载',
+		            IFNULL(stu.quantity, ''),
+		            '件',
+		            IFNULL(wbg.goodsname, '')) remark,
+		    st.stockid keyStr,
+		    1 isstowed
+		FROM
+		    sw_stowage swt
+		        LEFT JOIN
+		    sw_stowagedetail std ON swt.tenantid = std.tenantid
+		        AND swt.stowageno = std.stowageno
+		        LEFT JOIN
+		    sw_stowagesubdetail stu ON std.tenantid = stu.tenantid
+		        AND std.stowageno = stu.stowageno
+		        AND std.waybillno = stu.waybillno
+		        LEFT JOIN
+		    wb_waybill wb ON std.tenantid = wb.tenantid
+		        AND std.waybillno = wb.waybillno
+		        LEFT JOIN
+		    st_stock st ON std.tenantid = st.tenantid
+		        AND std.waybillno = st.waybillno
+		        AND stu.billdetailid = st.billdetailid
+		        AND swt.branchcode=st.branchcode
+		        LEFT JOIN
+		    wb_waybillgoods wbg ON wb.tenantid = wbg.tenantid
+		        AND wb.waybillno = wbg.waybillno
+		        AND st.billdetailid = wbg.billdetailid
+		        LEFT JOIN
+		    st_goodsarrival stg ON stu.tenantid = stg.tenantid
+		        AND stu.stowageno = stg.stowageno
+		        AND stu.billdetailid = stg.billdetailid
+		WHERE
+		    swt.stowageno = #{stowageNo}
+		    AND swt.tenantid = #{tenantId}
+		    AND stu.billdetailid IS NOT NULL
+		    AND st.branchcode IN
+		    <foreach collection="branchAndSubBranch" open="(" close=")" separator="," item="s">
+		       #{s.branchCode}
+		    </foreach>
+		ORDER BY wb.createtime
+	</select>
+	<delete id="deletePrestowage">
+	    DELETE FROM sw_prestowage WHERE prestowageno = #{preStowageNo} AND tenantid = #{tenantId}
+	</delete>
+	<delete id="deletePrestowagedetail">
+	    DELETE FROM sw_prestowagedetail WHERE prestowageno = #{preStowageNo} AND tenantid = #{tenantId}
+	</delete>
+	<delete id="deletePrestowagesubdetail">
+	    DELETE FROM sw_prestowagesubdetail WHERE prestowageno = #{preStowageNo} AND tenantid = #{tenantId}
+	</delete>
+</mapper>

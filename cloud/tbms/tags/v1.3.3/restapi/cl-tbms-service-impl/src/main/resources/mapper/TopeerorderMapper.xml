@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.stowage.topeerorder.IToPeerOrderDao">
+	<!-- 转同行信息map -->
+	<resultMap id="TopeerorderMap"
+		type="com.chenlai.cloud.tms.stowage.topeerorder.ToPeerOrder">
+		<result column="tenantid" property="tenantId" />
+		<result column="topeerorderno" property="toPeerOrderNo" />
+		<result column="peerbranchcode" property="peerBranchCode" />
+		<result column="vehiclesupplierid" property="vehicleSupplierId" />
+		<result column="vehiclesupplier" property="vehicleSupplier" />
+		<result column="vehicleno" property="vehicleNo" />
+		<result column="contactor" property="contactor" />
+		<result column="tel" property="tel" />
+		<result column="totalfreight" property="totalFreight" />
+		<result column="etd" property="etd" />
+		<result column="eta" property="eta" />
+		<result column="creator" property="creator" />
+		<result column="createtime" property="createTime" />
+		<result column="branchCode" property="branchCode" />
+	</resultMap>
+
+	<!-- 添加转同行信息 -->
+	<insert id="insertToPeerOrder">
+		INSERT INTO sw_topeerorder
+		(tenantid,topeerorderno,peerbranchcode,vehiclesupplierid,vehiclesupplier,vehicleno,contactor,tel,totalfreight,etd,eta,creator,createtime,branchCode)
+		values(#{tenantId},#{toPeerOrderNo},#{peerBranchCode},#{vehicleSupplierId},#{vehicleSupplier},#{vehicleNo},#{contactor},#{tel},#{totalFreight},#{etd},#{eta},#{creator},now(),#{branchCode});
+	</insert>
+
+	<!-- 模糊查询转同行运单信息 -->
+	<select id="findToPeerOrder" parameterType="Object" resultMap="TopeerorderMap">
+		select distinct
+		t.tenantid,t.topeerorderno,t.peerbranchcode,t.vehiclesupplierid,t.vehiclesupplier,t.vehicleno,t.contactor,t.tel,t.totalfreight,t.etd,t.eta,t.creator,t.createtime,t.branchCode
+		from sw_topeerorder t 
+		left join sw_topeerorderdetail d on t.topeerorderno=d.topeerorderno and t.tenantid = d.tenantid
+		left join cl_paas.pub_branch p on p.branchCode = t.branchCode and t.tenantid = p.tenantid
+		where
+		t.tenantid = #{tenantId} and
+		p.innercode LIKE CONCAT(#{branchCode}, '%') 
+		<include refid="topeerorder_Query_Where_Clause" />
+	</select>
+
+	<!-- 转同行运单信息查询条件 -->
+	<sql id="topeerorder_Query_Where_Clause">
+		<trim suffixOverrides=",">
+		    <if test="allBillNos != null and queryType == 1">
+		          AND d.waybillno  in
+			     <foreach collection="allBillNos" index="index" item="item" open="(" separator="," close=")">
+			         #{item}
+			     </foreach>
+		    </if>
+		    <if test="allBillNos != null and queryType == 2">
+		          AND d.peerbillno  in
+			     <foreach collection="allBillNos" index="index" item="item" open="(" separator="," close=")">
+			         #{item}
+			     </foreach>
+		    </if>
+			<if test="peerBranchCode != null and peerBranchCode != ''">
+				and t.peerbranchcode = #{peerBranchCode}
+			</if>
+			<if test="vehicleSupplier != null and vehicleSupplier != ''">
+				and t.vehiclesupplier = #{vehicleSupplier}
+			</if>
+			<if test="etd != null and etd != ''">
+				 <![CDATA[
+				and t.etd >= #{etd}
+				]]>
+			</if>
+			<if test="eta != null and eta != ''">
+				 <![CDATA[
+				and t.etd <= #{eta}
+				]]>
+			</if>
+		</trim>
+		order by t.createtime DESC
+	</sql>
+	
+	<!-- 通过转同行单号删除 -->
+	<delete id="deleteEntityByToPeerOrderNo">
+	    delete from sw_topeerorder
+	    WHERE tenantid = #{tenantId}
+	    and topeerorderno = #{toPeerOrderNo}
+	</delete>
+	
+	<!-- 通过转同行单号查询 -->
+	<select id="findByToPeerOrderNo" parameterType="Object" resultMap="TopeerorderMap">
+	    select tenantid,topeerorderno,peerbranchcode,vehiclesupplierid,vehiclesupplier,vehicleno,contactor,tel,totalfreight,etd,eta,creator,createtime,branchCode
+	    from sw_topeerorder 
+	    where tenantid = #{tenantId}
+	    and topeerorderno = #{toPeerOrderNo}
+	</select>
+	
+</mapper>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.chenlai.cloud.dtms.signbill.dao.ISignbillDao" >
+    
+  <resultMap id="BaseResultMap" type="com.chenlai.cloud.dtms.signbill.entity.PdaSignBill" >
+    <id column="signbillid" property="signbillId" jdbcType="INTEGER" />
+    <result column="tenantid" property="tenantId" jdbcType="INTEGER" />
+    <result column="orderno" property="orderNo" jdbcType="VARCHAR" />
+    <result column="signname" property="signName" jdbcType="VARCHAR" />
+    <result column="sitecode" property="siteCode" jdbcType="VARCHAR" />
+    <result column="staffcode" property="staffCode" jdbcType="VARCHAR" />
+    <result column="createdate" property="createDate" jdbcType="VARCHAR" />
+    <result column="deviceno" property="deviceNo" jdbcType="VARCHAR" />
+    <result column="photograph" property="photograph" jdbcType="VARCHAR" />
+    <result column="status" property="status" jdbcType="TINYINT" />
+    <result column="reason" property="reason" jdbcType="VARCHAR" />
+    <result column="comments" property="comments" jdbcType="VARCHAR" />
+  </resultMap>
+  <sql id="Base_Column_List" >
+    signbillid, tenantid, orderno, signname, sitecode, staffcode, createdate, deviceno, photograph, status, reason, comments
+  </sql>
+ 
+  <insert id="saveSignBills" parameterType="java.util.List" >
+    insert into signbill (tenantid, orderno, signname, sitecode, staffcode, createdate, deviceno, photograph, status, reason, comments)
+    values 
+    <foreach collection="signbills" item="item" index="index" separator=",">
+ 	  (#{item.tenantId,jdbcType=INTEGER}, #{item.orderNo,jdbcType=VARCHAR}, 
+      #{item.signName,jdbcType=VARCHAR}, #{item.siteCode,jdbcType=VARCHAR}, #{item.staffCode,jdbcType=VARCHAR}, 
+      #{item.createDate,jdbcType=VARCHAR}, #{item.deviceNo,jdbcType=VARCHAR}, #{item.photograph,jdbcType=VARCHAR}, 
+      #{item.status,jdbcType=TINYINT}, #{item.reason,jdbcType=VARCHAR}, #{item.comments,jdbcType=VARCHAR})
+    </foreach>
+     ON DUPLICATE KEY UPDATE 
+       tenantid=values(tenantid),orderno=values(orderno),signname=values(signname),sitecode=values(sitecode),
+ 	   staffcode=values(staffcode),createdate=values(createdate),deviceno=values(deviceno),photograph=values(photograph),
+ 	   status=values(status),reason=values(reason),comments=values(comments)
+  </insert>
+  <select id="findSignbills" resultMap="BaseResultMap">
+      SELECT 
+      <include refid="Base_Column_List"/>
+     FROM 
+      signbill
+     WHERE tenantid=#{tenantId}
+  </select>
+  
+  <delete id="delSignbillByIds">
+       DELETE FROM signbill WHERE signbillid IN
+       <foreach collection="signbillIds" index="index" item="item" open="("
+				separator="," close=")">
+			      #{item}
+	   </foreach>
+  </delete>
+  
+  <insert id="addSignbillHistory" parameterType="java.util.List">
+   insert into signbill_history (signbillid, tenantid, orderno, signname, sitecode, staffcode, createdate, deviceno, photograph, status, reason, comments)
+    values 
+    <foreach collection="signbills" item="item" index="index" separator=",">
+ 	  (#{item.signbillId,jdbcType=INTEGER}, #{item.tenantId,jdbcType=INTEGER}, #{item.orderNo,jdbcType=VARCHAR}, 
+      #{item.signName,jdbcType=VARCHAR}, #{item.siteCode,jdbcType=VARCHAR}, #{item.staffCode,jdbcType=VARCHAR}, 
+      #{item.createDate,jdbcType=VARCHAR}, #{item.deviceNo,jdbcType=VARCHAR}, #{item.photograph,jdbcType=VARCHAR}, 
+      #{item.status,jdbcType=TINYINT}, #{item.reason,jdbcType=VARCHAR}, #{item.comments,jdbcType=VARCHAR})
+    </foreach>
+  </insert>
+</mapper>

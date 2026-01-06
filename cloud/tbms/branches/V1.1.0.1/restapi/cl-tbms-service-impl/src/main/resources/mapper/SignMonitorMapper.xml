@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.monitormanage.ISignMonitorDao">
+   
+    <resultMap type="java.util.HashMap" id="resultMap">
+        <result column="waybillno" property="wayBillNo"/>
+		<result column="senderbranch" property="senderBranch"/>
+    </resultMap>
+    
+    <!-- 寄件网点，已签收 -->
+    <select id="findSignedInfo" resultMap="resultMap">
+        SELECT 
+			e.waybillno,e.senderbranch
+		FROM wb_waybill e 
+		WHERE 
+		e.tenantid = #{tenantId}
+		AND e.state = 50
+		<if test="senderBranch !=null and senderBranch.size>0">
+			AND e.senderbranch IN 
+			<foreach collection="senderBranch" open="(" close=")" separator="," item="s">
+				#{s}
+			</foreach>
+		</if>
+		<if test="destinationBranch !=null and destinationBranch !=''">
+			AND e.receiverbranch = #{destinationBranch}
+	    </if>
+	    <if test="senderCustomer !=null and senderCustomer !=''">		
+			AND e.sendercustomerid = #{senderCustomer}
+		</if>
+		<if test="pickUpCustomer !=null and pickUpCustomer !=''">
+			AND e.receivercustomerid = #{pickUpCustomer}
+		</if>
+		<if test="startTime !=null and startTime != ''">
+		    AND e.createtime >= #{startTime}
+		</if>
+		<if test="endTime !=null and endTime != ''">
+		    <![CDATA[ AND e.createtime <= #{endTime} ]]>
+		</if>	
+    </select>
+
+    <!-- 寄件网点，未签收 -->
+    <select id="findUnSignInfo" resultMap="resultMap">
+        SELECT 
+			e.waybillno,e.senderbranch
+		FROM wb_waybill e 
+		WHERE 
+		e.tenantid = #{tenantId}
+		AND e.state != 50
+		<if test="senderBranch !=null and senderBranch.size>0">
+			AND e.senderbranch IN 
+			<foreach collection="senderBranch" open="(" close=")" separator="," item="s">
+				#{s}
+			</foreach>
+		</if>
+		<if test="destinationBranch !=null and destinationBranch !=''">
+			AND e.receiverbranch = #{destinationBranch}
+	    </if>
+	    <if test="senderCustomer !=null and senderCustomer !=''">		
+			AND e.sendercustomerid = #{senderCustomer}
+		</if>
+		<if test="pickUpCustomer !=null and pickUpCustomer !=''">
+			AND e.receivercustomerid = #{pickUpCustomer}
+		</if>
+		<if test="startTime !=null and startTime != ''">
+		    AND e.createtime >= #{startTime}
+		</if>
+		<if test="endTime !=null and endTime != ''">
+		    <![CDATA[ AND e.createtime <= #{endTime} ]]>
+		</if>	
+    </select>
+    
+    <resultMap type="java.util.HashMap" id="resultMap1">
+        <result column="waybillno" property="wayBillNo"/>
+		<result column="receiverbranch" property="deliverBranch"/>
+    </resultMap>
+    
+    <!-- 派件网点，已签收 -->
+    <select id="findDeliverInfo" resultMap="resultMap1">
+        SELECT 
+			e.waybillno,e.receiverbranch
+		FROM wb_waybill e
+		LEFT JOIN st_goodsarrival stg ON e.waybillno = stg.waybillno AND e.tenantid = stg.tenantid
+		WHERE 
+		e.tenantid = #{tenantId}
+		AND stg.confirmstate = 1 
+		AND e.state = 50
+		<if test="deliverBranch !=null and deliverBranch.size>0">
+			AND e.receiverbranch IN 
+			<foreach collection="deliverBranch" open="(" close=")" separator="," item="s">
+				#{s}
+			</foreach>
+		</if>
+		<if test="senderBranch !=null and senderBranch !=''">
+			AND e.senderbranch = #{senderBranch}
+	    </if>
+	    <if test="senderCustomer !=null and senderCustomer !=''">		
+			AND e.sendercustomerid = #{senderCustomer}
+		</if>
+		<if test="pickUpCustomer !=null and pickUpCustomer !=''">
+			AND e.receivercustomerid = #{pickUpCustomer}
+		</if>
+		<if test="startTime !=null and startTime != ''">
+		    AND stg.operatetime >= #{startTime}
+		</if>
+		<if test="endTime !=null and endTime != ''">
+		    <![CDATA[ AND stg.operatetime <= #{endTime} ]]>
+		</if>	
+    </select>
+    
+    <!-- 派件网点，未签收 -->
+    <select id="findUnDeliverInfo" resultMap="resultMap1">
+		SELECT 
+			e.waybillno,e.receiverbranch
+		FROM wb_waybill e
+		LEFT JOIN st_goodsarrival stg ON e.waybillno = stg.waybillno AND e.tenantid = stg.tenantid
+		WHERE 
+		e.tenantid = #{tenantId}
+		AND stg.confirmstate = 1 
+		AND e.state != 50
+		<if test="deliverBranch !=null and deliverBranch.size>0">
+			AND e.receiverbranch IN 
+			<foreach collection="deliverBranch" open="(" close=")" separator="," item="s">
+				#{s}
+			</foreach>
+		</if>
+		<if test="senderBranch !=null and senderBranch !=''">
+			AND e.senderbranch = #{senderBranch}
+	    </if>
+	    <if test="senderCustomer !=null and senderCustomer !=''">		
+			AND e.sendercustomerid = #{senderCustomer}
+		</if>
+		<if test="pickUpCustomer !=null and pickUpCustomer !=''">
+			AND e.receivercustomerid = #{pickUpCustomer}
+		</if>
+		<if test="startTime !=null and startTime != ''">
+		    AND stg.operatetime >= #{startTime}
+		</if>
+		<if test="endTime !=null and endTime != ''">
+		    <![CDATA[ AND stg.operatetime <= #{endTime} ]]>
+		</if>
+    </select>
+    
+    <resultMap type="java.util.HashMap" id="waybillInfo">
+        <result column="createtime" property="createTime"/>
+        <result column="waybillno" property="wayBillNo"/>
+        <result column="senderbranch" property="senderBranch"/>
+        <result column="receiverdestination" property="receiverDestination"/>
+        <result column="receiverbranch" property="receiverBranch"/>
+        <result column="receivercustomer" property="receiverCustomer"/>
+        <result column="receiver" property="receiver"/>
+        <result column="receivertel" property="receiverTel"/>
+        <result column="receiveraddress" property="receiverAddress"/>
+        <result column="signedpeople" property="signedPeople"/>
+        <result column="signdate" property="signDate"/>
+        <result column="goodsname" property="goodsName"/>
+        <result column="quantity" property="quantity"/>
+        <result column="weight" property="weight"/>
+        <result column="volume" property="volume"/>
+        <result column="transporttypeid" property="transportTypeId"/>
+        <result column="pickupmethodid" property="pickupMethodId"/>
+        <result column="shippingmethodid" property="shippingMethodId"/>
+    </resultMap>
+    
+    <select id="findWaybillInfo" resultMap="waybillInfo">
+        SELECT
+			wb.createtime,wb.waybillno,wb.senderbranch,wb.receiverdestination,wb.receiverbranch,wb.receivercustomer,wb.receiver,wb.receivertel,
+			wb.receiveraddress,stg.signedpeople,stg.signdate,wbg.goodsname,wbg.quantity,wbg.weight,wbg.volume,wb.transporttypeid,wb.pickupmethodid,wb.shippingmethodid
+		FROM wb_waybill wb 
+		LEFT JOIN wb_waybillgoods wbg ON wb.waybillno=wbg.waybillno AND wb.tenantid=wbg.tenantid
+		LEFT JOIN st_signfor stg ON  wb.waybillno=stg.waybillno AND wb.tenantid=stg.tenantid
+		WHERE wb.tenantid = #{tenantId}
+		<if test="waybillNos != null and waybillNos.length > 0">
+		AND wb.waybillno IN
+		    <foreach collection="waybillNos" open="(" close=")" separator="," item="s">
+		        #{s}
+		    </foreach>
+		</if>			
+    </select>
+    
+</mapper>

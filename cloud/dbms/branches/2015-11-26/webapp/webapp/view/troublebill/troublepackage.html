@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>问题件查询</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<meta name="renderer" content="webkit">
+<style>
+#replyContent textarea{
+  height:44px!important;
+}
+#replyInfo textarea{
+  height:115px!important;
+}
+.pro-undeal{
+	background-color: rgb(255, 255, 255);
+}
+.pro-dealing{
+	background-color: rgb(64, 224, 208);
+}
+.pro-dealed{
+	background-color: rgb(238, 174, 238);
+}
+.pro-box{
+	display: inline-block;
+	width:60px;
+	height:10px;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+	
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  <div class="panel-body form-horizontal">
+		    <div class="form-group fn-mt5">
+				<div class="col-sm-4 col-billno-strict" id="billNo">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [
+						  		{field: 'orderNo'}
+						  		
+						  ]">
+					</div>
+				</div>
+				<div class="col-sm-8 col-xs">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteria',columnCount:3,onlySpecifiedFields: true,
+						  fields: [
+						  		{field: 'state'},{field: 'troubleTypeId'},
+						  		{field: 'senderCustomer'},{field: 'bookBranchCode'},
+							  	{field: 'replyBranchCode'},{field: 'replyer'},{field: 'booker'}
+						  ]">
+					</div>
+				</div>
+			</div>
+			<div class="form-group">
+				<div class="col-sm-12 col-billno">
+					<div style="margin-left:48.2%;margin-top:-30px" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [
+						  		{field: 'bookTime'}
+						  ]">
+					</div>
+				</div>
+			</div>
+		  </div>
+		</div>
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 问题件记录
+		  	<div class="fn-abs-right">
+			  	<span>未处理：</span><span class="pro-box pro-undeal"></span>
+			  	<span>处理中：</span><span class="pro-box pro-dealing"></span>
+			  	<span>已处理：</span><span class="pro-box pro-dealed"></span>
+		  	</div>
+		  </div>
+		  <div class="panel-body">
+		  	<div id="device_fix" class="result form-horizontal" data-jslet="childFldCfg"></div>
+		  </div>
+		</div>	
+		
+		<!-- dialog dom -->
+		<div id="dialogContent" class="fn-hide">
+			<div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa fa-file-text-o"></i> 问题件记录 </div>
+			  <div class="panel-body">
+			    <div class="fn-mt5">
+					<div class="col-sm-12">
+						<div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'trouble', columnCount:3, fields:[{field:'purchesDate', colSpan:2}]"></div>
+					</div>
+				</div>
+			  </div>
+			</div>
+			
+			<div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa fa-list"></i> 运单信息 </div>
+			  <div class="panel-body">
+			  	<div id="device_fix" class="clui-display-form form-horizontal" data-jslet='type:"DBTable",dataset:"reply"' role="form"></div>
+			  </div>
+			</div>	
+		</div>
+		<div id="dialogReply" class="fn-hide">
+			<div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa fa-file-text-o"></i> 回复信息</div>
+			  <div class="panel-body form-horizontal">
+			    <div class="form-group form-group-sm fn-mt5 text-content" id="replyInfo">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteriareply',columnCount:1,onlySpecifiedFields: true,
+						  fields: [
+						  		{field: 'replyInfo'}
+						  ]">
+					</div>
+				</div>
+			    <div class="form-group form-group-sm fn-mt5">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteriareply',columnCount:3,onlySpecifiedFields: true,
+						  fields: [
+						  		{field: 'replyBranchCode'},{field: 'replyer'},{field: 'replyTime'}
+						  ]">
+					</div>
+				</div>
+					
+				<div class="form-group form-group-sm fn-mt5" id="replyContent">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteriareply',columnCount:1,onlySpecifiedFields: true,
+						  fields: [
+						  		{field: 'replyContent'}
+						  ]">
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm fn-mt5">
+					<div class="col-sm-1"></div>
+					<div class="btn-group btn-group-sm">
+						<button class="btn btn-sm btn-default" id="btnSave" title="确定"><i class="fa fa-check"></i> 确定</button>
+						<button class="btn btn-sm btn-default" id="btnCancles" title="取消"><i class="fa fa-undo"></i> 取消</button>
+					</div>
+				</div>
+			</div>
+			</div>
+		</div>
+	</div>
+	<div id="imgDialog" class="fn-hide">
+		<center>
+			<img alt="phote" src="" data-jslet='type:"DBImage", dataset: "troublepackage",field: "attachUrl", altField: "attachName"' style="margin:auto;" />
+		</center>
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("troublepackage");</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+    "name": "sign",
+    "family": "tms",
+    "description": "自提管理模块",
+    "author": "jerry",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["sign.js"]
+    }
+}

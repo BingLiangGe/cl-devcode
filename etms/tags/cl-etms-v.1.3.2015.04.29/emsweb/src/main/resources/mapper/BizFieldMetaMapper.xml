@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.biz.IBizFieldMetaDao">
+	
+	<resultMap id="BizFieldMetaMap" type="com.chenlai.cloud.ems.biz.BizFieldMeta">
+		<result column="tenantid" jdbcType="INTEGER" property="tenantId" />
+		<result column="boid" jdbcType="INTEGER" property="boId" />
+		<result column="fieldid" jdbcType="INTEGER" property="fieldId" />
+		<result column="fieldname" jdbcType="VARCHAR" property="fieldName" />
+		<result column="datatype" jdbcType="VARCHAR" property="dataType" />
+		<result column="label" jdbcType="VARCHAR" property="label" />
+		<result column="dbcolumn" jdbcType="VARCHAR" property="dbColumn" />
+		<result column="length" jdbcType="INTEGER" property="length" />
+		<result column="scale" jdbcType="INTEGER" property="scale" />
+		<result column="remark" jdbcType="VARCHAR" property="remark" />
+	</resultMap>
+	
+	<!--  -->
+	<select id="findBizFieldMetaListByBoId" resultMap="BizFieldMetaMap">
+		SELECT
+		tenantid,boid,fieldid,fieldname,datatype,label,dbcolumn,length,scale,remark
+		FROM
+		bo_bizfieldmeta
+		WHERE boid = #{boId}
+	</select>
+	
+	<select id="findUniqueBizFieldMetaByFieldIdAndTenantId" resultMap="BizFieldMetaMap">
+		SELECT
+		tenantid,boid,fieldid,fieldname,datatype,label,dbcolumn,length,scale,remark
+		FROM
+		bo_bizfieldmeta
+		WHERE 1=1
+		<trim suffixOverrides=",">
+			<if test="tenantId != null">
+				AND tenantid = #{tenantId}
+			</if>
+			<if test="fieldId != null">
+				AND fieldid = #{fieldId}
+			</if>
+		</trim>
+	</select>
+	
+	<select id="findUniqueBizFieldMetaListByBoIdAndKeyField" resultMap="BizFieldMetaMap">
+		SELECT
+		tenantid,boid,fieldid,fieldname,datatype,label,dbcolumn,length,scale,remark
+		FROM
+		bo_bizfieldmeta
+		WHERE boid = #{boId} AND dbcolumn = #{keyField}
+	</select>
+	
+	<insert id="addBizFieldMeta" parameterType="com.chenlai.cloud.ems.biz.BizFieldMeta">
+		INSERT INTO
+		bo_bizfieldmeta(tenantid,boid,fieldname,datatype,label,dbcolumn,length,scale,remark)
+		VALUES(#{tenantId},#{boId},#{fieldName},#{dataType},#{label},#{dbColumn},#{length},#{scale},#{remark})
+	</insert>
+	
+	<delete id="delBizFieldMetaByFieldId">
+	    DELETE FROM bo_bizfieldmeta WHERE fieldid=#{fieldId}
+	</delete>
+	
+	<delete id="delBizFieldMetaByBoId">
+	    DELETE FROM bo_bizfieldmeta WHERE boid=#{boId}
+	</delete>
+</mapper>

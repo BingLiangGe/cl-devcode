@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>上架清单</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<style>
+</style>
+</head>
+<body>
+	  	<div class="panel-heading"><i class="fa fa-file-text-o"></i>上架清单明细
+			  	<div class="fn-abs-right">
+				    <div class="btn-group btn-group-sm">
+						<button id="btnPrint" type="button" class="btn btn-default"><i class="fa fa-print">打印 </i></button>
+					    <button id=btnExport class="btn btn-sm btn-default" ><i class="fa fa-download"></i>导 出</button>
+					</div>
+				</div>
+		</div>
+		<div class="panel panel-default">
+		  	<div class="panel-heading"><i class="fa fa-list"></i> 数据结果</div>
+			<div class="panel-body">
+			  	<div id="device_fix" class="clui-display-form form-group-sm" data-jslet="dsOrderConfirmDetail"></div>
+			</div>
+			<!-- 上架清单详情数据dialog -->
+			<div id="detailDialog" class="fn-hide">
+			  <iframe id="detailFrame"  name="detailFrame"  height="100%"  width="100%" ></iframe>
+			</div>
+	   	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/wbms/sea-config.js"></script>
+	<script>seajs.use("stocklistdetail");</script>
+</body>
+</html>

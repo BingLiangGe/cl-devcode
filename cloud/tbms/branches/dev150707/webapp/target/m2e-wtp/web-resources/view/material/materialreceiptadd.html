@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang= "zh">
+<head>
+	<meta charset="UTF-8">
+	<title>入库登记</title>
+	<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<div class ="container-fluid">
+	<div class ="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 入库登记</div>
+	 	<div id="materialreceiptadd" class="col-xs form-horizontal" data-jslet="dataset:'dsMaterialReceipts'" role="form">
+		
+			<div class="form-group form-group-sm">
+					 <label class="col-xs-1" data-jslet='type:"DBLabel",field:"receiptsNo"'></label>
+					 <div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"receiptsNo"' /></div>
+					
+					 <label class="col-xs-1" data-jslet='type:"DBLabel",field:"receiptDate"'></label>
+			         <div class="col-xs-2">
+				        <div data-jslet='type:"DBDatePicker",field:"receiptDate"'></div>
+			         </div>
+					 
+					 <label class="col-xs-1" data-jslet='type:"DBLabel",field:"materialId"'></label>
+					 <div class="col-xs-2"><input type="text"  data-jslet='type:"DBAutoComplete",field:"materialId"' /></div>
+					 
+					 <label class="col-xs-1" data-jslet='type:"DBLabel",field:"packQuantity"'></label>
+					 <div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"packQuantity"' /></div> 
+				</div>
+				
+				<div class="form-group form-group-sm">
+					<label class="col-xs-1" data-jslet='type:"DBLabel",field:"quantity"'></label>
+					<div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"quantity"' /></div>
+					
+					 <label class="col-xs-1" data-jslet='type:"DBLabel",field:"needPay"'></label>
+					 <div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"needPay"' /></div>
+					 
+					<label class="col-xs-1" data-jslet='type:"DBLabel",field:"supplier"'></label>
+					 <div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"supplier"' /></div>
+					 
+					 <label class="col-xs-1" data-jslet='type:"DBLabel",field:"payState"'></label>
+			         <div class="col-xs-2">
+				        <input type="checkbox" data-jslet='type:"DBCheckBox",field:"payState"'/>
+			         </div>
+				</div>
+				<div class="form-group form-group-sm">
+					<label class="col-xs-1" data-jslet='type:"DBLabel",field:"startNo"'></label>
+					<div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"startNo"' /></div>
+					
+					 <label class="col-xs-1" data-jslet='type:"DBLabel",field:"endNo"'></label>
+					 <div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"endNo"' /></div>
+					 
+					<label class="col-xs-1" data-jslet='type:"DBLabel",field:"remark"'></label>
+					<div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"remark"' /></div>
+				</div>
+				
+				<div class="form-group form-group-sm">	
+				<label class="col-sm-1"></label>
+				<div class="col-sm-3">
+					<div class="btn-toolbar">
+						<div class="btn-group btn-group-sm">
+							<button id="btnSave"  type="button" class="btn btn-default"><i class="fa fa-check"></i> 保存 </button>
+							<button id="btnCancel"  type="button" class="btn btn-default"><i class="fa fa-trash-o"></i>取消</button>
+						</div>
+					</div>
+				</div>
+			</div>
+						
+			</div>
+			
+		</div>
+
+	</div>
+</div> 
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>
+    seajs.use("materialreceiptadd");
+</script>
+</body>
+</html>

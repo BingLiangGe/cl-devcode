@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockin.stockin.dao.IStockInScanDao">
+
+	<resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stockin.stockin.entity.StockInScan">
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="customerid" property="customerId" />
+		<result column="orderid" property="orderId" />
+		<result column="warehousecode" property="warehouseCode" />
+		<result column="goodsid" property="goodsId" />
+		<result column="seqno" property="seqNo" />
+		<result column="quantity" property="quantity" />
+		<result column="deviceno" property="deviceNo" />
+		<result column="operatorid" property="operatorId" />
+		<result column="operatetime" property="operateTime" />
+		<result column="goodsno" property="goodsNo" />
+	</resultMap>
+	<sql id="Base_Column_List">
+		tenantid, branchcode, customerid, orderid, warehousecode,
+		goodsid,
+		seqno,quantity, deviceno, operatorid, operatetime
+	</sql>
+
+	<!-- 保存从PDA上传的收货明细 -->
+	<insert id="commitGoodsFromPda" parameterType="java.util.Map">
+		INSERT INTO
+		in_stockinscan(tenantid,branchcode,customerid,orderid,warehousecode,goodsid,seqno,quantity,deviceno,goodsno,operatorid,operatetime)
+		VALUES
+		<foreach collection="list" item="item" index="index" separator=",">
+			(#{item.tenantId},#{item.branchCode},#{item.customerId},#{item.orderId},#{item.warehouseCode},
+			#{item.goodsId},#{item.seqNo},#{item.quantity},#{item.deviceNo},#{item.goodsNo},#{item.operatorId},#{item.operateTime})
+		</foreach>
+		ON DUPLICATE KEY UPDATE branchcode=values(branchcode),customerid=values(customerid),orderid=values(orderid),goodsid=values(goodsid),deviceno=values(deviceno),
+		                        operatorid=values(operatorid),operatetime=values(operatetime),warehousecode=values(warehousecode)
+	</insert>
+
+
+	<!-- 查询商品所存放的库位前缀编号（精确到巷道）、库位号（精确到层） 返回对象 -->
+	<resultMap id="warehouseCodeResultMap" type="java.util.HashMap">
+		<result column="warehousecode" property="warehouseCode" />
+		<result column="wholecode" property="wholeCode" />
+	</resultMap>
+	<!-- 查询商品所存放的库位前缀编号（精确到巷道）、库位号（精确到层） -->
+	<select id="findWarehouseCodeByCriteria" resultMap="warehouseCodeResultMap">
+		SELECT DISTINCT
+		warehousecode,
+		SUBSTRING(warehousecode,
+		1,
+		LENGTH(warehousecode) - 4) wholecode
+		FROM
+		in_stockinscan
+		<where>
+			<if test="tenantId != null and tenantId !=''">
+				AND tenantid = #{tenantId}
+			</if>
+			<if test="branchCode != null and branchCode !=''">
+				AND branchcode = #{branchCode}
+			</if>
+			<if test="orderId != null and orderId !=0">
+				AND orderid = #{orderId}
+			</if>
+			<if test="goodsId != null and goodsId !=0">
+				AND goodsid = #{goodsId}
+			</if>
+		</where>
+	</select>
+
+	<!-- 扫描实体扩展类ResultMap -->
+	<resultMap extends="baseResultMap" id="stockInScanExtendedResultMap"
+		type="com.chenlai.cloud.wms.stockin.stockin.entity.StockInScanExtended">
+		<result column="orderquantity" property="orderQuantity" />
+		<result column="stockquantity" property="stockQuantity" />
+		<result column="packagevolume" property="packageVolume" />
+		<result column="feeid" property="feeId" />
+		<result column="amount" property="amount" />
+		<result column="plength" property="plength" />
+		<result column="pwidth" property="pwidth" />
+		<result column="pheight" property="pheight" />
+		<result column="totalpackagevolume" property="totalPackageVolume" />
+		<result column="wholecode" property="wholeCode" />
+		<result column="wlength" property="wlength" />
+		<result column="wwidth" property="wwidth" />
+		<result column="wheight" property="wheight" />
+		<result column="warehousevolume" property="warehouseVolume" />
+		<result column="unitvolumeratio" property="unitVolumeRatio" />
+		<result column="isStock" property="isStock" />
+		<result column="similargoods" property="similarGoods" />
+		<result column="rowwarehousecode" property="rowWarehouseCode" />
+		<result column="rowno" property="rowNo" />
+		<result column="columnno" property="columnNo" />
+		<result column="layerno" property="layerNo" />
+		<result column="ordercode" property="orderCode" />
+		<result column="goodscode" property="goodsCode" />
+		<result column="goodsname" property="goodsName" />
+		<result column="suppliername" property="supplierName" />
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="packagetypeid" property="packageTypeId" />
+	</resultMap>
+	<!-- 查询的上架扫描统计数据 -->
+	<select id="findStockInScanCountByCriteria" resultMap="stockInScanExtendedResultMap">
+		SELECT
+		sc.tenantid,
+		sc.orderid,
+		so.ordercode,
+		sc.customerid,
+		SUM(sc.quantity) orderquantity,
+		SUM(sd.quantity) stockquantity,
+		SUM(ROUND(p.length * p.width * p.height, 2)) packagevolume,
+		fee.feeid,
+		fee.amount,
+		sc.operatetime
+		FROM
+		in_stockinscan sc
+		LEFT JOIN
+		in_stockinorder so ON sc.orderid = so.orderid
+		LEFT JOIN
+		st_stockdetail sd ON sc.orderid = sd.orderid
+		AND sc.goodsid = sd.goodsid
+		AND sc.tenantid = sd.tenantid
+		LEFT JOIN
+		pub_goods g ON sc.goodsid = g.goodsid
+		AND sc.tenantid = g.tenantid
+		LEFT JOIN
+		pub_packagetype p ON g.goodstypeid = p.goodstypeid
+		AND g.tenantid = p.tenantid
+		LEFT JOIN
+		in_stockinorderfee fee ON sc.orderid = fee.orderid
+		AND sc.tenantid = fee.tenantid
+		<where>
+			<if test="tenantId != null and tenantId !=''">
+				AND sc.tenantid = #{tenantId}
+			</if>
+		</where>
+		GROUP BY sc.tenantid , sc.orderid , sc.customerid , fee.feeid ,
+		fee.amount
+	</select>
+
+	<!-- 查询pda扫描表中的入库单数据 -->
+	<select id="findStockInScanDetailForAffirm" resultMap="stockInScanExtendedResultMap">
+		SELECT DISTINCT
+		sc.warehousecode,
+		SUBSTRING(sc.warehousecode,
+		1,
+		LENGTH(sc.warehousecode) - 4) rowwarehousecode,
+		sc.goodsid,
+		g.goodscode,
+		g.goodsname,
+		g.suppliername,
+		g.goodstypeid,
+		g.packagetypeid,
+		sc.quantity,
+		sc.seqno,
+		p.length plength,
+		p.width pwidth,
+		p.height pheight,
+		(ROUND(p.length * p.width * p.height, 2) * sc.quantity) totalpackagevolume,
+		w.wholecode,
+		w.length wlength,
+		w.width wwidth,
+		w.height wheight,
+		ROUND(w.length * w.width * w.height, 2) warehousevolume,
+		ROUND(ROUND(p.length * p.width * p.height, 2) / ROUND(w.length * w.width * w.height, 2),
+		2) unitvolumeratio,
+		0 isstock,
+		1 similargoods,
+		CAST(SUBSTRING(sc.warehousecode,
+		LENGTH(sc.warehousecode) - 5,
+		2)
+		AS SIGNED) rowno,
+		CAST(SUBSTRING(sc.warehousecode,
+		LENGTH(sc.warehousecode) - 3,
+		2)
+		AS SIGNED) columnno,
+		CAST(SUBSTRING(sc.warehousecode,
+		LENGTH(sc.warehousecode) - 1,
+		2)
+		AS SIGNED) layerno,
+		sc.orderid
+		FROM
+		in_stockinscan sc
+		LEFT JOIN
+		pub_goods g ON sc.goodsid = g.goodsid
+		AND sc.tenantid = g.tenantid
+		LEFT JOIN
+		pub_packagetype p ON g.goodstypeid = p.goodstypeid
+		AND g.tenantid = p.tenantid
+		LEFT JOIN
+		pub_warehouse w ON w.warehousecode = SUBSTRING(sc.warehousecode,
+		1,
+		LENGTH(sc.warehousecode) - 6)
+		AND w.tenantid = sc.tenantid
+		LEFT JOIN
+		(SELECT DISTINCT
+		warehousecode
+		FROM
+		in_stockinscan
+		WHERE
+		orderid = #{orderId}) AS codetab ON SUBSTRING(sc.warehousecode,
+		1,
+		LENGTH(sc.warehousecode) - 4) = SUBSTRING(codetab.warehousecode,
+		1,
+		LENGTH(codetab.warehousecode) - 4)
+		WHERE
+		codetab.warehousecode IS NOT NULL
+		UNION SELECT DISTINCT
+		st.warehousecode,
+		SUBSTRING(st.warehousecode,
+		1,
+		LENGTH(st.warehousecode) - 4) rowwarehousecode,
+		st.goodsid,
+		g.goodscode,
+		g.goodsname,
+		g.suppliername,
+		g.goodstypeid,
+		g.packagetypeid,
+		st.quantity,
+		st.seqno,
+		p.length plength,
+		p.width pwidth,
+		p.height pheight,
+		(ROUND(p.length * p.width * p.height, 2) * st.quantity) totalpackagevolume,
+		w.wholecode,
+		w.length wlength,
+		w.width wwidth,
+		w.height wheight,
+		ROUND(w.length * w.width * w.height, 2) warehousevolume,
+		ROUND(ROUND(p.length * p.width * p.height, 2) / ROUND(w.length * w.width * w.height, 2),
+		2) unitvolumeratio,
+		1 isstock,
+		1 thisgoods,
+		st.rowno,
+		st.columnno,
+		st.layerno,
+		st.orderid
+		FROM
+		st_stockdetail st
+		LEFT JOIN
+		pub_goods g ON st.goodsid = g.goodsid
+		AND st.tenantid = g.tenantid
+		LEFT JOIN
+		pub_packagetype p ON g.goodstypeid = p.goodstypeid
+		AND g.tenantid = p.tenantid
+		LEFT JOIN
+		pub_warehouse w ON w.wholecode = st.prefixcode
+		AND w.tenantid = st.tenantid
+		LEFT JOIN
+		(SELECT DISTINCT
+		warehousecode
+		FROM
+		in_stockinscan
+		WHERE
+		orderid = #{orderId}) AS codetab ON SUBSTRING(st.warehousecode,
+		1,
+		LENGTH(st.warehousecode) - 4) = SUBSTRING(codetab.warehousecode,
+		1,
+		LENGTH(codetab.warehousecode) - 4)
+		WHERE
+		codetab.warehousecode IS NOT NULL
+		ORDER BY warehousecode
+	</select>
+
+	<!-- 查询库存中的商品明细数据 -->
+	<select id="findStockDetailForAffirm" resultMap="stockInScanExtendedResultMap">
+		SELECT DISTINCT
+		st.warehousecode,
+		SUBSTRING(st.warehousecode,
+		1,
+		LENGTH(st.warehousecode) - 4) rowwarehousecode,
+		st.goodsid,
+		g.goodscode,
+		g.goodsname,
+		g.suppliername,
+		g.goodstypeid,
+		g.packagetypeid,
+		st.quantity,
+		st.seqno,
+		p.length plength,
+		p.width pwidth,
+		p.height pheight,
+		(ROUND(p.length * p.width * p.height, 2) * st.quantity) totalpackagevolume,
+		w.wholecode,
+		w.length wlength,
+		w.width wwidth,
+		w.height wheight,
+		ROUND(w.length * w.width * w.height, 2) warehousevolume,
+		ROUND(ROUND(p.length * p.width * p.height, 2) / ROUND(w.length * w.width * w.height, 2),
+		2) unitvolumeratio,
+		1 isstock,
+		1 thisgoods,
+		st.rowno,
+		st.columnno,
+		st.layerno,
+		st.orderid
+		FROM
+		st_stockdetail st
+		LEFT JOIN
+		pub_goods g ON st.goodsid = g.goodsid
+		AND st.tenantid = g.tenantid
+		LEFT JOIN
+		pub_packagetype p ON g.goodstypeid = p.goodstypeid
+		AND g.tenantid = p.tenantid
+		LEFT JOIN
+		pub_warehouse w ON w.wholecode = st.prefixcode
+		AND w.tenantid = st.tenantid
+		LEFT JOIN (SELECT DISTINCT warehousecode FROM in_stockinscan WHERE
+		orderid=#{orderId})AS codetab ON SUBSTRING(st.warehousecode,
+		1,
+		LENGTH(st.warehousecode) - 4)=SUBSTRING(codetab.warehousecode,
+		1,
+		LENGTH(codetab.warehousecode) - 4)
+		WHERE codetab.warehousecode IS NOT NULL
+		ORDER BY st.warehousecode
+	</select>
+	<!-- 根据订单号查询扫描明细 -->
+	<select id="findCountByGoodsNo" resultType="java.lang.Integer">
+		select
+		sum(goodsno)
+		FROM
+		in_stockinscan
+		WHERE tenantid = #{tenantId}
+		<if test="goodNos != null">
+			AND goodsid in
+			<foreach collection="goodNos" index="index" item="item"
+				open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+	</select>
+    
+      <!--  上架扫描scanMap -->
+    <resultMap type="com.chenlai.cloud.wms.stockin.prestockin.entity.Scan"  id="scanMap">
+       <result column="tenantid"  property="tenantId"/>
+       <result column="orderid"  property="orderId"/>
+       <result column="goodsno" property="goodsNo"/>
+       <result column="ordercode" property="orderCode"/>
+       <result column="customerid" property="customerId"/>
+       <result column="operatetime" property="operateTime"/>
+       <result column="goodsid" property="goodsId"/>
+       <result column="goodsname" property="goodsName"/>
+       <result column="barcode" property="barCode"/>
+       <result column="packagetypeid" property="packageTypeId"/>
+       <result column="brand" property="brand"/>
+       <result column="suppliername" property="supplierName"/>
+       <result column="properties" property="properties"/>
+    </resultMap>
+    
+	<!-- 查询条件 -->
+	<sql id="Scan_Query_Where_Clause">
+		WHERE g.tenantid = si.tenantid AND g.goodsid = si.goodsid AND s.tenantid = si.tenantid AND s.orderid = si.orderid 
+		AND si.tenantid = #{tenantId} AND si.branchcode = #{branchCode}
+		<choose>
+		    <when test="goodsNos != null">
+		        AND si.goodsNo in 
+		        <foreach collection="goodsNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <otherwise>
+		        <choose>
+				    <when test="orderCode != null">
+				        AND s.ordercode = #{orderCode} 
+				    </when>
+				    <otherwise>
+						<if test="customerId != null and customerId != ''">
+						    AND s.customerid = #{customerId}
+						</if>
+						<if test="startTime != null">
+							<![CDATA[ AND si.operatetime >= #{startTime} ]]>
+						</if>
+						<if test="endTime != null">
+							<![CDATA[ AND si.operatetime <= #{endTime} ]]>
+						</if>
+				    </otherwise>
+				</choose>
+		    </otherwise>
+		</choose>
+	</sql>
+	
+	<!-- 查询上架扫描 -->
+	<select id="findStockInScan" resultMap="scanMap">
+		SELECT si.tenantid,si.orderid,si.goodsno,s.ordercode,s.customerid,si.operatetime,si.goodsid,g.goodsname,
+		g.barcode,g.packagetypeid,g.brand,g.suppliername, 
+		CONCAT( (CASE WHEN g.ext1 IS NOT NULL THEN g.ext1 ELSE '' END), (CASE WHEN g.ext2 IS NOT NULL THEN 
+		CONCAT(',',g.ext2) ELSE '' END), (CASE WHEN g.ext3 IS NOT NULL THEN 
+		CONCAT(',',g.ext3) ELSE '' END), (CASE WHEN g.ext4 IS NOT NULL THEN 
+		CONCAT(',',g.ext4) ELSE '' END), (CASE WHEN g.ext5 IS NOT NULL THEN 
+		CONCAT(',',g.ext5) ELSE '' END), (CASE WHEN g.ext6 IS NOT NULL THEN 
+		CONCAT(',',g.ext6) ELSE '' END), (CASE WHEN g.ext7 IS NOT NULL THEN 
+		CONCAT(',',g.ext7) ELSE '' END), (CASE WHEN g.ext8 IS NOT NULL THEN 
+		CONCAT(',',g.ext8) ELSE '' END), (CASE WHEN g.ext9 IS NOT NULL THEN 
+		CONCAT(',',g.ext9) ELSE '' END), (CASE WHEN g.ext10 IS NOT NULL THEN 
+		CONCAT(',',g.ext10) ELSE '' END) ) properties 
+		FROM pub_goods g,in_stockinscan si ,in_stockinorder s 
+		<include refid="Scan_Query_Where_Clause"/>
+	</select>
+	
+	<!-- 根据租户ID与条码、所属仓库删除上架扫描记录 -->
+	<delete id="delete">
+		DELETE FROM in_stockinscan
+		WHERE tenantid = #{tenantId} AND goodsno = #{goodsNo} AND branchcode = #{branchCode}
+	</delete>
+</mapper>

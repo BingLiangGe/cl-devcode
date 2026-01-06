@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>目的区域维护</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+
+<div class="container-fluid">
+
+		<div class="panel panel-default">
+			   <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			   <div class="btn-group btn-group-sm fn-abs-right">
+			 	 		<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+				 </div>
+			  </div>
+			  
+			  <div class="panel-body">
+					<div class="col-sm-5 col-xxs">
+					     <div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:' customerDs',columnCount:1,onlySpecifiedFields: true,
+							  fields: [
+							  {field: ' customerName'}
+							  ]">
+					  	</div>
+			  		</div>
+			  		<div class="col-sm-2 fn-tc">
+			  		</div>
+			  </div>
+		</div>
+		
+		<div class="panel panel-default">
+			 <div class="panel-heading"><i class="fa fa-list"></i> 数据结果 </div>
+		 	 <div class="panel-body">
+		 	 	<div class="form-group">
+		 	 		<div id="region_fix"  class="result"  data-jslet="childFldCfg" role="form"></div> 
+		 	 	</div>
+		 	 </div>
+		</div>
+		
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-list"></i> 数据维护
+			 	<div class="btn-group btn-group-sm fn-abs-right">
+			 	 	<button class="btn btn-sm btn-default" id="btnAdd"><i class="fa fa-plus"></i> 添加客户组</button>
+				 	<button class="btn btn-sm btn-default" id="btnDelete" disabled="disabled"><i class="fa fa-minus"></i> 删 除</button>
+			 	 	<button class="btn btn-sm btn-default" id="btnSubmit" disabled="disabled"><i class="fa fa-check"></i> 保 存</button>
+				 </div>
+			</div>
+			<div class="panel-body">
+			 	 <div class="form-horizontal" data-jslet='dataset:"groupDs"' role="form">
+			 	 	<div class="form-group form-group-sm">
+						<label class="col-sm-1 col-xxs" data-jslet='type:"DBLabel",field:"groupName"'></label>
+						<div class="col-sm-3">
+							<input type="text" data-jslet='type:"DBText",field:"groupName"'></input>
+						</div>
+						
+						<label class="col-sm-1 control-label" >成员名称 :</label>
+						<div class="col-sm-7">
+							<div id="dlgDepartment" data-jslet='type:"DBComboSelect",dataset:"groupDs",field:"customerName",textReadOnly:true'></div>
+						</div>
+					</div>
+					
+					<div class="form-group form-group">
+						<label class="col-sm-1 col-xxs" ></label>
+						<i id="info" class="" style="font-size:10px;color:red"></i>
+						<div class="col-sm-3">
+						</div>
+					
+						<label class="col-sm-1" ></label>
+						<div class="col-sm-7">
+							<textarea data-jslet="type:'DBTextArea', dataset:'groupDs', field:'customer'"  rows="2" ></textarea>
+						</div>
+					</div>
+			 	 </div>
+        	 </div> 
+      	 </div>	 	
+</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("customergroupmaintain");
+	</script>
+</body>
+</html>

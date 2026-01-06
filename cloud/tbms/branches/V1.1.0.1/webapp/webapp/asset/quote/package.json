@@ -1,0 +1,10 @@
+{
+    "name": "quote",
+    "family": "tms",
+    "description": "费用报价",
+    "author": "jerry.chen",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["quoteprice.js","quoteregion.js","customergroupmaintain.js","quotepricetransitfee.js","quotepricesendfee.js","quotepricequery.js"]
+    }
+}

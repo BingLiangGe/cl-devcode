@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Demeostrate how to use UI widget: SplitPanel">
+    <title>单号规则 - 辰来科技</title>
+    <script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+    <style type="text/css">
+    
+    	.seachbox .fields { text-align: right;}
+    	.seachbox .buttons { text-align: right;}
+    	.dropdown-menu{font-size: 12px!important;}
+    </style>
+    <script type="text/javascript">
+    	var Commons = function(){
+    		/**
+        	* 创建列方法
+        	* @param filedName - 列名
+        	* @param label - 列显示名
+        	* @param width - 列宽度
+        	*/
+        	this.getStrField =  function (filedName,label,width){
+        		var fldObj = jslet.data.createStringField(filedName);
+            	fldObj.label(label);
+            	fldObj.displayWidth(width);
+            //	fldObj.readOnly(true);
+            	return fldObj;
+            }
+    	   /**
+    		* 
+    		*/
+        	this.getBoolField =  function (filedName,label,width,trueVal,falseVal){
+        		var fldObj = jslet.data.createBooleanField(filedName);
+        		fldObj.label(label);
+		    	fldObj.trueValue = trueVal;
+		    	fldObj.falseValue = falseVal;
+		    	fldObj.displayWidth(width);
+            	return fldObj;
+            }
+    		return this;
+    	}();
+    
+    	/***** 页面方法  ******/
+		var Page = function() {
+    		var date = new Date();
+    		var isRead = 0;
+    		var sourceCode = null;
+			var dataTable = null;
+			var dataCriteria = null;
+			var options = {
+				builderTable : function() {
+					 var fldCfg = [
+						{name: 'siteCode', type: 'S', length: 12, label: '目标网点',displayWidth: 12,lookup: {dataset: 'Site'}}, 
+						{name: 'siteName', type: 'S', length: 12, label: '目标网点',displayWidth: 12}, 
+						{name: 'targetCode', type: 'S', length: 12, label: '目标用户',displayWidth: 12,required : true,lookup: {dataset: 'user'}},
+					    {name: 'isRead',type: 'N',length: 20,displayWidth:10,label: '是否已读',lookup: {dataset: 'isRead'},required : true,visible:true}, 
+					    { name: 'sendTime', type: 'D', label: '发送日期',dateFormat:'yyyy-MM-dd'},
+					    {name: 'messageType',type: 'N',length: 3,displayWidth:10,required : true,label: '消息类型',lookup: {dataset: 'messageType'}},
+					    {name: 'isSuccess',type: 'N',length: 3,displayWidth:10,required : true,disabled:true,label: '发送结果',lookup: {dataset: 'isSuccess'}},
+					    {name: 'sourceCode',type: 'N',length: 3,displayWidth:10,required : true,label: '发送用户', lookup: {dataset: 'Tenant'}}, 
+					    {name: 'messageContent',type: 'S',length: 200,displayWidth:20,required:true,label: '消息内容',editControl: 'DBTextArea'}
+				    ];
+					 
+					//构建表格数据
+					dataTable = new jslet.data.createDataset('messageTable',fldCfg);
+					//设置
+					dataTable.datasetListener(Page.datasetListener);
+					dataTable.recordClass('com.chenlai.cloud.ems.push.PushMessage');
+					dataTable.submitUrl("../../push/savePushMessage.do");
+					dataTable.queryUrl("../../push/findAllMessage.do");
+					dataTable.autoShowError(true);
+					dataTable.getField('isSuccess').visible(true);
+					dataTable.getField('siteName').visible(false);
+					dataTable.getField('siteCode').visible(true);
+					synchronizer.done(function(){
+						dataTable.query().done(function(model){ 
+							
+							
+							sourceCode = model.extraInfo.user.tenantId;
+							var rule1 = {
+			 						status:['insert'], //新增状态时
+			 						rules:[
+									{field: 'isRead', meta: {disabled: true},value:isRead},
+									{field: 'sendTime', meta: {disabled: true},value:date},
+			 						{field: 'sourceCode', meta: {disabled: true},value:sourceCode}
+			 						]
+			 					};
+							var rule2 = {
+									condition: '[siteCode]',
+									rules: [
+									{field: 'targetCode', lookup: {filter: '[user!siteCode] == "${siteCode}"'}}
+									]
+								};
+							dataTable.contextRules([rule1,rule2]);
+							dataTable.enableContextRule();
+							dataCriteria.contextRules([rule2]);
+							dataCriteria.enableContextRule();
+							
+							if(dataTable.dataList().length<1){
+								/* dataTable.getField('isRead').setValue(isRead);
+								dataTable.getField('sendTime').setValue(date);
+								dataTable.getField('sourceCode').setValue(sourceCode);
+								dataTable.getField('isSuccess').setValue(0); */
+							}
+							if(jslet('#editPanel')){
+								jslet('#editPanel').renderAll();
+							}
+					/* 		if(jslet('#tenantTable')){
+								dsSiteQuery.done(function(){
+									jslet('#tenantTable').renderAll();
+								});
+							} */
+						});
+					});
+				},
+				/**
+				 * 查询数据
+				 */
+				builderCriteria : function() {
+					dataCriteria = dataTable.clone('dataCriteria', ['siteCode','targetCode','isRead','sendTime','messageType']);
+					dataCriteria.insertRecord();
+					dataCriteria.autoShowError(false);
+					dataTable.getField('isRead').disabled(true);
+					dataTable.getField('sendTime').disabled(true);
+					dataTable.getField('sourceCode').disabled(true);
+					dataTable.getField('targetCode').editControl("DBComboSelect");
+					dataTable.getField('targetCode').valueStyle(jslet.data.FieldValueStyle.MULTIPLE);
+					dataCriteria.getField('sendTime').valueStyle(
+							jslet.data.FieldValueStyle.BETWEEN);
+					dataCriteria.getField('targetCode').required(false);
+					dataCriteria.getField('isRead').required(false);
+					dataCriteria.getField('messageType').required(false);
+					//dataTable.getField('targetCode').closePopup();
+					//dataTable.getField('targetCode').renderAll();
+					if(jslet('#criteriaPanel')){
+						jslet('#criteriaPanel').renderAll();
+					}
+					/************* 按钮绑定事件 *************/
+					//表单查询
+					$("#searchForm").bind("submit",function(){
+						Page.queryForm();
+						return false;
+					});
+					//取消按钮，情况文本框内容
+					$("#cancel-btn").bind("click", function() {
+						dataCriteria.cancel();
+					});
+				},
+				queryForm : function() {
+					dataTable.query(dataCriteria.getRecord());
+					return false;
+				},
+				initButton : function() {
+					$("#opt-new").click(function(){
+						dataTable.appendRecord();
+						dataTable.getField('isRead').setValue(isRead);
+						dataTable.getField('sendTime').setValue(date);
+						dataTable.getField('sourceCode').setValue(sourceCode);
+						dataTable.getField('isSuccess').setValue(0);
+					});
+					
+					
+					$("#opt-submit").click(function(){
+						var submit = dataTable.submit();
+						if(submit){
+							submit.done(function(data){
+								EMSUI.Message.Alert("保存成功。","success");
+								//DemofixBug，修复bug，增加一次查询操作
+								dataTable.query();
+							}).fail(function(data){
+								EMSUI.Message.Alert(data.errorMessage || "数据保存失败。","error");
+							});
+						}
+					});
+				},
+				//页面初始化
+				init : function() {
+					//构建table
+					this.builderTable();
+					//构建table
+					this.builderCriteria();
+					
+					//初始化按钮
+					this.initButton();
+				}
+			}
+			return options;
+		}();
+    	
+    	//初始化
+    	jslet.define("push", "../../js/push/push.js", "jslet");
+    	//jslet 登录权限处理
+		jslet.define('filter', '../../js/filter.js');
+        jslet.require("jslet,jquery,push,filter", function(){
+	        Page.init();
+        });
+    </script>
+
+</head>
+<body onunload="jslet.ui.uninstall()">
+	<div class="userpage" class="container-fluid">
+		<!-- ********************************* 搜索区域  start ********************************* -->
+		<form id="searchForm">
+		<div class="row row-top">
+			<div class="col-xs-6 col-md-6" style="margin-left: -25px; padding: 0; min-width: 770px;">
+				<div id="criteriaPanel" class="searchPanel" data-jslet="type:'DBEditPanel',dataset:'dataCriteria', columnCount:2"></div>
+			</div>
+			<div class="col-xs-1 col-md-1">
+				<button type="submit" class="btn btn-default mt10" id="search-btn"><i class="fa fa-search"></i> 查询</button>
+				<button type="button" class="btn btn-default" id="cancel-btn"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		</div>
+		</form>
+		<div class="row-bottom">
+			<!-- ********************************* 列表 start ********************************* ,columns:[{field:"tenantName"}],onlySpecifiedCol:true-->
+			<div id="tenantTable" data-jslet='type:"DBTable",dataset:"messageTable"' style="width: 100%;background:#fff;height: 320px;" ></div>
+			<!-- ********************************* 列表 end ********************************* -->
+			<!-- ********************************* 列表编辑 start ********************************* -->
+			<div class="form-horizontal w990">
+				<div id="editPanel" data-jslet="type:'DBEditPanel',dataset: 'messageTable', fields:[{field:'messageContent',dataCols:11}]"></div>
+				<div class="form-group">
+					<label class="col-sm-1"></label>
+					<div class="col-sm-3">
+						<button id="opt-new"  type="button" class="btn btn-default"><i class="fa fa-plus"></i> 新增 </button>
+						<button id="opt-submit" type="button" class="btn btn-default"><i class="fa fa-check"></i> 提交</button>
+					</div>
+				</div>
+			</div>
+			<!-- ********************************* 列表编辑 end ********************************* -->
+		</div>
+	</div>
+	<link rel="stylesheet" href="../../css/reset-jl-ui.css" />
+</body>
+</html>

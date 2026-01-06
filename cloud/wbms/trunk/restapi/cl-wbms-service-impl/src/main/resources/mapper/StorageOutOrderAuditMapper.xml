@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockout.order.dao.IStorageOutOrderAuditDao">
+  
+    <!-- 入库订单审核查询数据 -->
+      <resultMap type="com.chenlai.cloud.wms.stockout.order.entity.StockOutOrder" id="findStorageOutOrderAuditMap">
+       <result column="orderid"  property="orderId"/>
+       <result column="ordercode"  property="orderCode"/>
+       <result column="customerid" property="customerId"/>
+       <result column="customername" property="customerName"/>
+       <result column="totalquantity" property="totalQuantity"/>
+       <result column="totalvolume" property="totalVolume"/>
+       <result column="state" property="state"/>
+       <result column="sendaddress" property="sendAddress"/>
+       <result column="orderdate" property="orderDate"/>
+       <result column="contactor" property="contactor"/>
+       <result column="contactorphone" property="contactorPhone"/>
+       <result column="pickupaddress" property="pickupAddress"/>
+       <result column="remark" property="remark"/>
+       <result column="receivername" property="receiverName"/>
+       <result column="receiverid" property="receiverId"/>
+       <result column="deliverytime" property="deliveryTime"/>
+   </resultMap>
+   <!-- 查询入库订单审核数据集 -->
+<select id="findStorageOutOrderAudit"  resultType="com.chenlai.cloud.wms.stockout.order.entity.StockOutOrder" parameterType="java.util.HashMap">
+	 SELECT 
+	    ost.tenantid,
+	    ost.branchcode,
+	 	ost.orderid,
+	    ost.ordercode,
+	    ost.customerid,
+	    ost.receivername,
+	    ost.receiverid,
+	    ost.totalquantity,
+	    ost.totalvolume,
+	    ost.state,
+	    ost.sendaddress,
+	    ost.orderdate,
+	    ost.deliverytime,
+	    ost.contactor,
+	    ost.contactorphone,
+	    ost.remark
+	FROM
+	    out_stockoutorder ost
+	WHERE
+	    1 = 1
+	    AND ost.tenantid = #{tenantId}
+		AND ost.branchcode = #{branchCode}  
+		   <if test="customerId != null and customerId != 0 ">
+				AND customerid = #{customerId}
+		   </if>
+		    <if test="receiverId != null">
+				AND receiverid = #{receiverId}
+		   </if>	 
+		   <if test="startTime != null">
+				<![CDATA[ AND orderDate >= #{startTime} ]]>
+		   </if>
+		   <if test="endTime != null">
+			  <![CDATA[ AND orderDate <= #{endTime} ]]>
+		   </if>
+		    <if test="state != null and state != '' and state != 3">
+	            AND state = #{state}
+		   </if> 
+		    <if test="state == 3">
+	            AND (state =1 or state=2 ) 
+		   </if> 
+		    <if test="orderCodes != null and orderCodes.size() > 0">
+           	   AND ordercode in 
+	        <foreach collection="orderCodes" index="index" item="item" open="(" separator="," close=")">
+	          		#{item}
+	      	</foreach>
+          </if>
+   </select>
+  <!-- 更新订单状态
+     1,将"制单"状态修改成"确认"状态 2,将"确认"状态修改成"制单"状态)
+    -->
+   <update id="updateStockOutOrderState" parameterType="Object" >
+    UPDATE out_stockoutorder
+			SET state = #{state}
+			<where>
+			    <if test="criteriaState != null and criteriaState != ''">
+			        AND state = #{criteriaState}
+			    </if>
+			    <if test="tenantId != null and tenantId != 0">
+			        AND tenantid = #{tenantId}
+			    </if>
+			    <if test="branchCode != null and branchCode != ''">
+			        AND branchcode = #{branchCode}
+			    </if>
+			    <if test="orderIds != null">
+			        AND orderid in 
+			        <foreach collection="orderIds" index="index" item="item" open="(" separator="," close=")">
+			            #{item}
+			        </foreach>
+			    </if>
+			</where>
+	</update>
+</mapper>

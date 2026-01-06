@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>签收监控</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+    <div class="container-fluid">
+	    <div class="clui-tabs">
+	        <ul>
+	            <li class="clui-tab-item"><a href="javascript:void(0)">寄件</a></li>
+	            <li class="clui-tab-item"><a href="javascript:void(0)">派件</a></li>
+	        </ul>
+	    </div>
+       	<!--  展示区域  start -->
+		<div class="panel panel-default">
+  			<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+	  			<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id=btnQuery><i class="fa fa-search"></i> 查询</button>
+					<button class="btn btn-sm btn-default" id="btnClear" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+				</div>
+  			</div>
+  			<!-- 查询条件区域 start (寄件)-->
+			<div class="clui-panel-content clui-display">
+  				<div class="panel-body form-horizontal"  data-jslet='dataset:"senderQueryDs"'>
+  					<div class="form-group form-group-sm fn-mt5">	
+		        	  	<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderBranch"'></label>
+						<div class="col-sm-2">
+							<input type="text"  data-jslet='type:"DBAutoComplete","onGetFilterField":"filterBranch",field:"senderBranch"' />
+						</div>
+			        	
+			        	<label class="col-sm-1" data-jslet='type:"DBLabel",field:"destinationBranch"'></label>
+						<div class="col-sm-2">
+							<input type="text"  data-jslet='type:"DBAutoComplete","onGetFilterField":"filterBranch",field:"destinationBranch"' />
+						</div>
+						
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderCustomer"'></label>
+						<div class="col-sm-2">
+							<input type="text"  data-jslet='type:"DBAutoComplete",field:"senderCustomer"' />
+						</div>
+						
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"pickUpCustomer"'></label>
+						<div class="col-sm-2">
+							<input type="text"  data-jslet='type:"DBAutoComplete",field:"pickUpCustomer"' />
+						</div>
+					</div>
+					
+					<div class="form-group form-group-sm">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderTime"'></label>
+						<div class="col-sm-5">
+							<div data-jslet='type:"DBBetweenEdit",field:"senderTime"'></div>
+						</div>
+					</div>
+			  	</div>
+  			</div>
+  			<!-- 查询条件区域 end -->
+  			
+  			<!-- 查询条件区域 start (派件)-->
+			<div class="clui-panel-content clui-display">
+  				<div class="panel-body form-horizontal"  data-jslet='dataset:"deliverQueryDs"'>
+  					<div class="form-group form-group-sm fn-mt5">	
+		        	  	<label class="col-sm-1" data-jslet='type:"DBLabel",field:"deliverBranch"'></label>
+						<div class="col-sm-2">
+							<input type="text"  data-jslet='type:"DBAutoComplete","onGetFilterField":"filterBranch",field:"deliverBranch"' />
+						</div>
+			        	
+			        	<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderBranch"'></label>
+						<div class="col-sm-2">
+							<input type="text"  data-jslet='type:"DBAutoComplete","onGetFilterField":"filterBranch",field:"senderBranch"' />
+						</div>
+						
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderCustomer"'></label>
+						<div class="col-sm-2">
+							<input type="text"  data-jslet='type:"DBAutoComplete",field:"senderCustomer"' />
+						</div>
+						
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"pickUpCustomer"'></label>
+						<div class="col-sm-2">
+							<input type="text"  data-jslet='type:"DBAutoComplete",field:"pickUpCustomer"' />
+						</div>
+					</div>
+					
+					<div class="form-group form-group-sm">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"arrivedTime"'></label>
+						<div class="col-sm-5">
+							<div data-jslet='type:"DBBetweenEdit",field:"arrivedTime"'></div>
+						</div>
+					</div>
+			  	</div>
+  			</div>
+  			<!-- 查询条件区域 end -->
+  		
+ 			<div class="panel panel-default">
+				<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+					<div class="btn-group btn-group-sm fn-abs-right">
+						<button id="btnExport" type="button" class="btn btn-default btm-sm"><i class="fa fa-download"></i> 导 出</button>
+					</div>
+				</div>
+				<!-- 寄件数据集 start -->	
+	  			<div id="senderTable" class="panel-body">
+	  				<div class="result form-horizontal"  data-jslet='type:"DBTable",dataset:"senderDs",hasSelectCol:false' role="form"></div>
+	  			</div>
+	  			<!-- 寄件数据集  end -->
+	  			<!-- 派件数据集 start -->
+	  			<div id="deliverTable" class="panel-body  fn-hide">
+	  				<div class="result form-horizontal"  data-jslet='type:"DBTable",dataset:"deliverDs",hasSelectCol:false' role="form"></div>
+	  			</div>
+	  			<!-- 派件数据集  end -->	
+			</div>
+  		</div>
+    </div>
+    
+    <div id="waybillDialog" class="panel panel-default fn-hide">
+   		<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+	    	<div class="btn-group btn-group-sm fn-abs-right">
+				<button id="btnDetailExport" type="button" class="btn btn-default btm-sm"><i class="fa fa-download"></i> 导 出</button>
+			</div>
+		</div>
+    	<div class="panel-body">
+			<div class="form-horizontal" style="height: 380px;" data-jslet='type:"DBTable",dataset:"dsWayBill",hasSelectCol:false' role="form"></div>
+		</div>
+    </div>    
+    <script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+    <script type="text/javascript">
+        seajs.use("signmonitor");
+    </script>
+</body>
+</html>

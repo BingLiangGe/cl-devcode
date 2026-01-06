@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.pay.refund.dao.IRefundOrderDao"> 
+
+	<!-- Result Map  -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.pay.refund.entity.RefundOrder" >
+		<result column="refundno" property="refundNo" />
+		<result column="productcode" property="productCode" />
+		<result column="businessno" property="businessNo" />
+		<result column="payno" property="payNo" />
+		<result column="refundfee" property="refundFee" />
+		<result column="refundreason" property="refundReason" />
+		<result column="createtime" property="createTime" />
+		<result column="extraparm" property="extraParm" />
+		<result column="refundstatus" property="refundStatus" />
+		<result column="refundtime" property="refundTime" />
+		<result column="tradeno" property="tradeNo" />
+		<result column="notifyurl" property="notifyUrl" />
+	</resultMap>
+	
+	<!-- 新增记录 -->
+	<insert id="add" parameterType="Object" >
+		INSERT INTO pay_refundorder (refundno,productcode,businessno,payno,refundfee,refundreason,createtime,extraparm,refundstatus,refundtime,tradeno,notifyurl) 
+		VALUES (#{refundNo},#{productCode},#{businessNo},#{payNo},#{refundFee},#{refundReason},#{createTime},#{extraParm},#{refundStatus},#{refundTime},#{tradeNo},#{notifyUrl})
+	</insert>
+
+	
+	<!-- 根据退款订单号查询 -->	
+	<select id="queryByRefundNo" parameterType="Object" resultMap="BaseResultMap">
+		SELECT refundno,productcode,businessno,payno,refundfee,refundreason,createtime,extraparm,refundstatus,refundtime,tradeno,notifyurl
+		FROM pay_refundorder WHERE refundno = #{refundNo}
+	</select>
+	
+	<!-- 根据业务编号查询订单信息 -->	
+	<select id="queryByBusinessNo" parameterType="Object" resultMap="BaseResultMap">
+		SELECT refundno,productcode,businessno,payno,refundfee,refundreason,createtime,extraparm,refundstatus,refundtime,tradeno,notifyurl
+		FROM pay_refundorder WHERE productcode = #{productCode} AND businessno = #{businessNo}
+	</select>
+	
+</mapper>

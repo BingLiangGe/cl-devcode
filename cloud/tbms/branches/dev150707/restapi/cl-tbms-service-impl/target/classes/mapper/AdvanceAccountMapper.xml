@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.advancepay.IAdvanceAccountDao">
+	<resultMap id="AdvanceAccountMap"
+		type="com.chenlai.cloud.tms.advancepay.AdvanceAccount">
+		<result column="tenantid"  property="tenantId" />
+		<result column="accountid"  property="accountId" />
+		<result column="center"  property="center" />
+		<result column="branchcode"  property="branchCode" />
+		<result column="currentbalance"  property="currentBalance" />
+		<result column="alertbalance"  property="alertBalance" />
+		<result column="closesysamount"  property="closeSysAmount" />
+		<result column="starttime"  property="startTime" />
+		<result column="accountstate"  property="accountState" />
+		<result column="remark"  property="remark" />
+	</resultMap>
+
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="AdvanceAccountColumns">
+	    <![CDATA[
+		fa.tenantid,fa.accountid,fa.center,fa.branchcode,fa.currentbalance
+		,fa.alertbalance,fa.closesysamount,fa.starttime,fa.accountstate,fa.remark
+	    ]]>
+	</sql>
+
+	<sql id="AdvanceAccount_Where_Clause">
+		WHERE fa.tenantid = #{tenantId}
+		<if test="accountId != null and accountId != ''">
+			AND fa.accountid = #{accountId}
+		</if>
+		<if test="center != null and center != ''">
+			AND fa.center = #{center}
+		</if>
+		<if test="branchCode != null and branchCode != ''">
+			AND fa.branchcode = #{branchCode}
+		</if>
+		<if test="branchCodes != null and branchCodes.size>0">
+			AND fa.branchcode in
+			<foreach collection="branchCodes" index="index" item="item"
+				open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+		<if test="accountState != null and accountState !=''  or accountState == 0">
+			AND fa.accountstate = #{accountState,jdbcType=NUMERIC}
+		</if>
+		<if test="alertBalance != null and alertBalance != ''">
+			AND fa.alertbalance > fa.currentbalance
+		</if>
+		<if test="closeSysAmount != null and closeSysAmount != ''">
+			AND fa.closesysamount > fa.currentbalance
+		</if>
+	</sql>
+
+	<select id="findAdvanceAccount" parameterType="com.chenlai.cloud.tms.advancepay.AdvanceAccount"
+		resultMap="AdvanceAccountMap">
+		SELECT
+		<include refid="AdvanceAccountColumns" />
+		FROM fin_advanceaccount fa
+		<include refid="AdvanceAccount_Where_Clause" />
+		ORDER BY fa.accountid DESC
+	</select>
+
+	<insert id="saveAdvanceAccount" parameterType="Object">
+		INSERT INTO fin_advanceaccount
+		( tenantid, center, branchcode, currentbalance, alertbalance,
+		closesysamount, starttime,
+		accountstate, remark)
+		VALUES(
+		#{tenantId},
+		#{center},
+		#{branchCode},
+		#{currentBalance},
+		#{alertBalance},
+		#{closeSysAmount},
+		#{startTime},
+		#{accountState},
+		#{remark}
+		);
+	</insert>
+	
+	<update id="updateAdvanceAccount" parameterType="Object">
+		UPDATE fin_advanceaccount
+		SET
+		alertbalance = #{alertBalance},
+		closesysamount = #{closeSysAmount},
+		accountstate = #{accountState},
+		starttime = #{startTime},
+		remark = #{remark}
+		WHERE
+		accountid = #{accountId}
+		AND tenantid = #{tenantId}
+		AND center = #{center}
+		AND branchcode = #{branchCode}
+	</update>
+
+	<update id="shutAccountState" parameterType="com.chenlai.cloud.tms.advancepay.AdvanceAccount">
+		UPDATE fin_advanceaccount
+		SET
+		accountstate = #{accountState},
+		starttime = #{startTime}
+		WHERE
+		accountid = #{accountId}
+		AND tenantid = #{tenantId}
+		AND center = #{center}
+		AND branchcode = #{branchCode}
+	</update>
+
+	<resultMap type="java.util.HashMap" id="findGroupInfoMap">
+		<result column="groupid" property="groupId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="groupname" property="groupName" />
+		<result column="customer" property="customer" />
+	</resultMap>
+
+	<update id="updateCurrentBalance" parameterType="com.chenlai.cloud.tms.advancepay.AdvanceRecord">
+		UPDATE fin_advanceaccount f
+		SET
+		currentbalance = ((select t.currentbalance from (select * from fin_advanceaccount )
+		t
+		WHERE t.tenantid = #{tenantId}
+		AND t.center = #{center}
+		AND t.branchcode = #{branchCode}) + #{amount})
+		WHERE
+		f.tenantid = #{tenantId}
+		AND f.center = #{center}
+		AND f.branchcode = #{branchCode}
+	</update>
+    
+    <resultMap id="branchMap" type="com.chenlai.cloud.paas.branch.Branch">
+		<result column="branchcode"  property="branchCode" />
+		<result column="branchname"  property="branchName" />
+	</resultMap>
+	
+    <select id="getAdvanceAccountBranch" parameterType="Object" resultMap = "branchMap">
+     SELECT  pb.branchcode,pb.branchname
+     FROM fin_advanceaccount f
+     LEFT JOIN cl_paas.pub_branch pb ON f.tenantid = pb.tenantid AND f.branchcode = pb.branchcode
+     WHERE f.center = #{branchCode}
+     AND f.tenantid = #{tenantId}
+     AND f.accountstate = 1
+     </select>
+</mapper>

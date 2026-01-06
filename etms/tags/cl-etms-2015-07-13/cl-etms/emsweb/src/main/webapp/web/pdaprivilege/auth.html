@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Demeostrate how to use UI widget: SplitPanel">
+    <title>租户授权 - 辰来科技</title>
+    <style type="text/css">
+    	.ckbox-lbl{width: 18%;  margin-left: 0px!important; margin-right: 7px!important; }
+    </style>
+    <script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+    <script type="text/javascript">
+    	/***** 页面方法  ******/
+		var Z = function() {
+			var URL = {
+				getData : "../../tenantprivilege/getdata.do",
+				save : "../../tenantprivilege/savedata.do",
+				getPrivilege : "../../tenantprivilege/getprivilege.do"
+			};
+			
+			var C = {
+				ajax : function(_url,data,callback){
+					$.ajax({
+						url:_url,
+						data:data,
+						dataType:'json',
+						type:'post',
+						success: function(data){
+							if($.isFunction(callback)){
+								if(data.status == 9996){
+									window.top.toLoginPage();
+								}else{
+									callback.call(this,data);
+								}
+							}
+						},
+						error:function(){
+							EMSUI.Message.Alert("对不起，系统请求错误。请联系管理员。","error",true);
+						}
+					});
+				}
+			}
+			
+			var M = {
+				//初始化用户信息
+				initData : function(){
+					//登录请求
+					C.ajax(URL['getData'],null,function(data){
+						if(data.status === "1"){
+							var tenants = data.tenants;	
+							var privileges = data.privileges;	
+							//遍历租户
+							$.each(tenants,function(i,row){
+								var opt = $("<option/>").attr("value",row.tenantId).text(row.tenantName);
+								$("#tenantId").append(opt);
+							});
+							
+							//遍历权限
+							$.each(privileges,function(i,row){
+								//标签
+								var $lbl = $("<label/>").addClass("checkbox-inline").addClass("ckbox-lbl");
+								//选中控件
+								var $ck = $("<input>").attr("id","ckbox-"+row.privilegeId).attr("type","checkbox").addClass("ckbox-item")
+											.attr("name","privilegeIds").val(row.privilegeId);
+								
+								$lbl.append($ck).append(row.privilegeName);
+								$("#chkList").append($lbl);
+							});
+						}else{
+							M.disbleButton();
+							//显示错误消息
+							M.showErrMsg(data.message);
+						}
+					});
+				},
+				//初始化用户按钮
+				initEvent : function(){
+					$("#btn-save").on("click",M.save);
+					$("#btn-reset").on("click",M.reset);
+					
+					$("#btn-ckall").on("click",M.checkAll);
+					$("#btn-unckall").on("click",M.unCheckAll);
+					
+					$("#tenantId").on("change",M.selectTenant)
+				},
+				//禁用按钮
+				enableButton : function(){
+					$("#btn-save").removeAttr("disabled");
+					$("#btn-reset").removeAttr("disabled");
+				},
+				//启用登录按钮
+				disbleButton : function(){
+					$("#btn-save").attr("disabled",true);
+					$("#btn-reset").attr("disabled",true)
+				},
+				//全选
+				checkAll : function(){
+					$("#chkList").find(".ckbox-item").each(function(){
+						if(!this.checked){
+							this.checked = true;
+						}
+					});
+					return false;
+				},
+				//取消选中
+				unCheckAll : function(){
+					$("#chkList").find(".ckbox-item").each(function(){
+						if(this.checked){
+							this.checked = false;
+						}
+					});
+					return false;
+				},
+				//显示错误信息
+				showErrMsg : function(info){
+					EMSUI.Message.Alert(info,"error",true);
+				},
+				//显示成功信息
+				showSucMsg : function(info){
+					EMSUI.Message.Alert(info,"success",true);
+				},
+				selectTenant : function(){
+					var value = $(this).val();
+					if(value){
+						var param = {"tenantId":value};
+						//登录请求
+						C.ajax(URL['getPrivilege'],param,function(data){
+							if(data.status === "1"){
+								//清空选中
+								M.unCheckAll();
+								//权限id
+								var privilegeIds = data.privilegeIds || [];
+								$.each(privilegeIds,function(i, id){
+									var id = "#ckbox-"+id;
+									if($(id)[0]){
+										$(id)[0].checked = true;
+									}
+								});
+							}else{
+								//显示错误消息
+								M.showErrMsg(data.message);
+							}
+						});
+					}else{
+						$("#fg-thumbnail").hide();
+					}
+				},
+				//保存信息
+				save : function(){
+					var tenantId = $("#tenantId").val();
+					if(!tenantId){
+						M.showErrMsg("请选择租户.");
+						return false;
+					}
+					
+					EMSUI.Message.Alert("请确认数据是否正确，提交保存？","question",true,true,function(){
+						//禁用按钮
+						M.disbleButton();
+						var options = {
+							url : URL['save'],
+							dataType : "json",
+							success : function(data){
+								if(data.status == 9996){
+									window.top.toLoginPage();
+									return;
+								}
+								M.enableButton();
+								if(data.status == 1){
+									//保存成功显示信息
+									M.showSucMsg(data.message);
+								}else{
+									//显示错误消息
+									M.showErrMsg(data.message);
+								}
+							},
+							error : function(){
+								M.enableButton();
+								M.showErrMsg("系统异常，请联系管理员。");
+							}
+						};
+						$("#save-form").ajaxSubmit(options);
+					},true);
+					return false;
+				},
+				//重置表单
+				reset : function(){
+					$("#save-form")[0].reset();
+					return false;
+				}
+			}
+			
+    		this.init = function(){
+				M.initData();
+				M.initEvent();
+    		}
+			return this;
+		}();
+    	
+    	//初始化
+        jslet.require("jslet,jquery-form", function(){
+        	Z.init();
+        });
+    </script>
+
+</head>
+<body onunload="jslet.ui.uninstall()">
+
+<!-- ********************************* 编辑  start ********************************* -->
+<div class="container" style="margin-top:60px;">	
+<div class="panel panel-default">
+<div class="panel-body">
+	<form  class="form-horizontal"  role="form" id="save-form" method="post" enctype="multipart/form-data">
+		  <div class="form-group">
+		    <label class="control-label col-sm-2" for="tenantId">租户</label>
+		    <div class="col-sm-8">
+				<select id="tenantId" name="tenantId"  class="form-control">
+					<option value="">请选择租户</option>
+				</select>
+		    </div>
+		  </div>
+		  
+		  <div class="form-group">
+			    <label class="control-label col-sm-2"  for="bannerLogo">状态栏图标</label>
+			    <div class="col-sm-8" id="chkList">
+			    </div>
+		  </div>
+		  
+		  <div class="form-group">
+		    <div class="col-sm-offset-2 col-sm-10">
+		    
+			    <div class="btn-group" role="group" >
+			      <button id="btn-ckall" class="btn btn-default"> 全选</button>
+			      <button id="btn-unckall" class="btn btn-default"> 取消全选</button>
+			    </div>
+		      	<button type="submit" id="btn-save" class="btn btn-danger"> 保存</button>
+			  <!-- <button type="button" id="btn-reset" class="btn btn-default">清空</button> -->
+		    </div>
+		  </div>	  
+	</form>
+</div>
+</div>
+</div>
+<!-- ********************************* 编辑 end ********************************* -->
+</body>
+</html>

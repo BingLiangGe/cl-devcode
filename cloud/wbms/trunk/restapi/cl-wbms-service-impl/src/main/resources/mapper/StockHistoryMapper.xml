@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stock.stock.dao.IStockHistoryDao">
+	<!-- 网点map -->
+	<resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stock.stock.entity.StockHistory">
+		<result column="historyid" property="historyId" />
+		<result column="warehousecode" property="warehouseCode" />
+		<result column="prefixcode" property="prefixCode" />
+		<result column="rowno" property="rowNo" />
+		<result column="goodsid" property="goodsId" />
+		<result column="stockintime" property="stockinTime" />
+	</resultMap>
+
+	<!-- 批量新增库位历史记录 -->
+	<insert id="insertList" parameterType="java.util.List">
+		INSERT INTO st_stockhistory ( historyid ,warehousecode, prefixcode, rowno, goodsid, stockintime) VALUES
+		<foreach collection="list" item="item" index="index" separator=",">
+	   		(#{item.historyId},#{item.warehouseCode}, #{item.prefixCode}, #{item.rowNo}, #{item.goodsId}, #{item.stockinTime})
+	    </foreach>
+	</insert>
+	
+	
+	<!-- 批量新增库位历史记录 -->
+	<delete id="deleteByHistoryIds" parameterType="Object">
+		DELETE FROM st_stockhistory 
+		WHERE historyid IN 
+		<foreach collection="list" item="item" index="index" separator="," open="(" close=")">
+	   		#{item}
+	    </foreach>
+	</delete>
+	
+	
+	<!--  根据货物id查找最近的历史仓位信息  -->
+	<select id="getGoodsHistory" parameterType="java.util.List" resultMap="baseResultMap">
+		SELECT  historyid,warehousecode, prefixcode, rowno, goodsid, stockintime 
+		FROM st_stockhistory 
+		WHERE goodsid = #{goodsId}
+		ORDER BY stockintime DESC
+	</select>
+
+</mapper>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.client.jingguang.txtFile.ITransitBillBGDao">
+    
+    <!-- 扫描map -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.ems.transitbill.TransitBill">
+	    <result column="transitbillid"  	property="transitBillId" />
+		<result column="tenantid"  			property="tenantId" />
+		<result column="operationdate"  	property="operationDate" />
+		<result column="sitecode"  			property="siteCode" />
+		<result column="siteoperator"  		property="siteOperator" />
+		<result column="scandate" 			property="scanDate" />
+		<result column="deviceno"  			property="deviceNo" />
+		<result column="scantype" 			property="scanType" />
+		<result column="preornextstation"  	property="preOrNextStation" />
+		<result column="billcode"  			property="billCode" />
+		<result column="transitmode"  		property="transitMode" />
+		<result column="classtype"  		property="classType" />
+		<result column="destinationcode"  	property="destinationCode" />
+		<result column="weight"  			property="weight" />
+		<result column="quantity"  			property="quantity" />
+		<result column="goodstype"  		property="goodsType" />
+		<result column="emstype"  			property="emsType" />
+		<result column="agencyfund"  		property="agencyFund" />
+		<result column="orderreceipt"  		property="orderReceipt" />
+		<result column="comment"  			property="comments" />
+		<result column="photograph"  		property="photograph" />
+		<result column="status"  			property="status" />
+	</resultMap>
+	
+	<!-- 查询扫描记录-->
+	<select id="findTransitBill" resultMap="BaseResultMap">
+	    SELECT
+			  t.transitbillid,t.tenantid,t.operationdate,t.sitecode,t.siteoperator,t.scandate,t.deviceno,
+			  t.scantype,t.preornextstation,t.billcode,t.transitmode,t.classtype,t.destinationcode,
+			  t.weight,t.quantity,t.goodstype,t.emstype,t.agencyfund,t.orderreceipt,t.photograph,
+			  t.comments,t.status
+		FROM 
+		transitbill t
+		WHERE tenantid = #{tenantId}
+	</select>
+	
+	<!-- 根据租户删除扫描表信息 -->
+	<delete id="deleteTransitBill">
+	   DELETE FROM transitbill
+	   WHERE tenantid = #{tenantId}
+	</delete>
+	
+	<!-- 增加扫描历史记录 -->
+	<insert id="transitBillHistory" parameterType="java.util.List">
+		insert into transitbill_history(tenantid,operationdate,sitecode,siteoperator,
+			scandate,deviceno,scantype,preornextstation,billcode,
+			transitmode,classtype,destinationcode,weight,quantity,
+			goodstype,emstype,agencyfund,orderreceipt,comments,
+			photograph,status)
+		values	
+		<foreach collection="list" item="item" index="index" separator=",">
+				(#{item.tenantId},
+				#{item.operationDate},
+				#{item.siteCode},
+				#{item.siteOperator},
+				#{item.scanDate},
+				#{item.deviceNo},
+				#{item.scanType},
+				#{item.preOrNextStation},
+				#{item.billCode},
+				#{item.transitMode},
+				#{item.classType},
+				#{item.destinationCode},
+				#{item.weight},
+				#{item.quantity},
+				#{item.goodsType},
+				#{item.emsType},
+				#{item.agencyFund},
+				#{item.orderReceipt},
+				#{item.comments},
+				#{item.photograph},
+				#{item.status})
+		</foreach>
+	</insert>	
+	
+</mapper>	

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>跟踪信息查询</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+
+<style>
+#goodsClassId {
+	margin-top: 15px;
+	margin-left: 15px；
+}
+.panel-heading h2 {
+	margin-top: 7px!important;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<i class="fa fa-list">跟踪信息查询</i>
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-default" id="btnQuery"  ><i class="fa fa-search"></i> 查询</button>
+					<button class="btn btn-default" id="btnCancel"  ><i class="fa fa-trash-o"></i> 清空</button>
+				</div>
+			</div>
+			<div class="panel-body">
+				<div class="form-horizontal fn-abs-left" id="inorderId">
+					<div data-jslet="dataset:'dsCriteria'">
+						<div class="col-sm-4 col-billno-strict" id="orderNo">
+							<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+								  fields: [{field: 'orderNo'}]">
+							</div>
+						</div>
+					</div> 
+				</div>
+			</div>
+		</div>
+
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<i class="fa">订单明细</i>
+			</div>
+			<div class="panel-body form-group-sm">
+				<div data-jslet="type:'DBTable',dataset:'dsGoodStrackQuery',readOnly:true,seqColHeader:'序号'" style="height:200px"></div>
+			</div>
+		</div>
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<i class="fa">订单状态</i>
+			</div>
+			<div class="panel-body form-group-sm">
+				<div class="result form-horizontal" data-jslet="orderStateTblCfg"></div>
+			</div>
+		</div>
+		<div class="panel panel-default fn-hide" id="orderStateDetail">
+			<div class="panel-body form-horizontal">
+				<div class="form-horizontal" data-jslet="type:'DBTable', dataset:'dsOrderStateDetail',readOnly: true,seqColHeader:'序号'" style="height:300px">
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("goodstrackquery");
+	</script>
+</body>
+</html>

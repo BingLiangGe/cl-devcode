@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+<script type="text/javascript">
+
+jslet.define("destination", "../../js/destination/destination.js", "jslet");
+//jslet 登录权限处理
+jslet.define('filter', '../../js/filter.js');
+jslet.require('jslet,jquery,destination,filter', initialize);
+
+	function initialize() {
+		var destinationFldCfg = [
+		                   	{ name: 'destinationId', type: 'N', length: 12, label: '目的地ID', displayWidth: 12,visible:false},
+		                   	{ name: 'tenantId', type: 'N', length: 12, label: '机构',displayWidth: 12, lookup: {dataset: 'Tenant'},visible:false},
+		                 	{ name: 'destinationCode', type: 'S', length: 12, label: '目的地编号', displayWidth: 12},
+		                   	{ name: 'destinationName', type: 'S', length: 12, label: '目的地名称',displayWidth: 12},
+		                   	{ name: 'tenantName', type: 'S', length: 20, label: '机构名称',displayWidth: 12},
+		                   	{ name: 'siteName', type: 'S', length: 20, label: '所属网点',displayWidth: 12},
+		                    { name: 'province', type: 'S', label: '省',displayWidth: 12},
+		                   	{ name: 'city', type: 'S', label: '城市',displayWidth: 12},
+		                   	];
+		var dsEmployee = jslet.data.createDataset('destination',destinationFldCfg);
+
+		dsEmployee.queryUrl('../../destination/findAllDestination.do');
+
+		dsEmployee.recordClass('com.chenlai.cloud.ems.destination.Destination');
+
+		var dsCriteria = dsEmployee.clone('criteria', [ 'destinationName', 'tenantId']);
+		//租户名称
+		dsCriteria.getField("destinationName").label("编号/名称");
+		
+		
+		dsCriteria.insertRecord();
+		dsCriteria.autoShowError(false);
+			//查询表单提交事件
+			$("#searchForm").submit(function() {
+				dsEmployee.query(dsCriteria.getRecord());
+				return false;
+			});
+			
+			$("#cancel-btn").click(function() {
+				dsCriteria.cancel();
+			});
+		
+		dsEmployee.query();
+		/* dsEmployee.query().done(function(model){
+			if(!model.extraInfo.user.admin){
+				dsCriteria.getField('tenantId').visible(false);
+			}
+			dsCriteria.getField('tenantId').setValue(model.extraInfo.user.tenantId);
+ 			if(jslet('#criteriaPanel')){
+				jslet('#criteriaPanel').renderAll();
+			}
+		});	 */	
+	}
+</script>
+<title>Insert title here</title>
+</head>
+<body>
+	<div class="userpage">
+		<!-- ********************************* 搜索区域  start ********************************* -->
+		<form id="searchForm">
+		<div class="row row-top">
+			<div class="col-xs-6 col-md-6" style="margin-left: 15px; padding: 0; min-width: 770px;">
+				<div id="criteriaPanel" class="searchPanel" data-jslet="type:'DBEditPanel',dataset:'criteria', columnCount:2"></div>
+			</div>
+			<div class="col-xs-3 col-md-3">
+				<button type="submit" class="btn btn-default" id="search-btn"><i class="fa fa-search"></i> 查询</button>
+				<button type="button" class="btn btn-default" id="cancel-btn"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		</div>
+		</form>
+		<div class="row-bottom">
+			<div style="margin-bottom: 10px;algin-text:left;text-align: right;">
+				<button id="butSYNC" type="button" class="btn btn-default" onclick="dataSYNC()">
+					<i class="fa fa-refresh"></i> 同步
+				</button>
+			</div>
+			<div id="device_fix" class="form-horizontal"
+						data-jslet='type:"DBTable",dataset:"destination"' style="width: 100%;height: 500px;background:#fff"
+						role="form"></div>
+		</div>
+	</div>
+<!-- ********************************* 表格 end ********************************* -->
+<script src="../../js/emsui.js"></script>
+<script>
+	//数据同步按钮
+	function dataSYNC(){
+		new EMSUI.Progress({autoHide:true,isMask:true});//new 这个实例即可 css样式都写在emsui.js里面了 
+	}
+</script>
+
+<link rel="stylesheet" href="../../css/reset-jl-ui.css" />
+</body>
+</html>

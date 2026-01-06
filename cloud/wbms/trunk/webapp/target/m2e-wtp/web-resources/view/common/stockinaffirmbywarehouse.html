@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>库存分配</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<style>
+	#orderCode textarea{
+		height:100px!important;
+	}
+	.jl-tbl-contentcol .jl-tbl-cell-div {
+	  line-height: 1!important;
+	}
+	*{margin: 0;padding: 0}
+	.per{
+		height: 10px;
+		/* background-color: red; */
+		overflow: hidden;
+	}
+	.per1{
+		display:inline-block;
+		width: 0;
+		height: 10px;
+		background-color: #00CE6E;
+	}
+	.per2{
+		display:inline-block;
+		width: 0;
+		height: 10px;
+		background-color: blue;
+	}
+	.nowgoods{
+		background-color: blue;
+		color:white;
+	}
+	.othergoods{
+		background-color: #00CE6E;
+		color:white;
+	}
+	.col-sm-12{
+		padding-right:0!important;
+	}
+
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<!-- 库位分配-选择库位 -->
+		<div class="panel panel-default">
+		  	<div class="panel-heading form-horizontal">
+		  		<div class="btn-group btn-group-sm">
+					<button class="btn btn-default" id="btnSave"><i class="fa fa-save"></i> 保 存</button>
+				</div>
+			</div>
+			<div class="panel-body">
+				<div class="form-group-sm col-sm-12">
+					<!-- 库位树 -->
+					<div class="col-sm-3" style="height:600px!important">
+						<div id="warehouseTree"></div>
+					</div>
+					<div class="form-horizontal col-sm-9" style="height:600px!important">
+						<div class="col-sm-12">标题</div>
+						<div class="col-sm-12">
+							<!-- 库存仓位平面图 -->
+							<div class="col-sm-6" id="warehousePlaneByStock"></div>
+							<!-- PDS仓位平面图 -->
+							<div class="col-sm-6" id="warehousePlaneByPDA"></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/wbms/sea-config.js"></script>
+	<script>seajs.use("stockinaffirmbywarehouse");</script>
+</body>
+</html>

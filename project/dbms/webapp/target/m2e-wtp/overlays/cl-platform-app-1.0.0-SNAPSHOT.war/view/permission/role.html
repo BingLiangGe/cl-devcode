@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>网点授权</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+    
+</head>
+<body>
+
+	<div class="container-fluid">
+		<div class="form-group">
+			<div class="col-sm-4">
+				<div class="panel left-panel">
+					<!-- 网点树形结构  -->
+					<div id="treeBranch">
+          				
+        			</div>
+				</div>
+			</div>
+			<div class="col-sm-8">
+				<div class="panel right-panel">
+					<div class="container-fluid">
+						<div class="clui-display"><!-- 展示区域 start -->	
+							<div class="btn-toolbar"> <!-- 按钮区域 start  -->
+								<div class="btn-group btn-group-sm">
+									<button id="btnNew"  type="button" class="btn btn-default" disabled="disabled"><i class="fa fa-plus"></i> 新增 </button>
+									<button id="btnDelete" type="button" class="btn btn-danger"  disabled="disabled"><i class="fa fa-trash-o"></i> 删除</button>
+									<button id="btnSubmit" type="button" class="btn btn-default"  disabled="disabled"><i class="fa fa-check"></i> 提交</button>
+								</div>
+							</div> <!-- 按钮区域 end  -->
+							<!-- 显示列表 start -->
+							<!-- <div class="clui-display-form" data-jslet="roleTblCfg"></div> -->
+							<div id="device_fix" class="clui-display-form form-horizontal" data-jslet='type:"DBTable",dataset:"role"' role="form"></div>
+							<!-- 显示列表 end -->
+							
+							<!--  展示区域的修改区  start -->
+							<div class="clui-display-modify form-horizontal" data-jslet='dataset:"role"' role="form">
+								<div class="form-group">
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"roleName"'></label>
+									<div class="col-sm-8">
+										<input type="text" data-jslet='type:"DBText",field:"roleName"'/>
+									</div>
+									<label class="col-sm-2"></label>
+								</div>
+								
+								<div class="form-group">
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"remark"'></label>
+									<div class="col-sm-8">
+										<input type="text" data-jslet='type:"DBText",field:"remark"'/>
+									</div>
+									<label class="col-sm-2"></label>
+								</div>
+							</div><!--  展示区域的修改区  end -->
+						</div><!-- 展示区域 end -->
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		<div id="dialogRoleConfig" class="fn-hide">
+		    <div class="clui-tabs">
+		        <ul>
+		            <li class="clui-tab-item"><a href="javascript:void(0)">配置权限</a></li>
+		            <li class="clui-tab-item"><a href="javascript:void(0)">用户授权</a></li>
+		        </ul>
+		    </div>
+		    <div class="clui-panels">
+		         <!--  展示区域  start -->
+				<div id="treeBiz" class="clui-panel-content"></div>
+				<div id="treeUser" class="clui-panel-content"></div>
+			</div>
+			<div class="form-group fn-tc">
+				<div class="btn-group btn-group-sm">
+					<button id="btnSave"  type="button" class="btn btn-default"><i class="fa fa-check"></i> 保存 </button>
+				</div>
+			</div>
+		</div>
+</div>
+<script src="/jslib/seajs/sea.js"></script>
+<script src="/paas/sea-config.js"></script>
+<script>seajs.use('role');</script>
+</body>
+</html>

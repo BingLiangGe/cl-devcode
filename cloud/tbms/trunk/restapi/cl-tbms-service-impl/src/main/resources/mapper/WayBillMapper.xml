@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.waybill.IWayBillDao">
+	<!-- 运单信息map -->
+	<resultMap id="WayBillMap" type="com.chenlai.cloud.tms.waybill.WayBill">
+	    <result column="tenantid"  property="tenantId" />
+		<result column="waybillno"  property="wayBillNo" />
+		<result column="orderno"  property="orderNo" />
+		<result column="senderbranch"  property="senderBranch" />
+		<result column="sendercustomerid"  property="senderCustomerId" />
+		<result column="sendercustomer"  property="senderCustomer" />
+		<result column="sender"  property="sender" />
+		<result column="sendertel"  property="senderTel" />
+		<result column="senderprovince"  property="senderProvince" />
+		<result column="sendercity"  property="senderCity" />
+		<result column="pickupaddress"  property="pickupAddress" />
+		<result column="pickupuserid"  property="pickupUserId" />
+		<result column="receiverbranch"  property="receiverBranch" />
+		<result column="receivercustomerid"  property="receiverCustomerId" />
+		<result column="receivercustomer"  property="receiverCustomer" />
+		<result column="receiver"  property="receiver" />
+		<result column="receivertel"  property="receiverTel" />
+		<result column="receiverprovince"  property="receiverProvince" />
+		<result column="receivercity"  property="receiverCity" />
+		<result column="receiveraddress"  property="receiverAddress" />
+		<result column="prepaidamount"  property="prepaidAmount" />
+		<result column="prepaidpaymethod"  property="prepaidPayMethod" />
+		<result column="collectamount"  property="collectAmount" />
+		<result column="backpaidamount"  property="backpaidAmount" />
+		<result column="totalamount"  property="totalAmount" />
+		<result column="transporttypeid"  property="transportTypeId" />
+		<result column="shippingmethodid"  property="shippingMethodId" />
+		<result column="pickupmethodid"  property="pickupMethodId" />
+		<result column="goodspayment"  property="goodsPayment" />
+		<result column="releasecondition"  property="releaseCondition" />
+		<result column="smsmobileno"  property="smsMobileNo" />
+		<result column="deliverypwd"  property="deliveryPwd" />
+		<result column="backbillno"  property="backBillNo" />
+		<result column="backbillremark"  property="backBillRemark" />
+		<result column="totalquantity"  property="totalQuantity" />
+		<result column="totalweight"  property="totalWeight" />
+		<result column="totalvolume"  property="totalVolume" />
+		<result column="totalgoodsvalue"  property="totalGoodsValue" />
+		<result column="totalfreight"  property="totalFreight" />
+		<result column="otherfee"  property="otherFee" />
+		<result column="remark"  property="remark" />
+		<result column="branchcode"  property="branchCode" />
+		<result column="creator"  property="creator" />
+		<result column="createtime"  property="createTime" />
+		<result column="state"  property="state" />
+		<result column="auditstate"  property="auditState" />
+		<result column="receiverdestination"  property="receiverDestination" />
+		<result column="pickupstate"  property="pickupState" />
+		<result column="transporttypename"  property="transportTypeName" />
+		<result column="releasecondition"  property="releaseCondition" />
+		<result column="prepaidauditstate" property="prepaidAuditState" />
+		<result column="collectauditstate" property="collectAuditState" />
+		<result column="troublecount" property="troubleCount" />
+		<result column="createbranch" property="createBranch" />
+		<result column="version" property="version" />
+		<!-- 运单对应的货物名称 add by terry 2015-07-20 -->
+		<result column="goodsName" property="goodsName" />
+		<result column="paymentstate" property="paymentState" />
+	</resultMap>
+	
+    <resultMap type="java.util.HashMap" id="getSetInfoMap">
+        <result column="tenantid" property="tenantId"/>
+        <result column="ownertype" property="ownerType"/>
+        <result column="owner" property="userId"/>
+        <result column="configid" property="configId"/>
+        <result column="trackable" property="trackable"/>
+        <result column="navigational" property="navigational"/>      
+    </resultMap>
+    
+     <resultMap type="java.util.HashMap" id="getConfigInfoMap">
+        <result column="bocode" property="boCode"/>
+        <result column="configid" property="configId"/>
+        <result column="fieldcode" property="fieldCode"/>
+    </resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="WayBillColumns">
+	    <![CDATA[
+			wb.tenantid,wb.waybillno,wb.orderno,wb.senderbranch,wb.sendercustomerid,wb.sendercustomer,
+			wb.sender,wb.sendertel,wb.senderprovince,wb.sendercity,wb.pickupaddress,wb.pickupuserid,
+			wb.receiverbranch,wb.receivercustomerid,wb.receivercustomer,wb.receiver,wb.receivertel,
+			wb.receiverprovince,wb.receivercity,wb.receiveraddress,wb.prepaidamount,wb.prepaidpaymethod,
+			wb.collectamount,wb.backpaidamount,wb.totalamount,wb.transporttypeid,
+			wb.shippingmethodid,wb.pickupmethodid,wb.goodspayment,wb.releasecondition,wb.smsmobileno,wb.deliverypwd,
+			wb.backbillno,wb.backbillremark,wb.totalquantity,wb.totalweight,wb.totalvolume,wb.totalgoodsvalue,
+			wb.totalfreight,wb.totalinsurance,wb.otherfee,wb.remark,wb.branchcode,wb.creator,wb.createtime,wb.state,wb.auditstate,wb.receiverdestination,
+			wb.pickupstate,wb.releasecondition,wb.prepaidauditstate,wb.collectauditstate,wb.troublecount,wb.createbranch,wb.version,wb.paymentstate
+	    ]]>
+	</sql>
+	
+	<!-- 查询条件 -->
+	<sql id="WayBill_Query_Where_Clause">
+		WHERE wb.tenantid = #{tenantId}
+			<if test="branchCodeList != null and branchCodeList.size>0">
+			  AND  (wb.senderbranch IN
+				  	<foreach collection="branchCodeList" open="(" close=")" separator="," item="s">
+				  	    #{s}
+				  	</foreach>
+			  		OR
+			  		wb.receiverbranch IN
+			  		<foreach collection="branchCodeList" open="(" close=")" separator="," item="s">
+				  	    #{s}
+				  	</foreach>
+			  		)
+			</if>
+			<if test="prepaidPayMethod != null">
+				AND wb.prepaidpaymethod = #{prepaidPayMethod}
+			</if>
+			<if test="prepaidAuditState != null">
+				AND wb.prepaidauditstate = #{prepaidAuditState}
+			</if>
+			<if test="collectAuditState != null">
+				AND wb.collectauditstate = #{collectAuditState}
+			</if>
+		<choose>
+		    <when test="wayBillNos != null and wayBillNos.size>0">
+		        AND wb.waybillno in 
+		        <foreach collection="wayBillNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <otherwise>
+		        <if test="wayBillNo != null and wayBillNo != ''">
+					AND wb.waybillno = #{wayBillNo}
+				</if>
+				<if test="senderBranch != null and senderBranch != ''">
+					AND wb.senderbranch = #{senderBranch}
+				</if>
+				<if test="receiverBranch != null and receiverBranch != ''">
+					AND wb.receiverbranch = #{receiverBranch}
+				</if>		
+				<if test="senderCustomer != null and senderCustomer != ''">
+					AND wb.sendercustomer = #{senderCustomer}
+				</if>
+				<if test="senderTel != null and senderTel != ''">
+					AND wb.sendertel LIKE CONCAT(#{senderTel}, '%')
+				</if>
+				<if test="receiverCustomer != null and receiverCustomer != ''">
+					AND wb.receivercustomer = #{receiverCustomer}
+				</if>
+				<if test="prepaidPayMethod != null and prepaidPayMethod != ''">
+					AND wb.prepaidpaymethod = #{prepaidPayMethod}
+				</if>
+				<if test="receiverTel != null and receiverTel != ''">
+					AND wb.receivertel LIKE CONCAT(#{receiverTel}, '%')
+				</if>
+				<if test="startTime != null">
+					<![CDATA[ AND wb.createtime >= #{startTime} ]]>
+				</if>
+				<if test="endTime != null">
+					<![CDATA[ AND wb.createtime <= #{endTime} ]]>
+				</if>
+				<if test="state != null">
+					AND wb.state = #{state}
+				</if>
+				<if test="auditState != null">
+					AND wb.auditstate = #{auditState}
+				</if>
+				<if test="receiverDestination != null and receiverDestination != ''">
+					AND wb.receiverdestination = #{receiverDestination}
+				</if>
+		    </otherwise>
+		</choose>
+	</sql>
+	
+	<!-- 查询条件 -->
+	<sql id="WayBill_Query_Where_Clause_WithoutBranchCode">
+		WHERE wb.tenantid = #{tenantId}
+		 <if test="branchCode != null and branchCode != ''">
+			AND (wb.senderbranch IN(
+				SELECT branchcode FROM cl_paas.pub_branch WHERE tenantid= #{tenantId} 
+					   AND innercode LIKE CONCAT((SELECT innercode FROM cl_paas.pub_branch WHERE branchcode = #{branchCode} AND tenantid = #{tenantId}),'%'))
+				OR
+				wb.receiverbranch IN(
+				SELECT branchcode FROM cl_paas.pub_branch WHERE tenantid= #{tenantId} 
+					   AND innercode LIKE CONCAT((SELECT innercode FROM cl_paas.pub_branch WHERE branchcode = #{branchCode} AND tenantid = #{tenantId}),'%'))
+			   )
+			</if>
+			<if test="prepaidPayMethod != null">
+				AND wb.prepaidpaymethod = #{prepaidPayMethod}
+			</if>
+			<if test="prepaidAuditState != null">
+				AND wb.prepaidauditstate = #{prepaidAuditState}
+			</if>
+			<if test="collectAuditState != null">
+				AND wb.collectauditstate = #{collectAuditState}
+			</if>
+		<choose>
+		    <when test="wayBillNos != null">
+		        AND wb.waybillno in 
+		        <foreach collection="wayBillNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <otherwise>
+		        <if test="wayBillNo != null and wayBillNo != ''">
+					AND wb.waybillno = #{wayBillNo}
+				</if>
+				<if test="receiverBranch != null and receiverBranch != ''">
+					AND wb.receiverbranch = #{receiverBranch}
+				</if>		
+				<if test="senderBranch != null and senderBranch != ''">
+					AND wb.senderbranch = #{senderBranch}
+				</if>			
+				<if test="senderCustomer != null and senderCustomer != ''">
+					AND wb.sendercustomer = #{senderCustomer}
+				</if>
+				<if test="senderTel != null and senderTel != ''">
+					AND wb.sendertel LIKE CONCAT(#{senderTel}, '%')
+				</if>
+				<if test="receiverCustomer != null and receiverCustomer != ''">
+					AND wb.receivercustomer = #{receiverCustomer}
+				</if>
+				<if test="prepaidPayMethod != null and prepaidPayMethod != ''">
+					AND wb.prepaidpaymethod = #{prepaidPayMethod}
+				</if>
+				<if test="receiverTel != null and receiverTel != ''">
+					AND wb.receivertel LIKE CONCAT(#{receiverTel}, '%')
+				</if>
+				<if test="startTime != null">
+					<![CDATA[ AND wb.createtime >= #{startTime} ]]>
+				</if>
+				<if test="endTime != null">
+					<![CDATA[ AND wb.createtime <= #{endTime} ]]>
+				</if>
+				<if test="state != null">
+					AND wb.state = #{state}
+				</if>
+				<if test="auditState != null">
+					AND wb.auditstate = #{auditState}
+				</if>
+				<if test="receiverDestination != null and receiverDestination != ''">
+					AND wb.receiverdestination = #{receiverDestination}
+				</if>
+		    </otherwise>
+		</choose>
+	</sql>
+	
+	<!-- 根据条件查询对象列表 -->
+	<select id="findWayBill" resultMap="WayBillMap" parameterType="com.chenlai.cloud.tms.waybill.WayBill">
+		SELECT 
+			<include refid="WayBillColumns" />
+		FROM wb_waybill wb
+		<include refid="WayBill_Query_Where_Clause"/>
+		ORDER BY wb.createtime DESC
+	</select>
+	
+	<!-- 根据租户ID与运单编号查询运单明细，包含了货物名称 -->
+	<select id="findWayBillByWayBillNo" resultMap="WayBillMap" parameterType="com.chenlai.cloud.tms.waybill.WayBill">
+		SELECT <include refid="WayBillColumns" />,GROUP_CONCAT(goods.goodsname) AS goodsName
+			FROM wb_waybill wb LEFT JOIN wb_waybillgoods goods ON wb.waybillno = goods.waybillno AND wb.tenantid = goods.tenantid
+				WHERE wb.tenantid = #{tenantId} AND wb.waybillno = #{wayBillNo}
+			GROUP BY wb.waybillno
+	</select>
+	
+	<!-- 根据条件查询对象列表，branchCod字段不是必须的 -->
+	<select id="findWayBillWithBranchCode" resultMap="WayBillMap" parameterType="com.chenlai.cloud.tms.waybill.WayBill">
+		SELECT <include refid="WayBillColumns" />
+		FROM wb_waybill wb
+		<include refid="WayBill_Query_Where_Clause_WithoutBranchCode"/>
+		ORDER BY wb.createtime DESC
+	</select>
+	
+	<!-- 查询未提货的运单列表 -->
+	<select id="findWayBillByDispatchNo" resultMap="WayBillMap">
+		SELECT <include refid="WayBillColumns" />,GROUP_CONCAT(goods.goodsname) AS goodsName
+			FROM wb_waybill wb LEFT JOIN wb_waybillgoods goods ON wb.waybillno = goods.waybillno AND wb.tenantid = goods.tenantid
+				WHERE wb.tenantid = #{tenantId} AND (wb.state = 10 and wb.pickupstate = 0 and wb.senderbranch = #{branchCode})
+			GROUP BY wb.waybillno
+		UNION
+		SELECT <include refid="WayBillColumns" />,GROUP_CONCAT(goods.goodsname) AS goodsName
+			FROM wb_waybill wb INNER JOIN wb_pickupdispatchdetail pd ON wb.waybillno = pd.bindorderno AND wb.tenantid = pd.tenantid
+			                   LEFT JOIN wb_waybillgoods goods ON wb.waybillno = goods.waybillno AND wb.tenantid = goods.tenantid
+				WHERE wb.tenantid = #{tenantId} AND pd.dispatchno = #{dispatchNo} AND pd.bindordertype = 1
+			GROUP BY wb.waybillno
+	</select>
+	
+	<!-- 更新运单的状态 -->
+	<update id="updateWayBillState">
+	    UPDATE wb_waybill wb SET wb.state = #{state},wb.branchcode = #{branchCode}
+	    WHERE wb.tenantid = #{tenantId} AND wb.waybillno = #{wayBillNo}
+	</update>
+	
+	<!-- 更新运单的提货状态 -->
+	<update id="updateWayBillPickupState">
+	    UPDATE wb_waybill wb SET wb.pickupstate = #{pickupState}
+	    WHERE wb.tenantid = #{tenantId} AND wb.waybillno = #{wayBillNo}
+	</update>
+	
+	<!-- 更新运单项目设置信息 -->
+	<update id="updateWayBillSet">	    
+	    UPDATE cl_paas.bo_bizconfignavigate b
+	    SET
+	        b.trackable = #{trackable},	     	     
+	        b.navigational = #{navigational}	        	     
+	    WHERE tenantid = #{tenantId}
+	    AND owner = #{userId}
+	    AND configid = #{configId}
+	</update> 
+	
+	<!-- 更新运单的寄付金额审核状态与到付金额 审核状态-->
+	<update id="updateWayBillCashState">
+	   	UPDATE wb_waybill SET prepaidauditstate=#{prepaidAuditState},collectauditstate=#{collectAuditState}
+	    WHERE tenantid = #{tenantId} AND waybillno = #{wayBillNo}
+	</update>
+	
+	<!-- 问题件登记时给troublecount加1-->
+	<update id="updateTroubleCountAdd">
+	   UPDATE wb_waybill SET troublecount = troublecount + 1
+	    WHERE tenantid = #{tenantId} AND waybillno = #{wayBillNo}
+	</update>
+	
+	<!-- 更改运单的代收货款-->
+	<update id="updateGoodsPayment">
+	   UPDATE wb_waybill SET goodsPayment = #{goodsPayment}
+	    WHERE tenantid = #{tenantId} AND waybillno = #{wayBillNo}
+	</update>
+	
+	<!-- 问题件处理时给troublecount减1-->
+	<update id="updateTroubleCountReduce">
+	   UPDATE wb_waybill SET troublecount = troublecount - 1
+	    WHERE tenantid = #{tenantId} AND waybillno = #{wayBillNo} <![CDATA[ AND troublecount > 0 ]]>
+	</update>
+	
+	<!-- 根据租户ID与运单号将troublecount更新为0-->
+	<update id="updateTroubleCountZero">
+	   UPDATE wb_waybill SET troublecount = #{troubleCount}
+	    WHERE tenantid = #{tenantId} AND waybillno = #{wayBillNo} 
+	</update>
+		  
+	<!-- 保存运单项目设置信息 -->   
+    <insert id="saveWayBillSet">	
+	INSERT INTO cl_paas.bo_bizconfignavigate
+	 ( 
+	 tenantid,
+	 ownertype,
+     owner,
+     configid,
+     trackable,
+     navigational
+	 )
+	 VALUES	 	   
+			(							
+			#{tenantId},
+			#{ownerType},
+			#{userId},
+			#{configId},
+			#{trackable},
+			#{navigational}		
+			)	 	
+	</insert> 
+	
+	<!-- 查询已保存的运单项目设置 -->
+	<select id="findWayBillSet" resultMap="getSetInfoMap">
+		SELECT 	 b.tenantid, b.ownertype, b.owner, b.configid, b.trackable, b.navigational
+		FROM cl_paas.bo_bizconfignavigate b
+	    WHERE 
+	    b.tenantid = #{tenantId} 		
+		AND owner = #{userId}
+	</select>
+	
+	<!-- 查询已保存的运单项目设置 -->
+	<select id="findBizConfig" resultMap="getConfigInfoMap">		     
+	     SELECT DISTINCT c.configid, c.bocode, c.fieldcode
+	     FROM cl_paas.bo_bizconfig c    	   
+	     WHERE c.businesstype = #{businessType}
+			   AND c.tenantid = #{tenantId}	    
+			   AND c.bocode in ('wb_waybill','wb_waybillgoods')
+	     ORDER BY c.tabindex ASC;
+	</select>
+	
+	<resultMap type="java.util.HashMap" id="findWayBillsMap">
+	    <result column="tenantid"  property="tenantId" />
+		<result column="waybillno"  property="wayBillNo" />
+		<result column="orderno"  property="orderNo" />
+		<result column="senderbranch"  property="senderBranch" />
+		<result column="sendercustomerid"  property="senderCustomerId" />
+		<result column="sendercustomer"  property="senderCustomer" />
+		<result column="sender"  property="sender" />
+		<result column="sendertel"  property="senderTel" />
+		<result column="senderprovince"  property="senderProvince" />
+		<result column="sendercity"  property="senderCity" />
+		<result column="pickupaddress"  property="pickupAddress" />
+		<result column="pickupuserid"  property="pickupUserId" />
+		<result column="receiverbranch"  property="receiverBranch" />
+		<result column="receivercustomerid"  property="receiverCustomerId" />
+		<result column="receivercustomer"  property="receiverCustomer" />
+		<result column="receiver"  property="receiver" />
+		<result column="receivertel"  property="receiverTel" />
+		<result column="receiverprovince"  property="receiverProvince" />
+		<result column="receivercity"  property="receiverCity" />
+		<result column="receiveraddress"  property="receiverAddress" />
+		<result column="prepaidamount"  property="prepaidAmount" />
+		<result column="prepaidpaymethod"  property="prepaidPaymethod" />
+		<result column="collectamount"  property="collectAmount" />
+		<result column="backpaidamount"  property="backpaidAmount" />
+		<result column="totalamount"  property="totalAmount" />
+		<result column="transporttypeid"  property="transportTypeId" />
+		<result column="shippingmethodid"  property="shippingMethodId" />
+		<result column="pickupmethodid"  property="pickupMethodId" />
+		<result column="goodspayment"  property="goodsPayment" />
+		<result column="releasecondition"  property="releaseCondition" />
+		<result column="smsmobileno"  property="smsMobileNo" />
+		<result column="deliverypwd"  property="deliveryPwd" />
+		<result column="backbillno"  property="backBillNo" />
+		<result column="backbillremark"  property="backBillRemark" />
+		<result column="totalquantity"  property="totalQuantity" />
+		<result column="totalweight"  property="totalWeight" />
+		<result column="totalvolume"  property="totalVolume" />
+		<result column="totalgoodsvalue"  property="totalGoodsValue" />
+		<result column="totalfreight"  property="totalFreight" />
+		<result column="otherfee"  property="otherFee" />
+		<result column="remark"  property="remark" />
+		<result column="branchcode"  property="branchCode" />
+		<result column="creator"  property="creator" />
+		<result column="createtime"  property="createTime" />
+		<result column="state"  property="state" />
+		<result column="auditstate"  property="auditState" />
+		<result column="receiverdestination"  property="receiverDestination" />
+		<result column="pickupstate"  property="pickupState" />
+		<result column="transporttypename"  property="transportTypeName" />
+		<result column="releasecondition"  property="releaseCondition" />
+	</resultMap>
+	
+	<select id="findWayBills" resultMap="findWayBillsMap">
+		SELECT 
+			<include refid="WayBillColumns" />
+		FROM wb_waybill wb
+		WHERE 
+		wb.tenantid = #{tenantId} 
+		<if test="waybillNos != null and waybillNos.size > 0">
+			AND wb.waybillno in
+			<foreach collection="waybillNos" open="(" close=")" item="item" separator=",">
+			    #{item}
+			</foreach>
+		</if>
+	</select>
+	
+</mapper>

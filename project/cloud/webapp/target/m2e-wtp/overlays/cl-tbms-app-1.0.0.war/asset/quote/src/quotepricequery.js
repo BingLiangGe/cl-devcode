@@ -1,0 +1,78 @@
+/**
+ * Title: 报价模块 Author: abin.ge Date: 2015-04-02
+ */
+
+define(function(require) {
+	
+	//引入程序第三方包
+	var $ = require("$"), 
+	jslet = require("jslet-ui"), 
+	Utils = require("utils"),
+	Clui = require("clui"), 
+	DataSet = require("./quotepricequery-ds");
+	
+	var quotePriceCriteria = DataSet.quotePriceCriteria,
+	quotePriceDs = DataSet.quotePriceDs;
+	quotePriceCriteria.insertRecord();
+	quotePriceDs.recordClass('com.chenlai.cloud.tms.quote.quoteprice.QuotePrice');
+	quotePriceDs.queryUrl('/cl-restapi/quoteprice/queryquoteprice.do');
+	
+	
+	// 试算弹出框
+	var detailDialog = Clui.createDialog({
+		title: '费用报价详细',
+		contentId: 'detailDialog',
+		width: '95%',
+        height: 500,
+        buttons:[]
+	});
+	
+	DataSet.showPage = function(){
+		var quoteType = quotePriceCriteria.getFieldValue('quoteType');
+		console.log('quoteType = '+quoteType);
+		var pageUrl;
+		if(quoteType == '1'){
+			pageUrl = "quoteprice.html"
+		}
+		else if(quoteType == '2'){
+			pageUrl = "quotepricetransitfee.html"
+		}
+		else if(quoteType == '3'){
+			pageUrl = "quotepricesendfee.html"
+		}
+		$("#detailFrame").attr('src',pageUrl);
+		detailDialog.show();
+	}
+	
+	//全局事件
+	window.getCurrentQuoteId = function() {
+		return quotePriceDs.getRecord().quoteId;
+	}
+     //事件组
+	 var events = {
+        //查询		
+		quoteQuery : function() {
+			  if(quotePriceDs.confirm){
+				  quotePriceDs.query(quotePriceCriteria.getRecord()).done(function(result){
+					  console.log(result);
+				  });
+			  }
+		},
+		//取消,清空查询条件
+		quoteCancel:function(){
+			if(quotePriceDs){
+				quotePriceCriteria.deleteRecord();
+			    quotePriceDs.cancel();
+			  }
+			},
+	};
+	// 点击事件
+	var eventMap = {
+		"#btnSearch click" : events.quoteQuery,
+		"#btnCancel click" : events.quoteCancel,
+	};
+	
+	// 启用事件
+	Utils.fireEvent(eventMap);
+	jslet.ui.install(null, parent.globalModule.pageDone);
+});

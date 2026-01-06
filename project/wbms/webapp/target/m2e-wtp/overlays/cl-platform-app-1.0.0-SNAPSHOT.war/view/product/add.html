@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Ems">
+    <title>添加产品</title>
+    <script src="../js/jslet/lib/jquery-1.11.0.min.js"></script>
+    <script type="text/javascript">
+    	function addProduct(){
+    		var productCode = $.trim($("#productCode").val());
+ 	        var productName = $.trim($("#productName").val());
+    		reqData = {productCode,productName};
+    		var settings = {
+    				async : true, 
+    				type: 'POST', 
+    				data : reqData
+    			};
+    		 $.ajax('/cl-restapi/add.do', settings).done(function(data, textStatus, jqXHR){
+    			  alert(data);
+    			  window.location.assign(data);
+    		   })
+    		   .fail(function(jqXHR, textStatus, errorThrown) {
+    			   alert(errorThrown);
+    		   });
+    	}
+    	function openurl(){
+    		window.location.assign("list.html");
+    	}
+    </script>
+</head>
+<body>
+ 	<form action="">
+ 		产品代码：<input id="productCode" type="text" /><br />
+ 		产品名称：<input id="productName" type="text" /><br />
+ 		<input type="button" value="添加" onclick="addProduct();"/>
+ 		<input type="button" value="添加" onclick="openurl();"/>
+ 	</form>
+</body>
+</html>

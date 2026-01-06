@@ -1,0 +1,177 @@
+/*
+ * 布局
+ */
+body{
+    background: #e3f3f2;
+    min-height: 800px;
+}
+.box-bg{
+    width: 1280px;
+    height: 800px;
+    min-width:1280px;
+    min-height: 800px;
+    margin: 0 auto;
+    margin-top: 10px;
+    padding: 6px;
+    border: 1px solid #677985;
+    background: url("../img/box_bg_px.jpg") repeat;
+    box-shadow: 0px 0px 10px #677985;
+}
+.box-footer{
+    bottom: 0;
+    width: 100%;
+    text-align: center;
+    color: #907F90;
+    line-height: 2;
+    padding: 5px 0 0 0;
+}
+.page-headers{
+    border: 1px solid #ffffff;
+    height: 70px;
+    margin-bottom:3px;
+    background: url("../img/banner.jpg") no-repeat;
+}
+.page-headers-content{
+	position:relative;
+	padding:0 10px;
+	height:20px;
+}
+.page-headers-content > ul {
+	position: absolute;
+	right: 0;
+	top: 0;
+	margin-bottom: 0;
+}
+.page-headers-content > ul > li{
+	cursor:pointer;
+	float:left;
+}
+.page-headers-content > ul > li > a{
+	padding: 0 10px;
+}
+#loginOut{
+	border-right: 1px solid rgb(173, 152, 152);
+}
+.page-body{
+    width: 100%;
+    height: 700px;
+    min-height: 700px;
+    border:solid 1px #9dabb4;
+    margin:0;
+    padding: 1px 0;
+    min-width:1024px;
+    background: #ffffff;
+}
+.page-body-left{
+    width: 200px;
+    height: inherit;
+    min-height: 700px;
+    position: absolute;
+    border-right: 1px solid #9dabb4;
+    background-color: rgb(219, 229, 234);
+}
+.page-body-right{
+    margin-left: 200px;
+    height: inherit;
+    min-width: 990px;
+    min-height: 700px;
+}
+#index-userName{
+	margin: 0 10px;
+}
+/*
+ * base
+ */
+body,button,input,select,textarea {
+    font:12px/1.4 tahoma,arial,"Hiragino Sans GB",\5b8b\4f53;
+}
+.show{
+    display: block;
+}
+.hides{
+    display: none;
+}
+a{
+    color: #524E4E;
+}
+a:hover{
+    color: #1D6E49;
+    text-decoration: none;
+}
+
+/**
+*   reset layout jl
+*/
+.jl-tab-close{
+	position: absolute;
+}
+.jl-tab-items {
+    border: 1px solid #687c86;
+    border-bottom: 0;
+	border-left: 0;
+	border-right: 0;
+}
+.jl-tab-header {
+    background-image: -webkit-linear-gradient(#fff,#d1dee5);
+    background-image: -moz-linear-gradient(#fff,#d1dee5);
+    background-image: -ms-linear-gradient(top,#fff,#d1dee5);
+    background-image: -o-linear-gradient(top,#fff,#d1dee5);
+}
+.jl-tab-list li {
+    border: 1px solid #687c86;
+}
+.jl-tab-list li.jl-tab-selected {
+    border: 1px solid #3fa243;
+}
+.jl-tab-list li.jl-tab-selected a.jl-tab-inner {
+    color: #187c1d;
+    background-color: #fff;
+    background: -webkit-gradient(linear,left top,left bottom,color-stop(0%,#c7ecc9),color-stop(100%,#95d996));
+    background-image: -webkit-linear-gradient(#c7ecc9,#95d996);
+    background-image: -moz-linear-gradient(#c7ecc9,#95d996);
+    background-image: -ms-linear-gradient(top,#c7ecc9,#95d996);
+    background-image: -o-linear-gradient(top,#c7ecc9,#95d996);
+}
+.jl-tab-list li a.jl-tab-inner {
+    color: #667b85;
+    background-color: #fff;
+    background: -webkit-gradient(linear,left top,left bottom,color-stop(0%,#fbfefd),color-stop(100%,#d2dfe6));
+    background-image: -webkit-linear-gradient(#fbfefd,#d2dfe6);
+    background-image: -moz-linear-gradient(#fbfefd,#d2dfe6);
+    background-image: -ms-linear-gradient(top,#fbfefd,#d2dfe6);
+    background-image: -o-linear-gradient(top,#fbfefd,#d2dfe6);
+}
+.jl-tab-panel {
+	padding: 0;
+}
+
+/**
+*   sys status
+*/
+.sys-status{
+	width: 100%;
+	height: 50px;
+	padding: 10px;
+	background-color: white;
+	/*background: url("../img/left_user_bg.png") no-repeat;*/
+}
+.sys-status-user{
+	display: inline-block;
+	margin-top: 8px;
+	width:68%;
+	border-right:1px solid #999191;
+	font:13px/1 tahoma,arial,"Hiragino Sans GB",\5b8b\4f53;
+	overflow: hidden; 
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.fr{
+	float:right;
+	margin-top:5px;
+}
+.pointer{
+	cursor:pointer;
+}
+.pointer:hover{
+	color:green;
+}

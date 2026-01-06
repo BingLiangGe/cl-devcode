@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockin.order.dao.IStockInOrderDao">
+	<resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stockin.order.entity.StockInOrder">
+		<result column="orderid" property="orderId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="ordercode" property="orderCode" />
+		<result column="branchcode" property="branchCode" />
+		<result column="customerid" property="customerId" />
+		<result column="orderdate" property="orderDate" />
+		<result column="chargemode" property="chargeMode" />
+		<result column="pickup" property="pickUp" />
+		<result column="pickupaddress" property="pickUpAddress" />
+		<result column="sales" property="sales" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="totalvolume" property="totalVolume" />
+		<result column="unstockqty" property="unStockQty" />
+		<result column="state" property="state" />
+		<result column="operatorid" property="operatorId" />
+		<result column="operatetime" property="operateTime" />
+		<result column="totalamount" property="totalAmount" />
+		
+		<result column="arrivingtime" property="arrivingTime"/>
+		<result column="arrivedtime" property="arrivedTime"/>
+		<result column="contactor" property="contactor"/>
+		<result column="contacttel" property="contactTel"/>
+		<result column="ordersource" property="orderSource"/>
+		<result column="remark" property="remark"/>
+	</resultMap>
+   
+   <!--根据orderid查询入库订单概要信息 -->
+    <select id="getStockInOrderById" resultMap="baseResultMap">
+		SELECT 	orderid, tenantid, ordercode, branchcode, customerid, orderdate, pickup, pickupaddress , sales, operatorid, operatetime,totalQuantity 
+		FROM in_stockinorder 
+		WHERE orderid=#{orderId} and tenantid=#{tenantId}	
+	</select>		
+	
+	
+    <!-- 查询入库订单概要信息 -->
+    <select id="getStockInOrderSummary" resultMap="baseResultMap">
+		SELECT 	orderid, tenantid, ordercode, branchcode, customerid, orderdate, pickup, pickupaddress , sales, operatorid, operatetime,totalQuantity 
+		FROM in_stockinorder 
+		WHERE tenantid =#{tenantId}  
+			 AND branchCode=#{branchCode} AND 
+			state in
+		  <foreach collection="states" index="index" item="item" open="(" separator="," close=")">  
+             #{item}   
+          </foreach>  
+        <if test="customerId!='' and customerId!=null">
+             AND customerid=#{customerId}
+        </if>
+		<if test="orderCode != '' and orderCode!=null">
+	     AND ordercode = #{orderCode}
+	 	</if>	
+		<if test="orderDate != '' and orderDate != null">
+	      AND date_format(orderdate,'%Y%m%d')=#{orderDate}
+	 	</if>	 	
+		
+	</select>	
+
+   <!--入库订单录入 -->
+   <insert id="insert" parameterType="Object" useGeneratedKeys="true" keyProperty="orderId" >
+ 		INSERT INTO in_stockinorder(tenantid,ordercode,branchcode,customerid,orderdate,chargemode,pickup,pickupaddress,sales,totalquantity,unstockqty,totalvolume,state,operatorid,operatetime,contactor,contacttel,ordersource,remark,arrivingtime) 
+ 		VALUES(#{tenantId},#{orderCode},#{branchCode},#{customerId},#{orderDate},#{chargeMode},#{pickUp},#{pickUpAddress},#{sales},#{totalQuantity},#{unStockQty},#{totalVolume},#{state},#{operatorId},#{operateTime},#{contactor},#{contactTel},#{orderSource},#{remark},#{arrivingTime})
+   </insert>
+   
+   
+   <!-- 入库订单更新 -->
+   <update id="updateByOrderCode" parameterType="Object" useGeneratedKeys="true" keyProperty="orderId" >
+       UPDATE in_stockinorder set tenantid=#{tenantId},branchcode=#{branchCode},customerid=#{customerId},orderdate=#{orderDate},
+       chargemode=#{chargeMode},pickup=#{pickUp},pickupaddress=#{pickUpAddress},sales=#{sales},totalquantity=#{totalQuantity},totalvolume=#{totalVolume},
+       state=#{state},operatorid=#{operatorId},operatetime=#{operateTime},contactor=#{contactor},contacttel=#{contactTel},ordersource=#{orderSource},remark=#{remark},arrivingtime=#{arrivingTime} where ordercode=#{orderCode}
+   </update>
+   
+   <select id="find" resultMap="baseResultMap" parameterType="Object">
+		SELECT * FROM in_stockinorder t where 1 = 1
+		<if test="startTime!=null">
+			AND t.orderdate >= #{startTime}    
+		</if>
+		<if test="endTime!=null">
+			<![CDATA[ AND t.orderdate <= #{endTime} ]]>  
+		</if>
+		<if test="orderCode!=null">
+			AND t.ordercode = #{orderCode}    
+		</if>
+		<if test="customerId!=null">
+			AND t.customerid = #{customerId}    
+		</if>
+		<if test="state!=null and state!=0">
+			AND t.state = #{state}    
+		</if>
+   </select>
+   
+   
+    
+   <!--  上架清单resultMap -->
+   <resultMap type="com.chenlai.cloud.wms.stockin.order.entity.StockInOrder" id="findStockInOrderMap">
+       <result column="orderCode"  property="orderCode"/>
+       <result column="customername" property="customerName"/>
+       <result column="totalquantity" property="totalQuantity"/>
+       <result column="totalvolume" property="totalVolume"/>
+       <result column="amount" property="amount"/>
+       <result column="orderdate" property="orderDate"/>
+       <result column="chargemode" property="chargeMode"/>
+       
+   </resultMap>
+   
+   <!-- 查询上架清单明细 -->
+   <select id="findStockInOrderDetail" resultMap="findStockInOrderMap" parameterType="java.util.HashMap">
+   SELECT st.ordercode,st.customerid,st.totalquantity,st.totalvolume,st.orderdate, st.chargemode,it.amount FROM 
+	 in_stockinorder st  LEFT JOIN 
+	 in_stockinorderfee it ON
+	 it.tenantid = st.tenantid left join in_stockinordergoods insg 
+	 ON insg.tenantid = st.tenantid
+	 	 WHERE 1 = 1 
+	<if test="customerId != null">
+	     and st.customerid = #{customerId}
+	 </if> 
+	 <if test="orderCode != null">
+	     and st.ordercode = #{orderCode}
+	 </if>
+	 <if test="sales != null">
+		  and st.sales = #{sales} 
+ 	 </if>
+ 	 <if test="orderDate != null ">
+ 	      and st.orderdate = #{orderDate}
+ 	 </if>    
+ 	 <if test="tenantId!=null">
+ 	     and st.tenantid=#{tenantId}
+ 	 </if>
+   </select>
+   
+   
+   	<!-- 入库订单hashmap -->
+   	<resultMap id="StockInOrderResultHashMap" type="java.util.HashMap">
+       	<result column="tenantid" property="tenantId" />
+       	<result column="branchcode" property="branchCode" />
+	    <result column="orderid" property="orderId" />
+		<result column="ordercode" property="orderCode" />
+		<result column="customerid" property="customerId" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="unstockqty" property="unStockQty" />
+		<result column="totalvolume" property="totalVolume" />
+		<result column="totalamount" property="totalAmount" />
+		<result column="chargemode" property="chargeMode" />
+		<result column="orderdate" property="orderDate" />
+	</resultMap>
+	<!-- 库位分配页面查询订单信息 -->
+	<select id="findOrderByAllocation" resultMap="StockInOrderResultHashMap">
+	    SELECT 
+		    sod.tenantid,
+		    sod.branchcode,
+		    sod.orderid,
+		    sod.ordercode,
+		    sod.customerid,
+		    sod.totalquantity,
+		    sod.unstockqty,
+		    sod.totalvolume,
+		    SUM(sof.amount) totalamount,
+		    sod.chargemode,
+		    sod.orderdate
+		FROM
+		    in_stockinorder sod
+		        LEFT JOIN
+		    in_stockinorderfee sof ON sod.orderid = sof.orderid
+		WHERE
+		    (sod.state = 2 OR sod.state = 3)
+		    AND sod.tenantid = #{tenantId}
+		    <if test="orderCodes != null and orderCodes.size() > 0">
+			    AND	sod.ordercode in 
+			    <foreach collection="orderCodes" index="index" item="item" open="(" separator="," close=")">
+				    #{item} 
+				</foreach>
+			</if>
+			<if test="customerId != null and customerId != ''">
+	            AND sod.customerid = #{customerId}
+	        </if>
+	        <if test="sales != null and sales != ''">
+	            AND sod.sales = #{sales}
+	        </if>
+	        <if test="orderDateStart != null and orderDateStart != ''">
+	            <![CDATA[ AND sod.orderDate >= #{orderDateStart} ]]>
+	        </if>
+	        <if test="orderDateEnd != null and orderDateEnd != ''">
+	            <![CDATA[ AND sod.orderDate <= #{orderDateEnd} ]]>
+	        </if>
+		GROUP BY sod.tenantid , branchcode , sod.orderid , ordercode , customerid , totalquantity , unstockqty , totalvolume , chargemode , orderdate
+		ORDER BY ordercode
+	</select>
+	
+	<!-- 修改入库订单状态 -->
+	<update id="updateStockInOrderState">
+	    UPDATE in_stockinorder
+			SET state = #{state},
+			operatorid = #{operatorId},
+			operatetime = #{operateTime}
+			<where>
+			    <if test="criteriaState != null and criteriaState != ''">
+			        AND state = #{criteriaState}
+			    </if>
+			    <if test="tenantId != null and tenantId != 0">
+			        AND tenantid = #{tenantId}
+			    </if>
+			    <if test="branchCode != null and branchCode != ''">
+			        AND branchcode = #{branchCode}
+			    </if>
+			    <if test="orderIds != null">
+			        AND orderid in 
+			        <foreach collection="orderIds" index="index" item="item" open="(" separator="," close=")">
+			            #{item}
+			        </foreach>
+			    </if>
+			</where>
+	</update>
+	<!-- 修改入库单状态，只支持单个订单修改 -->
+	<update id="updateStateByOrderId">
+	   UPDATE in_stockinorder
+	     SET state = #{state}
+	   WHERE 
+	      tenantid = #{tenantId} AND orderid=#{orderId}
+	</update>
+	<!-- 入库订单主表数据查询 -->
+	<resultMap id="stockInOrdersListResultMap" type="java.util.HashMap">
+		<result column="orderid" property="orderId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="ordercode" property="orderCode" />
+		<result column="branchcode" property="branchCode" />
+		<result column="customerid" property="customerId" />
+		<result column="orderdate" property="orderDate" />
+		<result column="pickupaddress" property="pickUpAddress" />
+		<result column="sales" property="sales" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="totalvolume" property="totalVolume" />
+		<result column="state" property="state" />
+		<result column="operatorid" property="operatorId" />
+		<result column="operatetime" property="operateTime" />
+		<result column="arrivingtime" property="arrivingTime" />
+		<result column="contactor" property="contactor" />
+		<result column="contacttel" property="contactTel" />
+		<result column="unstockqty" property="unStockQty" />
+		<result column="remark" property="remark" />
+	</resultMap>
+	<select id="findStockInOrdersList" resultMap="stockInOrdersListResultMap">
+		SELECT * FROM in_stockinorder st  
+			<where>
+			    <if test="tenantId != null and tenantId != 0">
+			        AND st.tenantid = #{tenantId}
+			    </if>
+			    <if test="branchCode != null and branchCode != ''">
+			        AND st.branchcode = #{branchCode}
+			    </if>
+			    <if test="customerId != null and customerId != ''">
+			        AND st.customerid = #{customerId}
+			    </if>
+			    <if test="startTime != null and startTime != ''">
+	            	<![CDATA[ AND st.orderDate >= #{startTime} ]]>
+		        </if>
+		        <if test="endTime != null and endTime != ''">
+		            <![CDATA[ AND st.orderDate <= #{endTime} ]]>
+		        </if>
+		        <if test="state != null and state != 8 and state != 0 ">
+			 	    AND st.state = #{state}
+			 	</if>
+			 	<if test="orderCodes != null and orderCodes.size() > 0">
+				    AND	st.ordercode IN 
+				    <foreach collection="orderCodes" index="index" item="item" open="(" separator="," close=")">
+					    #{item} 
+					</foreach>
+				</if>   
+			</where>
+	</select>
+
+	
+	<resultMap id="printStockInOrderDataResultMap" type="java.util.HashMap">
+		<result column="orderid" property="orderId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="ordercode" property="orderCode" />
+		<result column="branchcode" property="branchCode" />
+		<result column="customerid" property="customerId" />
+		<result column="orderdate" property="orderDate" />
+		<result column="pickupaddress" property="pickUpAddress" />
+		<result column="operatorid" property="operatorId" />
+		<result column="arrivingtime" property="arrivingTime" />
+		<result column="contacttel" property="contactTel" />
+		<result column="goodsid" property="goodsId" />
+		<result column="barcode" property="barCode" />
+		<result column="goodsname" property="goodsName" />
+		<result column="packagetypename" property="packageTypeName" />
+		<result column="goodstypename" property="goodsTypeName" />
+		<result column="brand" property="brand" />
+		<result column="suppliername" property="supplierName" />
+		<result column="quantity" property="quantity" />
+		<result column="remark" property="remark" />
+	</resultMap>
+	<select id="findPrintStockInOrderData" resultMap="printStockInOrderDataResultMap">
+	    SELECT * FROM view_stockinorder v where v.tenantid = #{tenantId} AND v.branchcode = #{branchCode}
+	    	AND v.orderid in
+	        <foreach collection="orderIds" index="index" item="item" open="(" separator="," close=")">
+	            #{item}
+	        </foreach>
+	</select>
+	
+	<!-- 到货登记,修改入库订单状态与到货时间 -->
+	<update id="updateStockInOrderStateAndArrivedTime">
+	    UPDATE in_stockinorder
+			SET state = #{state},
+			operatorid = #{operatorId},
+			arrivedtime = #{arrivedTime}
+			<where>
+			    <if test="criteriaState != null and criteriaState != ''">
+			        AND state = #{criteriaState}
+			    </if>
+			    <if test="tenantId != null and tenantId != 0">
+			        AND tenantid = #{tenantId}
+			    </if>
+			    <if test="branchCode != null and branchCode != ''">
+			        AND branchcode = #{branchCode}
+			    </if>
+			    <if test="orderIds != null">
+			        AND orderid in 
+			        <foreach collection="orderIds" index="index" item="item" open="(" separator="," close=")">
+			            #{item}
+			        </foreach>
+			    </if>
+			</where>
+	</update>
+</mapper>

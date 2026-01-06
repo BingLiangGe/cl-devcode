@@ -1,0 +1,10 @@
+{
+    "name": "device",
+    "family": "ttms",
+    "description": "设备模块",
+    "author": "lance",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["device.js"]
+    }
+}

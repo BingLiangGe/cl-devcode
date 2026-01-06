@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.material.IMaterialReleaseDao">
+    <resultMap id="MaterialReleaseMap" type="com.chenlai.cloud.material.MaterialRelease">
+		<result column="releaseno"  property="releaseNo" />
+		<result column="releasedate"  property="releaseDate" />
+		<result column="materialid"  property="materialId" />
+		<result column="useofbranch"  property="useofBranch" />
+		<result column="packs"  property="packs" />
+		<result column="quantity"  property="quantity" />
+		<result column="needreceive"  property="needReceive" />
+		<result column="receivestate"  property="receiveState" />
+		<result column="startno"  property="startNo" />
+		<result column="endno"  property="endNo" />
+		<result column="remark"  property="remark" />
+		<result column="checkexisting"  property="checkExisting" />
+		<result column="operator"  property="operator" />
+		<result column="operatebranch"  property="operateBranch" />
+		<result column="operatetime"  property="operateTime" />
+		<result column="applicationno"  property="applicationNo" />
+		<!-- 物料申购信息 -->
+		<result column="applicationId" property="applicationId"/>
+	    <result column="tenantId" property="tenantId"/>
+	    <result column="applyPacks" property="applyPacks"/>
+	    <result column="applyQuantity" property="applyQuantity"/>
+	    <result column="payMethod" property="payMethod"/>
+	    <result column="remark" property="remark"/>
+	    <result column="applyBranch" property="applyBranch"/>
+	    <result column="applicant" property="applicant"/>
+	    <result column="applyTime" property="applyTime"/>
+	    <result column="auditState" property="auditState"/>
+	    <result column="auditor" property="auditor"/>
+   	    <result column="auditBranch" property="auditBranch"/>
+	    <result column="auditTime" property="auditTime"/>
+	    <result column="applicationNo" property="applicationNo"/>
+	    <result column="releaseState" property="releaseState"/>
+	</resultMap>
+    <insert id="insert" parameterType="Object" >
+        INSERT INTO ma_materialrelease 
+        	(tenantid,releaseno,applicationno,releasedate,materialid,useofbranch,packs,quantity,needreceive,receivestate,startno,endno
+        	,remark,checkexisting,operator,operatebranch,operatetime)
+		VALUES(
+		#{tenantId}
+		,#{releaseNo}
+		,#{applicationNo}
+		,#{releaseDate}
+		,#{materialId}
+		,#{useofBranch}
+		,#{packs}
+		,#{quantity}
+		,#{needReceive}
+		,#{receiveState}
+		,#{startNo}
+		,#{endNo}
+		,#{remark}
+		,#{checkExisting}
+		,#{operator}
+		,#{operateBranch}
+		,#{operateTime}
+		)
+    </insert>
+    
+    <insert id="insertMaReceipts" parameterType="Object">
+       INSERT INTO ma_materialreceipts
+        ( tenantid, receiptsno, branchcode, receiptdate, materialid, packquantity, quantity, 
+        needpay, supplier, paystate, startno, endno, operator, operatebranch, operatetime, remark) 
+        VALUES(
+        #{tenantId},
+        #{receiptsNo},
+        #{branchCode},
+        #{receiptDate},
+        #{materialId},
+        #{packQuantity},
+     	 #{quantity},
+        #{needPay},
+        #{supplier},
+        #{payState},
+        #{startNo},
+        #{endNo},
+        #{operator},
+        #{operateBranch},
+        #{operateTime},
+        #{remark}
+        );
+    </insert>
+    
+    <insert id="insertMaterialStock" parameterType="Object" >
+          INSERT INTO ma_materialstock
+          (tenantid,branchcode,materialid,quantity,updatetime,version)
+		VALUES(
+		#{tenantId},
+		#{useofBranch},
+		#{materialId},
+		#{quantity},
+		#{operateTime},
+		#{version})
+    </insert>
+  
+     <select id="findMaStockById" parameterType="Object" resultMap="findGroupInfoMap">
+        SELECT  tenantid,
+		        branchcode,
+		        materialid,
+		        quantity,
+		        version
+        FROM ma_materialstock 
+        WHERE 
+        	tenantid = #{tenantId} 
+        	AND materialid = #{materialId} 
+        	AND branchcode = #{operateBranch}
+    </select>
+    
+     <select id="findMaReceiptByBranch" parameterType="Object" resultMap="findGroupInfoMap">
+         SELECT tenantid,
+	         receiptsno,
+	         branchcode,
+	         materialid,
+	         packquantity,
+	         quantity,
+	         needpay,
+	         supplier,
+	         paystate,
+	         startno,
+	         endno 
+         FROM ma_materialreceipts
+		WHERE 
+			tenantid = #{tenantId} 
+		 AND branchcode = #{operateBranch}
+		 AND materialid = #{materialId}
+		 AND LENGTH(startno) = #{noLength}
+     </select>
+     
+     <!-- 查询入库登记单号 -->
+     <select id="findMaReceiptBillNumber" parameterType="Object" resultMap="findGroupInfoMap">
+		SELECT tenantid,materialid,receiptsno,startno,endno 
+		FROM ma_materialreceipts
+		WHERE  materialid = #{materialId}
+					 AND tenantid = #{tenantId}  
+					 AND LENGTH(startno) = #{noLength}
+     </select>
+     
+     <!-- 查询物料发放单号 -->
+     <select id="findMaReleaseBillNumber" parameterType="Object" resultMap="findGroupInfoMap">
+         SELECT tenantid,releaseno,materialid,startno,endno 
+         FROM ma_materialrelease
+         WHERE materialid =#{materialId}
+         			AND tenantid =#{tenantId}
+         			 AND LENGTH(startno) = #{noLength}
+     </select>
+     
+     <!-- 用于select查询公用抽取的列 -->
+	<sql id="MaterialReleaseColumns">
+	    <![CDATA[
+		ma.applicationId,ma.applicationNo,ma.releaseState,ma.tenantId,ma.applyPacks,ma.applyQuantity,ma.payMethod,ma.applyBranch,ma.applicant,
+		ma.applyTime,ma.auditState,ma.auditor,ma.auditBranch,ma.auditTime,mr.tenantid,
+		mr.releaseno,mr.releasedate,mr.materialid,mr.useofbranch,mr.packs,mr.quantity,mr.needreceive
+		,mr.receivestate,mr.startno,mr.endno,mr.remark,mr.checkexisting,mr.operator,mr.operatebranch,mr.operatetime,mr.applicationno
+	    ]]>
+	</sql>
+	
+	<sql id="MaterialRelease_Where_Clause">
+	    WHERE mr.tenantid = #{tenantId}
+	    <choose>
+		    <when test="releaseNos != null and releaseNos.size>0">
+	        	AND (
+		        <foreach collection="releaseNos" index="index" item="item" open="(" separator=" OR" close=")">
+		          	#{item} BETWEEN mr.startno AND mr.endno 
+		          	<![CDATA[AND length(mr.startno)<=length(#{item}) AND length(#{item})<=length(mr.endno)]]> 
+		      	</foreach>
+		      	)
+		    </when>
+		    <otherwise>
+		 <if test="(releaseState != null and releaseState != ''  ) or releaseState == 0">
+					AND ma.releasestate = #{releaseState}
+		</if>
+		<if test="applyBranch != null and applyBranch != ''">
+					AND (ma.applybranch = #{applyBranch})
+		</if>
+	    <if test="materialId != null and materialId != ''">
+					AND mr.materialid = #{materialId}
+		</if>
+		<if test="useofBranch != null and useofBranch != ''">
+					AND mr.useofbranch = #{useofBranch}
+		</if>
+		<if test="(receiveState != null and receiveState != ''  ) or receiveState == 0">
+					AND mr.receivestate = #{receiveState}
+		</if>
+		<if test="operateBranch != null and operateBranch != ''">
+					AND
+					(mr.operatebranch = #{operateBranch} or mr.useofbranch = #{branchCode})
+		</if>
+		<if test="startOperateTime != null and startOperateTime != ''">
+		   			 <![CDATA[ AND mr.releasedate >= #{startOperateTime} ]]>
+		</if>
+		<if test="endOperateTime != null and endOperateTime != ''">
+		    	 <![CDATA[ AND mr.releasedate <=  #{endOperateTime} ]]>
+		</if>
+		</otherwise>
+	</choose>
+	</sql>
+		
+	<!--物料发放查询  -->
+      <select id="findMaRelease" parameterType="com.chenlai.cloud.material.MaterialRelease" resultMap="MaterialReleaseMap">
+    	SELECT 
+    		<include refid ="MaterialReleaseColumns"/>
+    	FROM ma_materialapplication AS ma
+		LEFT JOIN ma_materialrelease AS mr ON ma.applicationno = mr.applicationno AND ma.tenantid = mr.tenantid
+    	<include refid="MaterialRelease_Where_Clause"/>
+    	ORDER BY mr.operatetime DESC
+      </select>
+    
+    <update id="updateMaStockById" parameterType="Object">
+		UPDATE ma_materialstock 
+		SET quantity = #{upQuantity},
+				updatetime = #{updateTime},
+				version = #{version}
+		WHERE 
+			tenantid = #{tenantId} 
+			AND materialid = #{materialId} 
+			AND branchcode = #{operateBranch}
+    </update>
+
+    <update id="updateMaRelease" parameterType="Object">
+        UPDATE ma_materialrelease 
+		SET 
+			 operator = #{operator},
+			 operatetime =  #{operateTime},
+			 startno =  #{startNo},
+			 endno =  #{endNo},
+			 remark =  #{remark},
+			 checkexisting =  #{checkExisting}
+		WHERE 
+			tenantid = #{tenantId} 
+			AND materialid =#{materialId}  
+			AND releaseno = #{releaseNo}
+			AND applicationno = #{applicationNo}
+			AND operatebranch =#{operateBranch}
+    </update>
+    
+    <delete id="deleteMaRelease" parameterType="com.chenlai.cloud.material.MaterialRelease" >
+		DELETE FROM  ma_materialrelease 
+		WHERE 
+			tenantid = #{tenantId} 
+			AND releaseno = #{releaseNo}
+			AND operatebranch =#{operateBranch}
+	</delete>
+    
+    <resultMap type="java.util.HashMap" id="findGroupInfoMap">
+        <result column="groupid" property="groupId"/>
+        <result column="tenantid" property="tenantId"/>
+        <result column="groupname" property="groupName"/>
+        <result column="customer" property="customer"/>
+    </resultMap>
+   
+    <!-- 物料申购信息 (物料发放界面) -->
+    <resultMap id="materialApplicationMap" type="com.chenlai.cloud.material.MaterialApplication" >
+	    <result column="applicationId" property="applicationId"/>
+	    <result column="tenantId" property="tenantId"/>
+	    <result column="materialId" property="materialId"/>
+	    <result column="applyPacks" property="applyPacks"/>
+	    <result column="applyQuantity" property="applyQuantity"/>
+	    <result column="payMethod" property="payMethod"/>
+	    <result column="remark" property="remark"/>
+	    <result column="applyBranch" property="applyBranch"/>
+	    <result column="applicant" property="applicant"/>
+	    <result column="applyTime" property="applyTime"/>
+	    <result column="auditState" property="auditState"/>
+	    <result column="auditor" property="auditor"/>
+   	    <result column="auditBranch" property="auditBranch"/>
+	    <result column="auditTime" property="auditTime"/>
+	    <result column="applicationNo" property="applicationNo"/>
+	    <result column="releaseState" property="releaseState"/>
+	</resultMap> 
+    
+    <select id="findMaApplication" resultMap="materialApplicationMap">
+	    SELECT 
+		    applicationId,
+		    applicationNo,
+		    releaseState,
+	    	tenantId,
+	        materialId,
+	        applyPacks,
+	        applyQuantity,
+	        payMethod,
+	        remark,
+	        applyBranch,
+	        applicant,
+	        applyTime,
+	        auditState,
+	        auditor,
+	        auditBranch,
+	        auditTime
+	    FROM ma_materialapplication
+		WHERE
+		tenantId = #{tenantId}
+		<choose>
+		    <when test="applyNos != null and applyNos.size()>0">
+		       		 AND applicationno IN  
+		   		 <foreach collection="applyNos" open="(" close=")" separator="," item="s">
+		        	#{s}
+		   		 </foreach>
+		   			 AND applybranch IN
+	   			 <foreach collection="applyBranchs" open="(" close=")" separator="," item="abs">
+	   			     #{abs}
+	   			 </foreach>
+	   			 	 AND auditstate = 1
+	   			 	 AND (releasestate = 0 or releasestate IS NULL)
+		     </when>
+		     <otherwise>
+		<if test="(auditState != null and auditState != '') or auditState == 0">
+		   AND auditstate = #{auditState}
+		</if>	
+		<if test="materialId != null and materialId !=''">
+		   AND materialid = #{materialId}
+		</if>
+		<if test="(releaseState != null and releaseState != '') or releaseState == 0">
+		   AND (releasestate = #{releaseState} or releasestate IS NULL)
+		</if>
+		<if test="payMethod != null and payMethod !=''">
+		   AND paymethod = #{payMethod}
+		</if> 
+		<if test="applyBranch != null and applyBranch !=''">
+		   AND applybranch = #{applyBranch}
+		</if>
+			AND applybranch IN
+		 <foreach collection="applyBranchs" open="(" close=")" separator="," item="abs">
+		     #{abs}
+		 </foreach> 
+		<if test="startTime != null and startTime !=''">
+		   AND applytime >= #{startTime}
+		</if>
+		<if test="endTime != null and endTime !=''">
+		   <![CDATA[ AND applytime <= #{endTime} ]]>
+		</if> 
+		</otherwise>
+		</choose>
+	</select>
+    
+    <!-- 更新申购发放状态 -->
+    <select id="updateMaApplicationState">
+        UPDATE ma_materialapplication 
+        SET releasestate = #{releaseState} 
+        WHERE 
+        tenantid = #{tenantId}
+        AND applicationno = #{applicationNo}
+    </select>
+    
+    <!-- 入库查询BaseResultMap -->
+    <resultMap type="com.chenlai.cloud.material.CustomerMaterialReceipts" id="BaseResultMap">
+        <result column="receiptsid"  property="receiptsId"/>
+        <result column="tenantid"  property="tenantId"/>
+        <result column="receiptsno"  property="receiptsNo"/>
+        <result column="branchcode"  property="branchCode"/>
+        <result column="receiptdate"  property="receiptDate"/>
+        <result column="materialid"  property="materialId"/>
+        <result column="packquantity"  property="packQuantity"/>
+        <result column="quantity"  property="quantity"/>
+        <result column="needpay" property="needPay"/>
+        <result column="supplier"  property="supplier"/>
+        <result column="paystate"  property="payState"/>
+        <result column="startno"  property="startNo"/>
+        <result column="endno"  property="endNo"/>
+        <result column="operator"  property="operator"/>
+        <result column="operatebranch"  property="operateBranch"/>
+        <result column="operatetime"  property="operateTime"/>
+        <result column="remark"  property="remark"/>
+    </resultMap>
+    
+    <!-- 入库查询 -->
+    <select id="findMaReceipts" resultMap="BaseResultMap">
+      SELECT
+		mar.receiptsid,
+		mar.tenantid,
+		mar.receiptsno,
+		mar.branchcode,
+		mar.receiptdate,
+		mar.materialid,
+		mar.packquantity,
+		mar.quantity,
+		mar.needpay,
+		mar.supplier,
+		mar.paystate,
+		mar.startno,
+		mar.endno,
+		mar.operator,
+		mar.operatebranch,
+		mar.operatetime,
+		mar.remark
+ FROM
+	ma_materialreceipts mar
+	WHERE  mar.tenantid = #{tenantId}
+	   <if test="branchCode != null and branchCode != ''">
+		  AND mar.branchcode = #{branchCode}		
+	   </if>
+	   <if test="branchCodes != null and branchCodes.size()>0">
+		  AND  mar.branchcode IN
+		  <foreach collection="branchCodes" open="(" close=")" item="s" separator=",">
+		      #{s}
+		  </foreach>
+	   </if>
+       <if test="materialId != null and materialId != 0 ">
+		  AND mar.materialid = #{materialId}
+	   </if>
+	   <if test = "supplier != null and supplier != ''" >
+	       AND mar.supplier = #{supplier}
+	   </if> 
+	   <if test="startTime != null">
+			<![CDATA[ AND mar.receiptdate >= #{startTime} ]]>
+	   </if>
+	   <if test="endTime != null">
+		  <![CDATA[ AND mar.receiptdate <= #{endTime} ]]>
+	   </if>
+	    <if test="(payStateInt != null and payStateInt != '') or payStateInt == 0">
+            AND mar.paystate = #{payStateInt}
+	   </if> 
+	    <if test = "operateBranch != null and operateBranch != ''">
+	        AND mar.operatebranch = #{operateBranch}
+	    </if>
+	    <if test="receiptsNos != null and receiptsNos.size() > 0">
+	        AND (
+	        <foreach collection="receiptsNos" index="index" item="item" open="(" separator=" OR" close=")">
+	          	#{item} BETWEEN mar.startno AND mar.endno 
+	          	<![CDATA[ AND length(mar.startno) <= length(#{item}) AND length(#{item}) <= length(mar.endno) ]]> 
+	      	</foreach>
+	      	)
+        </if>
+    </select>
+    	
+</mapper>

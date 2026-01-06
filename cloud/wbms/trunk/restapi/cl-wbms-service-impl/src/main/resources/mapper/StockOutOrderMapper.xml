@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockout.order.dao.IStockOutOrderDao">
+    
+    <resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stockout.order.entity.StockOutOrder" >
+        <result column="orderid" property="orderId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="ordercode" property="orderCode" />
+		<result column="branchcode" property="branchCode" />
+		<result column="customerid" property="customerId" />
+		<result column="receiverid" property="receiverId" />
+		<result column="receivername" property="receiverName" />
+		<result column="receivetime" property="receiveTime" />
+		<result column="orderdate" property="orderDate" />
+		<result column="operatorid" property="operatorId" />
+		<result column="operatetime" property="operateTime" />
+		<result column="sendaddress" property="sendAddress" />
+		<result column="contactor" property="contactor" />
+		<result column="contactorphone" property="contactorPhone" />
+		<result column="remark" property="remark" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="totalvolume" property="totalVolume" />
+		<result column="state" property="state" />
+    </resultMap>
+
+    
+        <!-- 用于select查询公用抽取的列 -->
+	<sql id="StockOutOrderColumns">
+	    <![CDATA[
+			orderid,tenantid,ordercode,branchcode,customerid,receiverid,receiveTime,receivername,orderdate,
+			operatorid,operatetime,sendaddress,contactor,contactorphone,totalquantity,totalvolume,
+			state,remark
+	    ]]>
+	</sql>
+    
+    <!-- 新增出库订单 -->
+    <insert id="insert" parameterType="Object" useGeneratedKeys="true" keyProperty="orderId">
+        INSERT INTO out_stockoutorder(receivetime,orderid,tenantid,ordercode,branchcode,customerid,receiverid,receivername,orderdate,operatorid,operatetime,sendaddress,contactor,contactorphone,remark,totalquantity,totalvolume,state) 
+        VALUES(#{receiveTime},#{orderId},#{tenantId},#{orderCode},#{branchCode},#{customerId},#{receiverId},#{receiverName},#{orderDate},#{operatorId},#{operateTime},#{sendAddress},#{contactor},#{contactorPhone},#{remark},#{totalQuantity},#{totalVolume},#{state})
+    </insert>
+    
+    <!-- 根据订单id查询信息 -->
+    <select id="findById" parameterType="Object" resultMap="baseResultMap">
+        SELECT 	<include refid="StockOutOrderColumns" />
+		FROM 	out_stockoutorder 
+		where	tenantid = #{tenantId}
+		and 	orderid = #{orderId}
+    </select>
+    
+    <!-- 根据订单id查询信息 -->
+    <select id="findByIdCustomerOrderDate" parameterType="Object" resultMap="baseResultMap">
+        SELECT 	orderid, 
+				tenantid, 
+				ordercode, 
+				branchcode, 
+				customerid, 
+				receiverid, 
+				receivername, 
+				orderdate, 
+				operatorid, 
+				operatetime, 
+				sendaddress, 
+				totalquantity, 
+				totalvolume, 
+				contactor, 
+				contactorphone, 
+				state, 
+				remark,
+				totalquantity,
+				totalvolume
+		FROM 	out_stockoutorder 
+		where	tenantid = #{tenantId}
+		and 	branchcode = #{branchCode} and state=#{state}
+	    <if test="orderCode != null and orderCode!=''">
+	     		and ordercode = #{orderCode}
+		 </if>
+		<if test="orderCode == '' and orderDate!=null">
+		        and date_format(orderdate,'%Y%m%d') = #{orderDate}
+		 </if>	
+		 <if test="customerId!='' and customerId!=null">
+		       and customerid = #{customerId}
+		 </if>	 
+    </select>
+    	
+	<!-- 查询条件 -->
+	<sql id="StockOutOrder_Query_Where_Clause">
+		WHERE  tenantid = #{tenantId}
+			   AND branchcode = #{branchCode}
+		<choose>
+		    <when test="orderCodes != null">
+		        AND ordercode in 
+		        <foreach collection="orderCodes" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <otherwise>
+		       <if test="customerId != null">
+					AND customerid = #{customerId}
+			   </if>
+				<if test="receiverName != null and receiverName != ''">
+					AND receivername = #{receiverName}
+				</if>				
+				<if test="state != null">
+					AND state = #{state}
+				</if>
+				<if test="sendAddress != null and sendAddress != ''">
+				    AND sendaddress LIKE CONCAT(#{sendAddress}, '%')
+				</if>
+				<if test="startTime != null">
+					<![CDATA[ AND orderDate >= #{startTime} ]]>
+				</if>
+				<if test="endTime != null">
+					<![CDATA[ AND orderDate <= #{endTime} ]]>
+				</if>
+				<!-- 多状态查询  -->
+				<if test="multiStates != null">
+					 AND state in 
+			        <foreach collection="multiStates" index="index" item="item" open="(" separator="," close=")">
+	            		#{item}
+	        		</foreach>
+				</if>
+		    </otherwise>
+		</choose>
+	</sql>
+	
+	<!-- 根据条件查询出库订单列表 -->
+	<select id="findStockOutOrder" resultMap="baseResultMap" parameterType="com.chenlai.cloud.wms.stockout.order.entity.StockOutOrder">
+		SELECT 
+			<include refid="StockOutOrderColumns" />
+		FROM out_stockoutorder 
+		<include refid="StockOutOrder_Query_Where_Clause"/>
+	</select>
+	
+	
+	<!-- 更新出库订单状态  -->
+	<update id="updateState" parameterType="Object">
+		UPDATE out_stockoutorder SET state = #{state} WHERE  tenantid = #{tenantId} AND orderid = #{orderId}  
+	</update>
+	
+	<!-- 更新 出库订单信息  -->
+	<update id="updateStockOutOrder" parameterType="Object">
+		UPDATE out_stockoutorder SET customerid = #{customerId},receivetime=#{receiveTime}, receiverid = #{receiverId},  receivername = #{receiverName}, 
+		orderdate = #{orderDate}, operatorid = #{operatorId}, operatetime = #{operateTime}, sendaddress = #{sendAddress},
+		contactor = #{contactor}, contactorphone = #{contactorPhone}, remark = #{remark}, totalquantity = #{totalQuantity},
+		totalvolume = #{totalVolume},branchcode = #{branchCode},state = #{state}
+		WHERE  tenantid = #{tenantId} AND  orderid = #{orderId}  
+	</update>
+	
+	<!-- 根据订单编号查询出库订单是否存再 -->
+	<select id="findStockOutOrderCount" resultType="int" parameterType="com.chenlai.cloud.wms.stockout.order.entity.StockOutOrder">
+		SELECT count(1)  FROM out_stockoutorder
+		WHERE tenantid = #{tenantId} AND ordercode = #{orderCode}
+	</select>
+	
+	<!-- 出库订单打印 -->
+	<resultMap id="printStockOutOrderDataResultMap" type="java.util.HashMap">
+		<result column="orderid" property="orderId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="ordercode" property="orderCode" />
+		<result column="branchcode" property="branchCode" />
+		<result column="customerid" property="customerId" />
+		<result column="orderdate" property="orderDate" />
+		<result column="sendaddress" property="sendAddress" />
+		<result column="operatorid" property="operatorId" />
+		<result column="receivetime" property="receiveTime" />
+		<result column="contactorphone" property="contactorPhone" />
+		<result column="goodsid" property="goodsId" />
+		<result column="barcode" property="barCode" />
+		<result column="goodsname" property="goodsName" />
+		<result column="packagetypename" property="packageTypeName" />
+		<result column="goodstypename" property="goodsTypeName" />
+		<result column="brand" property="brand" />
+		<result column="suppliername" property="supplierName" />
+		<result column="quantity" property="quantity" />
+		<result column="remark" property="remark" />
+	</resultMap>
+	<select id="findPrintStockOutOrderData" resultMap="printStockOutOrderDataResultMap">
+	    SELECT * FROM view_stockoutorder v where v.tenantid = #{tenantId} AND v.branchcode = #{branchCode}
+    			AND v.orderid IN  
+				<foreach item="item" index="index" collection="orderIds" open="(" separator="," close=")">  
+					#{item}
+				</foreach>
+					
+	</select>
+	
+	
+	
+</mapper>

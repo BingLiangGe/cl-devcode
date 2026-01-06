@@ -1,0 +1,10 @@
+{
+    "name": "index",
+    "family": "tms",
+    "description": "系统主界面模块",
+    "author": "honger.zheng",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["index.js","nav-accordion.css","left_bar_ic.png"]
+    }
+}

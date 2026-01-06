@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>回单收件扫描</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<div class="container-fluid">
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件</div>
+		<div class="panel-body">
+		    <div class="fn-mt5">
+				<div class="col-sm-10">
+					<div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel', dataset:'dsField', columnCount:2"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			<div class=" fn-abs-right">
+				<span id="filelist" style="display:inline-block"></span>
+				<div id="container" class="btn-group btn-group-sm">
+					<button id="pickfiles" type="button" class="btn btn-default" disabled="disabled">上传文件</button>
+					<button class="btn btn-sm btn-default" id="btnSave"><i class="fa fa-check"></i> 保存</button>
+				</div>
+			</div>
+		</div> 
+		<div class="panel-body">
+			<div class="clui-display">
+				<div class="result" id="tblField" data-jslet="tableCfg"></div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>
+    seajs.use("pickupscan");
+</script>
+</body>
+</html>

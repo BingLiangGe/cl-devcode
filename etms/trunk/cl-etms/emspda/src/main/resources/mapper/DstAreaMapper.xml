@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.dstarea.IDstAreaDao">
+	<!-- 网点区域map -->
+	<resultMap id="dstAreaMap" type="com.chenlai.cloud.ems.dstarea.DstArea">
+	     <result column="id"  	property="id" />
+		 <result column="ofsites"  	property="ofSites" />
+		 <result column="ofareas"  	property="ofAreas" />
+		 <result column="outregions"  	property="outRegions" typeHandler="com.chenlai.cloud.ems.util.BlodConvertHandler"/>
+		 <result column="regions"  	property="regions" typeHandler="com.chenlai.cloud.ems.util.BlodConvertHandler" />
+		 <result column="tel"  	property="tel" typeHandler="com.chenlai.cloud.ems.util.BlodConvertHandler" />
+		 <result column="faxs"  	property="faxs" />
+		 <result column="mobiles"  	property="mobiles" />
+		 <result column="adddayregions"  	property="addDayRegions" />
+		 <result column="owners"  	property="owners" />
+		 <result column="updateTime"  	property="updateTime" />
+		 <result column="hided"  	property="hided" />
+		 <result column="addresss"  	property="addresss" />
+		 <result column="runtypes"  	property="runTypes" />
+		 <result column="daofuflag"  	property="daoFuFlag" />
+		 <result column="daishouflag"  	property="daiShouFlag" />
+		 <result column="jiriflag"  	property="jiriFlag" />
+		 <result column="daiqianflag"  	property="daiQianFlag" />
+		 <result column="ofsite"  	property="ofSite" />
+		 <result column="ofarea"  	property="ofArea" />
+		 <result column="ofregion"  	property="ofRegion" />
+		 <result column="ofcity"  	property="ofCity" />
+		 <result column="daishoumax"  	property="daishouMax" />
+		 <result column="runstatus"  	property="runStatus" />
+		<!-- 基础资料需要的字段 -->
+		<result column="syntime"  property="synTime" />
+		<result column="deleteflag" property="deleteFlag" />
+	</resultMap>
+	
+	
+	<sql id="BASIC_COLUMN_SQL">
+		id, ofsites, ofareas, outregions, regions, tel, faxs, mobiles, fldadddayregions, owners, updateTime, hided, addresss, runtypes, daofuflag, daishouflag, jiriflag, daiqianflag, ofsite, ofarea, ofregion, ofcity, daishoumax,runstatus
+	</sql>
+	
+	<!-- 根据站点编号查询区域信息 -->
+	<select id="queryBySiteCode" parameterType="Object" resultMap="dstAreaMap">
+		SELECT  <include refid="BASIC_COLUMN_SQL"/> 
+		FROM 	dstarea
+		WHERE  	ofsites = #{siteCode}
+		AND		ofareas = #{destinationCode}
+	</select>
+	
+	
+	<!-- 获取更新数据 -->
+	<select id="getDstAreaUpdateRecords" parameterType="Object" resultMap="dstAreaMap">
+		SELECT 
+			<include refid="BASIC_COLUMN_SQL"></include> 
+		FROM dstarea
+		WHERE 1=1
+		<choose>
+			<!--  时间为空则，则查询所有可用未删除的记录  -->
+			<when test="synTime != null">AND syntime > #{synTime}  </when>
+			<otherwise>AND deleteFlag = 0 </otherwise>
+		</choose>
+	</select>
+</mapper>

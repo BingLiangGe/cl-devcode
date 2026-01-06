@@ -1,0 +1,10 @@
+{
+    "name": "pdascan",
+    "family": "ttms",
+    "description": "扫描记录查询",
+    "author": "jerry",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["pdascan.js"]
+    }
+}

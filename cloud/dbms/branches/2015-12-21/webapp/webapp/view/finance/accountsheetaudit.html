@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>网点对账查询确认</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<style type="text/css">
+.pro-undeal{
+	background-color: rgb(148, 244, 240);
+}
+.pro-dealing{
+	background-color: rgb(255,255,255);
+}
+.pro-box{
+	display: inline-block;
+	width:25px;
+	height:10px;
+}
+</style>
+<body>
+    <div class="container-fluid">
+       	<!--  展示区域  start -->
+		<div class="panel panel-default">
+  			<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+	  			<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id=btAccountQuery><i class="fa fa-search"></i> 查询</button>
+					<button class="btn btn-sm btn-default" id="btnAccountClear" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+					<button id="btnAccountUpdate" type="button" class="btn btn-default btm-sm"><i class="fa fa-check"></i> 确认</button>
+					<button id="btnAccountExport" type="button" class="btn btn-default btm-sm"><i class="fa fa-download"></i> 导 出</button>
+				</div>
+  			</div>
+  			
+  			<!-- 查询条件区域 start -->
+  			<div class="panel-body form-horizontal" data-jslet='dataset:"accountSheetCriteria"' role="form">
+			    <div class="form-group fn-mt5">
+	  				<div class="col-sm-1">
+		    			<div data-jslet='type:"DBRadioGroup",field:"queryType",columnCount:1' style="border:0!important;-webkit-box-shadow:none;box-shadow:none"></div>
+		    		</div>
+					<div class="col-sm-3 col-billno-strict" id="billNo">
+						<!-- <label class="col-sm-1" data-jslet='type:"DBLabel",field:"orderNos"'></label> -->
+						<div class="col-sm-9">
+							 <textarea data-jslet="type:'DBTextArea',field:'orderNos'" style="height:77px!important"></textarea>
+						</div>
+					</div>
+					<div class="col-sm-8 col-xs">
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"clientCode"'></label>
+							<div class="col-sm-3">
+								<input type="text" data-jslet='type:"DBAutoComplete",field:"clientCode",onGetFilterField:"filterCustomer"' />
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverDestination"'></label>
+							<div class="col-sm-3">
+								<input type="text" data-jslet='type:"DBAutoComplete",field:"receiverDestination",onGetFilterField:"filterDestination"' />
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"confirmState"'></label>
+							<div class="col-sm-3">
+								<select data-jslet='type:"DBSelect",field:"confirmState"'></select>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-8 col-billno"  style="margin-left:25.5%;margin-top:-30.5px" >
+					<div class="form-group form-group-sm fn-mt5">
+						<div class="col-sm-2" style="margin-left: 8%; width: 16%;">
+							 <select data-jslet='type:"DBSelect",field:"timeType"'></select>
+						</div>
+						<div class="col-sm-7">
+						    <div data-jslet='type:"DBBetweenEdit",field:"etd"' ></div>
+						</div>
+					</div>
+				</div>
+			  </div>
+  			<!-- 查询条件区域 end -->
+  			
+  			<div class="panel panel-default">
+			    <div class="panel-heading"><i class="fa fa-list"></i> 对账信息
+				    <div class="fn-abs-right">
+					  	<span>未确认：</span><span class="pro-box pro-dealing"></span>
+					  	<span>已确认：</span><span class="pro-box pro-undeal"></span>
+			  		</div>
+			    </div>
+	  			<div class="panel-body">
+	  				<div class="result form-horizontal" id="accountSheetTbl" data-jslet='type:"DBTable",dataset:"accountSheetDs",hasSelectCol:true,onFillRow: doConfirmState' role="form"></div>
+	  			</div>
+			</div>
+  		</div>
+		<!--  展示区域  end -->
+    </div>
+        
+    <script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+    <script type="text/javascript">
+        seajs.use("accountsheetaudit");
+    </script>
+</body>
+</html>

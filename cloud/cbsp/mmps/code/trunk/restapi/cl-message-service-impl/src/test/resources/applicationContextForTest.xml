@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:dubbo="http://code.alibabatech.com/schema/dubbo"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:util="http://www.springframework.org/schema/util"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://code.alibabatech.com/schema/dubbo
+        http://code.alibabatech.com/schema/dubbo/dubbo.xsd
+        http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.2.xsd
+        http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-3.1.xsd">
+
+	<!-- 引入属性文件 -->
+    <context:property-placeholder location="file:d:/devcode/project/cbsp/mmps/message/conf/**/*-holder.properties"/> 
+    <util:properties id="properties" location="file:d:/devcode/project/cbsp/mmps/message/conf/**/*-holder.properties"/>
+	
+    <import resource="cache/cacheContext.xml" />
+    <import resource="job/jobContext.xml" />
+    
+	<!-- 开启注解扫描 -->
+	<context:component-scan base-package="com.chenlai" use-default-filters="false">
+		<context:include-filter type="annotation" expression="org.springframework.stereotype.Service" />
+		<context:include-filter type="annotation" expression="org.springframework.stereotype.Component" />
+	</context:component-scan>
+	
+	<!-- Common库 连接串 -->
+	<bean id="dataSource" class="org.apache.commons.dbcp.BasicDataSource">
+		<property name="driverClassName" value="${jdbc.common.driverClassName}"></property>
+		<property name="url" value="${jdbc.common.url}"></property>
+		<property name="username" value="${jdbc.common.username}"></property>
+		<property name="password" value="${jdbc.common.password}"></property>
+	</bean>
+	
+	<!-- 创建SqlSessionFactory -->
+	<bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean"> 
+		<property name="dataSource" ref="dataSource" /> 
+		<property name="mapperLocations" value="classpath:mapper/MessageMapper.xml" />
+	</bean>
+	
+	<!--扫描Mybatis Mapper 加载到容器中 -->
+	<bean class="org.mybatis.spring.mapper.MapperScannerConfigurer"> 
+		<property name="basePackage" value="com.chenlai.cloud.paas.pushmessage" /> 
+		<property name="markerInterface" value="com.chenlai.cloud.paas.pushmessage.IMessageMarker" />
+		<property name="sqlSessionFactoryBeanName" value="sqlSessionFactory" />
+	</bean>
+	
+	<!-- dubbo服务名称及注册地址 -->
+	<dubbo:application name="messagedserverimpl" />
+	<dubbo:registry protocol="zookeeper" address="${zk.address}" />
+	
+	<!--使用multicast广播注册中心暴露服务地址 -->
+	<dubbo:protocol name="dubbo" port="20880" />
+	
+	<!-- 暴露的接口 -->
+	<bean id="messageService" class="com.chenlai.cloud.paas.pushmessage.service.MessageServiceImpl" />
+	<dubbo:service interface="com.chenlai.cloud.paas.pushmessage.service.IMessageService" ref="messageService" executes="800" />
+</beans>

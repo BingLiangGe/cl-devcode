@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.material.IMaterialApplicationQueryDao">
+	<resultMap type="com.chenlai.cloud.material.MaterialApplication" id="materialApplicationMap">
+	    <result column="applicationid" property="applicationId"/>
+	    <result column="tenantid" property="tenantId"/>
+	    <result column="applicationno" property="applicationNo"/>
+	    <result column="materialid" property="materialId"/>
+	    <result column="applypacks" property="applyPacks"/>
+	    <result column="applyquantity" property="applyQuantity"/>
+	    <result column="shouldpay" property="shouldPay"/>
+	    <result column="paymethod" property="payMethod"/>
+	    <result column="remark" property="remark"/>
+	    <result column="applybranch" property="applyBranch"/>
+	    <result column="applicant" property="applicant"/>
+	    <result column="applytime" property="applyTime"/>
+	    <result column="auditstate" property="auditState"/>
+	    <result column="auditor" property="auditor"/>
+   	    <result column="auditbranch" property="auditBranch"/>
+	    <result column="audittime" property="auditTime"/>
+	    <result column="auditremark" property="auditRemark"/>
+	    <result column="releasestate" property="releaseState"/>
+	</resultMap>
+	<!-- 修改申购查询 字段-->
+	<sql id="MaterialApplicationColumns">
+		<![CDATA[
+		applicationid,tenantId,applicationno,materialid,applypacks,applyquantity,shouldpay,
+		paymethod,remark,applybranch,applicant,applytime,auditState,auditor,auditbranch,audittime,releasestate
+		]]>
+	</sql>
+	<!-- 修改申购查询 -->
+	<select id="findMaterialApplications" resultMap="materialApplicationMap">
+		SELECT 
+			<include refid="MaterialApplicationColumns"/>
+		FROM ma_materialapplication
+		WHERE tenantid=#{tenantId}
+		<if test="applyBranch != null and applyBranch != ''">
+			AND applybranch=#{applyBranch}
+		</if>
+		<if test="materialId != null and materialId != ''">
+			AND materialid=#{materialId}
+		</if>
+		<if test="payMethod != null and payMethod != ''">
+			AND paymethod=#{payMethod}
+		</if>
+		<if test="(auditState != null and auditState != '') or auditState ==0">
+			AND auditstate=#{auditState}
+		</if>
+		<if test="applyTimeStart != null and applyTimeStart != ''">
+			<![CDATA[AND applytime >= #{applyTimeStart}]]>
+		</if>
+		<if test="applyTimeEnd != null and applyTimeEnd != ''">
+			<![CDATA[AND applytime <= #{applyTimeEnd}]]>
+		</if>
+	</select>
+	<!-- 修改申购数据 -->
+	<update id="update" parameterType='com.chenlai.cloud.material.MaterialApplication'>
+		UPDATE ma_materialapplication
+		SET 
+		applypacks=#{applyPacks},applyquantity=#{applyQuantity},shouldpay=#{shouldPay},
+		paymethod=#{payMethod},remark=#{remark}
+		WHERE tenantid=#{tenantId} AND applicationid=#{applicationId}	
+	</update>
+	<!-- 删除申购数据 -->
+	<delete id="delete"  parameterType='java.lang.Integer'>
+		DELETE FROM ma_materialapplication
+		WHERE tenantid=#{tenantId} AND applicationid=#{applicationId}
+	</delete>
+</mapper>

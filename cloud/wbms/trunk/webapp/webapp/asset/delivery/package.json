@@ -1,0 +1,10 @@
+{
+    "name": "delivery",
+    "family": "wbms",
+    "description": "送货查询",
+    "author": "fly",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["deliveryinfo.js"]
+    }
+}

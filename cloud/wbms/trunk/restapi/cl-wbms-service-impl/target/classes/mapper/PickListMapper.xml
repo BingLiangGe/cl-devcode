@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockout.pickup.dao.IPickListDao">
+    
+    <resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stockout.pickup.entity.PickList" >
+		<result column="picklistid" property="pickListId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="picklistcode" property="pickListCode" />
+		<result column="pickupdate" property="pickUpDate" />
+		<result column="operatorid" property="operator" />
+		<result column="operatetime" property="operateTime" />
+    </resultMap>
+    
+    <!-- 新增拣货清单 -->
+    <insert id="insert" parameterType="Object" useGeneratedKeys="true" keyProperty="pickListId" >
+		INSERT INTO out_picklist 
+			(picklistid, tenantid, branchcode, picklistcode, pickupdate, operatorid, operatetime)
+		VALUES
+			(#{pickListId},  #{tenantId},  #{branchCode},  #{pickListCode},  #{pickUpDate},  #{operator},  #{operateTime})
+    </insert>
+    
+    <!-- 根据出库订单号查询拣货清单 -->
+    <select id="getPickListByOrderId" resultMap="baseResultMap" parameterType="Object">
+		SELECT picklistid, tenantid, branchcode, picklistcode, pickupdate, operatorid, operatetime
+	 	FROM out_picklist pl WHERE EXISTS (
+			SELECT 1 FROM out_picklistdetail pd WHERE pd.picklistid = pl.picklistid AND pd.orderid = #{orderId} AND pd.tenantid = #{tenantId}
+		)
+		AND pl.tenantid = #{tenantId}
+    </select>
+    
+    
+    
+    <!-- 根据出库单删除及拣货清单数据-->
+    <delete id="deleteByOrderId"  parameterType="Object">
+		DELETE pl FROM out_picklist pl 
+		WHERE EXISTS (
+			SELECT 1 FROM out_picklistdetail pd WHERE pd.picklistid = pl.picklistid AND pd.orderid = #{orderId} AND pd.tenantid = #{tenantId}
+		)
+		AND pl.tenantid = #{tenantId}
+    </delete>
+</mapper>

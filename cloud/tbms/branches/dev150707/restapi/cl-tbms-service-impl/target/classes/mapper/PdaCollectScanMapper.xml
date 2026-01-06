@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.pdascan.IPdaCollectScanDao">
+	
+	<resultMap type="com.chenlai.cloud.tms.pdascan.PdaCollectScan" id="baseMap">
+	    <result column="collectbillid" property="collectBillId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="staffcode" property="staffCode" />
+		<result column="branchcode" property="branchCode" />
+		<result column="operationtime" property="operationTime" />
+		<result column="deviceno" property="deviceNo" />
+		<result column="billcode" property="billCode" />
+		<result column="childbillcode" property="childBillCode" />
+		<result column="senderbranch" property="senderBranch" />
+		<result column="receiverbranch" property="receiverBranch" />
+		<result column="receiverdestination" property="receiverDestination" />
+		<result column="sendercustomer" property="senderCustomer" />
+		<result column="sendercustomername" property="senderCustomerName" />
+		<result column="sender" property="sender" />
+		<result column="sendertel" property="senderTel" />
+		<result column="senderaddress" property="senderAddress" />
+		<result column="receivercustomer" property="receiverCustomer" />
+		<result column="receivercustomername" property="receiverCustomerName" />
+		<result column="receiver" property="receiver" />
+		<result column="receivertel" property="receiverTel" />
+		<result column="receiveraddress" property="receiverAddress" />
+		<result column="goodsname" property="goodsName" />
+		<result column="packagetypeid" property="packageTypeId" />
+		<result column="quantity" property="quantity" />
+		<result column="totalweight" property="totalWeight" />
+		<result column="totalvolume" property="totalVolume" />
+		<result column="insurance" property="insurance" />
+		<result column="pickupmethodid" property="pickupMethodId" />
+		<result column="paymethodid" property="payMethodId" />
+		<result column="transporttypeid" property="transportTypeId" />
+		<result column="currency" property="currency" />
+		<result column="totalfreight" property="totalFreight" />
+		<result column="deliveryfee" property="deliveryFee" />
+		<result column="goodspayment" property="goodsPayment" />
+		<result column="backbillno" property="backBillNo" />
+		<result column="waitfornotion" property="waitforNotion" />
+		<result column="remarks" property="remarks" />
+		<result column="updatetime" property="updateTime" />
+		<result column="settlementtypecode" property="settlementTypeCode" />
+		<result column="shippingmethodcode" property="shippingMethodCode" />
+	</resultMap>
+	
+	<insert id="saveCollectBill" parameterType="Object">
+	    INSERT INTO pda_collectbill
+	    
+	    (tenantid,staffcode,branchcode,operationtime,deviceno,billcode,senderbranch,receiverbranch,
+	    receiverdestination,sendercustomer,sendercustomername,sender,sendertel,senderaddress,receivercustomer,receivercustomername,receiver,receivertel,
+	    receiveraddress,goodsname,packagetypeid,quantity,totalweight,totalvolume,insurance,pickupmethodid,paymethodid,transporttypeid,currency,totalfreight,
+	    deliveryfee,goodspayment,backbillno,waitfornotion,remarks,updatetime,childbillcode,settlementtypecode,shippingmethodcode)
+	    
+	    VALUES
+	     <foreach collection="list" item="item" index="index" separator=",">
+	       (#{item.tenantId},#{item.staffCode},#{item.branchCode},#{item.operationTime},
+		    #{item.deviceNo},#{item.billCode},#{item.senderBranch},#{item.receiverBranch},#{item.receiverDestination},#{item.senderCustomer},#{item.senderCustomerName},
+		    #{item.sender},#{item.senderTel},#{item.senderAddress},#{item.receiverCustomer},#{item.receiverCustomerName},#{item.receiver},#{item.receiverTel},
+		    #{item.receiverAddress},#{item.goodsName},#{item.packageTypeId},#{item.quantity},#{item.totalWeight},#{item.totalVolume},
+		    #{item.insurance},#{item.pickupMethodId},#{item.payMethodId},#{item.transportTypeId},#{item.currencyId},#{item.totalFreight},#{item.deliveryFee},#{item.goodsPayment},
+		    #{item.backBillNo},#{item.waitforNotion},#{item.remarks},#{item.updateTime},#{item.childBillCode},#{item.settlementTypeCode},#{item.shippingMethodCode})
+         </foreach>
+	    
+	</insert>
+	
+	<select id="findPdaCollectScan" resultMap="baseMap">
+	   SELECT 
+	    collectbillid,tenantid,staffcode,childbillcode,branchcode,operationtime,deviceno,billcode,senderbranch,receiverbranch,
+	    receiverdestination,sendercustomer,sendercustomername,sender,sendertel,senderaddress,receivercustomer,receivercustomername,receiver,receivertel,
+	    receiveraddress,goodsname,packagetypeid,quantity,totalweight,totalvolume,insurance,pickupmethodid,paymethodid,transporttypeid,currency,totalfreight,
+	    deliveryfee,goodspayment,backbillno,waitfornotion,remarks,updatetime,settlementtypecode,shippingmethodcode
+	    
+	    FROM pda_collectbill WHERE tenantid=#{tenantId} AND billcode=#{billCode}
+	</select>
+	
+	
+</mapper>

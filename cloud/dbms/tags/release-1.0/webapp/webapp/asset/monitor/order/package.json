@@ -1,0 +1,10 @@
+{
+    "name": "monitororder",
+    "family": "dms",
+    "description": DMS订单监控模块",
+    "author": "infi.wang",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["monitororder.js"]
+    }
+}

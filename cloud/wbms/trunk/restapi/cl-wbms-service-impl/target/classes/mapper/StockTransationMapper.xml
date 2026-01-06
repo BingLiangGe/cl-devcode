@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stock.stock.dao.IStockTransationDao">
+    
+    <resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stock.stock.entity.StockTransation" >
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="goodsid" property="goodsId" />
+		<result column="transdate" property="transdate" />
+		<result column="customerid" property="customerId" />
+		<result column="beginqty" property="beginQty" />
+		<result column="stockinqty" property="stockinQty" />
+		<result column="stockoutqty" property="stockoutQty" />
+		<result column="endqty" property="endQty" />
+    </resultMap>
+    
+    
+      <resultMap id="statisticsMap" extends="baseResultMap" type="com.chenlai.cloud.wms.stock.stock.entity.StockTransationStatistics" >
+			<result column="goodscode" property="goodsCode" />
+			<result column="goodsname" property="goodsName" />
+			<result column="branchcode" property="branchCode" />
+			<result column="goodstypeid" property="goodsTypeId" />
+			<result column="packagetypeid" property="packageTypeId" />
+			<result column="customerid" property="customerId" />
+			<result column="suppliername" property="supplierName" />
+			<result column="ext1" property="ext1" />
+			<result column="ext2" property="ext2" />
+			<result column="ext3" property="ext3" />
+			<result column="ext4" property="ext4" />
+			<result column="ext5" property="ext5" />
+			<result column="ext6" property="ext6" />
+			<result column="ext7" property="ext7" />
+			<result column="ext8" property="ext8" />
+			<result column="ext9" property="ext9" />
+			<result column="ext10" property="ext10" />
+			<result column="barcode" property="barCode" />
+			<result column="brand" property="brand" />
+			<result column="imgurl" property="imgUrl" />
+    </resultMap>
+    
+    
+   
+   
+   <!-- 获取货物进销存统计报表 -->
+   	<select id="getStockTransationStatistics" parameterType="Object" resultMap="statisticsMap">
+   		SELECT 	t.goodsid,
+				(SELECT st.beginqty  FROM st_stocktransation st WHERE st.transdate = MIN(t.transdate) AND st.goodsid = t.goodsid  ) beginqty,
+				SUM(t.stockinqty) stockinqty , 
+				SUM(t.stockoutqty) stockoutqty ,
+				(SELECT st.endqty  FROM st_stocktransation st WHERE st.transdate = MAX(t.transdate) AND st.goodsid = t.goodsid  ) endqty,
+				max(t.customerid) customerid ,
+				g.goodsCode,
+				g.goodsname, 
+				g.goodstypeid,
+				g.packagetypeid,
+				g.barcode,
+				g.brand,
+				g.imgurl,
+				g.suppliername,
+				g.ext1, g.ext2, g.ext3, g.ext4, g.ext5,g.ext6, g.ext7, g.ext8, g.ext9, g.ext10
+			FROM st_stocktransation t,pub_goods g
+			WHERE t.goodsid = g.goodsid
+			AND t.tenantid = g.tenantid
+			AND t.tenantid = #{tenantId}
+			<if test="barCodes != null">
+				AND g.barcode IN 
+				 <foreach item="item" index="index" collection="barCodes" open="(" separator="," close=")">  
+				  #{item}  
+				 </foreach>  
+			</if>
+			<if test="customerId != null">
+				AND t.customerid =  #{customerId}
+			</if>
+			<if test="transdateBegin">
+				<![CDATA[  
+					AND t.transdate >= #{transdateBegin}
+				 ]]>
+			</if>
+			<if test="transdateEnd != null">
+				<![CDATA[  
+					AND t.transdate <=  #{transdateEnd}
+				 ]]>
+			 </if>
+			GROUP BY goodsid 
+			ORDER BY g.barcode
+   	</select>
+   	
+   	
+    <!--  批量新增货物出库记录  -->
+	<insert id="insertList" parameterType="java.util.List">
+		INSERT INTO st_stocktransation (tenantid,branchcode,goodsid,transdate,customerid,beginqty,stockinqty,stockoutqty,endqty) 
+		VALUES 
+	    <foreach collection="list" item="item" index="index" separator=",">
+	   		(#{item.tenantId},#{item.branchCode},#{item.goodsId},#{item.transdate},#{item.customerId},#{item.beginQty},#{item.stockinQty},#{item.stockoutQty},#{item.endQty})
+	    </foreach>
+	</insert>
+    
+</mapper>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>运单信息录入界面</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+	<!--[if lt IE 8]>
+	<p class="chromeframe">Jslet framework only supports IE 8+. <a href="http://browsehappy.com/">Upgrade your browser today</a> or <a href="http://www.google.com/chromeframe/?redirect=true">install Google Chrome Frame</a> to better experience this site.</p>
+	<![endif]-->
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  	<div class="panel-heading"><i class="fa"></i>
+		  		<div class="btn-group btn-group-sm fn-abs-left"">
+					<label for="pdaFlag">PDA数据导入<input type="checkbox" id="pdaFlag"/></label>
+				</div>
+				<div class="btn-group btn-group-sm fn-abs-right">
+				    <button class="btn btn-default" id="btnSet"><i class="fa fa-floppy-o"></i>画面项目属性设置</button>
+					<button class="btn btn-default" id="btnSaveSenderCustomer"><i class="fa fa-floppy-o"></i> 保存寄件客户F7</button>
+					<button class="btn btn-default" id="btnSaveReceiverCustomer"><i class="fa fa-floppy-o"></i> 保存收件客户F8</button>
+					<button class="btn btn-default" id="btnSaveWayBill"><i class="fa fa-floppy-o"></i> 保存继续F9</button>
+					<button class="btn btn-default" id="btnPrintWayBill"><i class="fa fa-print"></i> 运单打印F3</button>
+					<button class="btn btn-default" id="btnPrintWayBillDetail"><i class="fa fa-print"></i> 子单打印F4</button>
+					<button class="btn btn-default" id="btnResetWayBill"><i class="fa fa-undo"></i> 取消</button>
+				</div>
+		  	</div>
+		  	<div class="panel-body">
+				<div class="form-horizontal" id="waybill">
+					<script id="tplWaybill" type="text/x-handlebars-template">
+						<div data-jslet="type:'DBeditpanel',dataset:'{{waybillbocode}}',columnCount:'{{columnCount}}',onlySpecifiedFields: true,{{headerHtml}}" style="margin-top:1px"></div>
+
+						<div class="form-group form-group-sm">
+							<div class="col-sm-6">
+								<div class="panel-horizontal panel-default body-yellow">
+		  							<div class="panel-heading"><i class="fa fa-send"></i>寄件人</div>
+		  							<div class="panel-body body-yellow col-xxs">
+										<div data-jslet="type:'DBeditpanel',dataset:'{{waybillbocode}}',columnCount:'{{cusColumnCount}}',onlySpecifiedFields: true,{{senderCustomHtml}}"></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="col-sm-6">
+								<div class="panel-horizontal panel-default body-blue">
+		  							<div class="panel-heading"><i class="fa  fa-suitcase"></i>收件人</div>
+		  							<div class="panel-body body-blue col-xxs">
+										<div data-jslet="type:'DBeditpanel',dataset:'{{waybillbocode}}',columnCount:'{{cusColumnCount}}',onlySpecifiedFields: true,{{receiverCustomHtml}}"></div>
+									</div>
+								</div>
+						     </div>
+                        </div>
+                         
+						<div class="panel panel-default">
+		  					<div class="panel-heading"><i class="fa fa-glass"></i> 货物及费用信息
+								<div class="btn-group btn-group-sm fn-abs-right">
+									<button class="btn btn-default" id="btnInsertWayBillDetail"><i class="fa fa-plus"></i> 新增</button>
+									<button class="btn btn-default" id="btnDeleteWayBillDetail"><i class="fa fa-trash-o"></i> 删除</button>
+								</div>
+							</div>
+		  					<div class="panel-body form-group-sm">
+								<div data-jslet="type:'DBTable',dataset:'{{detailbocode}}', readOnly:false" style="height:130px!important"></div>
+								<div class="clui-display-modify form-horizontal">
+									<div class="form-group form-group-sm">
+										<div class="col-sm-4">
+											<div data-jslet="type:'DBTable',dataset:'{{waybillfee}}', readOnly:false" style="height:130px!important"></div>
+										</div>
+										<div class="col-sm-2 col-billno-fee">
+											<div data-jslet="type:'DBeditpanel',dataset:'{{waybillbocode}}',columnCount:'1',onlySpecifiedFields: true,{{feeHtml}}"></div>
+										</div>
+										<div class="col-sm-3 col-billno-trans">
+											<div data-jslet="type:'DBeditpanel',dataset:'{{waybillbocode}}',columnCount:'1',onlySpecifiedFields: true,{{transHtml}}"></div>
+										</div>
+										<div class="col-sm-3 col-billno-cdt">
+											<div data-jslet="type:'DBeditpanel',dataset:'{{waybillbocode}}',columnCount:'1',onlySpecifiedFields: true,{{conditionHtml}}"></div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						
+						<div class="form-group form-group-sm">
+							<div class="col-sm-3 col-billno">
+								<div data-jslet="type:'DBeditpanel',dataset:'{{waybillbocode}}',columnCount:'1',onlySpecifiedFields: true,{{phoneHtml}}"></div>
+							</div>
+							<div class="col-sm-2">
+								<div class="btn-group btn-group-sm">
+									<button class="btn btn-default" id="btnGenerateDeliveryPwd"><i class="fa fa-envelope-o"></i> 生成提货密码</button>
+								</div>
+							</div>
+							<div class="col-sm-7 col-billno-strict">
+								<div data-jslet="type:'DBeditpanel',dataset:'{{waybillbocode}}',columnCount:'1',onlySpecifiedFields: true,{{remarkHtml}}"></div>
+							</div>
+						</div>
+					</script>
+				</div>
+  			</div>
+		</div>
+	</div>
+	
+	<!-- dialog set -->
+	<div id="setwaybill" class="fn-hide">			
+			 <div class="panel-heading"><i class="fa fa-list"></i> 运单项目属性</div>
+		       <div class="panel-body">		      
+		      	 <div class="clui-display-modify form-horizontal" data-jslet='dataset:"doSet",readOnly:false' role="form">													
+		           <div class="result form-group-sm" data-jslet="type:'DBTable', dataset:'doSet',readOnly:false,fixedCols:0" ></div>
+		         </div>
+		       </div>
+		     <div class="btn-group btn-group-sm"  MARGIN-RIGHT: auto>
+				<button class="btn btn-sm btn-default" id="btnSaveSet"><i class="fa fa-check"></i>确定</button>
+				<button class="btn btn-sm btn-default" id="btnCancelSet"><i class="fa fa-check"></i>取消</button>
+			 </div>	    
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/tbms/sea-config.js"></script>
+	<script>
+	    seajs.use("waybilladd");
+	</script>
+</body>
+</html>

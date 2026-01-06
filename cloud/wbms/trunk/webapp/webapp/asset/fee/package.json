@@ -1,0 +1,10 @@
+{
+    "name": "feelist",
+    "family": "wms",
+    "description": "账务费用",
+    "author": "lance",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["feelist.js"]
+    }
+}

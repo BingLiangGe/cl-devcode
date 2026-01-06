@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:aop="http://www.springframework.org/schema/aop" xmlns:tx="http://www.springframework.org/schema/tx"  
+	xmlns:mvc="http://www.springframework.org/schema/mvc" xmlns:task="http://www.springframework.org/schema/task"
+	xmlns:p="http://www.springframework.org/schema/p"  xmlns:cache="http://www.springframework.org/schema/cache"
+	xmlns:c="http://www.springframework.org/schema/c"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans   
+		http://www.springframework.org/schema/beans/spring-beans-4.0.xsd   
+		http://www.springframework.org/schema/context   
+		http://www.springframework.org/schema/context/spring-context-4.0.xsd   
+		http://www.springframework.org/schema/tx   
+		http://www.springframework.org/schema/tx/spring-tx-4.0.xsd   
+		http://www.springframework.org/schema/aop    
+		http://www.springframework.org/schema/aop/spring-aop-4.0.xsd
+		http://www.springframework.org/schema/cache 
+		http://www.springframework.org/schema/cache/spring-cache.xsd  
+		http://www.springframework.org/schema/mvc  
+		http://www.springframework.org/schema/mvc/spring-mvc-4.0.xsd">
+	<aop:aspectj-autoproxy proxy-target-class="true"/>
+	
+	<context:annotation-config />
+	
+	<!-- 设置使用注解的类所在的jar包 -->
+    <context:component-scan base-package="com.chenlai.cloud.ems"/>
+    <cache:annotation-driven />
+    
+	<!--注册数据库的连接信息 -->
+	<!-- <context:property-placeholder locations="file:d:/jdbc.properties" ignore-unresolvable="true"  /> -->
+	<import resource="classpath:net/bull/javamelody/monitoring-spring.xml" />
+	
+	 <bean id="propertyPlaceholderConfigurer" class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">  
+    	<property name="locations">  
+	        <list>  
+	            <value>classpath:jdbc.properties</value>  
+	            <value>classpath:redis.properties</value>
+	            <value>classpath:resource.properties</value>
+	        </list>  
+    </property>  
+</bean>  
+	
+	<bean id="dataSource" destroy-method="close" class="org.apache.commons.dbcp.BasicDataSource">
+		<property name="driverClassName">
+			<value>${jdbc.driverClassName}</value>
+		</property>
+		<property name="url">
+			<value>${jdbc.url}</value>
+		</property>
+		<property name="username">
+			<value>${jdbc.username}</value>
+		</property>
+		<property name="password">
+			<value>${jdbc.password}</value>
+		</property>
+		<property name="maxActive">
+			<value>${jdbc.maxActive}</value>
+		</property>
+		<property name="maxIdle">
+			<value>${jdbc.maxIdle}</value>
+		</property>
+		<property name="maxWait">
+			<value>${jdbc.maxWait}</value>
+		</property>
+	</bean>
+	
+  <!--   <bean id="poolConfig" class="redis.clients.jedis.JedisPoolConfig">  
+       <property name="maxIdle" value="${redis.pool.maxIdle}" />  
+       <property name="maxActive" value="${redis.pool.maxActive}" />  
+       <property name="maxWait" value="${redis.pool.maxWait}" />  
+       <property name="testOnBorrow" value="${redis.pool.testOnBorrow}" />  
+    </bean>  
+      
+    <bean id="connectionFactory" class="org.springframework.data.redis.connection.jedis.JedisConnectionFactory"  
+        p:host-name="${redis.host}" p:port="${redis.port}" p:password="${redis.pass}"  p:pool-config-ref="poolConfig"/>  
+      
+    <bean id="redisTemplate" class="org.springframework.data.redis.core.StringRedisTemplate">  
+        <property name="connectionFactory"   ref="connectionFactory" />  
+    </bean>    
+    -->
+	 <bean
+        id='jedisConnectionFactory'
+        class='org.springframework.data.redis.connection.jedis.JedisConnectionFactory'
+        p:host-name='${redis.host}'
+        p:port='${redis.port}'
+        p:use-pool='true'/>
+
+    <!-- redis template definition -->
+ 	<bean id='redisTemplate' class='org.springframework.data.redis.core.RedisTemplate' p:connection-factory-ref='jedisConnectionFactory'>
+		 <property name="keySerializer"> <bean class="org.springframework.data.redis.serializer.StringRedisSerializer" /> </property>  
+    	 <property name="valueSerializer"><bean class="org.springframework.data.redis.serializer.StringRedisSerializer" />  
+    </property>  
+    <property name="hashKeySerializer">  
+        <bean class="org.springframework.data.redis.serializer.StringRedisSerializer" />  
+    </property>  
+    <property name="hashValueSerializer">  
+        <bean class="org.springframework.data.redis.serializer.StringRedisSerializer" />  
+    </property> 
+    </bean>
+    <!-- declare Redis Cache Manager -->
+    <bean id="cacheManager" class="org.springframework.data.redis.cache.RedisCacheManager" c:template-ref="redisTemplate"/>
+
+
+    <!-- 事务 -->
+    <bean id="transactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+    	<property name="dataSource" ref="dataSource"></property>
+    </bean>
+    
+    <aop:config  proxy-target-class="true">  
+        <aop:advisor pointcut="execution(* *com.chenlai.cloud.ems..*Service.*(..))"  advice-ref="txAdvice" />  
+    </aop:config>  
+  
+    <tx:advice id="txAdvice" transaction-manager="transactionManager">  
+        <tx:attributes>  
+            <tx:method name="get*"  propagation="REQUIRED"  read-only="true" />  
+            <tx:method name="count*" propagation="REQUIRED" read-only="true" />
+            <tx:method name="find*"  propagation="REQUIRED"  read-only="true" />
+            <tx:method name="query*"  propagation="REQUIRED"  read-only="true" />  
+            <tx:method name="has*"  propagation="REQUIRED"  read-only="true" />  
+            <tx:method name="locate*"  propagation="REQUIRED"  read-only="true" />  
+            <tx:method name="list*" propagation="REQUIRED" read-only="true" />
+            <tx:method name="*"  propagation="REQUIRED" rollback-for="Exception"  />  
+        </tx:attributes>  
+    </tx:advice>
+
+	<!-- 创建SqlSessionFactory，同时指定数据源 <property name="mapperLocations" value="classpath:com/tbs/mapper/User.xml"  /> -->
+	<bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+		<property name="dataSource" ref="dataSource" />
+		<property name="configLocation" value="classpath:mybatis-config.xml"></property>
+		<!-- 所有配置的mapper文件 -->
+		<property name="mapperLocations" value="classpath:mapper/*.xml" />
+	</bean>
+
+	<!-- 扫描Mybatis Mapper 加载到容器中  -->
+	<bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+		<property name="basePackage" value="com.chenlai.cloud.ems" />
+		<property name="markerInterface" value="com.chenlai.cloud.ems.basicdata.IMybatisDao" />
+	</bean>	
+	
+	<!-- Spring加载完成执行MessageService，初始化消息	--> 
+	<bean class="com.chenlai.cloud.ems.util.message.MessageManager" init-method="start"/>
+	
+     <bean id="quartzScheduler" class="org.springframework.scheduling.quartz.SchedulerFactoryBean">  
+         <property name="exposeSchedulerInRepository" value="true" />  
+    </bean>  
+	
+</beans>

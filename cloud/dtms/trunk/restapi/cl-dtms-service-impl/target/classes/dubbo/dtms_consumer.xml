@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+   xmlns:dubbo="http://code.alibabatech.com/schema/dubbo"
+   xsi:schemaLocation="http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd
+       http://code.alibabatech.com/schema/dubbo
+       http://code.alibabatech.com/schema/dubbo/dubbo.xsd">    
+       <dubbo:reference id="dms_transitBillService" check="false" interface="com.chenlai.cloud.dms.transitbill.service.ITransitBillService" timeout="1200000" />
+       <dubbo:reference id="dms_signbillService" check="false" interface="com.chenlai.cloud.dms.signbill.service.ISignBillService" timeout="1200000"/> 
+       <dubbo:reference id="dms_strackService" check="false" interface="com.chenlai.cloud.dms.expresstrack.service.IExpresstrackService" timeout="1200000"/> 
+     
+</beans>

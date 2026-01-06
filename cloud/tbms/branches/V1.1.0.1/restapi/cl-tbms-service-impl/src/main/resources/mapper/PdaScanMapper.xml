@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.pdascan.IPdaScanDao">
+    
+	<insert id="savePdaSignScan" parameterType="com.chenlai.cloud.tms.pdascan.PdaSignScan">
+	INSERT INTO wb_pdasignscan
+		(tenantid,
+		waybillno,
+		branchcode,
+		operator,
+		operatetime,
+		signedpeople,
+		realcollectamount,
+		realgoodspayment,
+		collectdifference,
+		paymentdifference,
+		uploadtime,
+		deviceno,
+		photograph	
+		)
+		VALUES
+		<foreach collection="list" item="item" separator=",">
+			(#{item.tenantId},
+			#{item.waybillNo},
+			#{item.branchCode},
+			#{item.operator},
+			#{item.operateTime},
+			#{item.signedPeople},
+			#{item.realCollectAmount},
+			#{item.realGoodsPayment},
+			#{item.collectDifference},
+			#{item.paymentDifference},
+			#{item.uploadTime},
+			#{item.deviceNo},	
+			#{item.photoGraph}
+			)	 
+		</foreach>   
+	</insert>
+	
+   <insert id="savePdaBillScan" parameterType="com.chenlai.cloud.tms.pdascan.PdaBillScan">
+	INSERT INTO wb_pdabillscan
+		(tenantid,
+		operator,
+		branchcode,
+		operatetime,
+		billno,
+		uploadtime,
+		deviceno,
+		scantype
+		)
+		VALUES
+		<foreach collection="list" item="item" separator=",">
+			(#{item.tenantId},
+			#{item.operator},
+			#{item.branchCode},
+			#{item.operateTime},
+			#{item.billNo},
+			#{item.uploadTime},
+			#{item.deviceNo},
+			#{item.scanType}
+			)	 
+		</foreach>   
+	</insert>
+	
+</mapper>

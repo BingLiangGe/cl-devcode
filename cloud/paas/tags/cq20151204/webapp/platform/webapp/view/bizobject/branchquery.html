@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>基础资料-网点查询-页面</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<div class="container-fluid">
+
+		<div class="col-sm-3">
+			<div class="panel panel-default">
+				<div class="panel-heading"><i class="fa fa-search"></i> 网点组织结构</div>
+				<div class="panel-body">
+					<div id="trvRegion" data-jslet="treeCfg" style="height: 750px"></div>
+				</div>
+			</div>
+		</div>
+		
+		<div class="col-sm-9">
+			<div class="panel panel-default">
+				  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+					<div class="btn-group btn-group-sm fn-abs-right">
+						<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+						<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+					</div>
+				  </div>
+				  <div class="panel-body form-horizontal">
+				    <div class="form-group fn-mt5">
+						<div class="col-sm-6 col-billno-strict">
+							<div data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+								  fields: [{field: 'branchCode'},{field: 'branchName'}]">
+							</div>
+						</div>
+						<div class="col-sm-6 col-billno-strict">
+							<div data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+							 	 fields: [{field: 'branchType'},{field: 'manageMode'}]">
+							</div>
+						</div>
+						<div class="col-sm-6 col-billno-strict">
+							<div data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+							 	 fields: [{field: 'isEnabled'}]">
+							</div>
+						</div>
+					</div>
+				  </div>
+			 </div>	
+			 
+			 <div class="panel panel-default">
+			 	 <div class="panel-heading"><i class="fa fa-search"></i> 数据结果
+			 	 	<div class="btn-group btn-group-sm fn-abs-right">
+			 	 	<button class="btn btn-sm btn-default" id="btnexport"><i class="fa fa-download"></i> 导 出</button>
+			 	 	</div>
+			 	 </div>
+			 	 <div class="panel-body form-horizontal">
+			 	  		<div class="result form-horizontal" data-jslet='type:"DBTable",dataset:"dsBranch"' role="form">
+			 	 </div>
+			 </div>
+			 </div>
+			 
+			 <div class="panel panel-default">
+			 	  <div class="panel-body form-horizontal">
+			 	      <div class="form-horizontal" data-jslet='dataset:"dsBranch"' role="form">
+			 	  		  <div class="form-group form-group-sm">
+			           	   	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"branchCode"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"branchCode"'></input>
+					            </div>
+					            
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"parentBranch"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"parentBranch"'></input>
+					            </div>
+					            
+					             <label class="col-sm-1" data-jslet='type:"DBLabel",field:"branchName"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"branchName"'></input>
+					            </div>
+			              </div>
+			 	  	
+			 	  		   <div class="form-group form-group-sm">
+			           	   	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"branchType"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"branchType"'></input>
+					            </div>
+					            
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"isSettlementCenter"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"isSettlementCenter"'></input>
+					            </div>
+					            
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"settlementCenter"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"settlementCenter"'></input>
+					            </div>
+			              </div>
+			              
+		                  <div class="form-group form-group-sm">
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"largeArea"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"largeArea"'></input>
+					            </div>
+					            
+					             <label class="col-sm-1" data-jslet='type:"DBLabel",field:"province"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"province"'></input>
+					            </div>
+					            
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"area"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"area"'></input>
+					            </div>
+			              </div>
+			              
+                    	  <div class="form-group form-group-sm">
+			           	   	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"city"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"city"'></input>
+					            </div>
+					            
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"district"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"district"'></input>
+					            </div>
+					            
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"manageMode"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"manageMode"'></input>
+					            </div>
+			              </div>
+			              
+			              <div class="form-group form-group-sm">
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"currencyId"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"currencyId"'></input>
+					            </div>
+					            
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"chief"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"chief"'></input>
+					            </div>
+					            
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"chiefTel"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"chiefTel"'></input>
+					            </div>
+			              </div>
+			              
+			              <div class="form-group form-group-sm">
+			           	   	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"serviceTel"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"serviceTel"'></input>
+					            </div>
+					            
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"isEnabled"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"isEnabled"'></input>
+					            </div>
+					            
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"innerCode"' ></label>
+					            <div class="col-sm-3">
+					                <input id="dlgDepartment" data-jslet='type:"DBText",field:"innerCode"'></input>
+					            </div>
+			              </div>
+			              
+	                      <div class="form-group form-group-sm">
+	                      		<label class="col-sm-1" data-jslet='type:"DBLabel",field:"transferPwd"' ></label>
+					            <div class="col-sm-11">
+					                <textarea data-jslet="type:'DBTextArea',field:'transferPwd'" style="height: 35px "></textarea>
+					            </div>
+			              </div>
+			            	
+			              <div class="form-group form-group-sm">
+					            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"remark"' ></label>
+					            <div class="col-sm-11">
+						   			 <textarea data-jslet="type:'DBTextArea',field:'remark'" style="height: 55px "></textarea>
+					            </div>
+					       </div>
+					       
+					        <div class="form-group form-group-sm">
+					              <label class="col-sm-1" data-jslet='type:"DBLabel",field:"address"' ></label>
+					            <div class="col-sm-11">
+					                 <textarea data-jslet="type:'DBTextArea',field:'address'" style="height: 55px "></textarea>
+					            </div>
+			              </div>
+			 	  	</div> 
+			 	 </div>
+			 </div>
+		 </div>
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/paas/sea-config.js"></script>
+	<script>
+	    seajs.use("branchquery");
+	</script>
+</body>
+</html>

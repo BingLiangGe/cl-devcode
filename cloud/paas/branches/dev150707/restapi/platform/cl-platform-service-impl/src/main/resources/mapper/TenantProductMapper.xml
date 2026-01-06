@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.product.dao.ItenantproductDao">
+    
+    
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.paas.product.entity.Product">	 		
+		<result column="productcode" property="productCode" />
+		<result column="productname" property="productName" />
+		<result column="dbschema" property="dbSchema" />
+		<result column="mainpage" property="mainPage" />
+		<result column="remark" property="remark" />
+	</resultMap>
+
+	<!-- 租户产品映射关系 -->
+	<resultMap id="TanantProductResultMap" type="com.chenlai.cloud.paas.product.entity.TenantProduct">
+	    <result column="tenantId" property="tenantId" />
+		<result column="productCode" property="productCode" />
+		<result column="productName" property="productName" />
+		<result column="startdate" property="startDate" />
+		<result column="enddate" property="endDate" />
+		<result column="state" property="state" />	
+	</resultMap>
+
+
+    <!-- 保存租户购买产品 -->
+    <insert id="saveTenantProduct"  parameterType="com.chenlai.cloud.paas.product.entity.TenantProduct" >
+        insert into sys_tenantproduct
+        (
+        tenantid,
+        productcode,
+        startdate,
+        enddate,
+        state
+        )values       
+        (
+        #{tenantId},
+        #{productCode},
+        #{startDate},
+        #{endDate},
+        #{state}
+        )
+      
+    </insert>
+	
+	<!--  根据租户id查询产品 -->
+	<select id="findByTenantId"  resultMap="TanantProductResultMap">
+		SELECT 	tenantproduct.tenantid, 
+				product.productcode, 
+				product.productname,
+				tenantproduct.startdate,
+				tenantproduct.enddate,
+				tenantproduct.state
+		FROM  	sys_tenantproduct tenantproduct,sys_product product
+		WHERE   tenantproduct.tenantid = #{tenantId} 
+				AND tenantproduct.state = '1' 
+				AND tenantproduct.productcode = product.productcode
+
+	</select>
+	
+	<!--  根据租户id 查找租户购买的产品 信息   用于登陆-->
+	<select id="findByUserTenantId"  resultMap="BaseResultMap">
+		SELECT 	s.productcode, 
+				s.productname, 
+				s.dbschema, 
+				s.mainpage, 
+				s.remark
+		FROM  	sys_product s INNER JOIN sys_tenantproduct t on s.productcode = t.productcode
+		where t.tenantid = {#tenantId}
+
+	</select>
+	
+	<!--  查询所有产品  包括购买的-->
+	<select id ="findTenantProduct" resultMap="TanantProductResultMap">
+	    SELECT s.productcode, s.productname, t.tenantid, t.startdate, t.enddate, t.state
+	    FROM sys_product s
+        LEFT JOIN sys_tenantproduct t  ON (s.productcode = t.productcode AND t.tenantid = #{tenantId})
+	</select>
+	
+	<!-- 查找购买的单个产品信息 -->
+	<select id="findBuyedProduct" resultMap="TanantProductResultMap">
+	    SELECT t.productcode, t.tenantid, t.startdate, t.enddate, t.state
+	    FROM sys_tenantproduct t
+	    where 
+	    t.tenantid = #{tenantId}
+	    and
+	    t.productcode = #{productCode}
+	</select>
+	
+	<!-- 更新产品表 -->
+	<select id="updateTenantProduct">
+	    UPDATE sys_tenantproduct SET
+	    <if test="startDate != null">
+		    startdate = #{startDate},
+	    </if>
+	    <if test="endDate != null">
+	    	enddate = #{endDate},
+	    </if>
+	    state = #{state}
+	    WHERE tenantid = #{tenantId}
+	    AND   productcode = #{productCode}
+	</select>	
+
+</mapper>

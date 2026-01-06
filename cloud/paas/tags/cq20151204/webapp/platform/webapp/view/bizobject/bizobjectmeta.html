@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>业务对象定制页面</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<!--[if lt IE 8]>
+<p class="chromeframe">Jslet framework only supports IE 8+. <a href="http://browsehappy.com/">Upgrade your browser today</a> or <a href="http://www.google.com/chromeframe/?redirect=true">install Google Chrome Frame</a> to better experience this site.</p>
+<![endif]-->
+
+    <div class="container-fluid">
+	    <div class="clui-tabs">
+	        <ul>
+	            <li class="clui-tab-item"><a href="javascript:void(0)">业务对象定制</a></li>
+	            <li class="clui-tab-item"><a href="javascript:void(0)">业务字段定制</a></li>
+	            <li class="clui-tab-item"><a href="javascript:void(0)">查询字段定制</a></li>
+	        </ul>
+	    </div>
+	    <div class="clui-panels">
+	         <!--  展示区域  start -->
+			<div class="clui-panel-content clui-display">
+				<div class="panel panel-default">
+		  			<div class="panel-heading"><i class="fa"></i> 搜索条件
+			  			<div class="btn-group btn-group-sm fn-abs-right">
+							<button class="btn btn-default" id="btnQueryBizObjectMeta"><i class="fa fa-search"></i> 查询</button>
+						</div>
+		  			</div>
+		  			
+		  			<div class="panel-body form-horizontal">
+						<div data-jslet="{type: 'DBEditPanel', dataset: 'dsCriteria'}"></div>
+					</div>
+		  		</div>
+		  		
+		  		<div class="panel panel-default">
+				  	<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+						<div class="btn-group btn-group-sm fn-abs-right">
+							<button class="btn btn-default" id="btnInsertBizObjectMeta"><i class="fa fa-plus"></i> 新增</button>
+							<button class="btn btn-default" id="btnDeleteBizObjectMeta"><i class="fa fa-trash-o"></i> 删除</button>
+							<button class="btn btn-default" id="btnApplyBizObjectMeta"><i class="fa fa-check"></i> 提交</button>
+						</div>
+				  	</div>
+				  	
+				  	<div class="panel-body form-horizontal">
+	  					<div class="clui-display-form" id="tblDataset" data-jslet="{type:'DBTable', dataset: 'dsObjectCfg'}"></div>
+						<div class="clui-display-modify form-horizontal" role="form">
+							<div data-jslet="{type: 'DBEditPanel', dataset: 'dsObjectCfg', columnCount: 4}"></div>
+						</div>
+					</div>
+			 	</div>
+			</div>
+			<!--  展示区域  end -->
+			
+	        <!--  展示区域  start -->
+			<div class="clui-panel-content clui-display">
+				<div class="panel panel-default">
+		  			<div class="panel-heading"><i class="fa"></i>
+			  			<div class="btn-group btn-group-sm fn-abs-right">
+							<button class="btn btn-default" id="btnQueryBizFieldMeta"><i class="fa fa-search"></i> 查询</button>
+							<button class="btn btn-default" id="btnInsertBizFieldMeta"><i class="fa fa-plus"></i> 新增</button>
+							<button class="btn btn-default" id="btnDeleteBizFieldMeta"><i class="fa fa-trash-o"></i> 删除</button>
+							<button class="btn btn-default" id="btnApplyBizFieldMeta"><i class="fa fa-check"></i> 提交</button>
+							<button class="btn btn-default" id="btnCopyBizFieldMeta"><i class="fa fa-files-o"></i> 复制为查询字段</button>
+						</div>
+		  			</div>
+		  			<div class="panel-body">
+		  				<div class="clui-display-form" id="tblField" data-jslet="{type: 'DBTable', dataset: 'dsBizFieldCfg', hasSelectCol:true}"></div>
+						<div class="clui-display-modify form-horizontal" role="form">
+							<div data-jslet="{type: 'DBEditPanel', dataset: 'dsBizFieldCfg', columnCount: 4}"></div>
+						</div>
+		  			</div>
+		  		</div>
+			</div>
+			<!--  展示区域  end -->
+			
+			<!--  展示区域  start -->
+			<div class="clui-panel-content clui-display">
+				<div class="panel panel-default">
+		  			<div class="panel-heading"><i class="fa"></i>
+			  			<div class="btn-group btn-group-sm fn-abs-right">
+							<button class="btn btn-default" id="btnQueryFieldMeta"><i class="fa fa-search"></i> 查询</button>
+							<button class="btn btn-default" id="btnInsertQueryFieldMeta"><i class="fa fa-plus"></i> 新增</button>
+							<button class="btn btn-default" id="btnDeleteQueryFieldMeta"><i class="fa fa-trash-o"></i> 删除</button>
+							<button class="btn btn-default" id="btnApplyQueryFieldMeta"><i class="fa fa-check"></i> 提交</button>
+						</div>
+		  			</div>
+		  			<div class="panel-body">
+		  				<div class="clui-display-form" id="tblField" data-jslet="{type: 'DBTable', dataset: 'dsQueryFieldCfg'}"></div>
+						<div class="clui-display-modify form-horizontal">
+							<div data-jslet="{type: 'DBEditPanel', dataset: 'dsQueryFieldCfg', columnCount: 4}"></div>
+						</div>
+		  			</div>
+		  		</div>
+			</div>
+			<!--  展示区域  end -->
+	    </div>
+    </div>
+        
+    <script src="/jslib/seajs/sea.js"></script>
+	<script src="/paas/sea-config.js"></script>
+    <script type="text/javascript">
+        seajs.use("bizobjectmeta");
+    </script>
+</body>
+</html>

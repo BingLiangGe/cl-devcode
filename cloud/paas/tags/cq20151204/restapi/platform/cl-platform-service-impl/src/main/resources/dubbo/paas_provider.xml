@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:dubbo="http://code.alibabatech.com/schema/dubbo"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:util="http://www.springframework.org/schema/util"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://code.alibabatech.com/schema/dubbo
+        http://code.alibabatech.com/schema/dubbo/dubbo.xsd
+        http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.2.xsd
+        http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-3.1.xsd">	
+        
+    <!-- 平台发布的服务用20883端口与外界通信-->
+  <!--  <dubbo:protocol name="dubbo" port="20883" id="cl_paas_provider"/> 
+ 	<dubbo:service protocol="cl_paas_provider" interface="com.chenlai.cloud.paas.ordersetting.IOrderSettingService" ref="orderSettingService" executes="800" timeout="1200" /> -->
+</beans>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>货物信息</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  <div class="panel-body form-horizontal">
+		    <div class="form-group fn-mt5">
+				<div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'goodsCriteriaDs', columnCount:3"></div>
+			</div>
+		  </div>
+		</div>
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 货物列表
+			  <div class="btn-group btn-group-sm fn-abs-right">
+			  	<button id="btnNew" type="button" class="btn btn-default"><i class="fa fa-plus"></i> 新增</button>
+			  	<button id="btnEdit" type="button" class="btn btn-default" ><i class="fa fa-pencil-square-o"></i> 编辑</button>
+				<button id="btnSubmit" type="button" class="btn btn-default"><i class="fa fa-check"></i> 保存</button>
+				<button id="btnCancelEdit" type="button" class="btn btn-default"><i class="fa fa-undo"></i> 取消</button>
+				<button id="btnExport" type="button" class="btn btn-default btm-sm"><i class="fa fa-download"></i> 导 出</button>
+			  </div>
+		  </div>
+		  <div class="panel-body" id="body_fix">
+	  		<div id="goods_fix" class="result form-horizontal" style="height:230px" data-jslet="goodsTblCfg"></div>
+		  </div>
+		</div>
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 编辑区域</div>
+		  <div class="panel-body" id="body_fix">
+		  	<div class="col-sm-6">
+		  		<div class="col-xxs" data-jslet='type:"DBEditPanel",dataset:"goodsDs",columnCount:2,fields:[{field:"imgUrl",visible:false}]' role="form"></div>
+		  		<button id="btnNewSub" type="button" class="btn btn-sm btn-default" disabled="disabled"><i class="fa fa-plus"></i> 新增明细</button>
+			  	<div  id="children_fix" class="result form-horizontal" data-jslet="childTblCfg"></div>
+		  	</div>
+		  	<div class="col-sm-6" style="padding: 5px 5px 5px 10px;">
+	  				<form id="imageForm" enctype="multipart/form-data" method="post">
+							<input type="hidden" id="startX" name="startX" />
+							<input type="hidden" id="startY" name="startY"/>
+							<input type="hidden" id="width" name="width"/>
+							<input type="hidden" id="height" name="height"/>
+							<label style="float: left;line-height: 26px;margin-right: 10px;">图片上传:</label>
+				        <div class="btn-group btn-group-sm">
+				        	<input id="uploadImgArea" type="file" name="file" class="button btn-default"  accept="image/jpeg, image/x-png, image/x-ms-bmp"/> 
+				        	<input id="uploadImgSubmit" type="submit" class="button btn-default" value="确定" style="height:26px"/>
+						</div>
+						<div><span class="label label-warning">温馨提示: 图片格式只能为png|jpg|bmp,宽高大于300的图片.</span></div>
+					</form>
+			  		<div class="frame" style="float:left; margin-right:50px">
+						<img id="imageArea"  style="max-width:300px; max-height:300px;">
+					</div>
+					<div id="preview" style="width: 100px; height: 100px; overflow: hidden;">
+						<img id="view_imageArea" style="width: 100px; ">
+					</div>
+		  	</div>
+		  </div>
+		</div>	
+		
+	</div>
+	
+	<!-- 货物图片弹出框 -->
+	<div id="goodsImgDialog" class="fn-hide">
+		<div style="text-align: center">
+			<img alt="" src="" data-jslet="type:'DBImage',dataset:'goodsDs',field:'imgUrl',altField:'goodsName'"style="height: 300px; width: 300px" />
+		</div>
+	</div>
+	<!-- 货物图片弹出框 -->
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/wbms/sea-config.js"></script>
+	<script>seajs.use("goods");</script>
+</body>
+</html>

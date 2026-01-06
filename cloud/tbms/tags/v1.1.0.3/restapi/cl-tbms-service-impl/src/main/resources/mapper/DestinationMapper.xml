@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.tms.destination.IDestinationDao">
+
+	<!-- 目的地map -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.tms.destination.Destination">
+		<result column="tenantid" property="tenantId" />
+		<result column="destinationcode" property="destinationCode" />
+		<result column="destinationname" property="destinationName" />
+		<result column="branchcode" property="branchCode" />
+		<result column="province" property="province" />
+		<result column="city" property="city" />
+		<result column="remark" property="remark" />
+		<result column="areacode" property="areaCode" />
+		<result column="areaname" property="areaName" />
+		<result column="parentareacode" property="parentArea" />
+		<result column="arealevel" property="areaLevel" />
+	</resultMap>
+	
+	<!-- 新增 -->
+	<insert id="insert" parameterType="Object">
+	    insert into pub_destination (tenantid,destinationcode,destinationname,branchcode,province,city,remark) values(#{tenantId},#{destinationCode},#{destinationName},
+	    #{branchCode},#{province},#{city},#{remark})
+	</insert>
+	
+	<!-- 修改 -->
+	<update id="update" parameterType="Object"> 
+		update pub_destination set destinationname = #{destinationName} ,branchcode=  #{branchCode},
+		province = #{province},city=#{city},remark=#{remark}
+		where destinationcode = #{destinationCode}
+			and tenantid = #{tenantId}
+	</update>
+	
+	<!-- 删除 -->
+	<delete id="deleteByDestinationCode" parameterType="Object">
+	    delete  from pub_destination 
+	    where destinationcode = #{destinationCode}
+	    and tenantid = #{tenantId}
+	</delete>
+	
+	<!-- 根据目的地名称查询网点编号 -->
+	<select id="findDestinationByDestinantionCodes" parameterType="Object"
+		resultType="String">
+		SELECT 
+		branchcode
+		from 
+		pub_destination
+		where
+		tenantid=#{tenantId}
+	    <include refid="Destination_Query_Where_Clause" />
+	</select>
+	
+	<sql id="Destination_Query_Where_Clause">
+			<if test="destinantionCodes != null">
+				AND destinationcode in
+				<foreach collection="destinantionCodes" index="index" item="item"
+					open="(" separator="," close=")">
+					#{item}
+				</foreach>
+			</if>
+	</sql>
+
+	<!-- 查询租户下面所有的目的地 -->
+	<select id="findDestinationByTenantId" parameterType="Object" resultMap="BaseResultMap">
+	    SELECT e.tenantid,e.destinationcode,e.destinationname,e.branchcode,e.province,e.city,e.remarkd.destinationcode as areacode,d.city as parentareacode
+	     FROM	pub_destination e
+	    where e.tenantid=#{tenantId}
+	</select>
+	
+	<!-- 查询网点及子网点下面的目的地 -->
+	<select id="findDestinationByEntity" parameterType="Object" resultMap="BaseResultMap">
+	    SELECT d.tenantid,d.destinationcode,d.destinationname,d.branchcode,d.province,d.city,d.remark,d.destinationcode as areacode,CONCAT('city_', d.city) as parentareacode
+	    FROM	pub_destination d
+	    LEFT JOIN pub_branch b on d.branchcode = b.branchcode and d.tenantid=b.tenantid
+	    WHERE d.tenantid=#{tenantId}
+	    <if test="destinationName != null and destinationName != ''">
+	        AND d.destinationname = destinationName
+	    </if>
+	     <if test="branchCode != null and branchCode != ''">
+	        AND  b.innercode LIKE CONCAT((SELECT p1.innercode FROM pub_branch p1 WHERE  p1.branchcode = #{branchCode} AND p1.tenantid=#{tenantId}),'%') 
+	     </if>
+	     <if test="province != null and province !=''">
+	        AND d.province = #{province}
+	     </if>
+	      <if test="city != null and city !=''">
+	        AND d.city = #{city}
+	     </if>
+	</select>
+	
+	<select id="validateDestinationCode" resultType="String">
+	    SELECT destinationcode
+	    	FROM pub_destination
+		WHERE tenantid = #{tenantId}
+			AND destinationcode = #{destinationCode}
+	</select>
+	
+	<select id="validateDestinationName" resultType="String">
+	    SELECT destinationname 
+	    	FROM pub_destination
+		WHERE tenantid = #{tenantId}
+			AND destinationname = #{destinationName}
+		<if test="destinationCode != null and destinationCode != ''">
+		    AND destinationcode != #{destinationCode}
+		</if>
+	</select>
+	
+	<resultMap type="java.util.HashMap" id="areaMap">
+	    <result column="areacode" property="areaCode" />
+	    <result column="areaname" property="areaName" />
+	    <result column="parentareacode" property="parentAreaCode" />
+	</resultMap>
+	<select id="findCitysByCodes" resultMap="areaMap">
+	    SELECT e.areacode,e.areaname,e.parentareacode
+ 			FROM view_city e 
+ 		WHERE 1=1 and e.tenantid = #{tenantId}
+ 		<if test="citys !=null and citys.size() > 0">
+ 		    AND e.areacode IN 
+ 		    <foreach collection="citys" open="(" close=")" separator="," item="s">
+ 		        #{s}
+ 		    </foreach>
+ 		</if>	
+	</select>
+	
+	<select id="findProvincesByCodes" resultMap="areaMap">
+	    SELECT e.areacode,e.areaname,e.parentareacode
+ 			FROM view_province e 
+ 		WHERE e.tenantid = #{tenantId}
+ 		<if test="provinces !=null and provinces.size() > 0">
+ 		    AND e.areacode IN 
+ 		    <foreach collection="provinces" open="(" close=")" separator="," item="s">
+ 		        #{s}
+ 		    </foreach>
+ 		</if>	
+	</select>
+</mapper>

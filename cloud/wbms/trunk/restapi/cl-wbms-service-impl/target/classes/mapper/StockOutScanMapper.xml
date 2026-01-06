@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockout.order.dao.IStockOutScanDao">
+    
+    <resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stockout.order.entity.StockOutScan" >
+        
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="orderid" property="orderId" />
+		<result column="goodsid" property="goodsId" />
+		<result column="lotno" property="lotNo" />
+		<result column="quantity" property="quantity" />
+		<result column="deviceno" property="deviceNo" />
+		<result column="operatorid" property="operatorId" />
+		<result column="operatetime" property="operatorTime" />		
+    </resultMap>
+    <!-- 保存从PDA上传的收货明细  -->
+	<insert id="stockOutDataCommit" parameterType="java.util.HashMap">
+	    INSERT INTO out_stockoutscan(tenantid,branchcode,orderid,goodsid,lotno,quantity,deviceno,operatorid,operatetime) 
+	    VALUES
+	    <foreach collection="list" item="item" index="index" separator=",">
+	   		(#{item.tenantId},#{item.branchCode},#{item.orderId},#{item.goodsId},#{item.lotNo},
+	   		#{item.quantity},#{item.deviceNo},#{item.operatorId},#{item.operatorTime})
+	    </foreach>
+	</insert>
+    
+</mapper>

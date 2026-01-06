@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.bizobject.dao.IBizObjectMetaDao">
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BizObjectMetaMap" type="com.chenlai.cloud.paas.bizobject.entity.BizObjectMeta">
+		<result column="tenantid" jdbcType="INTEGER" property="tenantId" />
+		<result column="bocode" jdbcType="VARCHAR" property="boCode" />
+		<result column="boname" jdbcType="VARCHAR" property="boName" />
+		<result column="moduleid" jdbcType="INTEGER" property="moduleId" />
+		<result column="keyfield" jdbcType="VARCHAR" property="keyField" />
+		
+		<result column="codefield" jdbcType="VARCHAR" property="codeField" />
+		<result column="namefield" jdbcType="VARCHAR" property="nameField" />
+		<result column="parentfield" jdbcType="VARCHAR" property="parentField" />
+		<result column="templates" jdbcType="VARCHAR" property="templates" />
+		<result column="dbschema" jdbcType="VARCHAR" property="dbschema" />
+		
+		<result column="dbtable" jdbcType="VARCHAR" property="dbtable" />
+		<result column="dbindentifycolumn" jdbcType="VARCHAR" property="dbIndentifyColumn" />
+		<result column="contextrule" jdbcType="VARCHAR" property="contextRule" />
+		<result column="querycontextrule" jdbcType="VARCHAR" property="queryContextRule" />
+		<result column="autoincfield" jdbcType="VARCHAR" property="autoincField" />
+		
+		<result column="dbpk" jdbcType="VARCHAR" property="dbpk" />
+		<result column="recordclass" jdbcType="VARCHAR" property="recordClass" />
+		<result column="fixedindexfields" jdbcType="VARCHAR" property="fixedIndexFields" />
+		<result column="indexfields" jdbcType="VARCHAR" property="indexFields" />
+		<result column="filter" jdbcType="VARCHAR" property="filter" />
+		
+		<result column="readonly" jdbcType="INTEGER" property="readOnly" />
+		<result column="remark" jdbcType="VARCHAR" property="remark" />
+		<result column="versionfield" jdbcType="VARCHAR" property="versionField" />
+		<result column="datasource" jdbcType="VARCHAR" property="dataSource" />
+		<result column="productcode" jdbcType="VARCHAR" property="productCode" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="BizObjectMetaColumns">
+	    <![CDATA[
+			tenantid,bocode,boname,moduleid,keyfield,
+			codefield,namefield,parentfield,templates,dbschema,
+			dbtable,dbidentifycolumn,contextrule,querycontextrule,autoincfield,
+			dbpk,recordclass,fixedindexfields,indexfields,filter,
+			readonly,remark,versionfield,datasource,productcode
+	    ]]>
+	</sql>
+	
+	<!-- 查询条件 -->
+	<sql id="BizObjectMeta_Query_Where_Clause">
+		WHERE tenantid = #{tenantId}
+		<trim suffixOverrides=",">
+			<if test="boCode != null and boCode != ''">
+				AND bocode = #{boCode}
+			</if>
+		</trim>
+	</sql>
+	
+	<!-- 根据条件查询对象列表 -->
+	<select id="findBizObjectMeta" resultMap="BizObjectMetaMap" parameterType="com.chenlai.cloud.paas.bizobject.entity.BizObjectMeta">
+		SELECT <include refid="BizObjectMetaColumns" />
+		FROM bo_bizobjectmeta
+		WHERE tenantid = #{tenantId}
+		<trim suffixOverrides=",">
+			<if test="boCode != null and boCode != ''">
+				AND bocode = #{boCode}
+			</if>
+			
+			<if test="productCode != null and productCode != ''">
+				AND productcode = #{productCode} 
+			</if>
+			
+			<if test="productCodes != null and productCodes.size > 0">
+			   AND productcode IN 
+			   <foreach collection="productCodes" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>		         	     		
+			 </if>
+		</trim>
+	</select>
+	
+	<!-- 根据条件查询唯一记录 -->
+	<select id="findBizObjectMetaByKey" resultMap="BizObjectMetaMap">
+		SELECT <include refid="BizObjectMetaColumns" />
+		FROM bo_bizobjectmeta
+		<include refid="BizObjectMeta_Query_Where_Clause"/>
+	</select>
+	
+	<!-- 根据租户ID、业务对象编码统计记录数 -->
+	<select id="findBizObjectMetaCount" resultType="int" parameterType="com.chenlai.cloud.paas.bizobject.entity.BizObjectMeta">
+		SELECT count(1) FROM bo_bizobjectmeta
+		<include refid="BizObjectMeta_Query_Where_Clause"/>
+	</select>
+	
+	<!-- 根据租户ID、业务对象编码删除记录 -->
+	<delete id="deleteBizObjectMeta" parameterType="com.chenlai.cloud.paas.bizobject.entity.BizObjectMeta">
+		DELETE FROM bo_bizobjectmeta 
+		<include refid="BizObjectMeta_Query_Where_Clause"/>
+	</delete>
+	
+	<!-- 新增对象 -->
+	<insert id="insertBizObjectMeta" parameterType="com.chenlai.cloud.paas.bizobject.entity.BizObjectMeta">
+		INSERT INTO 
+		bo_bizobjectmeta(tenantid,bocode,boname,moduleid,keyfield,
+					     codefield,namefield,parentfield,templates,dbschema,
+					     dbtable,dbidentifycolumn,contextrule,querycontextrule,autoincfield,
+					     dbpk,recordclass,fixedindexfields,indexfields,filter,
+					     readonly,remark,versionfield,datasource,productcode)
+		VALUES(#{tenantId},#{boCode},#{boName},#{moduleId},#{keyField},
+			   #{codeField},#{nameField},#{parentField},#{templates},#{dbschema},
+			   #{dbtable},#{dbIndentifyColumn},#{contextRule},#{queryContextRule},#{autoincField},
+			   #{dbpk},#{recordClass},#{fixedIndexFields},#{indexFields},#{filter},
+			   #{readOnly},#{remark},#{versionField},#{dataSource},#{productCode})
+	</insert>
+	
+	<!-- 编辑对象 -->
+	<update id="updateBizObjectMeta" parameterType="com.chenlai.cloud.paas.bizobject.entity.BizObjectMeta">
+		UPDATE bo_bizobjectmeta
+		SET boname = #{boName},
+		moduleid = #{moduleId},
+		keyfield = #{keyField},
+		codefield = #{codeField},
+		namefield = #{nameField},
+		parentfield = #{parentField},
+		templates = #{templates},
+		dbschema = #{dbschema},
+		dbtable = #{dbtable},
+		dbidentifycolumn = #{dbIndentifyColumn},
+		contextrule = #{contextRule},
+		querycontextrule = #{queryContextRule},
+		autoincfield = #{autoincField},
+		dbpk = #{dbpk},
+		recordclass = #{recordClass},
+		fixedindexfields = #{fixedIndexFields},
+		indexfields = #{indexFields},
+		filter = #{filter},
+		readonly = #{readOnly},
+		remark = #{remark},
+		versionfield = #{versionField},
+		datasource = #{dataSource},
+		productcode = #{productCode}
+		WHERE tenantid = #{tenantId} AND bocode = #{boCode}
+	</update>
+</mapper>

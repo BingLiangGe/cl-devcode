@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description"
+	content="Demeostrate how to use UI widget: SplitPanel">
+<title>设备监控</title>
+<script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+<script type="text/javascript">
+	jslet.define("tenant", "../../js/tenant/tenant.js", "jslet");
+	//jslet 登录权限处理
+	jslet.define('filter', '../../js/filter.js');
+	jslet.require("jslet,jquery,tenant,filter", initialize);
+	var dsDeviceMonitor;
+
+	//页面初始化
+	function initialize() {
+		var lkf, dataList;
+		var fldCfg = [  {
+			name : 'tenantId',
+			type : 'S',
+			length : 10,
+			visible:false,
+			label : '所属机构编号'
+		}, {
+			name : 'siteCode',
+			type : 'S',
+			length : 10,
+			visible:false,
+			label : '所属网点编号'
+		}, {
+			name : 'tenantName',
+			type : 'S',
+			length : 10,
+			label : '所属机构'
+		}, {
+			name : 'siteName',
+			type : 'S',
+			length : 10,
+			label : '所属网点'
+		}, {
+			name : 'normalUseNum',
+			type : 'I',
+			length : 8,
+			alignment : 'right',
+			label : '正常使用',
+			//传变量
+			//urlExpr : '"javascript:openDeviceDetail(\'"+[normalUseNum] + "\')"',
+			urlExpr : '"javascript:openDeviceDetail(\'"+[tenantId] + "\',\'"+[siteCode] + "\',\'-1\',\'\',\'"+[tenantName] + "\')"',//传固定值-1表示要查询正常使用的设备
+			urlTarget : '_self'
+
+		}, {
+			name : 'repairingGroup',
+			label : '维修中',
+			type : 'G',
+			children : [ {
+				name : 'registeredNum',
+				type : 'I',
+				length : 5,
+				alignment : 'right',
+				label : '已登记',
+				urlExpr : '"javascript:openDeviceDetail(\'"+[tenantId] + "\',\'"+[siteCode] + "\',\'\',\'0\',\'"+[tenantName] + "\')"',
+				urlTarget : '_self'
+			}, {
+				name : 'repairingNum',
+				type : 'I',
+				length : 5,
+				alignment : 'right',
+				label : '维修中',
+				urlExpr : '"javascript:openDeviceDetail(\'"+[tenantId] + "\',\'"+[siteCode] + "\',\'\',\'1\',\'"+[tenantName] + "\')"',
+				urlTarget : '_self'
+			}, {
+				name : 'retrofitNum',
+				type : 'I',
+				length : 5,
+				alignment : 'right',
+				label : '已返厂',
+				urlExpr : '"javascript:openDeviceDetail(\'"+[tenantId] + "\',\'"+[siteCode] + "\',\'\',\'2\',\'"+[tenantName] + "\')"',
+				urlTarget : '_self'
+			}, {
+				name : 'recoveredNum',
+				type : 'I',
+				length : 5,
+				alignment : 'right',
+				label : '已修复',
+				urlExpr : '"javascript:openDeviceDetail(\'"+[tenantId] + "\',\'"+[siteCode] + "\',\'\',\'3\',\'"+[tenantName] + "\')"',
+				urlTarget : '_self'
+			},{
+				name : 'scrapNum',
+				type : 'I',
+				length : 5,
+				alignment : 'right',
+				label : '报废',
+				urlExpr : '"javascript:openDeviceDetail(\'"+[tenantId] + "\',\'"+[siteCode] + "\',\'\',\'5\',\'"+[tenantName] + "\')"',
+				urlTarget : '_self'
+			} ]
+		},
+		 {
+			name : 'deviceCount',
+			type : 'I',
+			length : 8,
+			alignment : 'right',
+			label : '合计',
+			urlExpr : '"javascript:openDeviceDetail(\'"+[tenantId] + "\',\'"+[siteCode] + "\',\'\',\'\',\'"+[tenantName] + "\')"',//传固定值-1表示要查询正常使用的设备
+			urlTarget : '_self'
+
+		} ];
+
+		dsDeviceMonitor = jslet.data.createDataset('deviceMonitor', fldCfg, {
+			autoRefreshHostDataset : false
+		});
+
+		dsDeviceMonitor.queryUrl('../../device/getdevicemonitor.do');
+		dsDeviceMonitor.query();
+
+		//查询条件
+		//
+		fixStatusDs = jslet.data.createEnumDataset('fixStatusDs',
+				'0:已登记,1:维修中,2:已返厂,3:已修复,4:已返还,5:报废');
+
+		fldCfg = [ {
+			name : 'deviceNo',
+			type : 'S',
+			length : 5,
+			label : 'PDA编号'
+		}, {
+			name : 'fixStatus',
+			type : 'N',
+			length : 5,
+			label : '维修状态',
+			lookup : '{dataset:"fixStatusDs"}'
+		}, { name: 'siteCode',
+			 type: 'S', 
+			 length: 12, 
+			 label: '所属网点', 
+			 lookup: {dataset: 'Site'}
+		}
+		];
+
+		dsCriteria = jslet.data.createDataset('criteria', fldCfg);
+		dsCriteria.insertRecord();
+		dsCriteria.autoShowError(false);
+	}
+	
+	//*******************************************************************
+	//打开明细窗体
+	function openDeviceDetail(tenantid,sitecode,status,fixstatus,tenantname) {
+		if(tenantname=="合计"){
+			return;
+		}
+		$("#status").val(status);
+		$("#fixstatus").val(fixstatus);
+		$("#tenantid").val(tenantid);
+		$("#sitecode").val(sitecode);
+		
+		//recno() == dataset.recordCount() - 1;最后一行
+		
+		 owin = jslet.ui.createControl({
+				type : "Window",
+				caption : "<i>设备明细</i>",
+				onActive : doWinActive,
+				resizable:false,
+				minimizable:false,
+				maximizable:false,
+				isCenter:true,
+				//isModal:false,
+				//stopEventBubling:true,
+				width:600,
+				height:400
+			});
+			owin.setContent("<iframe src='devicemonitordetail.html' style='width:100%;height:100%;margin: 0;padding: 0;border:0;' />");
+			owin.showModal(150, 50); 
+		//给子窗口传值
+		
+	}
+	function doWinActive(owin) {
+		//       alert(owin.caption);
+	}
+</script>
+</head>
+<body>
+	<div style="display: none;">
+		<input id="tenantid" type="text" value=""> <input
+			id="sitecode" type="text" value=""> <input id="status"
+			type="text" value=""> <input id="fixstatus" type="text"
+			value="">
+	</div>
+	<div class="row row-top">
+		<div class="col-xs-6 col-md-6"
+			style="margin-left: -25px; padding: 0; min-width: 770px;">
+			<div id="criteriaPanel" class="searchPanel"
+				data-jslet="type:'DBEditPanel',dataset:'criteria', columnCount:2"></div>
+		</div>
+		<div class="col-xs-1 col-md-1">
+			<button type="button" class="btn btn-default  mt10" onclick="doQuery()"><i class="fa fa-search"></i> 查询</button>
+			<button type="button" class="btn btn-default" onclick="doCancel()"><i class="fa fa-trash-o"></i> 清空</button>
+		</div>
+	</div>
+
+	<div class="row-bottom">
+		<div
+			data-jslet='type:"DBTable",dataset:"deviceMonitor",readOnly:true,fixedCols:0'
+			style="width: 100%; height: 500px;background:#fff; "></div>
+	</div>
+
+	<script type="text/javascript">
+		//查询
+		function doQuery() {
+			//If dsCriteria is still in edit mode, confirm it.
+			if (dsCriteria.confirm()) {
+				dsDeviceMonitor.query(dsCriteria.getRecord());
+			}
+		}
+		//清空查询条件
+		function doCancel() {
+			if (dsCriteria.confirm()) {
+				dsCriteria.cancel();
+				dsCriteria.insertRecord();
+			}
+		}
+	</script>
+	
+	<link rel="stylesheet" href="../../css/reset-jl-ui.css" />
+</body>
+</html>

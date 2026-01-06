@@ -1,0 +1,10 @@
+{
+    "name": "accountsheet",
+    "family": "tms",
+    "description": "中心对账单模块",
+    "author": "jerry.chen",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["accountsheet.js"]
+    }
+}

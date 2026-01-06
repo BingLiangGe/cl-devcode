@@ -1,0 +1,580 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.dms.accountsheet.dao.IAccountSheetDao">
+    
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.dms.accountsheet.entity.AccountSheet">
+	    <result column="sheetid" property="sheetId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="sheetno" property="sheetNo" />
+		<result column="sheetstate" property="sheetState" />
+		<result column="createtime" property="createTime" />
+		<result column="branchcode" property="branchCode" />
+		<result column="center" property="center" />
+		<result column="waybillno" property="waybillNo" />
+		<result column="senderbranch" property="senderBranch" />
+		<result column="receiverdestination" property="receiverDestination" />
+		<result column="receiverbranch" property="receiverBranch" />
+		<result column="quantity" property="quantity" />
+		<result column="weight" property="weight" />
+		<result column="volume" property="volume" />
+		<result column="pickupmethodid" property="pickupMethodId" />
+		<result column="shippingmethodid" property="shippingMethodId" />
+		<result column="transporttypeid" property="transportTypeId" />
+		<result column="goodspayment" property="goodsPayment" />
+		<result column="collectamount" property="collectAmount" />
+		<result column="backbillremark" property="backBillRemark" />
+		<result column="presitecode" property="preSiteCode" />
+		<result column="presitecenter" property="preSiteCenter" />
+		<result column="nextsitecode" property="nextSiteCode" />
+		<result column="nextsitecenter" property="nextSiteCenter" />
+		<result column="artransferfee" property="arTransferFee" />
+		<result column="arcollectfee" property="arCollectFee" />
+		<result column="argoodspaymentfee" property="arGoodsPaymentFee" />
+		<result column="arotherfee" property="arOtherFee" />
+		<result column="apdeliveryfee" property="apDeliveryFee" />
+		<result column="apcollectfee" property="apCollectFee" />
+		<result column="apgoodspaymentfee" property="apGoodsPaymentFee" />
+		<result column="apotherfee" property="apOtherFee" />
+		<result column="signstate" property="signState" />
+		<result column="signbranch" property="signBranch" />
+		<result column="signdate" property="signDate" />
+		<result column="lastmodifier" property="lastModifier" />
+		<result column="lastmodifytime" property="lastModifyTime" />
+		<result column="lastmodifybranch" property="lastModifyBranch" />
+		<result column="confirmstate" property="confirmState" />
+		<result column="confirmer" property="confirmer" />
+		<result column="confirmtime" property="confirmTime" />
+		<result column="manual" property="manual" />
+		<result column="orderno" property="orderNo" />
+		<result column="realweight" property="realWeight" />
+		<result column="scanner" property="scanner" />
+		<result column="receiverprovince" property="receiverProvince" />
+		<result column="receivercity" property="receiverCity" />
+		<result column="receiverdistrict" property="receiverDistrict" />
+		<result column="receiverdtreet" property="receiverStreet" />
+		<result column="receiveraddress" property="receiverAddress" />
+		<result column="totalfreight" property="totalFreight" />
+		<result column="paymethod" property="payMethod" />
+		<result column="ordertime" property="orderTime" />
+		<result column="paygoodsmethod" property="payGoodsMethod" />
+		<result column="senderbranchcode" property="senderBranchCode" />
+		<result column="settlementtype" property="settlementType" />
+		<result column="sendercode" property="senderCode"/>
+		<result column="clientcode" property="clientCode"/>
+		<result column="premium" property="premium"/>
+		<result column="insuremoney" property="insureMoney"/>
+	</resultMap>
+	
+	<!-- 账单统计按网点日期Map -->
+	<resultMap type="com.chenlai.cloud.dms.accountsheet.entity.AccountSheetObj" id="AccountSheetstatisticsMap" extends="BaseResultMap">
+	    <result column="preSiteCode" property="preSiteCode" />
+	    <result column="nextSiteCode" property="nextSiteCode" />
+	    <result column="total" property="total" />
+	    <result column="arTransferFee" property="arTransferFee" />
+	    <result column="collectAmount" property="collectAmount" />
+	    <result column="premium" property="premium" />
+	    <result column="total2" property="total2" />
+	    <result column="apDeliveryFee" property="apDeliveryFee" />
+	    <result column="collectAmount2" property="collectAmount2" />
+	    <result column="createTime" property="createTime" />
+	    <result column="createTime2" property="createTime2" />
+	</resultMap>
+	
+	<!-- 网点货量统计Map -->
+	<resultMap type="com.chenlai.cloud.dms.accountsheet.entity.BranchShipmentsStatics" id="BranchShipmentsStaticsMap" extends="BaseResultMap">
+	    <result column="totalVotes" property="totalVotes" />
+	    <result column="totalNumberOfGoods" property="totalNumberOfGoods" />
+	    <result column="totalWeight" property="totalWeight" />
+	    <result column="totalDeliveryFee" property="totalDeliveryFee" />
+	    <result column="queryType" property="queryType" />
+	    <result column="isLike" property="isLike" />
+	    <result column="startTime" property="startTime" />
+	    <result column="endTime" property="endTime" />
+	    <result column="ordertime" property="orderTime"/>
+	</resultMap>
+	
+	<!-- 网点货款统计查询Map -->
+	<resultMap type="com.chenlai.cloud.dms.accountsheet.entity.BranchPaymentStatistics" id="BranchPaymentStatisticsMap" extends="BaseResultMap">
+	   <result column="queryType" property="queryType" />
+	   <result column="isLike" property="isLike" />
+	   <result column="startTime" property="startTime" />
+	   <result column="endTime" property="endTime" />
+	   <result column="amount" property="amount" />
+	   <result column="postVotes" property="postVotes" />
+	   <result column="pos" property="pos" />
+	   <result column="totalVotes" property="totalVotes" />
+	   <result column="totalAmountAndPos" property="totalAmountAndPos" />
+	   <result column="totalNumber" property="totalNumber" />
+	   <result column="totalWeight" property="totalWeight" />
+	   <result column="ordertime" property="orderTime"/>
+	</resultMap>
+	
+	<insert id="add">
+	    INSERT INTO fin_accountsheet(tenantid,sheetno,sheetstate,createtime,branchcode,center,waybillno,senderbranch,
+	    receiverdestination,quantity,weight,volume,pickupmethodid,shippingmethodid,transporttypeid,goodspayment,collectamount,
+	    backbillremark,presitecode,presitecenter,nextsitecode,nextsitecenter,artransferfee,arcollectfee,argoodspaymentfee,arotherfee,
+	    apdeliveryfee,apcollectfee,apgoodspaymentfee,apotherfee,signstate,signbranch,signdate,lastmodifier,lastmodifytime,
+	    lastmodifybranch,confirmstate,confirmer,confirmtime,manual,receiverbranch,orderno,realweight,scanner,ordertime,paygoodsmethod,sendercode,
+	    clientcode,insuremoney,premium)
+	    VALUES
+	    (#{tenantId},#{sheetNo},#{sheetState},#{createTime},#{branchCode},#{center},#{waybillNo},#{senderBranch},
+	    #{receiverDestination},#{quantity},#{weight},#{volume},#{pickupMethodId},#{shippingMethodId},#{transportTypeId},#{goodsPayment},
+	    #{collectAmount},#{backBillRemark},#{preSiteCode},#{preSiteCenter},#{nextSiteCode},#{nextSiteCenter},#{arTransferFee},#{arCollectFee},
+	    #{arGoodsPaymentFee},#{arOtherFee},#{apDeliveryFee},#{apCollectFee},#{apGoodsPaymentFee},#{apOtherFee},#{signState},#{signBranch},
+	    #{signDate},#{lastModifier},#{lastModifyTime},#{lastModifyBranch},#{confirmState},#{confirmer},#{confirmTime},#{manual},#{receiverBranch},
+	    #{orderNo},#{realWeight},#{scanner},#{orderTime},#{payGoodsMethod},#{senderCode},#{clientCode},#{insureMoney},#{premium})
+	</insert>
+
+	<update id="update" parameterType="com.chenlai.cloud.dms.accountsheet.entity.AccountSheet">
+	    UPDATE fin_accountsheet set sheetstate=#{sheetState},
+	    branchcode=#{branchCode},center=#{center},senderbranch=#{senderBranch},
+	    receiverdestination=#{receiverDestination},quantity=#{quantity},weight=#{weight},volume=#{volume},pickupmethodid=#{pickupMethodId},
+	    shippingmethodid=#{shippingMethodId},transporttypeid=#{transportTypeId},goodspayment=#{goodsPayment},collectamount=#{collectAmount},
+	    backbillremark=#{backBillRemark},presitecode=#{preSiteCode},presitecenter=#{preSiteCenter},nextsitecode=#{nextSiteCode},
+	    nextsitecenter=#{nextSiteCenter},artransferfee=#{arTransferFee},arcollectfee=#{arCollectFee},argoodspaymentfee=#{arGoodsPaymentFee},
+	    arotherfee=#{arOtherFee},apdeliveryfee=#{apDeliveryFee},apcollectfee=#{apCollectFee},apgoodspaymentfee=#{apGoodsPaymentFee},
+	    apotherfee=#{apOtherFee},signstate=#{signState},signbranch=#{signBranch},signdate=#{signDate},lastmodifier=#{lastModifier},lastmodifytime=#{lastModifyTime},
+	    lastmodifybranch=#{lastModifyBranch},confirmstate=#{confirmState},confirmer=#{confirmer},confirmtime=#{confirmTime},manual=#{manual},receiverbranch=#{receiverBranch},
+	    orderno=#{orderNo},realweight=#{realWeight},scanner=#{scanner},ordertime=#{orderTime},paygoodsmethod=#{payGoodsMethod},sendercode=#{senderCode},clientcode=#{clientCode},
+	    insuremoney=#{insureMoney},premium=#{premium}
+	    WHERE tenantid = #{tenantId} AND orderno = #{orderNo}
+	</update>
+	
+	<delete id="delete">
+		DELETE FROM fin_accountsheet WHERE tenantid=#{tenantId} AND sheetid = #{sheetId}
+	</delete>
+	
+	<select id="find" resultMap="BaseResultMap">
+	    SELECT a.sheetid,a.tenantid,a.sheetno,a.sheetstate,a.createtime,a.branchcode,a.center,a.waybillno,a.senderbranch,a.insuremoney,a.premium,
+	    a.receiverdestination,a.quantity,a.weight,a.volume,a.pickupmethodid,a.shippingmethodid,a.transporttypeid,a.goodspayment,a.collectamount,
+	    a.backbillremark,a.presitecode,a.presitecenter,a.nextsitecode,a.nextsitecenter,a.artransferfee,a.arcollectfee,a.argoodspaymentfee,a.arotherfee,
+	    a.apdeliveryfee,a.apcollectfee,a.apgoodspaymentfee,a.apotherfee,a.signstate,a.signbranch,a.signdate,a.lastmodifier,a.lastmodifytime,a.ordertime,
+	    a.lastmodifybranch,a.confirmstate,a.confirmer,a.confirmtime,a.manual,a.receiverbranch,a.orderno,a.realweight,a.scanner,a.clientcode,a.paygoodsmethod,a.sendercode,
+	    <if test="isEBMS != null and isEBMS == true ">
+	    	w.receiverprovince,w.receivercity,w.receiveraddress,w.totalfreight,w.prepaidpaymethod as paymethod
+        </if>
+        <if test="isEBMS != null and isEBMS == false ">
+	    	o.receiverprovince,o.receivercity,o.receiverdistrict,o.receiverstreet,o.receiveraddress,o.totalfreight,o.paymethod,o.settlementtype
+        </if>
+	    FROM fin_accountsheet a 
+	    <if test="isEBMS != null and isEBMS == true ">
+	    	LEFT JOIN wb_waybill w ON a.tenantid = w.tenantid AND a.waybillno = w.waybillno
+        </if>
+        <if test="isEBMS != null and isEBMS == false ">
+	    	LEFT JOIN odr_order o ON a.tenantid = o.tenantid AND a.orderno = o.orderno
+        </if>
+	    WHERE a.tenantid=#{tenantId} 
+	    <if test="center != null and center != '' and sheetQueryType != 1">
+	        AND a.center=#{center}
+	    </if>
+	    <if test="sheetQueryType != null and sheetQueryType == 1">
+	        AND a.receiverbranch=#{branchCode}
+	    </if>
+	    <choose>
+	        <when test="orderNos != null">
+		         AND a.orderno in  <foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>
+		    </when>
+		    
+	        <when test="waybillNos != null">
+		         AND a.waybillno in  <foreach collection="waybillNos" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>
+		    </when>
+		    
+	        <otherwise>
+	          <!--   <if test="branchCode != null and branchCode != '' ">
+			        AND o.senderbranch = #{branchCode}
+			    </if> -->
+			    
+	            <if test="orderNo != null and orderNo != '' ">
+			        AND a.orderno = #{orderNo}
+			    </if>
+			    
+             	<if test="clientCode != null and clientCode != '' ">
+			        AND a.clientcode = #{clientCode}
+			    </if>
+				    
+			    <if test="receiverDestination != null and receiverDestination != '' ">
+			        AND a.receiverdestination = #{receiverDestination}
+			    </if>
+			    
+			    <if test="receiverBranch != null and receiverBranch != '' ">
+			        AND a.receiverbranch = #{receiverBranch}
+			    </if>
+			    
+			    <if test="sheetState != null">
+			        AND a.sheetstate = #{sheetState}
+			    </if>
+			    
+			    <if test="confirmState != null">
+			        AND a.confirmstate = #{confirmState}
+			    </if>
+			    
+			    <if test="apDeliveryFeeIsNull != null and apDeliveryFeeIsNull == 1 ">
+			        AND (a.apdeliveryfee IS NULL OR a.apdeliveryfee = 0)
+			    </if>
+			    
+			    <if test="weightIsNull != null and weightIsNull == 1 ">
+			        AND (a.weight IS NULL OR a.weight = 0)
+			    </if>
+			    
+			    <if test="destinationIsNull != null and destinationIsNull == 1 ">
+			        AND (a.receiverdestination IS NULL OR a.receiverdestination = 0)
+			    </if>
+			    
+			    <if test="senderBranchIsNull != null and senderBranchIsNull == 1 ">
+			        AND (a.clientcode IS NULL OR a.clientcode = 0)
+			    </if>
+			    
+			    <if test="createTimeStart != null and createTimeEnd != null ">
+					AND a.createtime &gt;= #{createTimeStart} AND a.createtime &lt;= #{createTimeEnd}
+				</if>
+				
+			    <if test="signDateStart != null and signDateEnd != null ">
+					AND a.signdate &gt;= #{signDateStart} AND a.signdate &lt;= #{signDateEnd}
+				</if>
+				
+				<if test="ordertTmeStart != null and ordertTmeEnd != null ">
+					AND a.ordertime &gt;= #{ordertTmeStart} AND a.ordertime &lt;= #{ordertTmeEnd}
+				</if>
+	        </otherwise>
+	    </choose>
+	</select> 
+	
+	
+	<!--网点货量统计按网点 -->
+	<select id="findBranchShipmentsStaticsByBranch" resultMap="BranchShipmentsStaticsMap">
+		SELECT COUNT(1) totalVotes,ac.sheetid,ac.ordertime,ac.clientcode,ac.orderno,
+		ac.tenantid,ac.receiverbranch,SUM(IFNULL(weight,0)) totalWeight,SUM(IFNULL(quantity,0)) totalNumberOfGoods,
+		SUM(IFNULL(apdeliveryfee,0)) totalDeliveryFee
+		FROM fin_accountsheet ac
+		 WHERE ac.tenantid = #{tenantId}
+		  <if test="branchCodes != null  and branchCodes.size() > 0">
+					 AND ac.receiverbranch in
+				    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+		           		#{item}
+		       		</foreach>
+		   </if>
+           <if test="receiverBranch != null and receiverBranch != ''">
+				 AND ac.receiverbranch = #{receiverBranch}
+		   </if>
+		   <if test="startTime != null">
+		        <![CDATA[
+			    	AND ac.ordertime >= #{startTime}
+			    ]]>
+			</if>
+			<if test="endTime != null">
+		        <![CDATA[
+			    	AND ac.ordertime <= #{endTime}
+			    ]]>
+			</if>
+	      group by ac.receiverbranch
+	</select>
+	
+	<!--网点货量统计按日期 -->
+	<select id="findBranchShipmentsStaticsByDate" resultMap="BranchShipmentsStaticsMap">
+		SELECT COUNT(1) totalVotes,ac.sheetid,ac.ordertime,ac.clientcode,DATE_FORMAT(ac.ordertime, '%Y-%m-%d') ordertime,ac.orderno,
+				ac.tenantid,ac.receiverbranch,SUM(IFNULL(weight,0)) totalWeight,SUM(IFNULL(quantity,0)) totalNumberOfGoods,
+				SUM(IFNULL(apdeliveryfee,0)) totalDeliveryFee
+			FROM fin_accountsheet ac 
+			WHERE ac.tenantid = #{tenantId}
+			<if test="branchCodes != null  and branchCodes.size() > 0">
+					 AND ac.receiverbranch in
+				    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+		           		#{item}
+		       		</foreach>
+			</if>
+           <if test="receiverBranch != null and receiverBranch != ''">
+				AND ac.receiverbranch = #{receiverBranch}
+		   </if>
+		   <if test="startTime != null">
+		        <![CDATA[
+			    	AND ac.ordertime >= #{startTime}
+			    ]]>
+			</if>
+			<if test="endTime != null">
+		        <![CDATA[
+			    	AND ac.ordertime <= #{endTime}
+			    ]]>
+			</if>
+	      GROUP BY
+			DATE_FORMAT(ac.ordertime, '%Y-%m-%d')
+	</select>
+	
+	<!--账单统计按网点寄件 -->
+	<select id="accountSheetStatisticsBranchJQuery" resultMap="AccountSheetstatisticsMap">
+		 SELECT   COUNT(*)  AS total, fin.preSiteCode AS preSiteCode,SUM(fin.arTransferFee) arTransferFee,SUM(fin.collectamount) collectamount, SUM(fin.premium) as premium
+		 FROM fin_accountsheet fin 
+		 WHERE fin.tenantid = #{tenantId}    
+		  <if test="branchCodes != null  and branchCodes.size() > 0">
+					 AND fin.preSiteCode in
+				    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+		           		#{item}
+		       		</foreach>
+		   </if>  
+		      <if test="ordertTmeStart != null">
+		        <![CDATA[
+			    	AND fin.createtime >= #{ordertTmeStart}
+			    ]]>
+			</if>
+			<if test="ordertTmeEnd != null">
+		        <![CDATA[
+			    	AND fin.createtime <= #{ordertTmeEnd}
+			    ]]>
+			</if>
+	      GROUP BY fin.preSiteCode
+	</select>
+	
+	<!--账单统计按网点派件 -->
+	<select id="accountSheetStatisticsBranchPQuery" resultMap="AccountSheetstatisticsMap">
+		SELECT   COUNT(*)  AS total2, fin2.nextSiteCode AS nextSiteCode, SUM(fin2.apDeliveryFee) apDeliveryFee , SUM(fin2.collectamount) collectamount2   
+		FROM fin_accountsheet fin2    
+		 WHERE fin2.tenantid = #{tenantId}    
+		  <if test="branchCodes != null  and branchCodes.size() > 0">
+					 AND fin2.nextSiteCode in
+				    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+		           		#{item}
+		       		</foreach>
+		   </if>  
+		      <if test="ordertTmeStart != null">
+		        <![CDATA[
+			    	AND fin2.createtime >= #{ordertTmeStart}
+			    ]]>
+			</if>
+			<if test="ordertTmeEnd != null">
+		        <![CDATA[
+			    	AND fin2.createtime <= #{ordertTmeEnd}
+			    ]]>
+			</if>
+		  GROUP BY fin2.nextSiteCode
+	</select>
+	
+	<!--账单统计按时间寄件 -->
+	<select id="accountSheetStatisticsTimeJQuery" resultMap="AccountSheetstatisticsMap">
+		SELECT   COUNT(*)  AS total,DATE_FORMAT(fin.`createtime`,'%Y-%m-%d') AS createtime ,SUM(fin.arTransferFee) arTransferFee , SUM(fin.collectamount) collectamount , SUM(fin.premium) as premium  
+		FROM fin_accountsheet fin  
+		 WHERE fin.tenantid = #{tenantId}    
+		  <if test="branchCodes != null  and branchCodes.size() > 0">
+					 AND fin.preSiteCode in
+				    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+		           		#{item}
+		       		</foreach>
+		   </if>
+		     <if test="ordertTmeStart != null">
+		        <![CDATA[
+			    	AND fin.createtime >= #{ordertTmeStart}
+			    ]]>
+			</if>
+			<if test="ordertTmeEnd != null">
+		        <![CDATA[
+			    	AND fin.createtime <= #{ordertTmeEnd}
+			    ]]>
+			</if>  
+	      GROUP BY DATE_FORMAT(fin.`createtime`,'%Y-%m-%d') 
+	</select>
+	
+	<!--账单统计按时间派件 -->
+	<select id="accountSheetStatisticsTimePQuery" resultMap="AccountSheetstatisticsMap">
+		SELECT   COUNT(*)  AS total2,DATE_FORMAT(fin2.`createtime`,'%Y-%m-%d') AS createtime2,  SUM(fin2.apDeliveryFee) apDeliveryFee ,  SUM(fin2.collectamount) collectamount2    
+		FROM fin_accountsheet fin2   
+		 WHERE fin2.tenantid = #{tenantId}    
+		  <if test="branchCodes != null  and branchCodes.size() > 0">
+					 AND fin2.nextSiteCode in
+				    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+		           		#{item}
+		       		</foreach>
+		   </if>  
+		     <if test="ordertTmeStart != null">
+		        <![CDATA[
+			    	AND fin2.createtime >= #{ordertTmeStart}
+			    ]]>
+			</if>
+			<if test="ordertTmeEnd != null">
+		        <![CDATA[
+			    	AND fin2.createtime <= #{ordertTmeEnd}
+			    ]]>
+			</if>
+		  GROUP BY DATE_FORMAT(fin2.`createtime`,'%Y-%m-%d')
+	</select>
+	
+	<select id="findDetailSheet" resultMap="BaseResultMap">
+	    SELECT a.sheetid,a.tenantid,a.sheetno,a.sheetstate,a.createtime,a.branchcode,a.center,a.waybillno,a.senderbranch,a.premium,
+	    a.receiverdestination,a.quantity,a.weight,a.volume,a.pickupmethodid,a.shippingmethodid,a.transporttypeid,a.goodspayment,a.collectamount,
+	    a.backbillremark,a.presitecode,a.presitecenter,a.nextsitecode,a.nextsitecenter,a.artransferfee,a.arcollectfee,a.argoodspaymentfee,a.arotherfee,
+	    a.apdeliveryfee,a.apcollectfee,a.apgoodspaymentfee,a.apotherfee,a.signstate,a.signbranch,a.signdate,a.lastmodifier,a.lastmodifytime,a.ordertime,
+	    a.lastmodifybranch,a.confirmstate,a.confirmer,a.confirmtime,a.manual,a.receiverbranch,a.orderno,a.realweight,a.scanner
+	    FROM fin_accountsheet a
+	    WHERE a.tenantid=#{tenantId} 
+	     <if test="branchCodes != null  and branchCodes.size() > 0 and queryState==1">
+					 AND a.preSiteCode in
+				    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+		           		#{item}
+		       		</foreach>
+		  </if> 
+	      <if test="branchCodes != null  and branchCodes.size() > 0 and queryState==2" >
+					 AND a.nextSiteCode in
+				    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+		           		#{item}
+		       		</foreach>
+		  </if> 
+		   <if test="branchCodes != null  and branchCodes.size() > 0 and queryState==3" >
+					 AND (a.preSiteCode in
+				    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+		           		#{item}
+		       		</foreach>
+		       		OR a.nextSiteCode in
+		       		  <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+		           		#{item}
+		       		</foreach>
+		       		)
+		  </if> 
+	     <if test="createTimeStart != null">
+		        <![CDATA[
+			    	AND a.createtime >= #{createTimeStart}
+			    ]]>
+			</if>
+			<if test="createTimeEnd != null">
+		        <![CDATA[
+			    	AND a.createtime <= #{createTimeEnd}
+			    ]]>
+			</if>
+	</select> 
+	
+	<!-- Start 监控管理，账单明细。infi.wang2015-08-31 -->
+	<resultMap id="accountDetailResultMap" type="com.chenlai.cloud.dms.accountsheet.entity.AccountSheetDetail">
+	    <result column="orderno" property="orderNo" />
+		<result column="createtime" property="createTime" />
+		<result column="clientcode" property="clientCode" />
+		<result column="weight" property="weight" />
+		<result column="realweight" property="realWeight" />
+		<result column="quantity" property="quantity" />
+		<result column="receiverdestination" property="receiverDestination" />
+		<result column="dispatchbranch" property="dispatchBranch" />
+		<result column="apdeliveryfee" property="apDeliveryFee" />
+		<result column="argoodspaymentfee" property="arGoodsPaymentFee" />
+		<result column="arotherfee" property="arOtherFee" />
+		<result column="receiverprovince" property="receiverProvince" />
+		<result column="receivercity" property="receiverCity" />
+		<result column="receiverdistrict" property="receiverDistrict" />
+		<result column="receiverstreet" property="receiverStreet" />
+		<result column="receiveraddress" property="receiverAddress" />
+		<result column="scanner" property="scanner" />
+		<result column="totalfreight" property="totalFreight" />
+		<result column="collectamount" property="collectAmount" />
+		<result column="goodspayment" property="goodsPayment" />
+		<result column="transporttypeid" property="transportTypeId" />
+		<result column="paymethod" property="payMethod" />
+		<result column="backbillremark" property="backBillRemark" />
+		<result column="signbranch" property="signBranch" />
+		<result column="signdate" property="signDate" />
+		<result column="nextsitecode" property="nextSiteCode" />
+		<result column="nextsitecenter" property="nextSiteCenter" />
+		<result column="ordertime" property="orderTime" />
+	</resultMap>
+	
+	<!-- 查询账单明细 -->
+	<select id="findAccountSheetDetail" resultMap="accountDetailResultMap">
+	    SELECT DISTINCT
+			f.orderNo,
+			f.createTime,
+			f.clientCode,
+			f.weight,
+			f.realWeight,
+			f.quantity,
+			f.receiverDestination,
+			o.dispatchBranch,
+			f.apDeliveryFee,
+			f.arGoodsPaymentFee,
+			f.arOtherFee,
+			o.receiverProvince,
+			o.receiverCity,
+			o.receiverDistrict,
+			o.receiverStreet,
+			o.receiverAddress,
+			f.scanner,
+			o.totalFreight,
+			f.collectAmount,
+			f.goodsPayment,
+			f.transportTypeId,
+			o.payMethod,
+			f.backBillRemark,
+			f.signBranch,
+			f.signDate,
+			f.nextSiteCode,
+			f.nextSiteCenter,
+			f.orderTime,
+			f.sendercode
+		FROM
+			fin_accountsheet f
+		LEFT JOIN odr_order o ON o.orderno = f.orderno
+		AND o.tenantid = f.tenantid
+		LEFT JOIN scan_signbill s ON f.orderno = s.orderno
+		AND s.tenantid = f.tenantid
+		WHERE
+			f.tenantid = #{tenantId}
+			<if test="branchCode != null and branchCode !=''">
+			    AND f.nextsitecode = #{branchCode}
+			</if>
+			<if test="branchCode == null or branchCode == ''">
+				AND f.nextsitecode IS NULL
+			</if>
+			<if test="createStartTime != null">
+			    <![CDATA[AND f.createtime >= #{createStartTime}]]>
+			</if>
+			<if test="createEndTime != null">
+			    <![CDATA[AND f.createtime <= #{createEndTime}]]>
+			</if>
+			<if test="statustr != null and statustr == 'SIGNED'">
+				AND s.orderno IS NOT NULL
+			</if>
+			<if test="statustr != null and statustr == 'UNSIGNED'">
+				AND s.orderno IS NULL
+			</if>
+	</select>
+	<!-- End 监控管理，账单明细。infi.wang2015-08-31 -->
+	
+	<!-- Start 修改对账表的签收信息 infi.wang 2015-09-15 -->
+	<update id="updateSign">
+	    UPDATE fin_accountsheet 
+	    	set signstate=#{signState},
+	    		signbranch=#{signBranch},
+	    		receiverbranch=#{signBranch},
+	    		nextsitecode=#{signBranch},
+	    		signdate=#{signDate}
+	    WHERE tenantid = #{tenantId} AND orderno = #{orderNo}
+	</update>
+	<!-- End 修改对账表的签收信息 infi.wang 2015-09-15 -->
+		
+	<!-- 根据订单号查询账单表 -->
+	<select id="findAccountSheetByOrderNo" resultMap="BaseResultMap">
+	    SELECT 
+	      tenantid,sheetno,sheetstate,createtime,branchcode,center,waybillno,senderbranch,clientcode,
+	      receiverdestination,quantity,weight,volume,pickupmethodid,shippingmethodid,transporttypeid,goodspayment,collectamount,
+	      backbillremark,presitecode,presitecenter,nextsitecode,nextsitecenter,artransferfee,arcollectfee,argoodspaymentfee,arotherfee,
+	      apdeliveryfee,apcollectfee,apgoodspaymentfee,apotherfee,signstate,signbranch,signdate,lastmodifier,lastmodifytime,
+	      lastmodifybranch,confirmstate,confirmer,confirmtime,manual,receiverbranch,orderno,realweight,scanner,ordertime,sendercode
+	    FROM fin_accountsheet 
+	    WHERE tenantid=#{tenantId}
+	    <if test="isEBMS != null and isEBMS == false">  
+	    	AND orderno=#{orderNo}
+	    </if>
+	    <if test="isEBMS != null and isEBMS == true">
+	        AND center=#{center} AND waybillno=#{waybillNo}
+	    </if> 
+	</select> 
+	
+	<!-- Start 批量修改对账表的签收信息 infi.wang 2015-09-22 -->
+	<update id="batchUpdateSign">
+		<foreach collection="signBillList" item="item" index="index" open="" close="" separator=";">
+			UPDATE fin_accountsheet
+			<set>
+				signstate = #{signState},
+				signbranch = #{signBranch},
+				signdate = #{item.signDate}
+			</set>
+			 WHERE tenantid = #{tenantId}
+			 AND orderno = #{item.orderNo}
+		</foreach>
+	</update>
+	<!-- End 批量修改对账表的签收信息 infi.wang 2015-09-22 -->
+	
+</mapper>

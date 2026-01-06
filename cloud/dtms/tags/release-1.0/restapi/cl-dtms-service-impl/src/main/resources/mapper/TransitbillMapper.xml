@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.chenlai.cloud.dtms.transitbill.dao.ITransitbillDao" >
+  <resultMap id="BaseResultMap" type="com.chenlai.cloud.dtms.transitbill.entity.Transitbill" >
+    <id column="transitbillId" property="transitbillId" jdbcType="INTEGER" />
+    <result column="tenantid" property="tenantId" jdbcType="INTEGER" />
+    <result column="operationdate" property="operationDate" jdbcType="VARCHAR" />
+    <result column="sitecode" property="siteCode" jdbcType="VARCHAR" />
+    <result column="siteoperator" property="siteOperator" jdbcType="VARCHAR" />
+    <result column="scandate" property="scanDate" jdbcType="VARCHAR" />
+    <result column="deviceno" property="deviceNo" jdbcType="VARCHAR" />
+    <result column="scantype" property="scanType" jdbcType="VARCHAR" />
+    <result column="preornextstation" property="preOrNextStation" jdbcType="VARCHAR" />
+    <result column="billcode" property="billCode" jdbcType="VARCHAR" />
+    <result column="transitmode" property="transitMode" jdbcType="DOUBLE" />
+    <result column="classtype" property="classType" jdbcType="VARCHAR" />
+    <result column="destinationcode" property="destinationCode" jdbcType="VARCHAR" />
+    <result column="weight" property="weight" jdbcType="DOUBLE" />
+    <result column="quantity" property="quantity" jdbcType="DOUBLE" />
+    <result column="goodstype" property="goodsType" jdbcType="VARCHAR" />
+    <result column="emstype" property="emsType" jdbcType="VARCHAR" />
+    <result column="agencyfund" property="agencyFund" jdbcType="VARCHAR" />
+    <result column="orderreceipt" property="orderReceipt" jdbcType="VARCHAR" />
+    <result column="comments" property="comments" jdbcType="VARCHAR" />
+    <result column="photograph" property="photoGraph" jdbcType="VARCHAR" />
+    <result column="status" property="status" jdbcType="TINYINT" />
+    <result column="sendman" property="sendMan" jdbcType="VARCHAR" />
+    <result column="entertime" property="enterTime" jdbcType="DATE" />
+    <result column="enteruser" property="enterUser" jdbcType="VARCHAR" />
+    <result column="iselect" property="isElect" jdbcType="TINYINT" />
+    <result column="centerid" property="centerId" jdbcType="VARCHAR" />
+    <result column="eweight" property="eweight" jdbcType="DECIMAL" />
+    <result column="LCTYPE" property="lcType" jdbcType="VARCHAR" />
+    <result column="orderno" property="orderNo" jdbcType="VARCHAR" />
+  </resultMap>
+  <sql id="Base_Column_List" >
+    transitbillId, tenantid, operationdate, sitecode, siteoperator, scandate, deviceno, 
+    scantype, preornextstation, billcode, transitmode, classtype, destinationcode, weight, 
+    quantity, goodstype, emstype, agencyfund, orderreceipt, comments, photograph, status, 
+    sendman, entertime, enteruser, iselect, centerid, eweight, LCTYPE, orderno
+  </sql>
+
+ <select id="findTransitBills" resultMap="BaseResultMap">
+     SELECT 
+      <include refid="Base_Column_List"/>
+     FROM 
+       transitbill
+     WHERE tenantid=#{tenantId}
+ </select>
+  
+  <insert id="saveTransitBills">
+    insert into transitbill (tenantid, operationdate, 
+      sitecode, siteoperator, scandate, 
+      deviceno, scantype, preornextstation, 
+      billcode, transitmode, classtype, 
+      destinationcode, weight, quantity, 
+      goodstype, emstype, agencyfund, 
+      orderreceipt, comments, photograph, 
+      status, sendman, entertime, 
+      enteruser, iselect, centerid, 
+      eweight, LCTYPE , orderno)
+    values 
+    <foreach collection="transitbills" item="item" index="index" separator=",">
+ 	  (#{tenantId,jdbcType=INTEGER}, #{item.operationDate,jdbcType=VARCHAR}, 
+      #{item.siteCode,jdbcType=VARCHAR}, #{item.siteOperator,jdbcType=VARCHAR}, #{item.scanDate,jdbcType=VARCHAR}, 
+      #{item.deviceNo,jdbcType=VARCHAR}, #{item.scanType,jdbcType=VARCHAR}, #{item.preOrNextStation,jdbcType=VARCHAR}, 
+      #{item.billCode,jdbcType=VARCHAR}, #{item.transitMode,jdbcType=DOUBLE}, #{item.classType,jdbcType=VARCHAR}, 
+      #{item.destinationCode,jdbcType=VARCHAR}, #{item.weight,jdbcType=DOUBLE}, #{item.quantity,jdbcType=DOUBLE}, 
+      #{item.goodsType,jdbcType=VARCHAR}, #{item.emsType,jdbcType=VARCHAR}, #{item.agencyFund,jdbcType=VARCHAR}, 
+      #{item.orderReceipt,jdbcType=VARCHAR}, #{item.comments,jdbcType=VARCHAR}, #{item.photoGraph,jdbcType=VARCHAR}, 
+      #{item.status,jdbcType=TINYINT}, #{item.sendMan,jdbcType=VARCHAR}, #{item.enterTime,jdbcType=DATE}, 
+      #{item.enterUser,jdbcType=VARCHAR}, #{item.isElect,jdbcType=TINYINT}, #{item.centerId,jdbcType=VARCHAR}, 
+      #{item.eweight,jdbcType=DECIMAL}, #{item.lcType,jdbcType=VARCHAR} ,  #{item.orderNo,jdbcType=VARCHAR})
+    </foreach>
+  </insert>
+  
+  <delete id="delTransitBillByIds">
+      DELETE FROM transitbill WHERE transitbillId IN
+       <foreach collection="ids" index="index" item="item" open="("
+				separator="," close=")">
+			      #{item}
+	   </foreach>
+  </delete>
+  
+  <insert id="insertTransitBillHistory">
+     insert into transitbill_history (transitbillId,tenantid, operationdate, 
+      sitecode, siteoperator, scandate, 
+      deviceno, scantype, preornextstation, 
+      billcode, transitmode, classtype, 
+      destinationcode, weight, quantity, 
+      goodstype, emstype, agencyfund, 
+      orderreceipt, comments, photograph, 
+      status, sendman, entertime, 
+      enteruser, iselect, centerid, 
+      eweight, LCTYPE,orderno)
+    values 
+    <foreach collection="transitbills" item="item" index="index" separator=",">
+ 	  (#{item.transitbillId,jdbcType=INTEGER},#{item.tenantId,jdbcType=INTEGER}, #{item.operationDate,jdbcType=VARCHAR}, 
+      #{item.siteCode,jdbcType=VARCHAR}, #{item.siteOperator,jdbcType=VARCHAR}, #{item.scanDate,jdbcType=VARCHAR}, 
+      #{item.deviceNo,jdbcType=VARCHAR}, #{item.scanType,jdbcType=VARCHAR}, #{item.preOrNextStation,jdbcType=VARCHAR}, 
+      #{item.billCode,jdbcType=VARCHAR}, #{item.transitMode,jdbcType=DOUBLE}, #{item.classType,jdbcType=VARCHAR}, 
+      #{item.destinationCode,jdbcType=VARCHAR}, #{item.weight,jdbcType=DOUBLE}, #{item.quantity,jdbcType=DOUBLE}, 
+      #{item.goodsType,jdbcType=VARCHAR}, #{item.emsType,jdbcType=VARCHAR}, #{item.agencyFund,jdbcType=VARCHAR}, 
+      #{item.orderReceipt,jdbcType=VARCHAR},#{item.comments,jdbcType=VARCHAR}, #{item.photoGraph,jdbcType=VARCHAR}, 
+      #{item.status,jdbcType=TINYINT}, #{item.sendMan,jdbcType=VARCHAR}, #{item.enterTime,jdbcType=DATE}, 
+      #{item.enterUser,jdbcType=VARCHAR}, #{item.isElect,jdbcType=TINYINT}, #{item.centerId,jdbcType=VARCHAR}, 
+      #{item.eweight,jdbcType=DECIMAL}, #{item.lcType,jdbcType=VARCHAR}, #{item.orderNo,jdbcType=VARCHAR})
+    </foreach>
+  </insert>
+</mapper>

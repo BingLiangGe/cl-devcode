@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.waybill.IPickupDispatchFeeDao">
+	<!-- 接货派车费用明细map -->
+	<resultMap id="PickupDispatchFeeMap" type="com.chenlai.cloud.tms.waybill.PickupDispatchFee">
+		<result column="dispatchfeeid"  property="dispatchFeeId" />
+	    <result column="tenantid"  property="tenantId" />
+		<result column="dispatchno"  property="dispatchNo" />
+		<result column="branchcode"  property="branchCode" />
+		<result column="feeid"  property="feeId" />
+		<result column="amount"  property="amount" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="PickupDispatchFeeColumns">
+	    <![CDATA[
+			dispatchfeeid,tenantid,dispatchno,branchcode,feeid,amount
+	    ]]>
+	</sql>
+	
+	<!-- 新增 -->
+	<insert id="insertPickupDispatchFee" parameterType="com.chenlai.cloud.tms.waybill.PickupDispatchFee">
+		INSERT INTO wb_pickupdispatchfee(tenantid,dispatchno,branchcode,feeid,amount)
+		            VALUES(#{tenantId},#{dispatchNo},#{branchCode},#{feeId},#{amount})
+	</insert>
+	
+	<!-- 删除 -->
+	<delete id="deletePickupDispatchFee">
+		DELETE FROM wb_pickupdispatchfee WHERE tenantid = #{tenantId} AND dispatchno = #{dispatchNo}
+	</delete>
+	
+	<!-- 查询 -->
+	<select id="findPickupDispatchFee" resultMap="PickupDispatchFeeMap">
+		SELECT <include refid="PickupDispatchFeeColumns" />
+		FROM wb_pickupdispatchfee WHERE tenantid = #{tenantId} AND dispatchno = #{dispatchNo}
+	</select>
+</mapper>

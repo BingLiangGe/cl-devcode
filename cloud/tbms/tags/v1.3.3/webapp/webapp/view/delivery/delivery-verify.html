@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>送货确认</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+	
+	<div class="container-fluid">
+	
+		<div class="panel panel-default">
+		 
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+		  	<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  
+		  <div class="panel-body">
+		    <div class="fn-mt5">
+			    <div class="form-horizontal" data-jslet='dataset:"deliveryCriteria"' style="margin:0">
+			    
+				    <div class="col-sm-3">
+				    	<div class="form-group form-group-sm">
+							<label class="col-sm-4" data-jslet='type:"DBLabel",field:"wayBillNos"'></label>
+							<div class="col-sm-8">
+								<textarea data-jslet="type:'DBTextArea',field:'wayBillNos'" style="height:50px;"></textarea>
+							</div>
+					   	</div>
+				    </div>
+				    
+				    <div class="col-sm-9">
+				    		<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"deliveryNo"'></label>
+								<div class="col-sm-2">
+									<input type="text" data-jslet='type:"DBText",field:"deliveryNo"' />
+								</div>
+								
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"vehicleNo"'></label>
+								<div class="col-sm-2">
+								    <input type="text" data-jslet='type:"DBAutoComplete", lookupField: "vehicle", field:"vehicleNo"' />
+								</div>
+								
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"wayBillState"'></label>
+								<div class="col-sm-2">
+								    <select data-jslet='type:"DBSelect",field:"wayBillState"'></select>
+								</div>
+						   	</div>
+						   
+						   <div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"deliveryTime"'></label>
+								<div class="col-sm-8">
+								    <div data-jslet='type:"DBBetweenEdit",field:"deliveryTime"' ></div>
+								</div>
+						   </div>
+				    </div>
+			    </div>
+			</div>
+		  </div>
+		</div>
+	
+	
+		<div class="panel panel-default">
+		    <div class="panel-heading"><i class="fa fa-list"></i> 数据结果</div>
+		    <div class="panel-body">
+				<div class="clui-display">
+					<div class="form-group-sm" style="height: 200px !important;" data-jslet="deliveryTblCfg"></div>
+				</div>
+			</div>
+  		</div>	
+
+	
+	
+	<div class="dialog-left col-xxs" style="width:52.5%;display:inline-block;border:1px solid #ddd;padding:2px">
+		<div class="panel panel-default">
+		    <div class="panel-heading"><i class="fa fa-list"></i> 送货详细信息</div>
+		    <div class="panel-body body-yellow">
+		    	
+		    	<div class="clui-display">
+						<div class="form-horizontal" data-jslet='dataset:"deliveryDs"' role="form" style="margin:0">
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"wayBillNo"'></label>
+								<div class="col-sm-5">
+									 <input type="text" data-jslet='type:"DBText",field:"wayBillNo"' />
+								</div>
+								
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"deliveryNo"'></label>
+								<div class="col-sm-5">
+								    <input type="text" data-jslet='type:"DBText",field:"deliveryNo"' />
+								</div>
+							</div>
+							
+							
+							<div class="form-group form-group-sm fn-mt10">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderTime"'></label>
+								<div class="col-sm-6">
+									 <div data-jslet='type:"DBDatePicker",field:"senderTime"' ></div>
+								</div>
+								
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderBranch"'></label>
+								<div class="col-sm-4">
+								    <input type="text" data-jslet='type:"DBText",field:"senderBranch"' />
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"goodsArrivalDate"'></label>
+								<div class="col-sm-6">
+									 <div data-jslet='type:"DBDatePicker",field:"goodsArrivalDate"' ></div>
+								</div>
+								
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderCustomer"'></label>
+								<div class="col-sm-4">
+								    <input type="text" data-jslet='type:"DBText",field:"senderCustomer"' />
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderTel"'></label>
+								<div class="col-sm-5">
+									 <input type="text" data-jslet='type:"DBText",field:"senderTel"' />
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"pickupAddress"'></label>
+								<div class="col-sm-11">
+								    <input type="text" data-jslet='type:"DBText",field:"pickupAddress"' />
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm fn-mt10">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverCustomer"'></label>
+								<div class="col-sm-5">
+									 <input type="text" data-jslet='type:"DBText",field:"receiverCustomer"' />
+								</div>
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverTel"'></label>
+								<div class="col-sm-5">
+								    <input type="text" data-jslet='type:"DBText",field:"receiverTel"' />
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverAddress"'></label>
+								<div class="col-sm-11">
+									 <input type="text" data-jslet='type:"DBText",field:"receiverAddress"' />
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"totalFees"'></label>
+								<div class="col-sm-5">
+									 <input type="text" data-jslet='type:"DBText",field:"totalFees"' />
+								</div>
+							</div>
+						</div>
+				</div>
+				
+				<!-- <div class="clui-display">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'deliveryDs',columnCount:3,onlySpecifiedFields: true,
+							  fields: [
+							  		{field: 'wayBillNo'},{field: 'deliveryNo'},
+							  		{field: 'vehicleSupplierId'},
+							  		{field: 'vehicleNo'},{field: 'deliveryTime'},{field: 'driver'},
+							  		{field: 'driverTel'},{field: 'senderTime'},{field: 'senderBranch'},
+							  		{field: 'goodsArrivalDate'},{field: 'senderCustomer'},{field: 'senderTel'},
+							  		{field: 'pickupAddress'},{field: 'receiverCustomer'},{field: 'receiverTel'},
+							  		{field: 'receiverAddress'},{field: 'totalFees'},{field: 'collectAmount'},{field: 'goodsPayment'},
+							  		{field: 'totalAmount'},{field: 'backBillNo'},{field: 'backBillRemark'}
+							  ]">
+						</div>
+				</div> -->
+				<div class="clui-display">
+					<div class="form-group-sm" style="height: 120px !important;" data-jslet="stockDetailCfg"></div>
+				</div>
+				
+				<div class="clui-display fn-mt10">
+					<div class="form-horizontal" data-jslet='dataset:"deliveryDs"' role="form" style="margin:0">
+						<div class="form-group form-group-sm fn-mt10">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"collectAmount"'></label>
+							<div class="col-sm-5">
+								 <input type="text" data-jslet='type:"DBText",field:"collectAmount"' />
+							</div>
+							
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"goodsPayment"'></label>
+							<div class="col-sm-5">
+							    <input type="text" data-jslet='type:"DBText",field:"goodsPayment"' />
+							</div>
+						</div>
+						
+						<div class="form-group form-group-sm" style="display:none">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"totalAmount"'></label>
+							<div class="col-sm-5">
+							    <input type="text" data-jslet='type:"DBText",field:"totalAmount"' />
+							</div>
+						</div>
+						
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"existBackBill"'></label>
+							<div class="col-sm-5">
+								 <input type="checkbox" data-jslet='type:"DBCheckBox",field:"existBackBill"' />
+							</div>
+							
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"backBillNo"'></label>
+							<div class="col-sm-5">
+								 <input type="text" data-jslet='type:"DBText",field:"backBillNo"' />
+							</div>
+						</div>
+						
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"backBillRemark"'></label>
+							<div class="col-sm-11">
+							    <input type="text" data-jslet='type:"DBText",field:"backBillRemark"' />
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+  		</div>	
+	</div>
+	
+	<!-- 右边签收信息 -->
+	<div class="dialog-right col-xxs" style="width:47%;display:inline-block;border:1px solid #ddd;vertical-align: top;padding:2px">
+		
+		<div class="panel panel-default">
+		
+			  <div class="panel-heading"><i class="fa fa-check"></i> 送货确认
+		  		<div class="btn-group btn-group-sm fn-abs-right">
+		  			<button class="btn btn-sm btn-default" id="btnSign"><i class="fa fa-check"></i> 确 认</button>
+					<button class="btn btn-sm btn-default" id="btnSignCancel"><i class="fa fa-trash-o"></i> 取 消</button>
+					<button class="btn btn-sm btn-default" id="btnException"><i class="fa fa-cancel"></i> 配送异常</button>
+				</div>
+			  </div>
+			  
+			  <div class="panel-body">
+			  
+		  		<div class="form-horizontal body-yellow" data-jslet='dataset:"deliveryDs"' role="form" style="margin:0">
+					<div class="form-group form-group-sm">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"vehicleSupplier"'></label>
+						<div class="col-sm-5">
+							 <input type="text" data-jslet='type:"DBText",field:"vehicleSupplier"' />
+						</div>
+					
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"vehicleNo"'></label>
+						<div class="col-sm-5">
+						    <input type="text" data-jslet='type:"DBText",field:"vehicleNo"' />
+						</div>
+					</div>
+			
+					<div class="form-group form-group-sm">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"driver"'></label>
+						<div class="col-sm-5">
+							 <input type="text" data-jslet='type:"DBText",field:"driver"' />
+						</div>
+						
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"driverTel"'></label>
+						<div class="col-sm-5">
+						    <input type="text" data-jslet='type:"DBText",field:"driverTel"' />
+						</div>
+					</div>
+					
+					<div class="form-group form-group-sm">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"deliveryTime"'></label>
+						<div class="col-sm-6">
+							 <div data-jslet='type:"DBDatePicker",field:"deliveryTime"' ></div>
+						</div>
+					</div>
+				</div>
+		
+				<div class="form-horizontal body-blue " data-jslet='dataset:"signDs"' role="form" style="margin:0">
+				
+					<div class="form-group form-group-sm fn-mt10">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"shippingDate"'></label>
+						<div class="col-sm-6">
+							<div data-jslet='type:"DBDatePicker",field:"shippingDate"' ></div>
+						</div>
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"signedPeople"'></label>
+						<div class="col-sm-4">
+						    <input type="text" data-jslet='type:"DBText",field:"signedPeople"' />
+						</div>
+					</div>
+			
+					<div class="form-group form-group-sm">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"idNumber"'></label>
+						<div class="col-sm-11">
+						    <input type="text" data-jslet='type:"DBText",field:"idNumber"' />
+						</div>
+					</div>
+			
+					<div class="form-group form-group-sm">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"signRemark"'></label>
+						<div class="col-sm-11">
+							<input type="text" data-jslet='type:"DBText",field:"signRemark"'></input>
+						</div>
+					</div>
+				</div>  		
+  		
+  		<div class="panel panel-default">
+		    <div class="panel-heading"><i class="fa fa-list"></i> 到付信息</div>
+		    <div class="panel-body body-blue">
+				<div class="clui-display">
+					<div class=" form-horizontal" data-jslet='dataset:"signDs"' role="form" style="margin:0">
+					 	<div class="form-group form-group-sm">
+							<label class="col-sm-2" data-jslet='type:"DBLabel",field:"realCollectAmount"'></label>
+							<div class="col-sm-4">
+							    <input type="text" data-jslet='type:"DBText",field:"realCollectAmount"' />
+							</div>
+							<label class="col-sm-2" data-jslet='type:"DBLabel",field:"collectPaymethod"'></label>
+							<div class="col-sm-4">
+							    <select data-jslet='type:"DBSelect",field:"collectPaymethod" '></select>
+							</div>
+						</div>
+					
+						<div class="form-group form-group-sm">
+							<label class="col-sm-2" data-jslet='type:"DBLabel",field:"getCollectDate"'></label>
+							<div class="col-sm-10">
+								<div data-jslet='type:"DBDatePicker",field:"getCollectDate"' ></div>
+							</div>
+						</div>
+					
+						<div class="form-group form-group-sm">
+							<label class="col-sm-2" data-jslet='type:"DBLabel",field:"collectDifference"'></label>
+							<div class="col-sm-10">
+								<input type="text" data-jslet='type:"DBText",field:"collectDifference"'></input>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+  		</div>	
+  		
+  		
+		<div class="panel panel-default">
+		    <div class="panel-heading"><i class="fa fa-list"></i> 代收货款信息</div>
+		    <div class="panel-body body-blue">
+		    	<div class="clui-display">
+		    	
+	    			<div class=" form-horizontal" data-jslet='dataset:"signDs"' role="form" style="margin:0">
+	   
+				        <div class="form-group form-group-sm">
+					
+							<label class="col-sm-2" data-jslet='type:"DBLabel",field:"realGoodsPayment"'></label>
+							<div class="col-sm-4">
+							    <input type="text" data-jslet='type:"DBText",field:"realGoodsPayment"' />
+							</div>
+							
+							<label class="col-sm-2" data-jslet='type:"DBLabel",field:"paymentPaymethod"'></label>
+							<div class="col-sm-4">
+							     <select data-jslet='type:"DBSelect",field:"paymentPaymethod" '></select>
+							</div>
+						</div>
+					
+						<div class="form-group form-group-sm">
+							<label class="col-sm-2" data-jslet='type:"DBLabel",field:"getPaymentDate"'></label>
+							<div class="col-sm-10">
+								<div data-jslet='type:"DBDatePicker",field:"getPaymentDate"' ></div>
+							</div>
+						</div>
+					
+					
+						<div class="form-group form-group-sm">
+							<label class="col-sm-2" data-jslet='type:"DBLabel",field:"paymentDifference"'></label>
+							<div class="col-sm-10">
+								<input type="text" data-jslet='type:"DBText",field:"paymentDifference"'></input>
+							</div>
+						</div>
+					
+					</div>
+				</div>
+			</div>
+  		</div>	
+  		
+  		
+  		<div class="panel panel-default">
+		    <div class="panel-heading"><i class="fa fa-list"></i> 回单信息</div>
+		    <div class="panel-body body-blue">
+		    	<div class="clui-display">
+	    			<div class=" form-horizontal" data-jslet='dataset:"signDs"' role="form" style="margin:0">
+				        <div class="form-group form-group-sm">
+					    	<label class="col-sm-2" data-jslet='type:"DBLabel",field:"backBillState"'></label>
+							<div class="col-sm-2">
+							    <input type="checkbox" data-jslet='type:"DBCheckBox",field:"backBillState"' />
+							</div>
+							
+							<label class="col-sm-2" data-jslet='type:"DBLabel",field:"signDate"'></label>
+							<div class="col-sm-6">
+								<div data-jslet='type:"DBDatePicker",field:"signDate"' ></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+  		</div>
+	  </div>
+ 	</div>
+	  	
+	<!-- 送货信息 -->
+	</div>
+	
+	<div id="exceptionDialog" class="fn-hide">
+		<iframe id="exceptionFrame"  name="exceptionFrame"  height="100%"  width="100%" style="border: 0"></iframe>
+	</div>
+	
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("deliveryverify");
+	</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>基础资料页面</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+	<!--[if lt IE 8]>
+	<p class="chromeframe">Jslet framework only supports IE 8+. <a href="http://browsehappy.com/">Upgrade your browser today</a> or <a href="http://www.google.com/chromeframe/?redirect=true">install Google Chrome Frame</a> to better experience this site.</p>
+	<![endif]-->
+	<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+	    		<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnQuery"><i class="fa fa-search"></i> 查询</button>
+					<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+				</div>
+			</div>
+			<div class="panel-body">
+				<div class="form-horizontal" id="tplQueryBody">
+					<script id="jsQueryBody" type="text/x-handlebars-template">
+						<div data-jslet="{type: 'DBEditPanel', dataset: '{{bocode}}', columnCount: '{{count}}'}"></div>
+					</script>
+				</div>
+			</div>
+		</div>
+	
+		<div class="panel panel-default">
+		  	<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-default" id="btnInsert"><i class="fa fa-plus"></i> 新增</button>
+					<button class="btn btn-default" id="btnEdit"><i class="fa fa-pencil-square-o"></i> 编辑</button>
+					<button class="btn btn-default" id="btnDelete"><i class="fa fa-trash-o"></i> 删除</button>
+					<button class="btn btn-default" id="btnApply"><i class="fa fa-check"></i> 保存</button>
+					<button class="btn btn-default" id="btnAuth"><i class="fa fa-file"></i> 授权</button>
+					<button class="btn btn-default" id="btnExport"><i class="fa fa-download"></i> 导出</button>
+				</div>
+		  	</div>
+		  	<div class="panel-body">
+		  		<div class="form-horizontal" id="tplBody">
+					<script id="jsBody" type="text/x-handlebars-template">
+  						<div id="mainTable" class="clui-display-form" data-jslet="{type:'DBTable', dataset: '{{bocode}}'}"></div>
+						<div class="clui-display-modify form-horizontal">
+							<div data-jslet="{type: 'DBEditPanel', dataset: '{{bocode}}', columnCount: '{{count}}'}"></div>
+						</div>
+					</script>
+				</div>
+  			</div>
+	 	</div>
+	</div>
+	
+	<div id="dialog" class="fn-hide">
+		<iframe id="iframe" name="iframe"  height="100%" width="100%" frameBorder = "0"></iframe>
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/paas/sea-config.js"></script>
+	<script>
+	    seajs.use("masterplate");
+	</script>
+</body>
+</html>

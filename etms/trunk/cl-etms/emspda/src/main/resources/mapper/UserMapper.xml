@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.user.IUserDao">
+	<!-- 用户map -->
+	<resultMap id="UserMap" type="com.chenlai.cloud.ems.user.User">
+	    <result column="USERID" jdbcType="INTEGER" property="userId" />
+		<result column="TENANTID" jdbcType="INTEGER" property="tenantId" />
+		<result column="USERCODE" jdbcType="VARCHAR" property="userCode" />
+		<result column="USERNAME" jdbcType="VARCHAR" property="userName" />
+		<result column="SITECODE" jdbcType="VARCHAR" property="siteCode" />
+		<result column="PHONENO" jdbcType="VARCHAR" property="phoneNo" />
+		<result column="EMAIL" jdbcType="VARCHAR" property="email" />
+		<result column="PASSWORD" jdbcType="VARCHAR" property="password" />
+		<result column="STATUS" jdbcType="INTEGER" property="status" />
+		<result column="PUSHACCOUNT" jdbcType="VARCHAR" property="pushAccount" />
+		<result column="ROLENAME" jdbcType="VARCHAR" property="roleName" />
+		<result column="UPDATED" jdbcType="VARCHAR" property="updated" />
+		<result column="ISBARUSER" property="isBarUser" />
+		<!-- 基础资料需要的字段 -->
+		<result column="syntime" property="synTime" />
+		<result column="deleteflag" property="deleteFlag" />
+	</resultMap>
+
+
+	<sql id="BASIC_COLUMN_SQL">
+	 	USERID,TENANTID,USERCODE,USERNAME,SITECODE,PHONENO,EMAIL,PASSWORD,STATUS,PUSHACCOUNT,ROLENAME,UPDATED,SYNTIME,DELETEFLAG
+	</sql>
+	<!-- 查询所有工单类型信息（名称，编号） -->
+	<select id="getUserById" parameterType="Object" resultMap="UserMap">
+		SELECT
+			<include refid="BASIC_COLUMN_SQL"></include>
+		FROM user
+		WHERE   tenantid = #{tenantId} and deleteflag = 0  and usercode=#{userCode}
+	</select>
+	
+	<select id="getUserByName" parameterType="Object"
+		resultMap="UserMap">
+		SELECT 
+			<include refid="BASIC_COLUMN_SQL"></include>
+		FROM user
+		WHERE 1=1 
+		<if test="tenantId != null">
+			 tenantid=#{tenantId}  
+		</if>
+		and userName = #{userName}
+	</select>
+	
+	<!-- 根据租户ID查询数据 -->
+	<select id="getUserByTenantId" resultMap="UserMap">
+		SELECT
+			<include refid="BASIC_COLUMN_SQL"></include>
+		user
+		WHERE 1=1 
+		<if test="tenantId != null">
+			AND tenantid=#{tenantId}  
+		</if>
+	</select>
+	
+	<!-- 查询用户登录信息（公司编号，用户名称） -->
+	<select id="getUserByIdAndCode" parameterType="com.chenlai.cloud.ems.user.User"
+		resultMap="UserMap">
+		SELECT 
+			<include refid="BASIC_COLUMN_SQL"></include> 
+		FROM user
+		WHERE  usercode=#{userCode} 
+		AND isbaruser = 1
+		<if test="tenantId != null">
+			AND tenantid=#{tenantId}  
+		</if>
+	</select>
+	
+	
+	<!-- 获取更新的用户数据 -->
+	<select id="getUserUpdateRecords" parameterType="Object" resultMap="UserMap">
+		SELECT 
+			<include refid="BASIC_COLUMN_SQL"></include> 
+		FROM user
+		WHERE  1 = 1
+		<if test="tenantId != null">
+			AND tenantid=#{tenantId}  
+		</if>
+		<if test="siteCode != null and siteCode != ''">
+			AND sitecode = #{siteCode}  
+		</if>
+		<choose>
+			<!--  时间为空则，则查询所有可用未删除的记录  -->
+			<when test="synTime != null">AND syntime > #{synTime}  </when>
+			<otherwise>AND deleteFlag = 0 </otherwise>
+		</choose>
+	</select>
+	
+	<!-- 删除全表数据 -->
+	<delete id="deleteUserAllData">
+	    delete from user
+	</delete>
+	<!-- 添加用户数据 -->
+	<insert id="addUsers" parameterType="java.util.List">
+	     INSERT INTO 
+	       user(userid,tenantid,usercode,username,sitecode,phoneno,email,password,status,updatetime,pushAccount,rolename,updated,isbaruser,syntime,deleteflag)
+	    	VALUES
+	    	<foreach collection="users" item="item" index="index" separator=",">
+	    	    (#{item.userId},#{item.tenantId},#{item.userCode},#{item.userName},#{item.siteCode},#{item.phoneNo},
+	    	    #{item.email},#{item.password},#{item.status},#{item.updateTime},#{item.pushAccount},#{item.roleName},#{item.updated},#{item.isBarUser},#{item.synTime},#{item.deleteFlag})
+	    	</foreach>
+	</insert>
+    <select id="getUserAllCount" resultType="java.lang.Integer">
+	     select count(usercode) from user
+	</select>
+    <select id="findUserLastSynTime" resultType="java.lang.String">
+	     SELECT max(syntime) FROM user
+	</select>
+</mapper>

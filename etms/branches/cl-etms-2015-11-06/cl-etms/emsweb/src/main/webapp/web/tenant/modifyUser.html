@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Demeostrate how to use UI widget: SplitPanel">
+    <title>修改租户账户信息 - 辰来科技</title>
+    <script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+    <style type="text/css">
+    	.message{padding: 6px;font-size: small;color: black;background: rgb(255, 121, 121); display: none}
+    	.message span{margin: 0 5px;}
+    	.messageErr{background: rgb(255, 121, 121);}
+    	.messageSuc{background: rgb(51, 190, 12);}
+    </style>
+    <script type="text/javascript">
+    	/***** 页面方法  ******/
+		var Z = function() {
+			var URL = {
+				getUser : "../../tenant/getSessionUser.do",
+				save : "../../tenant/modifyUser.do"
+			};
+			
+			var C = {
+				ajax : function(_url,data,callback){
+					$.ajax({
+						url:_url,
+						data:data,
+						dataType:'json',
+						type:'post',
+						success:function(data){
+							if($.isFunction(callback)){
+								if(data.status == 9996){
+									window.top.toLoginPage();
+								}else{
+									callback.call(this,data);
+								}
+							}
+						},
+						error:function(){
+							M.showErrMsg("对不起，系统请求错误。请联系管理员。");
+						}
+					});
+				}
+			}
+			
+			var user = null;
+			
+			var M = {
+				//初始化用户信息
+				initUser : function(){
+					//登录请求
+					C.ajax(URL['getUser'],null,function(data){
+						user = data.user;
+						if(data.status == 1){
+							$("#tenantId").val(user.tenantId);
+							$("#username").val(user.userName || user.tenantName);
+						}else{
+							M.disbleButton();
+							//显示错误消息
+							M.showErrMsg(data.message);
+						}
+					});
+				},
+				//初始化用户按钮
+				initButton : function(){
+					$("#btn-save").bind("click",M.save);
+					$("#btn-reset").bind("click",M.reset);
+				},
+				//禁用按钮
+				enableButton : function(){
+					$("#btn-save").removeAttr("disabled");
+					$("#btn-reset").removeAttr("disabled");
+				},
+				//启用登录按钮
+				disbleButton : function(){
+					$("#btn-save").attr("disabled",true);
+					$("#btn-reset").attr("disabled",true)
+				},
+				//显示错误信息
+				showErrMsg : function(info){
+					EMSUI.Message.Alert(info,"error",true);
+				},
+				//显示成功信息
+				showSucMsg : function(info){
+					
+					EMSUI.Message.Alert(info,"success",true);
+				},
+				//隐藏错误信息
+				hideMsg : function(){
+					$("#message").hide(200);
+				},
+				//保存信息
+				save : function(){
+					var _param = $("#save-form").serialize();
+					//登录请求
+					C.ajax(URL['save'],_param,function(data){
+						//启用按钮
+						M.enableButton();
+						if(data.status == 1){
+							//设置用户名
+							user.userName = $("#username").val();
+							//重置表单
+							M.reset();
+							//保存成功显示信息
+							M.showSucMsg(data.message);
+						}else{
+							//显示错误消息
+							M.showErrMsg(data.message);
+						}
+					});
+					return false;
+				},
+				//重置表单
+				reset : function(){
+					$("#tenantId").val(user.tenantId);
+					$("#username").val(user.userName);
+					$("#oldPwd1").val("");
+					$("#newPwd").val("");
+					$("#repwd").val("");
+					return false;
+				}
+			}
+			
+    		this.init = function(){
+				M.initUser();
+				M.initButton();
+    		}
+			return this;
+		}();
+    	
+    	//初始化
+        jslet.require("jslet", function(){
+        	Z.init();
+        });
+    </script>
+
+</head>
+<body onunload="jslet.ui.uninstall()">
+
+<!-- ********************************* 编辑  start ********************************* -->
+<div class="container" style="margin-top:60px;">	
+<div class="panel panel-default">
+<div class="panel-body">
+	<form  class="form-horizontal"  role="form" id="save-form">
+		  <input type="hidden" name="tenantId" class="form-control" id="tenantId" value="">
+		  <p id="message" class="message"><span class="glyphicon glyphicon-info-sign"></span><span class="message-info"></span></p>
+		  <div class="form-group">
+		    <label class="control-label col-sm-2" for="username">账户</label>
+		    <div class="col-sm-8">
+		    <input type="text" name="userName" class="form-control"  id="username" disabled="disabled" placeholder="账号" maxlength="16">
+		    </div>
+		  </div>
+		  
+		  <div class="form-group">
+		     <label class="control-label col-sm-2" for="oldPwd1">原密码</label>
+		     <div class="col-sm-8">
+		     	<input type="password" name="oldPwd" class="form-control" id="oldPwd1" placeholder="请输入原密码" maxlength="16">
+		     </div>
+		  </div>
+		  
+		  <div class="form-group">
+		    <label class="control-label col-sm-2"  for="newPwd">新密码</label>
+		    <div class="col-sm-8">
+		    <input type="password"  name="password" class="form-control"  id="newPwd" placeholder="新密码" maxlength="16">
+		    </div>
+		  </div>
+		  <div class="form-group">
+		    <label class="control-label col-sm-2"  for="repwd">确认密码</label>
+		    <div class="col-sm-8">
+		    <input type="password"  name="repassword" class="form-control" id="repwd" placeholder="确认密码" maxlength="16">
+		    </div>
+		  </div>
+		  <div class="form-group">
+		    <div class="col-sm-offset-2 col-sm-10">
+		      <button type="submit" id="btn-save" class="btn btn-default">保存</button>
+			  <button type="reset" id="btn-reset" class="btn btn-default">清空</button>
+		    </div>
+		  </div>
+	</form>
+</div>
+</div>
+</div>
+<!-- ********************************* 编辑 end ********************************* -->
+</body>
+</html>

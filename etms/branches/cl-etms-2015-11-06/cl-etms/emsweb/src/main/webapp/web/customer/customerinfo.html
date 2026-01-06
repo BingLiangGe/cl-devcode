@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description"
+	content="Demeostrate how to use UI widget: SplitPanel">
+<title>员工信息</title>
+<!-- <link rel="stylesheet" type="text/css" href="../css/demo-style.css" /> -->
+<script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+<script type="text/javascript">
+	//jslet 登录权限处理
+	jslet.define('filter', '../../js/filter.js');
+	jslet.require("jslet,jquery,filter", initialize);
+	
+	/* customerCode;
+	customerName;
+	tenantId;
+	tenantName;
+	siteId;
+	siteName;
+	updateTime; */
+	var dsCustomer;
+	//页面初始化
+	function initialize() {
+		var lkf, dataList;
+		var fldCfg = [ {
+			name : 'customerCode',
+			type : 'S',
+			length : 10,
+			label : '客户编号'
+		}, {
+			name : 'customerName',
+			type : 'S',
+			length : 10,
+			label : '客户名称'
+		}, {
+			name : 'tenantName',
+			type : 'S',
+			length : 20,
+			label : '机构名称'
+		}, {
+			name : 'siteName',
+			type : 'S',
+			length : 10,
+			label : '所属网点'
+		}, {
+			name : 'updateTime',
+			type : 'D',
+			length : 8,
+			label : '更新时间',
+			dateFormat : 'yyyy-MM-dd'
+		} ];
+
+		dsCustomer = jslet.data.createDataset('customer', fldCfg, {
+			autoRefreshHostDataset : false
+		});
+
+		dsCustomer.queryUrl('../../customer/getcustomers.do');
+		dsCustomer.query();
+
+		//查询数据集
+		fldCfg = [ {
+			name : 'customerCode',
+			type : 'S',
+			length : 5,
+			label : '编号/名称'
+		}];
+
+		dsCriteria = jslet.data.createDataset('criteria', fldCfg);
+		dsCriteria.insertRecord();
+		dsCriteria.autoShowError(false);
+	}
+</script>
+</head>
+<body>
+	<div class="userpage">
+		<form id="searchForm" onsubmit="doQuery();return false">
+		<div class="row row-top">
+			<div class="col-xs-6 col-md-6" style="margin-left: 15px; padding: 0;min-width:770px;">
+				<div id="criteriaPanel" class="searchPanel"
+					data-jslet="type:'DBEditPanel',dataset:'criteria', columnCount:2"></div>
+			</div>
+			<div class="col-xs-2 col-md-2" style="padding: 10,0,0,0;">
+				<button type="submit" class="btn btn-default">
+					<i class="fa fa-search"></i> 查询
+				</button>
+				<button type="button" class="btn btn-default" onclick="doCancel()">
+					<i class="fa fa-trash-o"></i> 清空
+				</button>
+			</div>
+		</div>
+		</form>
+		<div class="row-bottom">
+			<div style="margin-bottom: 10px;algin-text:left;text-align: right;">
+				<button id="butSYNC" type="button" class="btn btn-default" onclick="dataSYNC()">
+					<i class="fa fa-refresh"></i> 同步
+				</button>
+			</div>
+		    <div data-jslet='type:"DBTable",dataset:"customer",readOnly:true,fixedCols:0'
+				style="width: 100%; height: 500px;background:#fff"></div>
+	    </div>
+	</div>
+	<script src="../../js/emsui.js"></script>
+	<script type="text/javascript">
+		
+		//查询
+		function doQuery() {
+			//If dsCriteria is still in edit mode, confirm it.
+			if(dsCriteria.confirm()) {
+				dsCustomer.query(dsCriteria.getRecord());
+			}
+		}
+		//清空查询条件
+		function doCancel(){
+			if(dsCriteria.confirm()) {
+				dsCriteria.cancel();
+				dsCriteria.insertRecord();
+			}
+		}
+		//数据同步按钮
+		function dataSYNC(){
+			new EMSUI.Progress({autoHide:true,isMask:true});//new 这个实例即可 css样式都写在emsui.js里面了 
+		}
+	</script>
+	
+	<link rel="stylesheet" href="../../css/reset-jl-ui.css" />
+</body>
+</html>

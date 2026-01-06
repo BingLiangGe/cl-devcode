@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>月结单核消</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+		  		<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+					<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+				</div>
+		  </div>
+		  <div class="panel-body form-horizontal">
+		  	<div class="form-group fn-mt5">
+				<div class="col-sm-12">
+					<div class="col-sm-4 col-billno">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsDataCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [
+							        {field: 'customerName'},
+							  		{field: 'verifyState'},							  		
+							  ]">    
+						</div>
+					</div>
+					<div class="col-sm-8 col-xxs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsDataCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [							  		
+							  		{field: 'cancelTime'},
+							  		{field: 'createTime'},
+							  ]">
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			  <div class="btn-group btn-group-sm fn-abs-right">
+			  	<button id="btnMonthlyBillVerifyCancel" type="button" class="btn btn-default btm-sm"><i class="fa fa-cancel"></i> 核消</button>
+			  	<button id="btnMonthlyBillVerifyForceCancel" type="button" class="btn btn-default btm-sm"><i class="fa fa-cancel"></i> 强制核消</button>
+			  </div>
+		  </div>
+		  <div class="panel-body">
+		  	<div class="form-group-sm" data-jslet="childFldCfg"></div>
+		  </div>
+		</div>
+		
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-calculator"></i> 已勾选合计</div>
+			<div class="panel-body">
+				<label class="col-sm-2"></label>
+				<label class="col-sm-2 control-label">月结金额合计 :</label>
+				<label class="col-sm-1"><font style="color: blue" id="monthlyAmoutTotal">0</font></label>
+				<label class="col-sm-2 control-label">实收金额合计 :</label>
+				<label class="col-sm-1"><font style="color: blue" id="paidAmountCount">0</font></label>
+			</div>
+	   	</div>
+	</div>
+</div>
+
+<div id="monthlyBillDetailShow" class="fn-hide">
+	<div class="form-group-sm" data-jslet="type:'DBTable',dataset:'dsWayBill'" style="margin-top: 5px"></div>
+</div>	
+<div id="FeeShow" class="fn-hide">
+	<div class="form-group-sm" data-jslet="type:'DBTable',dataset:'dsCollectorder'" style="margin-top: 5px"></div>
+</div>	
+
+<div id="remark" class="fn-hide">
+	<label><font color="red">差异原因</font></label>
+	<textarea id="content" rows="5" cols="50"></textarea>
+</div>
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>seajs.use("verifycancelmonthlybill");</script>
+</body>
+</html>

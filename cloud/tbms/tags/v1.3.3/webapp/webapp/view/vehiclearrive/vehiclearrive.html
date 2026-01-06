@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>车辆到达确认</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<div class="container-fluid">
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+				<button class="btn btn-sm btn-default" id="btnClear"><i class="fa fa-trash-o"></i> 清 空</button>
+			</div>
+		</div>
+		
+		<div class="panel-body">
+	 		<div class="fn-mt5">
+	 			<div class="col-sm-12">
+	 				
+	 				<div class="form-horizontal" data-jslet='dataset:"dataCriteria"' role="form" style="margin:0">
+		    				
+		    				 <div class="col-sm-3">
+			    		 		<div class="form-group form-group-sm col-billno">
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"stowageNo"'></label>
+									<div class="col-sm-11">
+										 <textarea data-jslet="type:'DBTextArea',field:'stowageNo'" style="height:60px!important"></textarea>
+									</div>
+								</div>
+				    		 </div>
+				    		 
+				    		 <div class="col-sm-9 col-xxs">
+					    		 	<div class="form-group form-group-sm">
+										<label class="col-sm-1" data-jslet='type:"DBLabel",field:"vehicleNo"'></label>
+										<div class="col-sm-5">
+										    <input type="text" data-jslet='type:"DBAutoComplete", lookupField: "vehicle", field:"vehicleNo"' />
+										</div>
+										<label class="col-sm-1" data-jslet='type:"DBLabel",field:"arrivalState"'></label>
+										<div class="col-sm-5">
+											 <select data-jslet='type:"DBSelect",field:"arrivalState" '></select>
+										</div>
+									</div>
+								
+									<div class="form-group form-group-sm fn-mt15">
+										<div class="col-sm-4" style="margin-left: 11%;">
+											 <div data-jslet='type:"DBRadioGroup",field:"timeQueryType"' style="border:0!important;-webkit-box-shadow:none;box-shadow:none"></div>
+										</div>
+										<div class="col-sm-7">
+										    <div data-jslet='type:"DBBetweenEdit",field:"timeQuery"' ></div>
+										</div>
+									</div>
+				    		 </div>
+						</div>
+				</div>
+			</div>
+		</div>
+	</div>	
+	
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnExport"><i class="fa fa-download"></i> 导 出</button>
+			</div>
+		</div>
+		<div class="panel-body">
+			<div class="result" id="tblField" data-jslet="tblCfg"></div>
+		</div>
+	</div>
+</div>
+
+<!-- dialog dom -->
+<div id="dialogTime" class="fn-hide">
+	
+	<div class="form-group form-group-sm fn-mt5">
+		<div class="col-sm-6">
+			<div data-jslet="type:'DBDatePicker', dataset:'dataCriteria', field: 'arrivalTime'" ></div>
+		</div>
+		
+		<div class="col-sm-6">
+			<div class="btn-group btn-group-sm">
+				<button class="btn btn-sm btn-default" id="btnConfirm"><i class="fa fa-check"></i> 确 认</button>
+				<button class="btn btn-sm btn-default" id="btnCancel"><i class="fa fa-undo"></i> 取 消</button>
+			</div>
+		</div>
+	
+	</div>
+	
+	
+</div>
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>
+    seajs.use("vehiclearrive");
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+    "name": "stockinorder",
+    "family": "wms",
+    "description": "入库订单",
+    "author": "arvin",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["stockinorder.js"]
+    }
+}

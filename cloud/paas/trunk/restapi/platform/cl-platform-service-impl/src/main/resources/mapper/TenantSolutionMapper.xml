@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.solution.dao.ITenantSolutionDao">
+	<!-- 属性字段映射关系 -->
+	<resultMap id="tenantSolutionMap" type="com.chenlai.cloud.paas.solution.entity.TenantSolution">
+		<result column="tenantid" jdbcType="INTEGER" property="tenantId" />
+		<result column="solutioncode" jdbcType="VARCHAR" property="solutionCode" />
+		<result column="startdate" jdbcType="TIMESTAMP" property="startDate" />
+		<result column="enddate" jdbcType="TIMESTAMP" property="endDate" />
+		<result column="state" jdbcType="INTEGER" property="state" />
+		<result column="remark" jdbcType="VARCHAR" property="remark" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="tenantSolutionColumns">
+	    <![CDATA[
+			tenantid,solutioncode,startdate,enddate,state,remark
+	    ]]>
+	</sql>
+	
+	<!-- 查询某一租户的解决方案 -->
+	<select id="findTenantSolution" resultMap="tenantSolutionMap">
+		SELECT <include refid="tenantSolutionColumns" />
+			FROM sys_tenantsolution t 
+			WHERE t.tenantid = #{tenantId} AND t.state = 1
+				<![CDATA[ AND t.startdate <= now() AND t.enddate >= now() ]]>
+	</select>
+</mapper>

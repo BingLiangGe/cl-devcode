@@ -1,0 +1,10 @@
+{
+    "name": "topeerorder",
+    "family": "tms",
+    "description": "转同行运单信息添加和查询",
+    "author": "summer.wu",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["topeerorder.js","topeerorderquery.js"]
+    }
+}

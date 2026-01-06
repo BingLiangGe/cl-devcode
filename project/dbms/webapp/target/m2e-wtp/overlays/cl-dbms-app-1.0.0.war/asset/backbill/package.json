@@ -1,0 +1,10 @@
+{
+    "name": "backbill",
+    "family": "dms",
+    "description": "回单管理",
+    "author": "wolf.lang",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["backbillquery.js"，"receiptquery.js","arrivalscan.js"]
+    }
+}

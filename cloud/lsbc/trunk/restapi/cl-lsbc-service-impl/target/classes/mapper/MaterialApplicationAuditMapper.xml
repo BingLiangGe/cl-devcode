@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.lsbc.material.IMaterialApplicationAuditDao">
+
+	<resultMap type="java.util.HashMap" id="materialApplicationMap">
+	    <result column="applicationId" property="applicationId"/>
+	    <result column="tenantId" property="tenantId"/>
+	    <result column="materialCode" property="materialCode"/>
+	    <result column="materialName" property="materialName"/>
+	    <result column="applyPacks" property="applyPacks"/>
+	    <result column="applyQuantity" property="applyQuantity"/>
+	    <result column="payMethod" property="payMethod"/>
+	    <result column="remark" property="remark"/>
+	    <result column="applyBranch" property="applyBranch"/>
+	    <result column="applicant" property="applicant"/>
+	    <result column="applyTime" property="applyTime"/>
+	    <result column="auditState" property="auditState"/>
+	    <result column="auditor" property="auditor"/>
+   	    <result column="auditBranch" property="auditBranch"/>
+	    <result column="auditTime" property="auditTime"/>
+	    <result column="cancelState" property="cancelState"/>
+   	    <result column="cancelPeople" property="cancelPeople"/>
+	    <result column="cancelBranch" property="cancelBranch"/>
+	    <result column="cancelTime" property="cancelTime"/>
+	</resultMap>    
+    
+	<select id="findMaterialApplication" resultMap="materialApplicationMap">
+	    SELECT 
+		    applicationId,
+	    	tenantId,
+	        materialId as materialCode,
+	        materialId as materialName,
+	        applyPacks,
+	        applyQuantity,
+	        payMethod,
+	        remark,
+	        applyBranch,
+	        applicant,
+	        applyTime,
+	        auditState,
+	        auditor,
+	        auditBranch,
+	        auditTime,
+	        cancelState,
+	        cancelPeople,
+	        cancelBranch,
+	        cancelTime
+	    FROM ma_materialapplication
+		WHERE
+		tenantId = #{tenantId}
+		<if test="(auditState != null and auditState != '') or auditState == 0">
+		   AND auditstate = #{auditState}
+		</if>	
+		<if test="materialId != null and materialId !=''">
+		   AND materialid = #{materialId}
+		</if>
+		<if test="(cancelState != null and cancelState !='') or cancelState == 0">
+		   AND cancelstate = #{cancelState}
+		</if> 
+		<if test="payMethod != null and payMethod !=''">
+		   AND paymethod = #{payMethod}
+		</if> 
+		<if test="branchCodes != null and branchCodes.size()>0">
+		  AND applybranch IN  
+		    <foreach collection="branchCodes" open="(" close=")" separator="," item="s">
+		        #{s}
+		    </foreach>
+		</if>
+		<if test="startTime != null and startTime !=''">
+		   AND applytime >= #{startTime}
+		</if>
+		<if test="endTime != null and endTime !=''">
+		   <![CDATA[ AND applytime <= #{endTime} ]]>
+		</if> 
+	</select>
+	
+	<update id="updateMaterialApplication">
+	    UPDATE ma_materialapplication
+	    SET
+        <choose>
+            <when test="optType == 1">
+                auditstate = true,
+                auditbranch = #{updateBranchCode},
+		        auditor = #{userId},
+		        audittime = #{updateTime}
+            </when>
+            <when test="optType == 2">
+                cancelstate = true,
+                cancelbranch = #{updateBranchCode},
+                cancelpeople = #{userId},
+                canceltime = #{updateTime}
+            </when>
+        </choose>
+		WHERE
+			tenantid = #{tenantId} AND applicationid = #{applicationId}
+	</update>
+</mapper>

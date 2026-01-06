@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="renderer" content="webkit"/>
+	<title>干线费统计</title>
+	<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+	<div class="container-fluid">
+	
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+				<button class="btn btn-sm btn-default" id="btnExport" title="导出"><i class="fa fa-download"></i> 导出 </button>
+			</div>
+		  </div>
+		<div class="panel-body form-horizontal">
+		    <div class="form-group fn-mt5">
+				<!-- <div class="col-sm-8 col-xs">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsFinRoutePayableStatisticsCriteria',columnCount:3,onlySpecifiedFields: true,
+						fields: [{field: 'sendBranch'}]">
+					</div>style="margin-left:50.3%;margin-top:-28px" 
+				</div> -->
+				<div class="col-sm-5 col-billno">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsFinRoutePayableStatisticsCriteria',columnCount:1,onlySpecifiedFields: true,
+						fields: [{field: 'queryTime'}]">
+					</div>
+				</div>
+			</div>
+		  </div>
+		</div>
+		
+		<div class="panel panel-default">
+		  	<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+		  	</div>
+	 		<div class="panel-body form-horizontal">
+		  		<div  class="form-group-sm"  data-jslet="type:'DBTable',dataset:'dsStatistics', hasSelectCol: true,readOnly:false"></div>
+		 	</div>
+		</div>
+		<!-- 干线费统计明细 -->
+		<div id="dialogFinRoutePayableStatisticsDetail" class="fn-hide">
+			<div class="panel panel-default">
+				<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+				  <div class="btn-toolbar fn-abs-right">
+				  	<div class="btn-group btn-group-sm">
+				  		<button id="btnDetailExports" type="button" class="btn btn-default"><i class="fa fa-download"></i> 导出</button>
+				  	</div>
+				  </div>
+				</div> 
+			</div>
+			<div id="dialogid" class="form-group-sm" style="height:280px!important"></div>
+		</div> 
+		 
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("finRoutepayablestatistics");
+	</script>
+</body>
+</html>

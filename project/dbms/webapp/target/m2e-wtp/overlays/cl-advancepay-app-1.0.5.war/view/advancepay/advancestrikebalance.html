@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>货款预付款冲账</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+ <div class="container-fluid">
+ 
+	<div class="panel panel-default"> 
+	
+	<div class="panel-heading"><i class="fa fa-check"></i>货款预付款冲账
+		<div class="btn-group btn-group-sm fn-abs-right">
+		 	<button  class="btn btn-default" id="btnSave"><i class="fa fa-check"></i> 保存</button> 
+	        <button class="btn btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+		</div>
+	</div>
+	
+	
+	<div class="panel-body">
+		<div class="col-sm-12">
+				<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsAdvanceRecord',columnCount:4,onlySpecifiedFields: true,
+					  fields: [{field: 'branchCode'},{field: 'accountId'},{field: 'feeCode'},{field: 'amount'},{field: 'waybillNo'},{field: 'remark'}]">
+				</div>
+			</div>
+	    </div>
+    </div>
+</div> 
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="/dbms/sea-config.js"></script>
+<script>
+    seajs.use("advancepaystrikebalance");
+</script>
+</body>
+</html>

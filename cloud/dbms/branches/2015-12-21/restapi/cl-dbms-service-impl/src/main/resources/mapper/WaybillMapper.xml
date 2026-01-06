@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.dms.waybill.dao.IWaybillDao">
+	
+	<resultMap type="com.chenlai.cloud.dms.waybill.entity.Waybill" id="baseMap">
+	  	<result column="waybillno" property="waybillNo" />
+		<result column="tenantid" property="tenantId" />
+		<result column="orderno" property="orderNo" />
+		<result column="senderbranch" property="senderBranch" />
+		<result column="sendercustomerid" property="senderCustomerId" />
+		<result column="sendercustomer" property="senderCustomer" />
+		<result column="sender" property="sender" />
+		<result column="sendertel" property="senderTel" />
+		<result column="senderprovince" property="senderProvince" />
+		<result column="sendercity" property="senderCity" />
+		<result column="pickupmethodid" property="pickupMethodId" />
+		<result column="pickupstate" property="pickupState" />
+		<result column="pickupaddress" property="pickupAddress" />
+		<result column="pickupusercode" property="pickupUserCode" />
+		<result column="receiverdestination" property="receiverDestination" />
+		<result column="receiverbranch" property="receiverBranch" />
+		<result column="receivercustomerid" property="receiverCustomerId" />
+		<result column="receivercustomer" property="receiverCustomer" />
+		<result column="receiver" property="receiver" />
+		<result column="receivertel" property="receiverTel" />
+		<result column="receiverprovince" property="receiverProvince" />
+		<result column="receivercity" property="receiverCity" />
+		<result column="receiveraddress" property="receiverAddress" />
+		<result column="prepaidamount" property="prepaidAmount" />
+		<result column="prepaidpaymethod" property="prepaidPayMethod" />
+		<result column="collectamount" property="collectAmount" />
+		<result column="backpaidamount" property="backPaidAmount" />
+		<result column="totalamount" property="totalAmount" />
+		<result column="transporttypeid" property="transportTypeId" />
+		<result column="shippingmethodid" property="shippingMethodId" />
+		<result column="goodspayment" property="goodsPayment" />
+		<result column="releasecondition" property="releaseCondition" />
+		<result column="smsmobileno" property="smsMobileNo" />
+		<result column="deliverypwd" property="deliveryPwd" />
+		<result column="backbillstate" property="backBillState" />
+		<result column="backbillno" property="backBillNo" />
+		<result column="backbillremark" property="backBillRemark" />
+		<result column="subBackBillNo" property="subBackBillNo" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="totalweight" property="totalWeight" />
+		<result column="totalvolume" property="totalVolume" />
+		<result column="totalgoodsvalue" property="totalGoodsValue" />
+		<result column="totalfreight" property="totalFreight" />
+		<result column="otherfee" property="otherFee" />
+		<result column="remark" property="remark" />
+		<result column="branchcode" property="branchCode" />
+		<result column="creatorcode" property="creatorCode" />
+		<result column="createtime" property="createTime" />
+		<result column="state" property="state" />
+		<result column="auditstate" property="auditState" />
+		<result column="prepaidauditstate" property="prepaidAuditState" />
+		<result column="collectauditstate" property="collectAuditState" />
+		<result column="troublecount" property="troublecount" />
+		<result column="version" property="version" />
+		<result column="createbranch" property="createBranch" />
+		<result column="insuremoney" property="insureMoney" />
+		<result column="premium" property="premium" />
+		<result column="routeno" property="routeNo" />
+		<result column="freightpaymethod" property="freightPaymethod" />
+		<result column="goodspaymethod" property="goodsPaymethod" />
+		<result column="calweight" property="calWeight" />
+		<result column="sendtime" property="sendTime" />
+		<result column="goodsname" property="goodsName" />
+		<result column="goodstype" property="goodsType" />
+	</resultMap>
+	
+	<!-- 运单（动态类型）信息map -->
+	<resultMap id="waybillMap"  type ="java.util.HashMap">
+	    <result column="tenantid"  property="tenantId" />
+		<result column="waybillno"  property="waybillNo" />
+		<result column="orderno"  property="orderNo" />
+		<result column="sendercustomerid"  property="senderCustomerId" />
+		<result column="sendercustomer"  property="senderCustomer" />
+		<result column="sendertel"  property="senderTel" />
+		<result column="senderaddress"  property="senderAddress" />
+		<result column="receivercustomerid"  property="receiverCustomerId" />
+		<result column="receivercustomer"  property="receiverCustomer" />
+		<result column="receivertel"  property="receiverTel" />
+		<result column="receiveraddress"  property="receiverAddress" />
+		<result column="goodsid"  property="goodsId" />
+		<result column="goodsname"  property="goodsName" />
+		<result column="goodstypeid"  property="goodsTypeId" />
+		<result column="totalweight"  property="totalWeight" />
+		<result column="totalquantity"  property="totalQuantity" />
+		<result column="totalfreight"  property="totalFreight" />
+		<result column="otherfee"  property="otherFee" />
+		<result column="settlementtype"  property="settlementType" />
+		<result column="paymentgoods"  property="paymentGoods" />
+		<result column="paymentcurrencyid"  property="paymentCurrencyId" />
+		<result column="paymethod"  property="payMethod" />
+		<result column="orderdetailno"  property="orderDetailNo" />
+		<result column="backbillno"  property="backBillNo" />
+		<result column="transporttypeid"  property="transportTypeId" />
+		<result column="ordertime"  property="orderTime" />
+		<result column="totalgoodsvalue"  property="totalGoodsValue" />
+		<result column="totalpremium"  property="totalPremium" />
+		<result column="sortingbranch"  property="sortingBranch" />
+		<result column="dispatchbranch"  property="dispatchBranch" />
+		<result column="comments"  property="comments" />
+		<result column="createtime"  property="createTime" />
+		<result column="creator"  property="creator" />
+		<result column="ordersource"  property="orderSource" />
+		<result column="senderbranch"  property="senderBranch" />
+		<result column="state"  property="state" />
+		<result column="receiverdestination"  property="receiverDestination" />
+		<result column="receiverprovince"  property="receiverProvince" />
+		<result column="receivercity"  property="receiverCity" />
+		<result column="receiverdistrict"  property="receiverDistrict" />
+		<result column="receiverstreet"  property="receiverStreet" />
+		<result column="sortedtime"  property="sortedTime" />
+		<result column="customerorderno"  property="customerOrderNo" />
+		<result column="sortstatus" property="sortStatus" />
+		<result column="sorttype" property="sortType" />
+		<result column="sortoperator" property="sortOperator" />
+		<result column="backbillremark" property="backBillRemark"/>
+		<result column="freightcurrencyid" property="freightCurrencyId"/>
+	</resultMap> 
+	
+
+	
+	<!-- 批量保存运单信息  -->
+	<insert id="saveWaybills" parameterType="java.util.List">
+		INSERT INTO wb_waybill (waybillno,tenantid,orderno,senderbranch,sendercustomerid,sendercustomer,sender,sendertel,senderprovince,sendercity,pickupmethodid,pickupstate,pickupaddress,pickupUserCode,receiverdestination,receiverbranch,receivercustomerid,receivercustomer,receiver,receivertel,receiverprovince,receivercity,receiveraddress,prepaidamount,prepaidpaymethod,collectamount,backpaidamount,totalamount,transporttypeid,shippingmethodid,goodspayment,releasecondition,smsmobileno,deliverypwd,backbillstate,backbillno,backbillremark,subBackBillNo,totalquantity,totalweight,totalvolume,totalgoodsvalue,totalfreight,otherfee,remark,branchcode,creatorcode,createtime,state,auditstate,prepaidauditstate,collectauditstate,troublecount,version,createbranch,insuremoney,premium,routeno,freightpaymethod,goodspaymethod,calweight,sendtime,goodsname,goodstype) VALUES 
+		<foreach collection="list" item="item" index="index" separator=",">
+	   		(#{item.waybillNo},#{item.tenantId},#{item.orderNo},#{item.senderBranch},#{item.senderCustomerId},#{item.senderCustomer},#{item.sender},#{item.senderTel},#{item.senderProvince},#{item.senderCity},#{item.pickupMethodId},#{item.pickupState},#{item.pickupAddress},#{item.pickupUserCode},#{item.receiverDestination},#{item.receiverBranch},#{item.receiverCustomerId},#{item.receiverCustomer},#{item.receiver},#{item.receiverTel},#{item.receiverProvince},#{item.receiverCity},#{item.receiverAddress},#{item.prepaidAmount},#{item.prepaidPayMethod},#{item.collectAmount},#{item.backPaidAmount},#{item.totalAmount},#{item.transportTypeId},#{item.shippingMethodId},#{item.goodsPayment},#{item.releaseCondition},#{item.smsMobileNo},#{item.deliveryPwd},#{item.backBillState},#{item.backBillNo},#{item.backBillRemark},#{item.subBackBillNo},#{item.totalQuantity},#{item.totalWeight},#{item.totalVolume},#{item.totalGoodsValue},#{item.totalFreight},#{item.otherFee},#{item.remark},#{item.branchCode},#{item.creatorCode},#{item.createTime},#{item.state},#{item.auditState},#{item.prepaidAuditState},#{item.collectAuditState},#{item.troublecount},#{item.version},#{item.createBranch},#{item.insureMoney},#{item.premium},#{item.routeNo},#{item.freightPaymethod},#{item.goodsPaymethod},#{item.calWeight},#{item.sendTime},#{item.goodsName},#{item.goodsType})
+	    </foreach>
+	</insert>
+	
+	<!-- 根据运单号查询 -->
+	<select id="findWaybillByWaybillNo" resultMap="baseMap">
+		SELECT 
+			waybillno,tenantid,orderno,senderbranch,sendercustomerid,sendercustomer,sender,sendertel,senderprovince,sendercity,pickupmethodid,
+			pickupstate,pickupaddress as senderaddress,pickupusercode,receiverdestination,receiverbranch,receivercustomerid,receivercustomer,receiver,receivertel,
+			receiverprovince,receivercity,receiveraddress,prepaidamount,prepaidpaymethod,collectamount,backpaidamount,totalamount,transporttypeid,
+			shippingmethodid,goodspayment,releasecondition,smsmobileno,deliverypwd,backbillstate,backbillno,backbillremark,subBackBillNo,
+			totalquantity,totalweight,totalvolume,insuremoney,totalfreight,otherfee,remark,branchcode,creatorcode,createtime,state,auditstate,
+			prepaidauditstate,collectauditstate,troublecount,version,createbranch,insuremoney,premium,routeno,freightpaymethod,goodspaymethod,
+			calweight,sendtime,goodsname,goodstype
+		FROM wb_waybill WHERE tenantid = #{tenantId} AND waybillno = #{waybillNo}
+	</select>
+	
+	
+	<!-- 批量查询单号，用于判断是否存在重复。 -->
+	<select id="queryInCodes" parameterType="Object" resultType="String">
+		select waybillno from   wb_waybill where tenantId = #{tenantId} and waybillno  IN 
+		<foreach collection="list" item="item" separator="," open="(" close=")">
+	   		 #{item.waybillNo}
+	    </foreach>
+	</select>
+	
+ 	<!-- 查询运单信息 -->
+    <select id="findWaybills"  resultMap="waybillMap">
+       SELECT w.waybillno,w.orderno, w.sendercustomer, w.sendertel, w.pickupaddress, w.receiverdestination, w.receiverbranch as dispatchbranch, w.state, w.receivercustomer, w.receivertel, w.receiverprovince, w.receivercity, 
+              w.receiveraddress, w.totalfreight, w.goodspayment as paymentgoods, w.otherfee, w.transporttypeid, w.createtime, w.remark as comments
+       FROM wb_waybill w       
+       WHERE 
+       w.tenantid = #{tenantId}
+       AND 1=1
+       <choose>
+		    <when test="orderNos != null">
+		        <if test="queryType != null and queryType == 1">
+		            AND w.waybillno in
+		        </if>
+		        <if test="queryType != null and queryType == 2">
+		        	AND w.orderno in 
+		        </if>
+		        <foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <otherwise>
+		        <if test="senderCustomerId != null and senderCustomerId != ''">
+                    AND w.sendercustomerid = #{senderCustomerId}
+                </if>                 		                                           
+                <if test="dispatchBranch != null and dispatchBranch != ''">
+                    AND w.receiverbranch = #{dispatchBranch}
+                </if>
+                <if test="state != null and state != ''">
+                    AND w.state = #{state}
+                </if>
+                <if test="receiverCustomerId != null and receiverCustomerId != ''">
+                    AND w.receivercustomerid = #{receiverCustomerId}
+                </if>
+                <if test="receiverCustomer != null and receiverCustomer != ''">
+                    AND w.receivercustomer = #{receiverCustomer}
+                </if>                            
+                <if test="paymentGoodone != null">
+		            <![CDATA[ AND w.goodspayment >= #{paymentGoodone} ]]>
+	            </if>
+	            <if test="paymentGoodtwo != null">
+	                <![CDATA[ AND w.goodspayment <= #{paymentGoodtwo} ]]>
+	            </if>               
+                <if test="startTime != null">
+		            <![CDATA[ AND w.createtime >= #{startTime} ]]>
+	            </if>
+	            <if test="endTime != null">
+	                <![CDATA[ AND w.createtime <= #{endTime} ]]>
+	            </if>
+		      </otherwise>
+		 </choose>
+	     <if test="createbranchBode != null and branchCodes != null and branchCodes.size() > 0">
+	        AND ( w.receiverbranch in 
+			<foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+          		#{item}
+      		</foreach>        				        
+            OR w.createbranch IN 
+            <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+       			#{item}
+   			</foreach> )
+         </if>                        
+     </select>
+   
+     <!-- 查询运单明细 -->
+     <select id="findWaybillDetailById" resultMap="waybillMap">
+       select 
+         w.waybillno,w.orderno, w.receiverdestination, w.receiverbranch AS dispatchbranch, w.createtime, w.sendercustomerid, w.sendercustomer, w.sendertel, 
+       	 w.pickupaddress, w.receivercustomerid, w.receivercustomer, w.receivertel, w.receiverprovince, w.receivercity, w.receiveraddress,w.freightcurrencyid,
+       	 w.goodsname,w.goodstype AS goodstypeid, w.totalweight, w.totalquantity, w.transporttypeid, w.subbackbillno AS orderdetailno,paymentcurrencyid,
+       	 w.backbillno, w.backbillremark, w.totalfreight, w.goodspayment AS paymentgoods , w.prepaidpaymethod AS paymethod ,w.insuremoney as totalgoodsvalue , 
+         w.premium AS totalpremium, w.remark AS comments, w.creatorcode AS creator, w.tenantid,w.freightpaymethod AS settlementtype,w.pickupaddress as senderaddress
+       from wb_waybill w       
+       where 
+       w.tenantid = #{tenantId}
+       AND 
+       w.waybillno = #{orderNo}        
+     </select>
+   
+     <!-- 更新运单信息 -->
+     <update id="waybillUpdate">
+       update wb_waybill set
+       receiverdestination = #{receiverDestination},receiverbranch = #{dispatchBranch},receiverdestination = #{receiverDestination},
+       createtime = #{createTime},sendercustomerid = #{senderCustomerId}, sendercustomer = #{senderCustomer},sendertel = #{senderTel},
+       pickupaddress = #{senderAddress}, receivercustomerid = #{receiverCustomerId}, receivercustomer = #{receiverCustomer},receivertel = #{receiverTel},
+       receiverprovince = #{receiverProvince},receivercity = #{receiverCity},receiveraddress = #{receiverAddress},goodsname = #{goodsName},
+       goodstype = #{goodsTypeId},totalweight = #{totalWeight},totalquantity = #{totalQuantity},transporttypeid = #{transportTypeId},
+       subbackbillno = #{orderDetailNo},backbillno = #{backBillNo},backbillremark = #{backBillRemark},totalfreight = #{totalFreight},
+       goodspayment = #{paymentGoods},prepaidpaymethod = #{payMethod} ,insuremoney = #{totalGoodsValue},premium = #{totalPremium},remark = #{comments},
+       freightpaymethod = #{settlementType}, otherfee = #{otherFee},freightcurrencyid = #{freightCurrencyId}, paymentcurrencyid = #{paymentCurrencyId}
+       where 
+       tenantid = #{tenantId}     
+       and 
+       waybillno = #{waybillNo}
+   </update>
+   
+</mapper>

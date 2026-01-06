@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.customer.ICustomerTypeDao">	
+	<!-- 根据条件统计记录数 -->
+	<select id="findCustomerTypeCount" resultType="int">
+		SELECT count(1) FROM pub_customertype
+	    <if test="customerTypeId != -1">
+			<![CDATA[ WHERE tenantid = #{tenantId} AND branchcode = #{branchCode} AND customertypeid <> #{customerTypeId} AND customertypecode = #{customerTypeCode} ]]>
+		</if>
+		<if test="customerTypeId == -1">
+			<![CDATA[ WHERE tenantid = #{tenantId} AND branchcode = #{branchCode} AND customertypecode = #{customerTypeCode} ]]>
+		</if>
+	</select>
+</mapper>

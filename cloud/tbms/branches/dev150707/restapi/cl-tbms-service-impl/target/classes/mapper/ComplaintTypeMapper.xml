@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.tms.complainttype.IComplaintTypeDao">
+    
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.tms.complainttype.ComplaintType">
+	    <result column="typeid" property="typeId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="typecode" property="typeCode" />
+		<result column="typename" property="typeName" />
+		<result column="remark" property="remark" />
+	</resultMap>
+	
+	<insert id="save">
+	    INSERT INTO pub_complainttype(tenantid,typecode,typename,remark) VALUES(#{tenantId},#{typeCode},#{typeName},#{remark})
+	</insert>
+	
+	<update id="update">
+	    UPDATE pub_complainttype set typecode=#{typeCode},typename=#{typeName},remark=#{remark}
+	    WHERE tenantid = #{tenantId} AND typeid = #{typeId}
+	</update>
+	
+	<delete id="delete">
+	    DELETE FROM pub_complainttype WHERE tenantid = #{tenantId} AND typeid = #{typeId}
+	</delete>
+	
+	<select id="find"  resultMap="BaseResultMap">
+	    select typeid,tenantid,typecode,typename,remark FROM pub_complainttype
+	    WHERE tenantid = #{tenantId}
+	    
+	    <if test="typeName != null and typeName != ''">
+	        AND typename like CONCAT(#{typeName} ,'%')
+	    </if>
+	    
+	     <if test="typeCode != null and typeCode != ''">
+	        AND typecode=#{typeCode}
+	    </if>
+	    
+	</select>
+	
+	<select id="findByCode"  resultMap="BaseResultMap">
+	    select typeid,tenantid,typecode,typename,remark FROM pub_complainttype
+	    WHERE tenantid = #{tenantId}
+	     <if test="typeCode != null and typeCode != ''">
+	        AND typecode=#{typeCode}
+	    </if>
+	</select>
+	
+</mapper>

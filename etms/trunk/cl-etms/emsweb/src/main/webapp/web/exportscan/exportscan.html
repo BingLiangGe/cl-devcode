@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Ems">
+    <title>异常监控</title>
+    <script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+    <script type="text/javascript">
+		//jslet 登录权限处理
+		jslet.define('filter', '../../js/filter.js');
+        jslet.require("jslet,filter", initialize);
+       	var dsExportScan;
+		function initialize(){
+			//构建Tab控件
+			tabCfg = {
+				type: "TabControl", 
+				selectedIndex: 0, 
+				newable:false,
+				onSelectedChanged: doOnSelectedChanged, 
+				items: [
+					{header: "未导出",   id:"id-0", closable: false,  divId: "p1"},
+					{header: "导出异常", id:"id-1", closable: false,  divId: "p2"},
+					{header: "导出重复", id:"id-2", closable: false,  divId: "p3"}
+				]
+			};
+			
+			//构建表格数据
+			dsExportScan = new jslet.data.Dataset('exportScan');
+			dsExportScan.recordClass('com.chenlai.cloud.ems.exportscan.ExportScanModel');
+	    	//创建列
+	    	dsExportScan.addField(gen_DatesetField('bill','运单号',10,true));
+	    	dsExportScan.addField(gen_DatesetField('type','扫描类型',10,true));
+	    	dsExportScan.addField(gen_DatesetField('snNumber','PDA编号',10,true));
+	    	dsExportScan.addField(gen_DatesetField('userName','扫描用户',10,true));
+	    	dsExportScan.addField(gen_DatesetField('siteName','扫描站点',12,true));
+	    	dsExportScan.addField(gen_DatesetField('dateTime','扫描时间',10,true));
+	    	//创建隐藏列
+	    	dsExportScan.addField(gen_DatesetField('scanType','数据类型',5,false));
+	    	dsExportScan.addField(gen_DatesetField('comments','错误信息',12,false));
+	    	//统计记录条数
+	    	statistical();
+		}
+		
+		/**
+    	* 创建列方法
+    	* @param filedName - 列名
+    	* @param label - 列显示名
+    	* @param width - 列宽度
+    	*/
+    	function gen_DatesetField(filedName,label,width,visible){
+    		var fldObj = jslet.data.createStringField(filedName);
+        	fldObj.label(label);
+        	fldObj.displayWidth(width);
+        	fldObj.visible(visible);
+        	fldObj.required(true);
+        	return fldObj;
+        }
+    </script>
+
+    
+</head>
+<body>
+	
+	<div class="userpage">
+		<!-- ********************************* 搜索区域  start ********************************* -->
+		<div class="row row-top">
+			<div class="col-xs-6 col-md-6" style="margin-left: 31px; padding: 0; min-width: 770px;">
+			<table class="table table-bordered" style="text-align:center;">
+				<caption style="border: 1px solid #CED4D9;padding:5px 0;background: #EAEEF1;text-align: left;">导出状态</caption>
+				<tr>
+					<td><b>未导出: <font id="st-none" color="red">0</font> 条 </b></td>
+					<td><b>导出异常: <font id="st-ept" color="red">0</font> 条 </b></td>
+					<td><b>导出重复: <font id="st-repeat" color="red">0</font> 条 </b></td>
+				</tr>
+			</table>
+			</div>
+		</div>
+		<div class="row-bottom">
+			<div class="row-bottom-right-btndiv" id="btnDiv">
+				<button  class="btn btn-default" type="button" onclick="submitSelectedData();" id="mulSyncBtn"><i class="fa fa-th-list"></i> 批量同步</button>
+   	 			<button  class="btn btn-default" type="button" onclick="submitAll();"><i class="fa fa-refresh"></i> 全部同步</button>
+   	 		</div>
+   	 		<div id="exportScanTab" data-jslet='tabCfg' style="width: 100%;"></div>
+   	 		<!-- 未导出数据 -->
+		    <div id="p1">
+				 <div data-jslet='type:"DBTable",dataset:"exportScan",hasSelectCol:true' style="width: 100%; height: 300px;background:#fff"></div>
+			</div>
+			<!-- 导出异常数据 -->
+			<div id="p2">
+				 <div id="tblExportScan" data-jslet='type:"DBTable",dataset:"exportScan",hasSelectCol:true' style="width: 100%; height: 300px;background:#fff"></div>
+			</div>
+			<!-- 重复导出数据 -->
+			<div id="p3">
+				<div data-jslet='type:"DBTable",dataset:"exportScan",hasSelectCol:true' style="width: 100%; height: 300px;background:#fff"></div>
+			</div>
+		</div>
+	</div>
+	
+
+    <script type="text/javascript">
+    
+    	//tab索引值,默认为第一个：0
+    	var tabIndex = 0;
+    	
+    	/**
+    	 * 全部导出
+    	 */
+    	function submitAll() {
+    		dsExportScan.selectAll(true);
+    		submitSelectedData();
+    	}
+    	
+    	/**
+    	 * 切换tab事件
+    	 */
+    	function doOnSelectedChanged(oldIndex, newIndex){
+    		dsExportScan.selectAll(false);
+    		tabIndex = newIndex;
+    		
+    		//第一个Tab页的时候，newIndex为0，查询status=0,2的数据
+    		if(newIndex==0){
+    			dsExportScan.queryUrl('../../exportscan/query.do');
+    			dsExportScan.query({status:newIndex});	
+    		}
+    		
+    		//第三个Tab页的时候，newIndex为2，查询重复的数据
+    		if(newIndex==2){
+    			//$("#mulSyncBtn").hide();
+    			dsExportScan.queryUrl('../../exportscan/repeat.do');
+            	dsExportScan.query();
+            	//statistical();
+    		}
+    		
+    		//第二个Tab页的时候，newIndex为1，查询status=2的数据
+    		if(newIndex==1){
+    			$("#mulSyncBtn").show();
+    			
+    				//当切换到导出异常时，显示错误信息
+    				dsExportScan.getField('comments').visible(true);
+    				jslet('#tblExportScan').renderAll();
+    				dsExportScan.queryUrl('../../exportscan/queryException.do');
+    				dsExportScan.query({status:newIndex});	//status=0
+    			}
+				//dsExportScan.queryUrl('../../exportscan/query.do');
+    			//dsExportScan.query({status:newIndex});	
+            	//statistical();
+    		//}
+    	}
+    	
+    	
+    	
+    	
+    	//Demo这个是在同步之后显示的内容
+    	//
+    	//status = 1
+    	//
+    	//
+ /*    	function requery(){
+    		var stauts = 0;
+	   		stauts = tabIndex;
+	   		
+    		//第一次查询所有的时候
+    		if(newIndex==0){
+    			dsExportScan.queryUrl('../../exportscan/query.do');
+    			dsExportScan.query({status:newIndex});	
+    		}
+	   		
+	   		if(tabIndex==2){
+	   			dsExportScan.queryUrl('../../exportscan/repeat.do');
+	   		}
+	   		
+	   		if(tabIndex==1){
+	   				//因为数据库中导出异常状态为2，tab索引此时为1，所以需要改变查询条件为2,相当于SQL status = 2
+	   				//stauts = 2;
+	   				dsExportScan.queryUrl('../../exportscan/queryException.do');
+	   				dsExportScan.query({status:stauts});
+	   			}
+	   		
+    		statistical();    		
+    	} */
+    	
+    	function requery(){
+    		var stauts = 0;
+	   		stauts = tabIndex;
+	   		//在同步的时候，第一个Tabl页面中的tabIndex为0
+	   		
+	   		if(tabIndex==2){
+	   			dsExportScan.queryUrl('../../exportscan/repeat.do');
+	   			stauts = 2;
+	   		}
+	   		
+	   		//在同步的时候，第二个Tabl页面中的tabIndex为1,查询status=2的数据
+	   		if(tabIndex==1){
+	   			dsExportScan.queryUrl('../../exportscan/queryException.do');
+	   			stauts = 2;
+	   		}
+	   		
+	   		//当tabIndex为0的时候，查询status=0，2的数据
+	   		if(tabIndex==0){
+	   			dsExportScan.queryUrl('../../exportscan/query.do');
+	   			stauts = 2;
+	   			
+	   		}
+	   			//dsExportScan.queryUrl('../../exportscan/queryException.do');
+	   		
+	   			//用于操作后的刷新动作
+	   		dsExportScan.query({status:stauts});
+    		statistical();    		
+    	}
+    	
+    	
+    	
+    	
+    	/**
+	   	 * 批量提交回调方法
+	   	 */
+    	function callback(model){
+    		requery();
+    		EMSUI.Message.Alert("同步成功。","success");
+    	}
+    	
+    	
+    	function failOpt(data){
+    		EMSUI.Message.Alert(data.errorMessage || "数据同步失败。","error");
+    		requery();
+    	}
+    	
+    	/**
+    	 * 批量导出
+    	 */
+    	function submitSelectedData(){
+    		 if(dsExportScan.selectedRecords().length==0){
+    			 alert('请选择导入数据');
+    			 return;
+    		 }
+    		dsExportScan.submitSelected("../../exportscan/export.do", true).done(callback).fail(failOpt);
+    	}
+    	
+    	
+    	/**
+    	 * 统计各项条数
+    	 */
+    	function statistical(){
+    		$.ajax({
+    			   type: "POST",
+    			   url: "../../exportscan/statistical.do",
+    			   data: {},
+    			   dataType: "json",
+    			   success: function(data){
+    				    if(data.status==1){
+    				   		$("#st-none").html(data.st0);
+    				   		$("#st-ept").html(data.st1);
+    				   		$("#st-repeat").html(data.st2);
+    				    }
+    			   }
+    			 });
+    		}
+    </script>
+
+	</div>
+	
+	<link rel="stylesheet" href="../../css/reset-jl-ui.css" />
+</body>
+</html>

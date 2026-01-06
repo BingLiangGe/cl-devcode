@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:dubbo="http://code.alibabatech.com/schema/dubbo" xmlns:context="http://www.springframework.org/schema/context"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans   
+		http://www.springframework.org/schema/beans/spring-beans-4.0.xsd   
+		http://www.springframework.org/schema/context   
+		http://www.springframework.org/schema/context/spring-context-4.0.xsd
+        http://code.alibabatech.com/schema/dubbo
+        http://code.alibabatech.com/schema/dubbo/dubbo.xsd">
+   
+    <context:component-scan base-package="com.chenlai.cloud.paas"/> 
+    <bean id="cacheservice" class="com.chenlai.cloud.paas.cachemanager.cacheimpl.CacheServerImpl" />
+  	<dubbo:service interface="com.chenlai.cloud.paas.cachemanager.cache.ICacheServer"  ref="cacheservice" executes="800"/>
+    
+    <bean id="fileuploadservice" class="com.chenlai.cloud.paas.filemanager.fileuploadimpl.FastDFSFileUpload" />
+  	<dubbo:service interface="com.chenlai.cloud.paas.filemanager.fileupload.IFileUpload"  ref="fileuploadservice" executes="800"/>
+
+  	<bean id="propertyPlaceholderConfigurer" class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">  
+  		<property name="locations">  
+       		<list>  
+           		<!-- <value>classpath:jdbc.properties</value>  --> 
+           		<value>file:/data/service/conf/jdbc.properties</value>  
+       		</list>  
+  		</property>  
+	</bean>
+  
+   	<bean id="dataSource" class="org.apache.commons.dbcp.BasicDataSource">
+		<property name="driverClassName" value="${jdbc.driver}"></property>
+		<property name="url" value="${jdbc.url}"></property>
+		<property name="username" value="${jdbc.username}"></property>
+		<property name="password" value="${jdbc.password}"></property>
+		<!--maxActive: 最大连接数量-->    
+        <property name="maxActive" value="50"/>  
+        <!--minIdle: 最小空闲连接-->    
+        <property name="minIdle" value="5"/>  
+        <!--maxIdle: 最大空闲连接-->    
+        <property name="maxIdle" value="20"/>  
+        <!--initialSize: 初始化连接-->    
+        <property name="initialSize" value="10"/>  
+        <!-- 连接被泄露时是否打印 -->  
+        <property name="logAbandoned" value="true"/>  
+         <!--removeAbandoned: 是否自动回收超时连接-->    
+        <property name="removeAbandoned"  value="true"/>  
+        <!--removeAbandonedTimeout: 超时时间(以秒数为单位)-->    
+        <property name="removeAbandonedTimeout" value="100"/>  
+	</bean>
+	<!-- 将连接池注入 jdbcTemplate -->
+    <bean id="jdbcTemplate" class="org.springframework.jdbc.core.JdbcTemplate">
+        <property name="dataSource" ref="dataSource"></property>
+    </bean>
+  	
+   
+  	<dubbo:application name="dubboServerprovider"/>
+        
+  	<dubbo:registry protocol="zookeeper" address="192.168.10.241:2181,192.168.10.231:2181"/>
+	<!--使用multicast广播注册中心暴露服务地址 -->
+	<dubbo:protocol name="dubbo" port="20880" />
+	<!-- <dubbo:monitor protocol="registery"/> -->
+  
+
+  
+
+</beans>

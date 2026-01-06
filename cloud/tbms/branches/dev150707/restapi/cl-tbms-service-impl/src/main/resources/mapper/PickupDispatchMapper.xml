@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.waybill.IPickupDispatchDao">
+	<!-- 接货派车map -->
+	<resultMap id="PickupDispatchMap" type="com.chenlai.cloud.tms.waybill.PickupDispatch">
+		<result column="dispatchid"  property="dispatchId" />
+	    <result column="tenantid"  property="tenantId" />
+		<result column="dispatchno"  property="dispatchNo" />
+		<result column="branchcode"  property="branchCode" />
+		<result column="vehiclesupplierid"  property="vehicleSupplierId" />
+		<result column="vehiclesupplier"  property="vehicleSupplier" />
+		<result column="vehicleno"  property="vehicleNo" />
+		<result column="driver"  property="driver" />
+		<result column="drivertel"  property="driverTel" />
+		<result column="departuretime"  property="departureTime" />
+		<result column="returntime"  property="returnTime" />
+		<result column="pickupaddress"  property="pickupAddress" />
+		<result column="calfeemode"  property="calFeeMode" />
+		<result column="bindorderstate"  property="bindOrderState" />
+		<result column="remark"  property="remark" />
+		<result column="creator"  property="creator" />
+		<result column="createtime"  property="createTime" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="PickupDispatchColumns">
+	    <![CDATA[
+			dispatchid,tenantid,dispatchno,branchcode,vehiclesupplierid,vehiclesupplier,
+			vehicleno,driver,drivertel,departuretime,returntime,pickupaddress,
+			calfeemode,bindorderstate,remark,creator,createtime
+	    ]]>
+	</sql>
+	
+	<!-- 查询条件 -->
+	<sql id="PickupDispatch_Query_Where_Clause">
+		WHERE 1=1
+			AND tenantid = #{tenantId} AND branchcode = #{branchCode}
+		<choose>
+		    <when test="dispatchNos != null">
+		        AND dispatchno in 
+		        
+		        <foreach collection="dispatchNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <otherwise>
+		        
+		        <if test="departureStartTime != null">
+					<![CDATA[ AND departuretime >= #{departureStartTime} ]]>
+				</if>
+				<if test="departureEndTime != null">
+					<![CDATA[ AND departuretime <= #{departureEndTime} ]]>
+				</if>
+				<if test="returntStartTime != null">
+					<![CDATA[ AND returntime >= #{returntStartTime} ]]>
+				</if>
+		        <if test="returntEndTime != null">
+					<![CDATA[ AND returntime <= #{returntEndTime} ]]>
+				</if>
+				<if test="vehicleNo != null and vehicleNo != ''">
+					AND vehicleno = #{vehicleNo}
+				</if>
+				<if test="bindOrderState != null">
+					AND bindOrderstate = #{bindOrderState}
+				</if>
+		    </otherwise>
+		</choose>
+	</sql>
+	
+	<!-- 根据条件查询对象列表 -->
+	<select id="findPickupDispatch" resultMap="PickupDispatchMap" parameterType="com.chenlai.cloud.tms.waybill.PickupDispatch">
+		SELECT <include refid="PickupDispatchColumns" />
+		FROM wb_pickupdispatch 
+		<include refid="PickupDispatch_Query_Where_Clause"/>
+	</select>
+	
+	<!-- 新增 -->
+	<insert id="insertPickupDispatch" parameterType="com.chenlai.cloud.tms.waybill.PickupDispatch">
+		INSERT INTO wb_pickupdispatch(tenantid,dispatchno,branchcode,vehiclesupplierid,vehiclesupplier,
+		                              vehicleno,driver,drivertel,departuretime,returntime,
+		                              pickupaddress,calfeemode,bindorderstate,remark,creator,
+		                              createtime)
+		            VALUES(#{tenantId},#{dispatchNo},#{branchCode},#{vehicleSupplierId},#{vehicleSupplier},
+		            	   #{vehicleNo},#{driver},#{driverTel},#{departureTime},#{returnTime},
+		                   #{pickupAddress},#{calFeeMode},#{bindOrderState},#{remark},#{creator},
+		                   #{createTime})
+	</insert>
+	
+	<!-- 更新 -->
+	<update id="updatePickupDispatch" parameterType="com.chenlai.cloud.tms.waybill.PickupDispatch">
+	    UPDATE wb_pickupdispatch
+		SET
+		branchcode=#{branchCode},
+		vehiclesupplierid=#{vehicleSupplierId},
+		vehiclesupplier=#{vehicleSupplier},
+		vehicleno=#{vehicleNo},
+		driver=#{driver},
+		drivertel=#{driverTel},
+		departuretime=#{departureTime},
+		returntime=#{returnTime},
+		pickupaddress=#{pickupAddress},
+		calfeemode=#{calFeeMode},
+		bindorderstate=#{bindOrderState},
+		remark=#{remark}
+		WHERE tenantid = #{tenantId} AND dispatchno = #{dispatchNo}
+	</update>
+	
+	<!-- 查询 -->
+	<select id="findPickupDispatchByKey" resultMap="PickupDispatchMap">
+		SELECT <include refid="PickupDispatchColumns" />
+		FROM wb_pickupdispatch WHERE tenantid = #{tenantId} AND dispatchno = #{dispatchNo}
+	</select>
+</mapper>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.pettycashbook.IPettyCashBookDao">
+    
+	<!--   备用金登记表map -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.tms.pettycashbook.PettyCashBook">
+	    <result column="bookid" property="bookId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="center" property="center" />
+		<result column="branchcode" property="branchCode" />
+		<result column="inouttype" property="inOutType" />
+		<result column="costitem" property="costItem" />
+		<result column="beforeamount" property="beforeAmount" />
+		<result column="tradeamount" property="tradeAmount" />
+		<result column="afteramount" property="afterAmount" />
+		<result column="remark" property="remark" />
+		<result column="bookbranch" property="bookBranch" />
+		<result column="booker" property="booker" />
+		<result column="booktime" property="bookTime" />
+	</resultMap>
+	<!-- 查询中心网点center -->
+	<select id="findCenter"  resultType="java.lang.String" >
+	     select settlementcenter from cl_paas.pub_branch where tenantid=#{tenantId} and branchcode = #{branchCode} 
+	</select>
+	
+	<insert id="save">
+	    INSERT INTO 
+	    fin_pettycashbook(tenantid,center,branchcode,inouttype,costitem,beforeamount,tradeamount,afteramount,remark,bookbranch,booker,booktime) 
+	    VALUES(#{tenantId},#{center},#{branchCode},#{inOutType},#{costItem},#{beforeAmount},#{tradeAmount},#{afterAmount},#{remark},#{bookBranch},#{booker},#{bookTime})
+	</insert>
+	
+	<select id="find" resultMap="BaseResultMap">
+		SELECT 	bookid,tenantid,center,branchcode,inouttype,costitem,beforeamount,tradeamount,afteramount,remark,bookbranch,booker,booktime
+		FROM fin_pettycashbook 
+		
+		WHERE tenantid=#{tenantId} AND center=#{center}
+		
+		<if test="branchCode != null and branchCode != ''">
+		    AND branchcode=#{branchCode}
+		</if>
+		
+		<if test="inOutType != null">
+		    AND inouttype=#{inOutType}
+		</if>
+		
+		<if test="costItem != null and costItem != '' ">
+		    AND costitem=#{costItem}
+		</if>
+		
+		<if test="bookStartTime != null and bookEndTime != null">
+			AND booktime &gt;= #{bookStartTime} AND booktime &lt;= #{bookEndTime}
+		</if>
+		ORDER BY bookid
+	</select>
+	
+	<select id="findBalance" resultType="java.lang.Double">
+		SELECT 
+		(SUM((CASE WHEN inouttype = 1 THEN tradeamount ELSE 0 END )) -  SUM((CASE WHEN inouttype = 2 THEN tradeamount ELSE 0 END ))) balance
+		FROM  fin_pettycashbook
+		WHERE  tenantid=#{tenantId} AND center=#{center} AND branchcode=#{branchCode}
+	</select>
+	
+	<select id="findStatistics" resultMap="BaseResultMap">
+	    SELECT center,branchcode,
+		(SUM((CASE WHEN inouttype = 1 THEN tradeamount ELSE 0 END )) -  SUM((CASE WHEN inouttype = 2 THEN tradeamount ELSE 0 END )) ) balance
+		FROM  fin_pettycashbook 
+		where tenantid=#{tenantId} AND center = #{center} 
+		<if test="branchCode !=null and branchCode != ''">
+			AND branchcode=#{branchCode}
+		</if>
+		 GROUP BY center,branchcode
+	</select>
+</mapper>

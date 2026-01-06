@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>库存分配</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<style>
+#orderCode textarea{
+	height:100px!important;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+	
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnQuery"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+				<button id="btnPrint" type="button" class="btn btn-default"><i class="fa fa-print">打印 </i> </button>
+			</div>
+		  </div>
+		  <div class="panel-body form-horizontal" data-jslet="dataset:'dsCriteria'">
+				<div class="col-sm-4">
+					<label class="col-xs-2" data-jslet='type:"DBLabel",field:"orderCode"'></label>
+					<textarea data-jslet="type:'DBTextArea',field:'orderCode'" class="editor" ></textarea>
+				</div>
+				<div class="col-sm-8">
+					<div class="form-group form-group-sm">
+						<label class="col-xs-2" data-jslet='type:"DBLabel",field:"customerId"'></label>
+						<div class="col-xs-2">
+							<input type="text" data-jslet='type:"DBAutoComplete", field:"customerId"' />
+						</div>
+					
+						<label class="col-xs-2" data-jslet='type:"DBLabel",field:"sales"'></label>
+						<div class="col-xs-2">
+							<select data-jslet='type:"DBSelect", field:"sales"' ></select>
+						</div>
+					</div>
+					<div class="form-group form-group-sm">
+						<label class="col-xs-2" data-jslet='type:"DBLabel",field:"orderDate"'></label>
+						<div class="col-xs-5">
+							<div data-jslet='type:"DBBetweenEdit", field:"orderDate"' />
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- 订单时间 -->
+			<!-- <div class="form-group">
+				<div class="col-sm-10 col-billno">
+					<div style="margin-left:28.3%;margin-top:-28px" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'orderDate'}]">
+					</div>
+				</div>
+			</div> -->
+		  </div>
+		</div>
+		
+		<div class="panel panel-default">
+		  	<div class="panel-heading form-horizontal"><i class="fa fa-file-text-o"></i> 数据
+			</div>
+			<div class="panel-body">
+				<div class="result form-horizontal" data-jslet="type:'DBTable',dataset:'dsOrder',readOnly:true,fixedCols:0"></div>			
+			</div>
+		</div>
+		
+		<!-- 库位分配-货物明细 -->
+		<div class="panel panel-default fn-hide" id="allocationDialog">
+		  	<div class="panel-heading form-horizontal"><!-- <i class="fa fa-file-text-o"></i> 库位分配 -->
+		  		<div class="btn-group btn-group-sm fn-abs-left">
+					<button class="btn btn-sm btn-default" id="btnAutoAllocation">自动分配</button>
+					<button class="btn btn-sm btn-default" id="btnAllocationSave">保存</button>
+					<button class="btn btn-sm btn-default" id="btnAllocationCancel">取消</button>
+					<button class="btn btn-sm btn-default" id="btnAllocationPrint"><i class="fa fa-print">打印 </i> </button>
+					<button class="btn btn-sm btn-default" id="btnAllocationExport">导出</button>
+				</div>
+			</div>
+			<!-- <div class="form-group-sm" data-jslet="type:'DBTable', dataset:'dsGoods', readOnly:true, hasSelectCol: true, fixedCols:0" style="height:300px!important"></div> -->
+			<div class="panel-body">
+				<div data-jslet="childFldCfg"  style="height:400px!important"></div>
+			</div>
+		</div>
+		
+		<div id="warehouseDialog" class="fn-hide">
+			<iframe id="warehouseIframe" name="warehouseIframe"  height="100%" width="100%" frameBorder = "0"></iframe>
+		</div>
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/wbms/sea-config.js"></script>
+	<script>seajs.use("allocation");</script>
+</body>
+</html>

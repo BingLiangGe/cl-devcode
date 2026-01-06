@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>操作日志</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<style>
+#billNo textarea{
+	height:100px!important;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancle" ><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  <div class="panel-body form-horizontal" data-jslet="dataset:'dsCriteria'">
+		    <div class="form-group form-group-sm fn-mt5">
+		    	<label class="col-sm-1" data-jslet='type:"DBLabel",field:"boCode"'></label>
+				<div class="col-sm-3">
+					 <select data-jslet='type:"DBSelect",field:"boCode"'></select>
+				</div>
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"operatorId"'></label>
+				<div class="col-sm-3">
+					 <select data-jslet='type:"DBSelect",field:"operatorId"'></select>
+				</div>
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"action"'></label>
+				<div class="col-sm-3">
+					 <select data-jslet='type:"DBSelect",field:"action"'></select>
+				</div>
+			</div>
+			<div class="form-group fn-mt5">	
+			    <div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:2,onlySpecifiedFields: true,
+			      fields: [				           
+			           {field: 'operateTime'}
+			   	]">
+			    </div>
+			</div>
+		 </div>
+		</div>
+	  
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+		  </div>
+		  <div class="panel-body">		 		
+		    <div class="result form-group-sm" id="tblField" data-jslet="bizLogTblCfg"></div>
+		  </div>
+		</div>	
+	</div>
+	
+	 <div id="log" class="fn-hide">
+	 <div class="form-group-sm" data-jslet="type:'DBTable',dataset:'dsbizlogmodifyTable'" style="margin-top: 5px"></div>
+     </div>
+      <div id="logd" class="fn-hide">
+	 <div class="form-group-sm" data-jslet="type:'DBTable',dataset:'dsbizlogdeleteTable'" style="margin-top: 5px"></div>
+     </div>
+     
+    
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("bizlog");</script>
+</body>
+</html>

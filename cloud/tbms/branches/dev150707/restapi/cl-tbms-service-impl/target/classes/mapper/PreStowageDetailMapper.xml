@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.stowage.prestowage.IPreStowageDetailDao">
+	
+	<!-- 可预配载运单Map -->
+	<resultMap type="com.chenlai.cloud.tms.stowage.prestowage.PreStowageDetail" id="PreStowageDetailMap">
+		<result column="tenantid" property="tenantId" />
+		<result column="prestowageno" property="preStowageNo" />
+		<result column="waybillno" property="wayBillNo" />
+		<result column="subtotalquantity" property="subTotalQuantity" />
+		<result column="subtotalvolume" property="subTotalVolume" />
+		<result column="subtotalweight" property="subTotalWeight" />
+	</resultMap>
+	
+    <!--新增 -->
+	<insert id="insertPreStowageDetail" parameterType="Object">
+		INSERT INTO
+		sw_prestowagedetail(tenantid,prestowageno,waybillno,subtotalquantity,subtotalvolume,subtotalweight)
+		values(#{tenantId},#{preStowageNo},#{wayBillNo},#{subTotalQuantity},#{subTotalVolume},#{subTotalWeight})
+	</insert>
+	
+</mapper>

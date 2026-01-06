@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>备用金查询</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<div class="container-fluid">
+	<div class="panel panel-default">
+	  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+	 	 <div class="btn-group btn-group-sm fn-abs-right">
+			<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+			<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+		</div>
+	  </div>
+	  <div class="panel-body">
+	    <div class="fn-mt5">
+			<div class="col-sm-11">
+				<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'queryCriteriaCfgDs',columnCount:2,onlySpecifiedFields: true,
+						  fields: [{field: 'center'},{field: 'branchCode'}]">   
+				</div>
+			</div>
+		</div>
+	  </div>
+	</div>
+	
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 数据结果</div>
+		<div class="panel-body">
+			<div class="clui-display">
+				<div class="result" data-jslet="tblCfg"></div>
+			</div>
+		</div>
+	</div>
+	
+	<div id="pcbDialog" class="fn-hide">
+		<iframe id="pcbFrame"  name="pcbFrame"  height="100%"  width="100%" ></iframe>
+	</div>
+	
+</div>
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>
+    seajs.use("pettycashbookstatistic");
+</script>
+</body>
+</html>

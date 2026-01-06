@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+	<title>费用登记</title>
+	<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  
+		  <div class="panel-body">
+	    	<div class="fn-mt5">
+				<div class="col-sm-11">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:2,onlySpecifiedFields: true,
+							  fields: [{field: 'costItem'},{field: 'createTime'},{field: 'staffId'}]">   
+					</div>
+				</div>
+			</div>
+		  </div>
+		</div>
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			  <div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-default" id="btnAdd"><i class="fa fa-plus"></i> 新增</button>
+				<button class="btn btn-default" id="btnSave"><i class="fa fa-check"></i> 提交F7</button>
+			  </div>
+		  </div>
+		  
+		  <div class="panel-body">
+		 	<div class="result form-horizontal" data-jslet="tblCfg"></div>
+		 	<div class="panel panel-default">
+				<div class="form-horizontal" data-jslet='dataset:"dsCashInOut"'>
+					<div class="form-group">
+						<div class="col-sm-8">
+							<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"costItem"'></label>
+								<div class="col-sm-4"><input type="text" data-jslet='type:"DBText", field:"costItem"' /></div>
+		
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"createTime"'></label>
+								<div class="col-sm-4"><div data-jslet='type:"DBDatePicker",field:"createTime"'></div></div>
+							</div>
+		
+							<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"amount"'></label>
+								<div class="col-sm-4"><input type="text" data-jslet='type:"DBText",field:"amount"' /></div>
+								
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"staffId"'></label>
+								<div class="col-sm-4"><input type="text" data-jslet='type:"DBAutoComplete", field:"staffId"' /></div>
+							</div>
+		
+							<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"remark"'></label>
+								<div class="col-sm-10"><textarea data-jslet="type:'DBTextArea',field:'remark'" style="height:50px"></textarea></div>
+							</div>
+						</div>
+					</div>
+				</div>
+		   	</div>
+		  </div>
+		</div>	
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("cashadd");</script>
+</body>
+</html>

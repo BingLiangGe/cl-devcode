@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>签收异常</title>
+<link rel="stylesheet"
+	href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="row row-top">
+				<div class="col-xs-6 col-md-6"
+					style="margin-left: 31px; padding: 0; min-width: 770px;">
+					<table class="table table-bordered" style="text-align: center;">
+						<caption
+							style="border: 1px solid #CED4D9; padding: 5px 0; background: #EAEEF1; text-align: left;">导出状态</caption>
+						<tr>
+							<td><b>未导出: <font id="st-none" color="red">0</font> 条
+							</b></td>
+							<td><b>导出异常: <font id="st-ept" color="red">0</font> 条
+							</b></td>
+							<td><b>导出重复: <font id="st-repeat" color="red">0</font> 条
+							</b></td>
+						</tr>
+					</table>
+				</div>
+			</div>
+		</div>
+	  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+		  <div class="btn-toolbar fn-abs-right">
+			 <div class="btn-group btn-group-sm">
+				  <button class="btn btn-default" type="button"  id="mulSyncBtn">
+						<i class="fa fa-th-list"></i> 批量同步</button>
+				   <button class="btn btn-default" type="button" id="mulAllBtn">
+						<i class="fa fa-refresh"></i> 全部同步</button>
+			   </div>
+		     </div>
+		  </div>
+			<div id="exportScanTab" data-jslet='tabCfg' style="width: 100%;"></div>
+			<!-- 未导出数据 -->
+			<div id="p1">
+				<div
+					data-jslet='type:"DBTable",dataset:"exportscan",hasSelectCol:true'
+					class="result" style="background: #fff"></div>
+			</div>
+			<!-- 导出异常数据 -->
+			<div id="p2">
+				<div id="tblExportScan"
+					data-jslet='type:"DBTable",dataset:"exportscan",hasSelectCol:true'
+					class="result" style="background: #fff"></div>
+			</div>
+			<!-- 重复导出数据 -->
+			<div id="p3">
+				<div
+					data-jslet='type:"DBTable",dataset:"exportscan",hasSelectCol:true'
+					class="result" style="background: #fff"></div>
+			</div>
+		</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("exportscan");
+	</script>
+</body>
+
+</html>

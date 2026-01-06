@@ -1,0 +1,10 @@
+{
+    "name": "customerlogin",
+    "family": "wms",
+    "description": "客户登陆模块",
+    "author": "bruce.li",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["customerlogin.js"]
+    }
+}

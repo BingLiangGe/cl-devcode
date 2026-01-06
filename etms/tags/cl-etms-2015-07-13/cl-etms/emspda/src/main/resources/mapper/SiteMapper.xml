@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.site.ISiteDao">
+	<!-- 网点map -->
+	<resultMap id="siteMap" type="com.chenlai.cloud.ems.site.Site">
+	    <result column="siteid"  	property="siteId" />
+		<result column="tenantid"  	property="tenantId" />
+		<result column="sitecode"  	property="siteCode" />
+		<result column="sitename"  	property="siteName" />
+		<result column="province"  	property="province" />
+		<result column="city" 	 	property="city" />
+		<result column="deliveryresion"  property="deliveryResion" />
+		<result column="principal"  	property="principal" />
+		<result column="phoneno"  	property="phoneNo" />
+		<result column="address"  	property="address" />
+		<result column="remark"  	property="remark" />
+		<result column="status"  	property="status" />
+		<result column="updatetime"  	property="updateTime" />
+		<result column="parentsitecode"  	property="parentsiteCode" />
+	</resultMap>
+	
+	<resultMap type="com.chenlai.cloud.ems.site.Site" id="extMap" extends="siteMap">
+	    <result column="tenantname"  	property="tenantName" />
+	    <result column="parentsitename"  	property="parentSiteName" />
+	</resultMap>
+	
+	<!-- 查询网点名称信息 -->
+	<select id="getNameByCode" resultMap="siteMap">
+	    SELECT siteid,sitename FROM site WHERE sitecode=#{siteCode} and tenantid=#{tenantId}
+	</select>
+
+	
+	<!-- 根据机构查询网点 -->
+	<select id="getSiteAllByTenantId" resultMap="siteMap">
+	    select * from site
+	    where 1=1
+	    <if test="tenantId != null">
+	        AND tenantid = #{tenantId}
+	    </if>
+	</select>
+	
+	<!-- 查询网点信息 -->
+	<select id="getSiteByCriteria"  resultMap="extMap">
+	    select 
+	    	s.siteid,s.tenantid,s.sitecode,s.sitename,s.province,s.city,s.deliveryresion,s.principal,s.phoneno,s.address,s.remark,s.status,s.updatetime,s.parentsitecode,
+	     	(select sitename from site p where p.sitecode = s.parentsitecode and p.tenantid = t.tenantid limit 1 ) parentsitename, 
+	     	t.tenantname as tenantname 
+		from site s  left join tenant t on s.tenantid =  t.tenantid 
+	    where 1=1 
+	    <if test="tenantId != null and tenantId != ''">
+	        AND s.tenantid = #{tenantId}
+        </if>
+	    <if test="siteCode != null and siteCode != ''">
+			AND 
+				(s.sitecode like UPPER(CONCAT('%', #{siteCode}, '%'))  
+			OR 
+				 s.sitename like UPPER(CONCAT('%', #{siteCode}, '%')) ) 
+		</if>
+		<if test="tenantName != null and tenantName != ''">
+			AND t.tenantname like UPPER(CONCAT('%', #{tenantName}, '%'))
+		</if>
+	</select>
+	
+</mapper>

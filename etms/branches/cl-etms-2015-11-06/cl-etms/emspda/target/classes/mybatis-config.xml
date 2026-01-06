@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+	<typeAliases>
+		<typeAlias alias="Tenant" type="com.chenlai.cloud.ems.tenant.Tenant" />
+		<typeAlias alias="Device" type="com.chenlai.cloud.ems.device.Device" />
+		<typeAlias alias="User" type="com.chenlai.cloud.ems.user.User" />
+		<typeAlias alias="CollectBill"
+			type="com.chenlai.cloud.ems.collectbill.CollectBill" />
+		<typeAlias alias="SignBill" type="com.chenlai.cloud.ems.signbill.SignBill" />
+		<typeAlias alias="TransitBill" type="com.chenlai.cloud.ems.transitbill.TransitBill" />
+		<typeAlias alias="UserJoin" type="com.chenlai.cloud.ems.user.UserJoin" />
+		<typeAlias alias="Destination" type="com.chenlai.cloud.ems.destination.Destination" />
+		<typeAlias alias="PushMessage" type="com.chenlai.cloud.ems.push.PushMessage" />
+		<typeAlias alias="Area" type="com.chenlai.cloud.ems.area.Area" />
+	</typeAliases>
+</configuration>

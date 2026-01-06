@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>中心对账</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+<style type="text/css">
+.pro-undeal{
+	background-color: rgb(148, 244, 240);
+}
+.pro-dealing{
+	background-color: rgb(255,255,255);
+}
+.pro-dealed{
+	background-color: rgb(242, 202, 242);
+}
+.pro-box{
+	display: inline-block;
+	width:25px;
+	height:10px;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid" >
+		<div class="col-sm-12">
+			<!--  展示区域  start -->
+			<div class="panel panel-default">
+			    <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			    	<div class="btn-group btn-group-sm fn-abs-right">
+						<button class="btn btn-default" id="btnStockQuery"><i class="fa fa-search"></i> 查 询</button>
+						<button class="btn btn-default" id="btnStockClear"><i class="fa fa-trash-o"></i> 清 空</button>
+						<button class="btn btn-default" id="btnUpdate" onclick="showDropDownMenu(this)"><i class="fa fa-undo"></i> 批量刷新</button>
+						<button class="btn btn-default" id="btnReSync"><i class="fa fa-pencil-square-o"></i> 批 带</button>
+						<button class="btn btn-default" id="btnCountFee"><i class="fa fa-calculator"></i> 算 费</button>
+						<button class="btn btn-default btn-sm" id="btnSave"><i class="fa fa-check"></i> 保 存</button>
+						<button class="btn btn-default" id="btnCancel"><i class="fa fa-trash-o"></i> 取 消</button>
+						<button class="btn btn-default" id="btnDelete"><i class="fa fa-trash-o"></i> 删 除</button>
+						<button class="btn btn-default" id="btnExport"><i class="fa fa-download"></i> 导 出</button>
+					</div>
+			    </div>
+			    
+			    <div class="panel-body">
+			    	<div class="col-sm-12">
+			    		 
+		    			<div class="form-horizontal" data-jslet='dataset:"sheetCriteria"' role="form" style="margin:0">
+		    				
+		    				 <div class="col-sm-3">
+			    		 		<div class="form-group form-group-sm col-billno">
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"orderNos"'></label>
+									<div class="col-sm-11">
+										 <textarea data-jslet="type:'DBTextArea',field:'orderNos'"></textarea>
+									</div>
+								</div>
+				    		 </div>
+				    		 
+				    		 <div class="col-sm-8 col-xxs">
+					    		 	<div class="form-group form-group-sm">
+										<label class="col-sm-1" data-jslet='type:"DBLabel",field:"clientCode"'></label>
+										<div class="col-sm-3">
+										    <input type="text" data-jslet='type:"DBAutoComplete",field:"clientCode",onGetFilterField:"filterCustomer"' />
+										</div>
+										<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverDestination"'></label>
+										<div class="col-sm-3">
+											 <input type="text" data-jslet='type:"DBAutoComplete",field:"receiverDestination",onGetFilterField:"filterDestination"' />
+										</div>
+										<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverBranch"'></label>
+										<div class="col-sm-3">
+											 <input type="text" data-jslet='type:"DBAutoComplete",field:"receiverBranch",onGetFilterField:"filterBranch"' />
+										</div>
+									</div>
+									<div class="form-group form-group-sm">
+										<label class="col-sm-1" data-jslet='type:"DBLabel",field:"sheetState"'></label>
+										<div class="col-sm-3">
+											<select data-jslet='type:"DBSelect",field:"sheetState"'></select>
+										</div>
+										<label class="col-sm-1" data-jslet='type:"DBLabel",field:"createTime"'></label>
+										<div class="col-sm-7"  style="width: 48%;" >
+										    <div data-jslet='type:"DBBetweenEdit",field:"createTime"' ></div>
+										</div>
+									</div>
+									<div class="form-group form-group-sm">
+										<label class="col-sm-1" data-jslet='type:"DBLabel",field:"apDeliveryFeeIsNull"'></label>
+										<div class="col-sm-7" style="margin-left:-53px;">
+											<input type="checkbox" data-jslet='type:"DBCheckBox",field:"apDeliveryFeeIsNull"' />派件费为空
+											<input type="checkbox" data-jslet='type:"DBCheckBox",field:"weightIsNull"' /><span id="weightIsNull">订单重量为空</span>
+											<input type="checkbox" data-jslet='type:"DBCheckBox",field:"destinationIsNull"' />目的地为空
+											<input type="checkbox" data-jslet='type:"DBCheckBox",field:"senderBranchIsNull"' />客户为空 
+										</div>
+									</div>
+				    		 </div>
+						</div>
+					</div>
+				</div>
+  			</div>
+  			
+			<div class="panel panel-default">
+			    <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+				    <div class="fn-abs-right">
+					  	<span>未批带：</span><span class="pro-box pro-dealing"></span>
+					  	<span>已批带：</span><span class="pro-box pro-undeal"></span>
+					  	<span>批带后修改：</span><span class="pro-box pro-dealed"></span>
+			  		</div>
+			    </div>
+			    <div class="panel-body">
+					<!-- <div class="form-group-sm result"  data-jslet="sheetTblCfg"></div> -->
+					<div id="sheetTbl" class="form-group-sm result"  data-jslet="type:'DBTable',hasSeqCol: true,readOnly:false,
+					 hasSelectCol:true,dataset:'sheetDs',onFillRow: doSheetState"></div>
+			    </div>
+			</div>
+		</div>
+	</div>
+	
+ 	<div id="popmenu" data-jslet='popupMenuCfg' style="width: 170px!important"></div>
+    
+    <div id="dialogManualRefresh" class="fn-hide">
+		<div class="col-sm-12">
+			<div class="form-horizontal" data-jslet='dataset:"manualRefreshDs"' role="form" style="margin:0">
+			
+				<div class="form-group form-group-sm">
+					<label class="col-sm-3" data-jslet='type:"DBLabel",field:"clientCode"'></label>
+					<div class="col-sm-9">
+						<input type="text" data-jslet='type:"DBAutoComplete",field:"clientCode",onGetFilterField:"filterCustomer"' />
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm mt-10">
+					<label class="col-sm-3" data-jslet='type:"DBLabel",field:"nextSiteCode"'></label>
+					<div class="col-sm-9">
+						<input type="text" data-jslet='type:"DBAutoComplete",field:"nextSiteCode",onGetFilterField:"filterBranch"' />
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm mt-10">
+					<label class="col-sm-3" data-jslet='type:"DBLabel",field:"receiverDestination"'></label>
+					<div class="col-sm-9">
+						<input type="text" data-jslet='type:"DBAutoComplete",field:"receiverDestination",onGetFilterField:"filterDestination"' />
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm mt-10">
+					<label class="col-sm-3" data-jslet='type:"DBLabel",field:"receiverBranch"'></label>
+					<div class="col-sm-9">
+						<input type="text" data-jslet='type:"DBAutoComplete",field:"receiverBranch",onGetFilterField:"filterBranch"' />
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm mt-10">
+					<label class="col-sm-3" data-jslet='type:"DBLabel",field:"weight"'></label>
+					<div class="col-sm-9">
+						<input type="text" data-jslet='type:"DBText",field:"weight"' />
+					</div>
+				</div>
+				
+				
+				<div class="form-group fn-tc">
+					<div class="btn-group btn-group-sm">
+						<button class="btn btn-sm btn-default" id="manualRefreshConfirmBtn"><i class="fa fa-check"></i> 确 定</button>
+						<button class="btn btn-sm btn-default" id="manualRefreshCancelBtn"><i class="fa fa-close"></i> 取 消</button>
+					</div>
+				</div>
+				
+			</div>
+		</div>
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("accountsheet");
+	</script>
+</body>
+</html>

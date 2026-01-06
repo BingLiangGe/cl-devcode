@@ -1,0 +1,13 @@
+@CHARSET "UTF-8";
+.feeDiv{
+	height:130px!important;
+}
+#stowageFeeTable{
+	height:130px!important;
+}
+#stowageRouteTable{
+	height:130px!important;
+}
+label{
+	font-weight: normal!important;
+}

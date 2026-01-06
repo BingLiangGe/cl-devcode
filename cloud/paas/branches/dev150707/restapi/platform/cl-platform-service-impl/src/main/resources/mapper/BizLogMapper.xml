@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.bizlog.IBizLogDao">
+	
+	<resultMap type="java.util.HashMap"  id = "bizLogMap">
+        <result column="logid"  property="logId" />
+		<result column="tenantid"  property="tenantId" />
+		<result column="bocode"  property="boCode" />
+		<result column="action"  property="action" />
+		<result column="keyfield"  property="keyField" />
+	    <result column="keyvalue"  property="keyValue" />
+		<result column="operatorid"  property="operatorId" />
+		<result column="operator"  property="operator" />
+		<result column="operatetime"  property="operateTime" />		
+		<result column="fieldcode"  property="fieldCode" />
+		<result column="fieldvalue"  property="fieldValue" />
+		<result column="fieldname"  property="fieldName" />
+		<result column="oldvalue"  property="oldValue" />
+		<result column="count"  property="COUNT" />
+		<result column="realsource"  property="realSource" />
+	</resultMap>
+	
+	<resultMap type="java.util.HashMap"  id = "fieldMap">
+        <result column="keyfield"  property="keyfield" />
+		<result column="codefield"  property="codefield" />
+		<result column="namefield"  property="namefield" />
+		<result column="name"  property="name" />
+		
+	</resultMap>
+	
+	<!-- 查找日志 -->
+	<select id="findBizLog" resultMap="bizLogMap">
+	 SELECT 
+	       b.logid, b.tenantid, b.bocode, b.action, b.keyfield, b.keyvalue, b.operatorid, b.operator, b.operatetime
+          
+     FROM   
+           log_bizlog b 
+     WHERE  
+     b.tenantid = #{tenantId}
+     <if test="startSenderTime!=null">
+		       AND b.operatetime >= #{startTime} 
+		    </if>
+		    <if test="endSenderTime!=null">
+		       AND <![CDATA[ b.operatetime <= #{endTime} ]]>
+		    </if>    
+     <if test="boCode != null and boCode != ''">
+         AND b.bocode = #{boCode}
+     </if>
+     <if test="action != null and boCode != ''">
+         AND b.action = #{action}
+     </if>
+     <if test="operatorId != null and operatorId != ''">
+         AND b.operatorId = #{operatorId}
+     </if>
+     ORDER BY b.operatetime DESC  
+	</select>
+	
+	<!-- 查找日志详情 -->
+	<select id="findBizLogDetail" resultMap="bizLogMap">
+	SELECT d.logid, d.tenantid, l.bocode, l.action, l.keyfield, 
+	       l.keyvalue, l.operatorid, l.operator, l.operatetime, d.fieldcode,
+	       d.fieldvalue, d.oldvalue
+    FROM log_bizlogdetail d INNER JOIN log_bizlog l ON  d.tenantid = l.tenantid AND d.logid = l.logid
+    WHERE d.tenantid = #{tenantId}
+	      AND l.logid = #{logId}
+	      AND l.bocode = #{boCode}
+	      AND l.operatetime = #{operateTime}
+	</select>
+	
+	<select id="findBizLogCountById" resultMap="bizLogMap">
+	    SELECT COUNT(*) AS count
+	    FROM 
+	    log_bizlog l 
+	    WHERE 
+	    l.logid = #{logId}
+	    AND l.tenantid = #{tenantId}
+	</select>
+	
+	<!-- 获取对象值 -->
+	<select id="findObjectValue" resultType="java.util.Map">
+	    select * from ${tableName} where tenantid = #{tenantId} 
+	    <foreach collection="keyFields" item="keyField" index="i">
+	       and ${keyField} = #{keyValues[${i}]} 
+	    </foreach>
+	</select>
+	
+	<insert id="saveBizLog" parameterType="Object">
+	 INSERT INTO log_bizlog 
+	 (tenantid, 
+	 bocode, 
+	 action, 
+	 keyfield, 
+	 keyvalue, 
+	 operatorid, 
+	 operator,
+	 operatetime,
+	 productcode
+	 ) 
+     VALUES 
+     (
+     #{tenantId},
+     #{boCode},
+     #{action},
+     #{keyField},
+     #{keyValue},
+     #{operatorId},
+     #{operator},
+     #{operateTime},
+     #{productCode}
+     )
+     
+     <selectKey resultType="java.lang.Integer" order="AFTER" keyProperty="logId">  
+          SELECT LAST_INSERT_ID() AS logid    
+     </selectKey>    
+	</insert>	
+ 
+	<insert id="saveBizLogDetail" parameterType="com.chenlai.cloud.paas.bizlog.entity.BizLogDetail">
+	INSERT INTO log_bizlogdetail 
+	(
+	tenantid, 
+	logid, 
+	fieldcode, 
+	fieldvalue,
+	oldvalue
+	) 
+    VALUES 
+
+    (
+     #{tenantId},
+     #{logId},
+     #{fieldCode},
+     #{fieldValue},
+     #{oldValue}
+    )
+
+	</insert>
+	
+	<delete id = "deleteBizLog">
+	    DELETE FROM log_bizlog 
+	    WHERE 
+	    logid = #{logId} 
+	    AND 
+	    tenantid = #{tenantId}
+	</delete>
+	
+	<delete id = "deleteBizLogDetail">
+	    DELETE FROM log_bizlogdetail 
+	    WHERE 
+	    logid = #{logId} 
+	    AND 
+	    tenantid = #{tenantId}
+	</delete>
+	
+	<!-- 查找日志bocode -->
+	<select id="findLogBoCode"  resultMap="bizLogMap">
+	    SELECT b.logid, b.bocode, b.tenantid, l.fieldcode, l.fieldvalue, l.oldvalue 
+	    FROM 
+        log_bizlog b 
+        INNER JOIN 
+        log_bizlogdetail l ON b.logid = l.logid
+        AND b.tenantid = l.tenantid
+        AND l.converted is null        
+	</select>
+	
+	<select id="findEnumvalues"  resultType="java.util.Map">
+	    SELECT p.tenantid, p.bocode, p.enumcode, p.enumvalue from pub_enumvalues p 
+        where 1=1
+	</select>
+		
+	<select id="findLookupSource"  resultMap="bizLogMap">
+	    SELECT b.realsource FROM bo_bizfieldmeta b
+        WHERE b.bocode = #{boCode} AND b.fieldcode = #{fieldCode} AND b.tenantid = #{tenantId} AND b.fieldtype = 0
+	</select>
+	
+	<select id="findFieldName" resultMap="fieldMap">
+	    SELECT b.keyfield, b.codefield, b.namefield  FROM bo_bizobjectmeta b 
+	    WHERE b.tenantid = #{tenantId} AND b.bocode = #{boCode}
+	</select>
+	
+     <!-- 查找全部表字段 -->
+	<select id="findAllFieldValue" resultType="java.util.Map">
+	    SELECT * FROM ${tableName} 
+	    WHERE 1=1	     	   
+        AND 
+        (
+        ${keyfield} = #{fieldValue}
+         OR        
+        ${codefield} = #{fieldValue}
+        ) 
+	</select>
+	
+	<!-- 查找中文 -->
+	<select id="findFieldValuebytenantId" resultMap="fieldMap">
+	    SELECT DISTINCT ${namefield} AS name FROM ${tableName} 
+	    WHERE 1=1
+	    AND
+	    tenantid = #{tenantId} 	   
+        AND 
+        (
+        ${keyfield} = #{fieldValue}
+         OR        
+        ${codefield} = #{fieldValue}
+        ) 
+	</select>
+	
+	<!-- 查找中文 -->
+	<select id="findFieldValue" resultMap="fieldMap">
+	    SELECT DISTINCT  ${namefield} AS name FROM ${tableName} 
+	    WHERE 1=1	      
+        AND 
+        (
+        ${keyfield} = #{fieldValue}
+         OR        
+        ${codefield} = #{fieldValue}
+        ) 
+	</select>
+	
+	<update id="update">
+	    UPDATE log_bizlogdetail SET fieldvalue = #{name}, converted = '1'
+        WHERE logid = #{logId}
+        AND tenantid = #{tenantId}
+        AND fieldcode = #{fieldCode}
+	</update>
+	
+	<update id="updateOld">
+	    UPDATE log_bizlogdetail SET oldvalue = #{oldname}
+        WHERE logid = #{logId}
+        AND tenantid = #{tenantId}
+        AND fieldcode = #{fieldCode}
+	</update>
+	
+	
+</mapper>

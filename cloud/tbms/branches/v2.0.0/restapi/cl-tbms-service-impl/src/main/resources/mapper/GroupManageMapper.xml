@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.quote.customergroup.IGroupManageDao">
+    
+    <insert id="save">
+        INSERT INTO pub_customergroup 
+        	(tenantid,groupname,customer,branchcode) 
+        VALUES
+        	(
+            #{tenantId},#{groupName},#{customerName},#{branchCode}
+            )
+    </insert>
+    
+    <update id="update">
+        UPDATE pub_customergroup SET groupname=#{groupName},customer=#{customerName},branchcode=#{branchCode}
+		WHERE groupid=#{groupId} AND tenantid=#{tenantId} AND branchcode=#{branchCode}
+    </update>
+    
+    <delete id="delete">
+        DELETE FROM pub_customergroup 
+		WHERE groupid=#{groupId} AND tenantid=#{tenantId} 
+    </delete>
+    
+    <resultMap type="java.util.HashMap" id="findGroupInfoMap">
+        <result column="groupid" property="groupId"/>
+        <result column="tenantid" property="tenantId"/>
+        <result column="groupname" property="groupName"/>
+        <result column="customer" property="customer"/>
+    </resultMap>
+    <select id="findGroupInfo" resultMap="findGroupInfoMap">
+        SELECT  
+        	e.groupid,
+        	e.tenantid,
+        	e.groupname,
+        	e.customer 
+        FROM pub_customergroup e
+        WHERE e.tenantid=#{tenantId}
+        	AND  e.branchcode=#{branchCode}
+        <if test="customerName !=null and customerName!=''">
+            AND (e.customer like CONCAT('%', #{customerName}, ',%')
+            	OR e.customer like CONCAT('%,', #{customerName} ,'%')
+            	OR e.customer = #{customerName}
+            	)
+        </if>
+    </select>
+</mapper>

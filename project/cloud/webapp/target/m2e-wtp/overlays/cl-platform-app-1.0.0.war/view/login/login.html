@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="renderer" content="webkit">
+<title>深圳市辰来信息科技有限公司</title>
+<meta name="description" content="辰来科技,汇聚了众多来自快递、仓储、物流领域资深专业人士、结合成熟的主流移动互联网技术，整合业内标杆企业的最佳实践,
+        为各类规模物流企业提供软件解决方案、硬件设备、系统运维的一站式解决方案"/>
+<meta name="keywords" content="深圳市辰来信息科技有限公司，重庆市辰来信息科技有限公司，辰来科技"/>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/login.css"/>
+</head>
+<body>
+
+<div class="header">
+	<div class="header-inner">
+		<h1>辰来科技</h1>
+	</div>
+</div>
+
+<div class="content">
+	<div class="ui-login-box">
+	<form onsubmit="return false" class="form-horizontal">
+   		<div class="form-group">
+	    	<div class="input-group">
+			  	<span class="input-group-addon "><span class="fa fa-th-large"></span></span>
+			  	<input type="text" class="form-control" id="tenantCode" name="tenant" maxlength="20" placeholder="公司代号">
+			</div>
+	  	</div>
+	  	<div class="form-group">
+		    <div class="input-group">
+			  	<span class="input-group-addon "><span class="fa fa-user "></span></span>
+			  	<input type="text" class="form-control" id="userCode" name="userName" maxlength="16" placeholder="用户账号">
+			</div>
+	  	</div>
+	  	<div class="form-group">
+		    <div class="input-group">
+			  	<span class="input-group-addon "><span class="fa fa-lock "></span></span>
+			  	<input type="password" class="form-control" id="password" name="password" maxlength="16" placeholder="密码">
+			</div>
+	  	</div>
+	  	
+	  	<div id="productFormGroup" class="form-group" style="display:none;">
+		    <div class="input-group">
+			  	<span class="input-group-addon "><span class="fa  fa-arrow-circle-right"></span></span>
+			  	<select id="selectProductCode" class="form-control">
+				  <option value="">请选择平台</option>
+				</select>
+			</div>
+	  	</div> 
+	  	
+	  	<div class="form-group">
+		  	<div class="col-xs-6" style="padding-left:0">
+		  		<input type="text" id="validateCode" name="imgValidate" maxlength="4" class="form-control" />
+		  	</div>
+		  	<div class="col-xs-6">
+		  		<img id="imgValidate" src="/cl-restapi/validateCode.do" />
+		  	</div>
+	  	</div> 
+	  	
+	  	<div class="form-group">
+	  		<button id="btnLogin" class="col-xs-12 btn btn-default btn-login">登录</button>
+	  	</div>
+	  	
+	  	<div class="form-group">
+	  		<p class="message message-err" id="errMsg"><span class="fa fa-info"></span><span class="message-info"></span></p>
+	  	</div>
+	</form>
+	</div>
+	
+	<div class="banners">
+		<span class="banner banner1"></span>
+		<span class="banner banner2"></span>
+		<span class="banner banner3"></span>
+		<span class="banner banner4"></span>
+		<span class="banner banner5"></span>
+		<div class="banner-btns">
+			<ul>
+				<li></li>
+				<li></li>
+				<li></li>
+				<li></li>
+				<li></li>
+			</ul>
+		</div>
+	</div>
+</div>
+
+<div class="footer">
+	<p class="ui-box-footer">Copyright © 2014-2015  深圳市辰来信息科技有限公司. All rights reserved</p>
+</div>
+
+<div id="loading" class="fn-hide">
+	<div style="width:160px;height:60px;margin:auto;position:absolute;top:0;right:0;bottom:0;left:0;text-align:center;">
+		<p>正在更新数据...</p>
+		<img alt="正在加载" src="loading.gif" width="160" height="11" >
+	</div>
+</div>
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="/paas/sea-config.js"></script>
+<script>seajs.use("login");</script>
+</body>
+</html>

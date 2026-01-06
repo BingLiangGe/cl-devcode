@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>接货现金支出确认</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<style>
+#billNo textarea{
+	height:100px!important;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  <div class="panel-body form-horizontal">
+		    <div class="form-group fn-mt5">				
+				<div class="col-sm-6 col-xxs">
+					<div data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+					  fields: [{field: 'createTime'}]"></div>
+				</div>
+			</div>
+			<div class="form-group col-billno-trans">
+				<div style="margin-left:50.5%;margin-top:-28px;" class="col-sm-4" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+				  fields: [{field: 'prepaidAuditState'}]"></div>
+			</div>
+		  </div>
+		</div>
+		
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-floppy-o"></i> 经手人更新
+			 <div class="btn-group btn-group-sm">
+				  <div class="form-group col-billno-trans">
+						<div class="col-sm-12" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+					  		fields: [{field: 'staffId'}]"></div>
+				  </div>
+			  </div>
+		  </div>
+		 
+		</div>	
+		
+		  
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			  <div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-default" id="btnSave"><i class="fa fa-floppy-o"></i> 保存F7</button>
+			  </div>
+		  </div>
+		  <div class="panel-body">
+		 	<div id="device_fix" class="result form-horizontal" data-jslet='type:"DBTable",dataset:"dsTable",hasSeqCol:true, hasSelectCol:true'  role="form"></div>
+		 	<div class="panel panel-default">
+				<div class="panel-heading"><i class="fa fa-calculator"></i> 勾选合计</div>
+				<div class="panel-body">
+					<label class="col-sm-1"></label>
+					<label class="col-sm-1 control-label">勾选个数 :</label>
+					<label class="col-sm-1" id="CountLab">0</label>
+					<label class="col-sm-1 control-label">收入合计:</label>
+					<label class="col-sm-1" id="sum">0</label>
+				</div>
+		   	</div>
+		  </div>
+		</div>	
+	</div>
+	
+	 <div id="feeDetailShow" class="fn-hide">
+	 <div class="form-group-sm" data-jslet="type:'DBTable',dataset:'dsFeeDetail'" style="margin-top: 5px"></div>
+     </div>	
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("expenddelivery");</script>
+</body>
+</html>

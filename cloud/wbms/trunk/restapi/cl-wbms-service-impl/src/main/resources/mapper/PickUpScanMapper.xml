@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockout.pickup.dao.IPickUpScanDao">
+    
+    <resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stockout.pickup.entity.PickUpScan" >
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="orderid" property="orderId" />
+		<result column="goodsid" property="goodsId" />
+		<result column="picklistcode" property="pickListCode" />
+		<result column="warehousecode" property="wareHouseCode" />
+		<result column="quantity" property="quantity" />
+		<result column="deviceno" property="deviceNo" />
+		<result column="operatorid" property="operatorId" />
+		<result column="operatortime" property="operatorTime" />	
+		<result column="goodsno" property="goodsNo" />			
+    </resultMap>
+    
+   <!-- 拣货扫描scanMap -->
+   <resultMap type="com.chenlai.cloud.wms.stockin.prestockin.entity.Scan"  id="scanMap">
+       <result column="tenantid"  property="tenantId"/>
+       <result column="orderid"  property="orderId"/>
+       <result column="goodsno" property="goodsNo"/>
+       <result column="ordercode" property="orderCode"/>
+       <result column="customerid" property="customerId"/>
+       <result column="operatetime" property="operateTime"/>
+       <result column="goodsid" property="goodsId"/>
+       <result column="goodsname" property="goodsName"/>
+       <result column="barcode" property="barCode"/>
+       <result column="packagetypeid" property="packageTypeId"/>
+       <result column="brand" property="brand"/>
+       <result column="suppliername" property="supplierName"/>
+       <result column="properties" property="properties"/>
+   </resultMap>
+   
+    <!-- 保存从PDA上传的收货明细  -->
+	<insert id="submitStockPickUpData" parameterType="java.util.HashMap">
+	    INSERT INTO out_pickupscan(tenantid,picklistid,picklistcode,orderid,branchcode,goodsid,warehousecode,quantity,deviceno,operatorid,operatetime,goodsno) VALUES
+	    <foreach collection="list" item="item" index="index" separator=",">
+	   		(#{item.tenantId},#{item.pickUpListId},#{item.pickListCode},#{item.orderId},#{item.branchCode},#{item.goodsId},#{item.wareHouseCode},
+	   		#{item.quantity},#{item.deviceNo},#{item.operatorId},#{item.operatorTime},#{item.goodsNo})
+	    </foreach>
+	    ON DUPLICATE KEY UPDATE picklistid=values(picklistid),picklistcode=values(picklistcode),orderid=values(orderid),branchcode=values(branchcode),goodsid=values(goodsid),
+	                            deviceno=values(deviceno),operatorid=values(operatorid),operatetime=values(operatetime)
+	</insert>
+	
+	<!-- 查询条件 -->
+	<sql id="Scan_Query_Where_Clause">
+		WHERE p.tenantid = #{tenantId} AND p.branchcode = #{branchCode}
+		<choose>
+		    <when test="goodsNos != null">
+		        AND p.goodsNo in 
+		        <foreach collection="goodsNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <otherwise>
+		        <choose>
+				    <when test="orderCode != null">
+				        AND osp.ordercode = #{orderCode} 
+				    </when>
+				    <otherwise>
+						<if test="customerId != null and customerId != ''">
+						    AND osp.customerid = #{customerId}
+						</if>
+						<if test="startTime != null">
+							<![CDATA[ AND p.operatetime >= #{startTime} ]]>
+						</if>
+						<if test="endTime != null">
+							<![CDATA[ AND p.operatetime <= #{endTime} ]]>
+						</if>
+				    </otherwise>
+				</choose>
+		    </otherwise>
+		</choose>
+	</sql>
+	
+	<!-- 查询拣货扫描 -->
+	<select id="findPickUpScan" resultMap="scanMap">
+		SELECT p.tenantid,p.goodsno,p.operatetime,p.goodsid,g.goodsname,g.barcode,g.packagetypeid,g.brand,g.suppliername,   
+		osp.ordercode,osp.customerid,osp.orderid,
+	   	CONCAT( (CASE WHEN g.ext1 IS NOT NULL THEN g.ext1 ELSE '' END), (CASE WHEN g.ext2 IS NOT NULL THEN   
+	   	CONCAT(',',g.ext2) ELSE '' END), (CASE WHEN g.ext3 IS NOT NULL THEN    
+	   	CONCAT(',',g.ext3) ELSE '' END), (CASE WHEN g.ext4 IS NOT NULL THEN    
+	   	CONCAT(',',g.ext4) ELSE '' END), (CASE WHEN g.ext5 IS NOT NULL THEN   
+	   	CONCAT(',',g.ext5) ELSE '' END), (CASE WHEN g.ext6 IS NOT NULL THEN    
+	   	CONCAT(',',g.ext6) ELSE '' END), (CASE WHEN g.ext7 IS NOT NULL THEN    
+	   	CONCAT(',',g.ext7) ELSE '' END), (CASE WHEN g.ext8 IS NOT NULL THEN    
+	   	CONCAT(',',g.ext8) ELSE '' END), (CASE WHEN g.ext9 IS NOT NULL THEN    
+	   	CONCAT(',',g.ext9) ELSE '' END), (CASE WHEN g.ext10 IS NOT NULL THEN    
+	   	CONCAT(',',g.ext10) ELSE '' END) ) properties    
+	   	FROM pub_goods g RIGHT JOIN out_pickupscan p       
+	   	ON (g.tenantid = p.tenantid AND g.goodsid = p.goodsid  )
+	   	LEFT JOIN (SELECT DISTINCT pst.picklistid,os.ordercode,os.customerid,os.orderid,pst.goodsid FROM out_stockoutorder os ,out_picklistdetail pst WHERE  os.orderid = pst.orderid AND os.tenantid = pst.tenantid) osp
+	   	ON ( osp.picklistid = p.picklistid AND osp.goodsid = p.goodsid  )
+		<include refid="Scan_Query_Where_Clause"/>
+	</select>
+	
+	<!-- 根据租户ID与条码、所属仓库删除拣货扫描记录 -->
+	<delete id="delete">
+		DELETE FROM out_pickupscan
+		WHERE tenantid = #{tenantId} AND goodsno = #{goodsNo} AND branchcode = #{branchCode}
+	</delete>
+	<!-- 根据货物id查询拣货数据 -->
+    <select id="findPickUpByOrderId" resultMap="baseResultMap">
+       SELECT
+          tenantid,picklistcode,branchcode,goodsid,orderid,warehousecode,quantity,deviceno,operatorid,operatetime,goodsno
+        FROM out_pickupscan
+        WHERE 
+           tenantid = #{tenantId} AND orderid = #{orderId} AND branchcode = #{branchCode}
+    </select>
+</mapper>

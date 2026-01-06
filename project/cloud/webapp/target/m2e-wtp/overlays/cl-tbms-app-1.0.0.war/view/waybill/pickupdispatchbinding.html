@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>派车绑定运单</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa"></i>
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-default" id="btnSave"><i class="fa fa-floppy-o"></i> 保存F7</button>
+					<button class="btn btn-default" id="btnReturn"><i class="fa fa-undo"></i> 返回</button>
+				</div>
+			</div>
+			<div class="panel-body">
+				<div class="form-horizontal" data-jslet='dataset:"dsPickupDispatch"'>
+					<div class="form-group form-group-sm">
+						<div class="col-sm-8">
+							<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"dispatchNo"'></label>
+								<div class="col-sm-4"><input type="text" data-jslet='type:"DBText",field:"dispatchNo"' /></div>
+							</div>
+		
+							<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"vehicleSupplier"'></label>
+								<div class="col-sm-4"><input type="text" data-jslet='type:"DBAutoComplete", lookupField: "vehicleSupplierId", field:"vehicleSupplier", onGetFilterField:"doGetSupplierFilterField"' /></div>
+		
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"driver"'></label>
+								<div class="col-sm-4"><input type="text" data-jslet='type:"DBText",field:"driver"' /></div>
+							</div>
+		
+							<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"vehicleNo"'></label>
+								<div class="col-sm-4"><input type="text" data-jslet='type:"DBAutoComplete", lookupField: "vehicle", field:"vehicleNo"' /></div>
+								
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"driverTel"'></label>
+								<div class="col-sm-4"><input type="text" data-jslet='type:"DBText",field:"driverTel"' /></div>
+							</div>
+		
+							<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"departureTime"'></label>
+								<div class="col-sm-4"><div data-jslet='type:"DBDatePicker",field:"departureTime"'></div></div>
+								
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"returnTime"'></label>
+								<div class="col-sm-4"><div data-jslet='type:"DBDatePicker",field:"returnTime"'></div></div>
+							</div>
+		
+							<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"pickupAddress"'></label>
+								<div class="col-sm-10"><textarea data-jslet="type:'DBTextArea',field:'pickupAddress'" style="height:50px"></textarea></div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"remark"'></label>
+								<div class="col-sm-10"><textarea data-jslet="type:'DBTextArea',field:'remark'" style="height:70px"></textarea></div>
+							</div>
+						</div>
+						
+						<div class="col-sm-4">
+							<div class="form-group form-group-sm">
+								<label class="col-sm-3" data-jslet='type:"DBLabel",field:"calfeeMode"'></label>
+								<div class="col-sm-4"><select data-jslet="type:'DBSelect', field:'calfeeMode'"></select></div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								<div data-jslet="{type:'DBTable', dataset: 'dsPickupDispatchFee', readOnly:false, hasSeqCol:false}"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+				
+				<div class="clui-display-form form-group-sm" data-jslet="{type:'DBTable', dataset: 'dsWayBill', hasSeqCol:true, hasSelectCol:true}"></div>
+				
+				<div class="panel panel-default fn-mt5">
+					<div class="panel-heading"><i class="fa fa-calculator"></i> 绑定运单合计</div>
+					<div class="panel-body">
+						<label class="col-sm-1"></label>
+						<label class="col-sm-1 control-label">运单数 :</label>
+						<label class="col-sm-1" id="wayNoCountLab">0</label>
+						<label class="col-sm-1 control-label">总件数 :</label>
+						<label class="col-sm-1" id="quantitySumLab">0</label>
+						<label class="col-sm-1 control-label">总重量 :</label>
+						<label class="col-sm-1" id="weightSumLab">0</label>
+						<label class="col-sm-1 control-label">总体积 :</label>
+						<label class="col-sm-1" id="volumeSumLab">0</label>
+					</div>
+			   	</div>
+			</div>
+		</div>
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("pickupdispatchbinding");
+	</script>
+</body>
+</html>

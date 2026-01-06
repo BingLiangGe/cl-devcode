@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>版本更新管理</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+<div class="container-fluid">
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="button button-sm button-default" id="btnQuery"><i class="fa fa-search"></i> 查询</button>
+				<button class="button button-sm button-default" id="btnCancel"><i class="fa fa-cancel"></i> 清空</button>
+			</div>
+		</div>
+		<div class="panel-body">
+			<div class="form-horizontal" data-jslet='dataset:"dsVersionUpdateCriteria"' role="form" style="margin:0">
+				<div class="form-group form-group-sm">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"productName"'></label>
+					<div class="col-sm-3">
+						 <input type="text" data-jslet='type:"DBAutoComplete",field:"productName"' />
+					</div>
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"versionNo"'></label>
+					<div class="col-sm-3">
+						 <input type="text" data-jslet='type:"DBText",field:"versionNo"' />
+					</div>
+				</div>
+				<!-- 发布版本时间 -->
+				<div class="form-group form-group-sm fn-mt15">
+				    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"publishTime"'></label>
+					<div class="col-sm-7">
+					    <div data-jslet='type:"DBBetweenEdit",field:"publishTime"' ></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="button button-sm button-default" id="btnAdd"><i class="fa fa-plus"></i> 新增</button>
+				<!-- 
+				<button class="button button-sm button-default" id="btnEdit"><i class="fa fa-pencil-square-o"></i> 编辑</button>
+				 -->
+				<button class="button button-sm button-default" id="btnDelete"><i class="fa fa-trash-o"></i> 删除</button>
+				<button class="button button-sm button-default" id="btnSave"><i class="fa fa-check"></i> 保存</button>
+				<button class="button button-sm button-default" id="btnExport"><i class="fa fa-download"></i> 导出</button>
+			</div>
+		</div>
+		<div class="panel-body">
+			<div class="clui-display">
+				<div class="result"  data-jslet="type:'DBTable',dataset:'dsVersionUpdate'"></div>
+			</div>
+		</div>
+		<!-- 添加,修改页面布局信息 -->
+		 <div class="panel panel-default">
+	 	  <div class="panel-body form-horizontal">
+	 	      <div class="form-horizontal" data-jslet='dataset:"dsVersionUpdate"' role="form">
+	 	      
+	 	  		  <div class="form-group form-group-sm">
+		          	   	 <label class="col-sm-1" data-jslet='type:"DBLabel",field:"productName"' ></label>
+			            <div class="col-sm-3">
+			                <input id="dlgDepartment" data-jslet='type:"DBAutoComplete",field:"productName"'></input>
+			            </div>
+			            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"versionNo"' ></label>
+			            <div class="col-sm-3">
+			                <input id="dlgDepartment" data-jslet='type:"DBText",field:"versionNo"'></input>
+			            </div>
+	              </div>
+	              
+	             <div class="form-group form-group-sm">
+ 	  		  	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"publiser"' ></label>
+		            <div class="col-sm-3">
+		                <input id="dlgDepartment" data-jslet='type:"DBText",field:"publiser"'></input>
+		            </div>
+           	   	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"publishTime"' ></label>
+           	   	     <div class="col-sm-3">
+						<div data-jslet='type:"DBDatePicker", field:"publishTime"' ></div>
+				    </div> 
+                 </div>
+                  <!-- 上传版本文件 -->
+                  <div class="form-group form-group-sm">
+		            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"attachName"' ></label>
+					<div class="col-sm-2 btn-group btn-group-sm" id="container">
+						<button id="pickfiles" type="button" class="button button-default"><i class="fa fa-upload"></i> 上传附件</button>
+					</div>
+				  <div  class="col-sm-7 filelist" id="filelist"></div>
+                     　                            </div>
+                   
+                  <div class="form-group form-group-sm">
+	  		  	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"uploder"' ></label>
+		            <div class="col-sm-3">
+		                <input id="dlgDepartment" data-jslet='type:"DBText",field:"uploder"'></input>
+		            </div>
+          	   	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"uploadTime"' ></label>
+          	   	    <div class="col-sm-3">
+					  <div data-jslet='type:"DBDatePicker", field:"uploadTime"' ></div>
+			       </div> 
+                  </div>
+                
+	 	  		  <div class="form-group form-group-sm">
+ 	  		  	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"versionContent"' ></label>
+		            <div class="col-sm-3">
+		                 <textarea data-jslet="type:'DBTextArea',field:'versionContent'" style="height:100px!important">></textarea>
+		            </div>
+		            <label class="col-sm-1" data-jslet='type:"DBLabel",field:"remark"' ></label>
+		            <div class="col-sm-3">
+			   			 <textarea data-jslet="type:'DBTextArea',field:'remark'" style="height: 65px "></textarea>
+		            </div>
+	              </div>
+              </div> 
+	 	 </div>
+	   </div>
+	</div>
+</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("versionupdate");
+	</script>
+</body>
+</html>

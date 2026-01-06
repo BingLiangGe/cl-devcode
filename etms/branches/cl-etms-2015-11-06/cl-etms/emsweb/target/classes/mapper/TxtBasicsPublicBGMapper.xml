@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.client.jingguang.txtFile.ITxtBasicsPublicBGDao">
+
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.ems.client.jingguang.txtFile.TxtBasicsPublicBG">
+	    <result column="usercode"  	property="userCode" />
+		<result column="password"  	property="password" />
+	</resultMap>
+	
+	<!-- 删除用户表-->
+	<delete id="deleteUser">
+	    DELETE FROM user
+		WHERE tenantid = #{tenantId}
+	</delete>	
+	
+	<!-- 插入用户信息 -->
+	<insert id="insertUser" parameterType="java.util.List" >
+      INSERT INTO user
+         (tenantid,usercode,password,updatetime,isbaruser,username,sitecode)
+     	 VALUES
+      <foreach collection="txtBasicsPublicBG" item="item" index="index"  separator=",">
+        (#{item.tenantId},#{item.userCode},#{item.password},#{item.updateTime},#{item.isBarUser},#{item.userName},#{item.siteCode})
+	  </foreach>
+   </insert>
+   
+   <!-- 删除网点表-->
+	<delete id="deleteSite">
+	    DELETE FROM site
+		WHERE tenantid = #{tenantId}
+	</delete>	
+	
+	<!-- 插入网点信息 -->
+	<insert id="insertSite" parameterType="java.util.List" >
+      INSERT INTO site
+         (tenantid,sitecode,sitename,updatetime,paycenter)
+     	 VALUES
+      <foreach collection="txtBasicsPublicBG" item="item" index="index"  separator=",">
+        (#{item.tenantId},#{item.siteCode},#{item.siteName},#{item.updateTime},#{item.payCenter})
+	  </foreach>
+   </insert>
+	
+</mapper>	

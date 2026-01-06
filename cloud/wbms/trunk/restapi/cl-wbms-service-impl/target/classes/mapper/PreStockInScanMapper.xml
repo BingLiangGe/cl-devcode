@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper
+	namespace="com.chenlai.cloud.wms.stockin.prestockin.dao.IPreStockInScanDao">
+
+	<resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stockin.prestockin.entity.PreStockInScan">
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="orderid" property="orderId" />
+		<result column="goodsid" property="goodsId" />
+		<result column="customerid" property="customerId" />
+		<result column="quantity" property="quantity" />
+		<result column="deviceno" property="deviceNo" />
+		<result column="operatorid" property="operatorId" />
+		<result column="operatetime" property="operatorTime" />	
+		  <result column="goodsno" property="goodsNo"/>	
+    </resultMap>
+    
+   <!--  收货扫描scanMap -->
+   <resultMap type="com.chenlai.cloud.wms.stockin.prestockin.entity.Scan"  id="scanMap">
+       <result column="tenantid"  property="tenantId"/>
+       <result column="orderid"  property="orderId"/>
+       <result column="goodsno" property="goodsNo"/>
+       <result column="ordercode" property="orderCode"/>
+       <result column="customerid" property="customerId"/>
+       <result column="operatetime" property="operateTime"/>
+       <result column="goodsid" property="goodsId"/>
+       <result column="goodsname" property="goodsName"/>
+       <result column="barcode" property="barCode"/>
+       <result column="packagetypeid" property="packageTypeId"/>
+       <result column="brand" property="brand"/>
+       <result column="suppliername" property="supplierName"/>
+       <result column="properties" property="properties"/>
+	   <result column="operatetime" property="operateTime" />
+	</resultMap>
+
+	<!-- 保存从PDA上传的收货明细 -->
+	<insert id="commitStockInScanDatas" parameterType="java.util.List">
+		INSERT INTO
+		in_prestockinscan(tenantid,branchcode,orderid,goodsid,customerid,deviceno,goodsno,operatorid,operatetime)
+		VALUES
+		<foreach collection="preStockInScans" item="item" index="index"
+			separator=",">
+			(#{item.tenantId},#{item.branchCode},#{item.orderId},#{item.goodsId},#{item.customerId},
+		      #{item.deviceNo},#{item.goodsNo},#{item.operatorId},#{item.operatorTime})
+		</foreach>
+	    ON DUPLICATE KEY UPDATE branchcode=values(branchcode),orderid=values(orderid),goodsid=values(goodsid),
+	                            deviceno=values(deviceno),customerid=values(customerid),operatorid=values(operatorid),operatetime=values(operatetime)
+	</insert>
+	
+	<!-- 查询条件 -->
+	<sql id="Scan_Query_Where_Clause">
+		WHERE g.tenantid = p.tenantid AND g.goodsid = p.goodsid AND s.tenantid = p.tenantid AND s.orderid = p.orderid 
+		AND p.tenantid = #{tenantId} AND p.branchcode = #{branchCode}
+		<choose>
+		    <when test="goodsNos != null">
+		        AND p.goodsNo in 
+		        <foreach collection="goodsNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <otherwise>
+		        <choose>
+				    <when test="orderCode != null">
+				        AND s.ordercode = #{orderCode} 
+				    </when>
+				    <otherwise>
+						<if test="customerId != null and customerId != ''">
+						    AND s.customerid = #{customerId}
+						</if>
+						<if test="startTime != null">
+							<![CDATA[ AND p.operatetime >= #{startTime} ]]>
+						</if>
+						<if test="endTime != null">
+							<![CDATA[ AND p.operatetime <= #{endTime} ]]>
+						</if>
+				    </otherwise>
+				</choose>
+		    </otherwise>
+		</choose>
+	</sql>
+	
+	<!-- 查询收货扫描 -->
+	<select id="findPreStockInScan" resultMap="scanMap">
+		SELECT  p.tenantid,p.orderid,p.goodsno,s.ordercode,s.customerid,p.operatetime,p.goodsid,g.goodsname,g.barcode,g.packagetypeid,g.brand,g.suppliername,
+		CONCAT(
+			(CASE WHEN g.ext1 IS NOT NULL THEN g.ext1 ELSE '' END),
+			(CASE WHEN g.ext2 IS NOT NULL THEN CONCAT(',',g.ext2) ELSE '' END),
+			(CASE WHEN g.ext3 IS NOT NULL THEN CONCAT(',',g.ext3) ELSE '' END),
+			(CASE WHEN g.ext4 IS NOT NULL THEN CONCAT(',',g.ext4) ELSE '' END),
+			(CASE WHEN g.ext5 IS NOT NULL THEN CONCAT(',',g.ext5) ELSE '' END),
+			(CASE WHEN g.ext6 IS NOT NULL THEN CONCAT(',',g.ext6) ELSE '' END),
+			(CASE WHEN g.ext7 IS NOT NULL THEN CONCAT(',',g.ext7) ELSE '' END),
+			(CASE WHEN g.ext8 IS NOT NULL THEN CONCAT(',',g.ext8) ELSE '' END),
+			(CASE WHEN g.ext9 IS NOT NULL THEN CONCAT(',',g.ext9) ELSE '' END),
+			(CASE WHEN g.ext10 IS NOT NULL THEN CONCAT(',',g.ext10) ELSE '' END)
+			) properties 
+		FROM pub_goods g,in_prestockinscan p ,in_stockinorder s
+		<include refid="Scan_Query_Where_Clause"/>
+	</select>
+	
+	<!-- 根据租户ID与条码、所属仓库删除收货扫描记录 -->
+	<delete id="delete">
+		DELETE FROM in_prestockinscan
+		WHERE tenantid = #{tenantId} AND goodsno = #{goodsNo} AND branchcode = #{branchCode}
+	</delete>
+    
+	<select id="findPreSumByOrderId" resultType="java.lang.Integer">
+		select sum(quantity) from in_prestockinscan 
+		where tenantid=#{tenantId} and orderid=#{orderId}
+	</select>
+	<!-- 根据goodsNos查询 -->
+	<select id="findByGoodsNos" resultMap="baseResultMap">
+	    select 
+	   	    tenantid,branchcode,orderid,goodsid,customerid,quantity,deviceno,goodsno,operatorid,operatetime
+	   	 FROM in_prestockinscan
+	   	 where
+	   	   tenantid = #{tenantId} AND customerid = #{customerId}
+	   	    <if test="goodsNos != null">
+	  	      AND goodsno IN 
+	         <foreach collection="goodsNos" index="index" item="item" open="("
+				separator="," close=")">
+				#{item,jdbcType=VARCHAR}
+			</foreach>
+	   </if>
+	</select>
+	<select id="findByGoodsNo" resultType="com.chenlai.cloud.wms.stockin.prestockin.entity.PreStockInScan">
+	    select 
+	   	    tenantid,branchcode,orderid,goodsid,customerid,quantity,deviceno,goodsno,operatorid,operatetime
+	   	 FROM in_prestockinscan
+	   	 where
+	   	   tenantid = #{tenantId} AND goodsno=#{goodsNo}
+	</select>
+</mapper>

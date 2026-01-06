@@ -1,0 +1,10 @@
+{
+    "name": "backpaid",
+    "family": "tms",
+    "description": "回付清单",
+    "author": "wolf.lang",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["backpaidlistadd.js","backpaidcancel.js","backpaidmodify.js"]
+    }
+}

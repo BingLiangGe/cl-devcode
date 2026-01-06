@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ttms.privilege.dao.IPdaPrivilegeDao">
+	<!-- map对象 -->
+	<resultMap id="BaseMap" type="com.chenlai.cloud.ttms.privilege.entity.PdaPrivilege">
+	    <result column="privilegeid" property="privilegeId" />
+		<result column="privilegename" property="privilegeName" />
+		<result column="privilegecode" property="privilegeCode" />
+	</resultMap>
+
+	<!-- 新增权限 -->
+	<insert id="insert" parameterType="Object">
+	    INSERT INTO 
+	    	pda_privilege (privilegeId, privilegeName,privilegecode)
+	    VALUES
+	    	(#{privilegeId}, #{privilegeName},#{privilegeCode})
+	</insert>
+	
+	<!-- 修改权限 -->
+	<update id="update" parameterType="Object">
+	    UPDATE pda_privilege 
+		SET privilegeName = #{privilegeName} ,privilegecode = #{privilegeCode}
+		WHERE	privilegeId = #{privilegeId}
+	</update>
+	
+	<!-- 删除权限 -->
+	<delete id="delete" parameterType="Object">
+		DELETE FROM pda_privilege WHERE privilegeId = #{privilegeId}
+	</delete>
+	
+	<!-- 查询权限列表 -->
+	<select id="findList" parameterType="Object" resultMap="BaseMap">
+	    select privilegeId, privilegeName, privilegecode FROM pda_privilege 
+	</select>
+	
+		<!-- 查询租户权限列表 -->
+	<select id="findByTenant" parameterType="Object" resultMap="BaseMap">
+	    SELECT privilegeId, privilegeName, privilegecode FROM pda_privilege p
+	    WHERE EXISTS(
+	   	 	SELECT privilegeId  FROM pda_tenant_privilege tp WHERE tp.privilegeId = p.privilegeId AND tp.tenantid = #{tenantId}
+	    )
+	</select>
+</mapper>

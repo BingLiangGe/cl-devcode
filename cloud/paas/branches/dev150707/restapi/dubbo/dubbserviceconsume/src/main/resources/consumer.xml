@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+   xmlns:dubbo="http://code.alibabatech.com/schema/dubbo"
+   xsi:schemaLocation="http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd
+       http://code.alibabatech.com/schema/dubbo
+       http://code.alibabatech.com/schema/dubbo/dubbo.xsd">    
+         <!--消费方应用名，用于计算依赖关系，不是匹配条件，不要与提供方一样 -->
+         <dubbo:application name="dubboserviceconsume" />
+         <!--zookeeper注册中心 -->
+         <dubbo:registry  protocol="zookeeper"  address="192.168.10.241:2181,192.168.10.231:2181" /> 
+         <!-- <dubbo:registry  protocol="zookeeper"  address="192.168.1.248:2181" />  -->
+         <!--使用multicast广播注册中心暴露的服务地址 -->
+          <!-- 生成远程服务代理，可以和本地bean一样使用cacheService-->
+         <dubbo:reference id="cacheservice" interface="com.chenlai.cloud.paas.cachemanager.cache.ICacheServer" timeout="120000"/>
+         <dubbo:reference id="fileuploadservice" interface="com.chenlai.cloud.paas.filemanager.fileupload.IFileUpload" timeout="120000"/>
+</beans>

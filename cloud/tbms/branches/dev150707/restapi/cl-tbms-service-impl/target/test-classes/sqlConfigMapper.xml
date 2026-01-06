@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?> 
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN" "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+	<mappers>
+		<mapper resource="mapper/AreaMapper.xml"/>
+		<mapper resource="mapper/BizActionMapper.xml"/>
+		<mapper resource="mapper/BizFieldMetaMapper.xml"/>
+		<mapper resource="mapper/BizLogMapper.xml"/>
+		<mapper resource="mapper/BizModuleMapper.xml"/>
+		<mapper resource="mapper/BizObjectMetaMapper.xml"/>
+		<mapper resource="mapper/BranchMapper.xml"/>
+		<mapper resource="mapper/BulletinMapper.xml"/>
+		<mapper resource="mapper/BulletinReadRecordMapper.xml"/>
+		<mapper resource="mapper/CacheConfigMapper.xml"/>
+		<mapper resource="mapper/ChangeVersionMapper.xml"/>
+		<mapper resource="mapper/CustomerMapper.xml"/>
+		<mapper resource="mapper/DelegationMapper.xml"/>
+		<mapper resource="mapper/DepartmentMapper.xml"/>
+		<mapper resource="mapper/DestinationMapper.xml"/>
+		<mapper resource="mapper/ExportTemplateMapper.xml"/>
+		<mapper resource="mapper/ImportMapperMapper.xml"/>
+		<mapper resource="mapper/ImportTemplateMapper.xml"/>
+		<mapper resource="mapper/InitializerMapper.xml"/>
+		<mapper resource="mapper/JobDefinationMapper.xml"/>
+		<mapper resource="mapper/JobScheduleMapper.xml"/>
+		<mapper resource="mapper/LoginLogMapper.xml"/>
+		<mapper resource="mapper/MenuMapper.xml"/>
+		<mapper resource="mapper/OrderSettingMapper.xml"/>
+		<mapper resource="mapper/PermissionMapper.xml"/>
+		<mapper resource="mapper/PositionMapper.xml"/>
+		<mapper resource="mapper/PrintVoucherMapper.xml"/>
+		<mapper resource="mapper/ProductMapper.xml"/>
+		<mapper resource="mapper/ReportTemplateMapping.xml"/>
+		<mapper resource="mapper/ReportTemplateTableMapping.xml"/>
+		<mapper resource="mapper/ReportUserDefinedFieldMapping.xml"/>
+		<mapper resource="mapper/RoleMapper.xml"/>
+		<mapper resource="mapper/SequenceMapper.xml"/>
+		<mapper resource="mapper/SequenceRuleItemMapper.xml"/>
+		<mapper resource="mapper/SequenceRuleMapper.xml"/>
+		<mapper resource="mapper/StaffMapper.xml"/>
+		<mapper resource="mapper/StaffTypeMapper.xml"/>
+		<mapper resource="mapper/TenantMapper.xml"/>
+		<mapper resource="mapper/UserMapper.xml"/>
+		<mapper resource="mapper/UserPrefMapper.xml"/>
+		<mapper resource="mapper/UserRoleMapper.xml"/>
+		<mapper resource="mapper/VendorAppMapping.xml"/>
+		<mapper resource="mapper/ViewBizFieldMetaMapper.xml"/>
+	</mappers> 
+</configuration>

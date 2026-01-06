@@ -1,0 +1,80 @@
+#filelist{
+}
+.print-container {
+    min-width: 690px;
+    min-height: 373px;
+    background: #CCC;
+}
+#printList{
+    width: 100px;
+    height: 373px;
+    float: left;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+.print-title {
+    height: 27px;
+    line-height: 2;
+    font-size: 13px;
+    text-align: center;
+    background-color: #e5e5e5;
+    border: 1px solid #cccccc;
+    border-bottom: none;
+    margin: 0;
+    padding: 0;
+}
+
+.j-list {
+    border: 1px solid #CCC;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+#imgPanel{
+	position: relative;
+}
+#pimg{
+	position: absolute;
+}
+#copyFields{
+}
+
+.contextable {
+	display: block;
+	padding: 0;
+	position: absolute;
+    border: 1px solid #ccc;
+    height: 24px;
+    line-height: 20px;
+    text-indent: 5px;
+    width: 100px;
+    opacity: 0.8;
+    cursor: pointer;
+    background: #eee;
+    white-space: nowrap;
+    overflow: hidden;
+	text-overflow: ellipsis;
+	text-align: center;
+}
+
+.constant{
+	position: absolute;
+	display: inline;
+	padding: 2px;
+	opacity: 0.8;
+	text-indent: 5px;
+	cursor: pointer;
+	background: #CDFAE2;
+	border: 1px solid #ccc;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	text-align: center;
+}
+
+.clui-remark-panel textarea{
+	height: 28px!important;
+}
+.sub-order{
+	border: 1px solid rgb(203, 199, 199);
+	padding: 2px;
+}

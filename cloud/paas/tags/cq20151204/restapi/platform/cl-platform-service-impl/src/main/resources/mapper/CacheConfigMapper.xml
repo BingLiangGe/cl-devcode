@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.bizcache.dao.ICacheConfigDao">
+	<!-- 属性字段映射关系 -->
+	<resultMap id="CacheConfigMap" type="com.chenlai.cloud.paas.bizcache.entity.CacheConfig">
+		<result column="bocode" jdbcType="VARCHAR" property="boCode" />
+		<result column="location" jdbcType="VARCHAR" property="location" />
+		<result column="updatealone" jdbcType="INTEGER" property="updateAlone" />
+		<result column="includefields" jdbcType="VARCHAR" property="includeFields" />
+		<result column="excludefields" jdbcType="VARCHAR" property="excludeFields" />
+		<result column="productcode" jdbcType="VARCHAR" property="productCode" />
+		<result column="datarange" jdbcType="INTEGER" property="dataRange" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="CacheConfigColumns">
+	    <![CDATA[
+			 bocode, location, updatealone, includefields, excludefields, productcode,datarange
+	    ]]>
+	</sql>
+	
+	<!-- 查询条件 -->
+	<sql id="CacheConfig_Query_Where_Clause">
+		WHERE 1 = 1
+		<trim suffixOverrides=",">
+		    <if test="boCode != null">
+				AND bocode = #{boCode}
+			</if>
+			<if test="productCode != null">
+				AND productcode in (#{productCode},'PAAS') 
+			</if>
+		    <if test="location != null">
+				AND location = #{location}
+			</if>
+		    <if test="updateAlone != null">
+				AND updatealone = #{updateAlone}
+			</if>
+		</trim>
+	</sql>
+	
+	<!-- 新增记录 -->
+	<insert id="insertCacheConfig" parameterType="com.chenlai.cloud.paas.bizcache.entity.CacheConfig">
+		INSERT INTO
+		bo_cacheconfig(bocode, location, updatealone, includefields, excludefields, productcode, datarange)
+		VALUES(#{boCode}, #{location}, #{updateAlone}, #{includeFields}, #{excludeFields}, #{productCode}, #{dataRange})
+	</insert>
+	
+	<!-- 修改记录 -->
+	<update id="updateCacheConfig" parameterType="com.chenlai.cloud.paas.bizcache.entity.CacheConfig">
+		UPDATE bo_cacheconfig
+		SET includefields = #{includeFields}, 
+		excludefields = #{excludeFields},
+		updatealone = #{updateAlone}, 
+		datarange = #{dataRange}
+		WHERE productcode = #{productCode} AND bocode = #{boCode} AND location = #{location}
+	</update>
+	
+	<!-- 根据组合主键删除记录 -->
+	<delete id="deleteCacheConfig">
+		DELETE FROM bo_cacheconfig WHERE productcode = #{productCode} AND bocode = #{boCode} AND location = #{location}
+	</delete>
+	
+	<!-- 查询满足条件的记录，产品编码包括PAAS的数据 -->
+	<select id="findCacheConfig" resultMap="CacheConfigMap" parameterType="com.chenlai.cloud.paas.bizcache.entity.CacheConfig">
+		SELECT <include refid="CacheConfigColumns" />
+		FROM bo_cacheconfig
+		<include refid="CacheConfig_Query_Where_Clause"/>
+	</select>
+	
+	<!-- 查询满足条件的记录，精确查询指定的产品编码 -->
+	<select id="findCacheConfigList" resultMap="CacheConfigMap" parameterType="com.chenlai.cloud.paas.bizcache.entity.CacheConfig">
+		SELECT <include refid="CacheConfigColumns" />
+		FROM bo_cacheconfig
+		WHERE 1 = 1
+		<trim suffixOverrides=",">
+		    <if test="boCode != null">
+				AND bocode = #{boCode}
+			</if>
+			<if test="productCode != null">
+				AND productcode = #{productCode}
+			</if>
+		    <if test="location != null">
+				AND location = #{location}
+			</if>
+		</trim>
+	</select>
+	
+	<!-- 根据组合主键统计记录数 -->
+	<select id="findCacheConfigCountByKey" resultType="int">
+		SELECT count(1) FROM bo_cacheconfig WHERE productcode = #{productCode} AND bocode = #{boCode} AND location = #{location}
+	</select>
+	
+	<!-- 根据业务对象编码统计记录数 -->
+	<select id="exists" resultType="int">
+		SELECT count(1) FROM bo_cacheconfig WHERE bocode = #{boCode}
+	</select>
+		
+</mapper>

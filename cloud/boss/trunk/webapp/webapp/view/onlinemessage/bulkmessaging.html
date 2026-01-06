@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="renderer" content="webkit">
+<title>群发信息添加</title>
+<link rel="stylesheet"
+	href="/jslib/asset/common/1.0.0/base.css" />
+<style>
+.cke_bottom {
+  text-indent: -9999px;
+}
+</style>
+</head>
+<body>
+<div class="container-fluid">
+		<div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa fa-add"></i>群发消息
+			  	<div class="fn-abs-right">
+			    <div class="btn-group btn-group-sm">
+					<button class="button button-sm button-default" id="btnCancel"><i class="fa fa-trash-o"></i> 取消</button>
+					<button class="button button-sm button-default" id="btnSave"><i class="fa fa-check"></i>发送</button>
+				</div>
+			    </div>
+			  </div>
+			   <div class="panel-body">
+				    <div class="form-horizontal" data-jslet='dataset:"dsBulkMessaging"' role="form">
+				     		<div class="form-group form-group-sm">
+			    		 	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"msgTitle"'></label>
+								<div class="col-sm-4">
+									<input type="text" data-jslet='type:"DBText",field:"msgTitle"'></input>
+								</div>
+				    	    </div>
+				    	    
+				    	    <div class="form-group form-group-sm">
+			    		 	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderType"'></label>
+								<div class="col-sm-4">
+								 <select data-jslet='type:"DBSelect",field:"senderType"'></select>
+								</div>
+				    	    </div>
+				    	    
+				    	    <div class="form-group form-group-sm">
+			    		 	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"msgType"'></label>
+								<div class="col-sm-4">
+								 <select data-jslet='type:"DBSelect",field:"msgType"'></select>
+								</div>
+				    	    </div>
+				    	     <!-- 消息接收者,租户-->
+				            <div class="form-group form-group-sm">
+			           	   	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverIds"' ></label>
+					            <div class="col-sm-4">
+					               <div id="dlgDepartment" data-jslet='type:"DBComboSelect",field:"receiverIds",textReadOnly:true'></div>
+					            </div>
+					            <div class="col-sm-3" style = 'margin-left: 28px' >
+								 <div data-jslet='type:"DBRadioGroup",field:"receiverType"' style="border:0!important;-webkit-box-shadow:none;box-shadow:none"></div>
+							   </div>
+				            </div>
+				            
+				            
+				           <div class="form-group form-group-sm">
+	            				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"msgContent"'></label>
+								<div class="col-sm-9">
+									<textarea id="editor" name="content" data-jslet="type:'DBTextArea',field:'msgContent'" style="height: 250px"></textarea>
+								</div>
+				           </div>
+				           
+				    </div>
+			  </div>
+	    </div>
+</div>
+<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("bulkmessaging");
+	</script>
+</body>
+</html>

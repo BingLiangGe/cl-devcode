@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.waybill.IPickupDispatchDetailDao">
+	<!-- 接货派车明细实map -->
+	<resultMap id="PickupDispatchDetailMap" type="com.chenlai.cloud.tms.waybill.PickupDispatchDetail">
+		<result column="dispatchdetailid"  property="dispatchDetailId" />
+	    <result column="tenantid"  property="tenantId" />
+		<result column="dispatchno"  property="dispatchNo" />
+		<result column="branchcode"  property="branchCode" />
+		<result column="bindordertype"  property="bindOrderType" />
+		<result column="bindorderno"  property="bindOrderNo" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="PickupDispatchDetailColumns">
+	    <![CDATA[
+			dispatchdetailid,tenantid,dispatchno,branchcode,bindordertype,bindorderno
+	    ]]>
+	</sql>
+	
+	<!-- 根据条件查询对象列表 -->
+	<select id="findDispatchNo" resultMap="PickupDispatchDetailMap" parameterType="com.chenlai.cloud.tms.waybill.PickupDispatchDetail">
+		SELECT <include refid="PickupDispatchDetailColumns" />
+		FROM wb_pickupdispatchdetail 
+		WHERE tenantid = #{tenantId}
+		AND dispatchno = #{dispatchNo}
+	</select>
+	
+	<!-- 新增 -->
+	<insert id="insertPickupDispatchDetail" parameterType="com.chenlai.cloud.tms.waybill.PickupDispatchDetail">
+		INSERT INTO wb_pickupdispatchdetail(tenantid,dispatchno,branchcode,bindordertype,bindorderno)
+		            VALUES(#{tenantId},#{dispatchNo},#{branchCode},#{bindOrderType},#{bindOrderNo})
+	</insert>
+	
+	<!-- 删除 -->
+	<delete id="deletePickupDispatchDetail">
+		DELETE FROM wb_pickupdispatchdetail WHERE tenantid = #{tenantId} AND dispatchno = #{dispatchNo}
+	</delete>
+	
+	<!-- 查询 -->
+	<select id="findPickupDispatchDetail" resultMap="PickupDispatchDetailMap">
+		SELECT <include refid="PickupDispatchDetailColumns" />
+		FROM wb_pickupdispatchdetail WHERE tenantid = #{tenantId} AND dispatchno = #{dispatchNo}
+	</select>
+</mapper>

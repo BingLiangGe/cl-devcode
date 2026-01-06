@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>柜台到件扫描</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<style>
+#replyContent textarea{
+  height:44px!important;
+}
+#replyInfo textarea{
+  height:115px!important;
+}
+.pro-undeal{
+	background-color: rgb(255,255,0);
+}
+.pro-dealing{
+	background-color: rgb(255,255,255);
+}
+.pro-box{
+	display: inline-block;
+	width:25px;
+	height:10px;
+}
+#numbe{
+	color:#00F;
+	font-size:20px;
+	top:5px;
+}
+.numbe{
+	font-size:20px;
+	top:5px;
+}
+#sortingbranch{
+	color:#00F;
+	font-size:30px;
+	text-align:center;
+}
+#text_orderNo{
+	color:#00F;
+	font-size:23px;
+	height:40px;
+	width:85%;
+}
+.radio{
+	top:2px;
+	left: 20px;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<!-- 订单查询 -->
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  <div class="panel-body form-horizontal" data-jslet='dataset:"dsOrderCriteria"'>
+			   <div class="form-group fn-mt5">
+					<div class="col-sm-6 col-xxs">
+						<div style="margin-left:-2.4%;" class="clui-search-panel" data-jslet="type:'DBEditPanel',columnCount:2,onlySpecifiedFields: true,
+							  fields: [{field: 'senderCustomer'},{field: 'sortingBranch'}
+							  ]">
+						</div>
+					</div>
+					<div class="col-sm-5 col-billno">
+						<div style="margin-left:-15%;" class="clui-search-panel" data-jslet="type:'DBEditPanel',columnCount:1,onlySpecifiedFields: true,
+							  fields: [{field: 'sortedTime'}]">
+						</div>
+					</div>
+				</div>
+		  </div>
+		</div>
+		
+		<!-- 扫描信息保存 -->
+		<div class="panel panel-default">
+		  <div class="panel-body form-horizontal" data-jslet='dataset:"dsTransitBill"'>
+		    <div class="form-group fn-mt5">
+				<div class="col-sm-6 col-billno-strict">
+					<div class="form-group form-group-sm">
+					    <div class="clui-search-panel" role="form">
+							<div class="col-sm-1 fn-tr">
+								<input type="checkbox" name="weight" value="输入重量" data-jslet='type:"DBCheckBox",field:"inputWeight"'/>输入重量
+							</div>
+							<div class="col-sm-3">
+								<input type="text" data-jslet='type:"DBText",field:"weight"' />
+							</div>
+							kg
+					  		<span id="errmsg" style="color:red;"></span>
+						</div>
+					</div>
+					<div class="form-group">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"orderNo"'></label>
+						<div class="col-sm-5">
+							<input type="text" data-jslet='type:"DBText",field:"orderNo"' id="text_orderNo"/>
+						</div>
+						<div class = "col-sm-5 radio">
+							<input type="radio" name="print" checked="checked" value="1"/>保存并打印 　　
+							<input type="radio" name="print" value="2"/>保存并预览
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-2 fn-tc numbe">
+					<div class="form-group form-group-sm">
+				  		扫描件数：<span id="numbe"></span>
+				  	</div>
+				</div>
+				<div class="col-sm-4 fn-tc">
+					<div class="form-group form-group-sm">
+				  		<span id="sortingbranch"></span>
+				  	</div>
+				  	<div class="form-group form-group-sm">
+				  		<span id="receiveraddress"></span>
+				  	</div>
+				  	
+				</div>
+			</div>
+		  </div>
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+		  	  <div class="fn-abs-right">
+			  	<span>已扫描：</span><span class="pro-box pro-undeal"></span>
+			  	<span>未扫描：</span><span class="pro-box pro-dealing"></span>
+			  	<div class="btn-group btn-group-sm">
+				  	<button id="btnPrint" type="button" class="btn btn-default btm-sm"><i class="fa fa-print"></i> 重新打印</button>
+				</div>
+		  	</div>
+			  
+		  </div>
+		  <div class="panel-body">
+		 	<div id="device_fix" class="result form-horizontal" data-jslet='type:"DBTable",dataset:"dsOrder",onFillRow: doOrderState' role="form"></div>
+		  </div>
+		</div>	
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("topiecesscan");</script>
+</body>
+</html>

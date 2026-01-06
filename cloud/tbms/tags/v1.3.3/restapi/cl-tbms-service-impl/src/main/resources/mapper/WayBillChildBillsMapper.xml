@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.waybill.IWayBillChildBillsDao">
+    <!-- 子单号信息map -->
+	<resultMap id="WayBillMap" type="com.chenlai.cloud.tms.waybill.WayBillChildBills">
+	    <result column="childbilldetailid"  property="childBillDetailId" />
+		<result column="tenantid"  property="tenantId" />
+		<result column="waybillno"  property="waybillNo" />
+		<result column="billdetailid"  property="billDetailId" />
+		<result column="childbillno"  property="childBillNo" />
+		<result column="branchcode"  property="branchCode" />
+	</resultMap>
+	
+	<!-- 保存运单 -->   
+    <insert id="addWayBillChildBills">	
+		INSERT INTO wb_waybillchildbills(tenantid,waybillno,billdetailid,childbillno,branchcode)
+	 	VALUES(#{tenantId},#{waybillNo},#{billDetailId},#{childBillNo},#{branchCode})	 	
+	</insert>
+	
+	<!-- 根据条件统计记录数 -->
+	<select id="findWayBillChildBillsCount" resultType="int">
+		SELECT count(1) FROM wb_waybillchildbills
+	    <if test="billDetailId != -1">
+			<![CDATA[ WHERE tenantid = #{tenantId} AND billdetailid <> #{billDetailId} ]]>
+			AND childbillno in <foreach collection="childBillNos" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>
+		</if>
+		<if test="billDetailId == -1">
+			WHERE tenantid = #{tenantId}
+			      AND childbillno in <foreach collection="childBillNos" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>
+		</if>
+	</select>
+	
+	<!-- 根据条件删除子单号 -->
+	<delete id="deleteWayBillChildBills">
+		DELETE FROM wb_waybillchildbills WHERE tenantid = #{tenantId} AND billdetailid = #{billDetailId}
+	</delete>
+</mapper>

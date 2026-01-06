@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.chenlai.cloud.paas.area.dao.IAreaDao" >
+  <resultMap id="BaseResultMap" type="com.chenlai.cloud.paas.area.entity.Area" >
+    <result column="areacode" property="areaCode" jdbcType="VARCHAR" />
+    <result column="areaname" property="areaName" jdbcType="VARCHAR" />
+    <result column="parentareacode" property="parentCode" jdbcType="VARCHAR" />
+     <result column="tag" property="tag" jdbcType="VARCHAR" />
+  </resultMap>
+  <select id="findAreaByTenantId" resultMap="BaseResultMap">
+     SELECT 
+        pro.areacode,pro.areaname,pro.parentareacode,'p' tag 
+      FROM view_province pro 
+      WHERE pro.tenantid=#{tenantId}
+      UNION
+      SELECT 
+         ci.areacode,ci.areaname,ci.parentareacode,'c' tag
+      FROM view_city ci 
+      WHERE ci.tenantid=#{tenantId}
+  </select>
+  
+  <select id="findCityByTenantId" resultMap="BaseResultMap">
+      SELECT 
+         ci.areacode,ci.areaname,ci.parentareacode 
+      FROM view_city ci 
+      WHERE ci.tenantid=#{tenantId}
+  </select>
+  
+  
+	
+	<sql id="BASE_COLUMNS">
+		areacode,areaname,parentAreaCode 
+	</sql>
+
+	<!-- 查询省份 -->
+	<select id="findProvince" resultMap="BaseResultMap">
+		select <include refid="BASE_COLUMNS"/> from view_province
+		where tenantid = #{tenantId} 
+	</select>
+	
+	
+	<!-- 查询城市 -->
+	<select id="findCity" resultMap="BaseResultMap">
+		select <include refid="BASE_COLUMNS"/> from view_city
+		where tenantid = #{tenantId} 
+	</select>
+	
+	<!-- 查询县，区 -->
+	<select id="findDistrict" resultMap="BaseResultMap">
+		select <include refid="BASE_COLUMNS"/> from view_district
+		where tenantid = #{tenantId} 
+	</select>
+</mapper>

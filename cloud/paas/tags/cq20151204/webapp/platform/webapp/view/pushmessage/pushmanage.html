@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>消息推送管理</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+<style type="text/css">
+#messagePanel textarea{
+	height:50px!important;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+	   <div class="panel panel-default">
+	       <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		    <!-- 条件form -->
+		    <div class="form-horizontal" role="form">
+		        <div class="form-group fn-mt5">
+		           <div id="editPanel" data-jslet="type:'DBEditPanel',dataset: 'criteriaDs'"></div>
+		        </div>
+			</div>
+		  </div>
+		  <div class="panel panel-default">
+		     <div class="panel-heading"><i class="fa fa-list"></i> 数据结果</div>
+		     <div class="panel-body">
+		      <div id="device_fix" class="clui-display-form form-group-sm" data-jslet="tableCfg"></div>
+	        </div>
+		  </div>
+		  <div class="panel-heading"><i class="fa"></i>发送消息</div>
+		  <div class="panel panel-default">
+		      <div class="form-horizontal" role="form">
+		         <div class="form-group fn-mt5">
+		            <div id="messagePanel" data-jslet="type:'DBEditPanel',dataset: 'inputText', fields:[{field:'messageContent',dataCols:11}]"></div>
+		         </div>
+		         <div class="form-group form-group fn-mt5">
+					<label class="col-sm-1"></label>
+					<div class="col-sm-3" >
+						<div class="btn-group btn-group-sm">
+							<button id="sendMessage"  type="button" class="btn btn-sm btn-default"><i class="fa fa-plus"></i> 增加 </button>
+							<button id="clearMessage" type="button" class="btn btn-sm btn-default"><i class="fa fa-trash-o"></i> 清空</button>
+						</div>
+					</div>
+				</div>
+		      </div>
+		  </div>
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/paas/sea-config.js"></script>
+	<script>
+		seajs.use("pushmanage");
+	</script>
+</body>
+</html>

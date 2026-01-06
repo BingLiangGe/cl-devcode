@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.tms.delivery.IDeliveryDao">
+    
+    <!-- 送货登记map -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.tms.delivery.Delivery">
+		<result column="tenantid" property="tenantId" />
+		<result column="deliveryno" property="deliveryNo" />
+		<result column="vehiclesupplierid" property="vehicleSupplierId" />
+		<result column="vehiclesupplier" property="vehicleSupplier" />
+		<result column="driver" property="driver" />
+		<result column="vehicleno" property="vehicleNo" />
+		<result column="drivertel" property="driverTel" />
+		<result column="deliverytime" property="deliveryTime" />
+		<result column="backbilltime" property="backBillTime" />
+		<result column="branchcode" property="branchCode" />
+		<result column="remark" property="remark" />
+		<result column="creator" property="creator" />
+		<result column="createtime" property="createTime" />
+		<result column="state" property="state" />
+		
+	</resultMap>
+	
+	<insert id="addDelivery">
+	    INSERT INTO st_delivery(tenantid,deliveryno,vehiclesupplierid,vehiclesupplier,driver,
+	    vehicleno,drivertel,deliverytime,backbilltime,branchcode,remark,creator,createtime,state) 
+	    VALUES
+		(#{tenantId},#{deliveryNo},#{vehicleSupplierId},#{vehicleSupplier},#{driver},
+		#{vehicleNo},#{driverTel},#{deliveryTime},#{backBillTime},#{branchCode},#{remark},#{creator},#{createTime},#{state})
+	</insert>
+
+	<update id="updateDelivery" parameterType="Object">
+	    UPDATE st_delivery SET vehiclesupplierid = #{vehicleSupplierId},
+	    driver = #{driver},drivertel = #{driverTel},vehicleno = #{vehicleNo},deliverytime = #{deliveryTime},remark = #{remark}
+	    WHERE 
+	    tenantid = #{tenantId} 
+	    AND deliveryno = #{deliveryNo}
+	</update>
+	
+	<!-- 查询送货登记 -->
+	<select id="findDelivery" resultMap="BaseResultMap">
+	   	SELECT st.tenantid,st.deliveryno,st.vehiclesupplierid,st.vehiclesupplier,st.driver,
+	   	st.vehicleno,st.drivertel,st.deliverytime,st.backbilltime,st.branchcode,st.remark,st.creator,st.createtime,st.state
+	   	FROM st_delivery st
+	   	
+	   	
+	   	WHERE st.tenantid = #{tenantId} 
+	   	AND st.branchcode = #{branchCode}
+		<if test="deliveryNo != null and deliveryNo != ''">
+			AND st.deliveryno = #{deliveryNo}    
+		</if>
+		
+		<if test="vehicleNo != null and vehicleNo != ''">
+			AND st.vehicleno like CONCAT('%', #{vehicleNo},'%')
+		</if>
+		
+		<if test="deliveryTimeStart != null and deliveryTimeEnd != ''">
+			AND st.deliverytime &gt;= #{deliveryTimeStart} AND st.deliverytime &lt;= #{deliveryTimeEnd}
+		</if>
+	</select> 
+	
+</mapper>

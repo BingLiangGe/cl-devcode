@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.bulletin.IBulletinDao">
+	<!-- 公告map -->
+	<resultMap id="BulletinMap" type="com.chenlai.cloud.paas.bulletin.Bulletin">
+		<result column="bulletinid" property="bulletinId" />
+		<result column="bulletincontent" property="bulletinContent" />
+		<result column="tenantid" property="tenantId" />
+		<result column="creator" property="creator" />
+		<result column="createtime" property="createTime" />
+		<result column="publishbranchcode" property="publishBranchCode" />
+		<result column="receivebranchcode" property="receiveBranchCode" />
+		<result column="bulletinname" property="bulletinName" />
+		<result column="attachurl" property="attachUrl" />
+		<result column="attachname" property="attachName" />
+		<result column="state" property="state" />
+		<result column="querytimestart" property="queryTimeStart" />
+		<result column="querytimeend" property="queryTimeEnd" />
+		<result column="creatorname" property="creatorName" />
+	</resultMap>
+
+	<!--新增 -->
+	<insert id="insertBulletin" parameterType="Object">
+		INSERT INTO
+		pub_bulletin(tenantid,bulletinContent,publishbranchcode,receivebranchcode,bulletinname,attachurl,attachname,state,creator,createtime)
+		values(#{tenantId},#{bulletinContent},#{publishBranchCode},#{receiveBranchCode},#{bulletinName},#{attachUrl},#{attachName},#{state},#{creator},now())
+	</insert>
+
+	<!--删除 -->
+	<delete id="deleteBulletinById" parameterType="Object">
+		DELETE From
+		pub_bulletin
+		WHERE  tenantid = #{tenantId}
+		and bulletinid=#{bulletinId}
+	</delete>
+
+	 <select id="findBulletinByParameters" parameterType="Object"
+		resultMap="BulletinMap">
+		select
+		b.bulletinid, b.tenantid, b.bulletincontent,b.publishbranchcode, b.receivebranchcode,
+		b.bulletinname,b.attachurl,b.attachname,b.state,b.creator,b.createtime,
+		s.staffname as creatorname 
+		from pub_bulletin b 
+		left join pub_staff s on s.tenantid=b.tenantid and s.staffid = b.creator
+		where b.tenantid = #{tenantId}
+<!-- 	AND CONCAT(b.receivebranchcode,",") like CONCAT('%', #{receiveBranchCode}, ',%') -->
+		<include refid="bulletin_Query_Where_Clause" />
+		order by b.createtime DESC
+	</select> 
+	
+	 <select id="findPublishBulletinByParameters" parameterType="Object"
+		resultMap="BulletinMap">
+		select
+		b.bulletinid, b.tenantid, b.bulletincontent,b.publishbranchcode, b.receivebranchcode,
+		b.bulletinname,b.attachurl,b.attachname,b.state,b.creator,b.createtime,
+		s.staffname as creatorname 
+		from pub_bulletin b 
+		left join pub_staff s on s.tenantid=b.tenantid and s.staffid = b.creator
+		where b.tenantid = #{tenantId}
+		AND b.publishbranchcode = #{publishBranchCode}
+		<include refid="bulletin_Query_Where_Clause" />
+		order by b.createtime DESC
+	</select> 
+
+	<!-- 公告查询条件 -->
+	 <sql id="bulletin_Query_Where_Clause">
+		<trim suffixOverrides=",">
+		    <if test="receiveBranchCode !=null and receiveBranchCode!=''">
+		        AND CONCAT(b.receivebranchcode,",") like CONCAT('%', #{receiveBranchCode}, ',%')
+		    </if>
+			<if test="bulletinName!=null and bulletinName!=''">
+				and b.bulletinname like CONCAT ('%',#{bulletinName}, '%')
+			</if>
+			<if test="queryTimeStart!=null and queryTimeStart!=''">
+				 <![CDATA[
+				and b.createtime >= #{queryTimeStart}
+				]]>
+			</if>
+			<if test="queryTimeEnd!=null and queryTimeEnd!=''">
+				 <![CDATA[
+				and b.createtime <= #{queryTimeEnd}
+				]]>
+			</if>			
+		</trim>
+	</sql>
+	
+	 
+	 <!-- 查询一周内的公告 -->
+	<select id="queryWeekBulletin" parameterType="Object" resultMap="BulletinMap">
+	    select
+		bulletinid , tenantid , bulletincontent,publishbranchcode , receivebranchcode,bulletinname,attachurl,attachname,state,creator,createtime
+		from pub_bulletin
+		where tenantid = #{tenantId}
+		AND CONCAT(receivebranchcode,',') like CONCAT('%', #{receiveBranchCode}, ',%')
+		<include refid="bulletin_QueryWeekBulletin_Where_Clause" />
+			order by createtime DESC
+	</select>
+ 
+	<!-- 公告查询条件 -->
+	 <sql id="bulletin_QueryWeekBulletin_Where_Clause">
+		<trim suffixOverrides=",">
+			<if test="queryTimeStart!=null and queryTimeStart!=''">
+				 <![CDATA[
+				and createtime >= #{queryTimeStart}
+				]]>
+			</if>
+			<if test="queryTimeEnd!=null and queryTimeEnd!=''">
+				 <![CDATA[
+				and createtime <= #{queryTimeEnd}
+				]]>
+			</if>			
+		</trim>
+	</sql>
+	
+	 <!-- 更改公告阅读状态 -->
+	 <update id="updateBulletinState" parameterType = "Object">
+	     update pub_bulletin set state = #{state}
+	     where tenantid  = #{tenantId}
+	     and bulletinid = #{bulletinId}
+	 </update>
+</mapper>

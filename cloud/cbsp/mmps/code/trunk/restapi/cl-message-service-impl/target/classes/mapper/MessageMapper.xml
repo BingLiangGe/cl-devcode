@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.pushmessage.dao.IMessageDao">
+    
+	<!-- 属性字段映射关系 -->
+	<resultMap id="messageMap" type="com.chenlai.cloud.paas.pushmessage.entity.Message">
+	    <result column="recordid" property="recordId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="productcode" property="productCode" />
+		<result column="senderid" property="senderId" />
+		
+		<result column="sendername" property="senderName" />
+		<result column="receiverid" property="receiverId" />
+		<result column="receivername" property="receiverName" />
+		<result column="messageid" property="messageId" />
+		<result column="messagetype" property="messageType" />
+		
+		<result column="messagesource" property="messageSource" />
+		<result column="keyword" property="keyword" />
+		<result column="title" property="title" />
+		<result column="messagecontent" property="messageContent" />
+		<result column="issuccess" property="isSuccess" />
+		
+		<result column="sendtime" property="sendTime" />
+		<result column="isread" property="isRead" />
+		<result column="readtime" property="readTime" />
+	</resultMap>
+	
+	<!-- 公共列 -->
+	<sql id="MessageColumns">
+	    <![CDATA[
+			recordid,tenantid,branchcode,productcode,senderid,
+			sendername,receiverid,receivername,messageid,messagetype,
+			messagesource,keyword,title,messagecontent,issuccess,
+			sendtime,isread,readtime
+	    ]]>
+	</sql>
+	
+	<!-- 查询满足条件的列信息 -->
+	<select id="queryMessageList" resultMap="messageMap" parameterType="Object">
+		SELECT <include refid="MessageColumns" />
+		FROM pub_message WHERE 1 = 1
+		<if test="tenantId != null">
+		   AND tenantid = #{tenantId} 
+		</if>
+		
+		<if test="branchCode != null and branchCode !='' ">
+		   AND branchcode = #{branchCode}
+		</if>
+		
+		<if test="receiverId != null and receiverId !='' ">
+		   AND receiverid = #{receiverId}
+		</if>
+		
+		<if test="state != null">
+		   AND isread = #{state}
+		</if>
+		
+		<if test="success != null">
+		   AND issuccess = #{success}
+		</if>
+		
+		<if test="startSendTime != null ">
+		   <![CDATA[ AND sendtime >= #{startSendTime} ]]>
+		</if>
+		
+		<if test="endSendTime != null ">
+		   <![CDATA[ AND sendtime <= #{endSendTime} ]]>
+		</if>
+		
+		<if test="messageType != null ">
+		   AND messagetype = #{messageType}
+		</if>
+		
+		<if test="messageSource != null ">
+		   AND messagesource = #{messageSource}
+		</if>
+		
+		<if test="title != null ">
+		   AND title LIKE CONCAT('%', #{title}, '%')
+		</if>
+		
+		<if test="fetchSize != -1 ">
+		   limit 0, #{fetchSize}
+		</if>
+	</select>
+
+	<!-- 根据产品名称查询密钥 -->
+	<select id="findBaiduKeyByProductCode" resultType="java.util.Map">
+		SELECT apikey, secretkey FROM pub_message_config WHERE productcode = #{productCode}
+	</select>
+	
+	<!-- 新增消息 -->
+	<insert id="addMessage" parameterType="com.chenlai.cloud.paas.pushmessage.entity.Message" useGeneratedKeys="true" keyProperty="recordId">    	
+	    INSERT INTO pub_message(tenantid,branchcode,productcode,senderid,sendername,
+	                            receiverid,receivername,messageid,messagetype,messagesource,
+	                            keyword,title,messagecontent,issuccess,sendtime,
+	                            isread,readtime)
+		    Values(#{tenantId},#{branchCode},#{productCode},#{senderId},#{senderName},
+		           #{receiverId},#{receiverName},#{messageId},#{messageType},#{messageSource},
+			       #{keyword},#{title},#{messageContent},#{isSuccess},#{sendTime},
+			       #{isRead},#{readTime})
+	</insert>
+	
+	<!-- 更新消息的阅读状态为已读 -->
+	<update id="updateState">
+		UPDATE pub_message SET isread = 1, readtime = now() WHERE messageid = #{messageId} and tenantid = #{tenantId}
+		<if test="userId != null and userId !='' ">
+		   AND receiverid = #{userId}
+		</if>
+	</update>
+	
+	<!-- 更新消息的发送状态 -->
+	<update id="updateSuccess">
+		UPDATE pub_message SET issuccess = #{isSuccess} WHERE messageid = #{messageId} and tenantid = #{tenantId}
+		<if test="userId != null and userId !='' ">
+		   AND receiverid = #{userId}
+		</if>
+	</update>
+	
+	<!-- 更新消息 -->
+	<update id="updateMessage" parameterType="com.chenlai.cloud.paas.pushmessage.entity.Message">
+		UPDATE pub_message 
+		SET tenantid = #{tenantId},
+			branchcode = #{branchCode},
+			productcode = #{productCode},
+			senderid = #{senderId},
+			sendername = #{senderName},
+		    receiverid = #{receiverId},
+		    receivername = #{receiverName},
+		    messageid = #{messageId},
+		    messagetype = #{messageType},
+		    messagesource = #{messageSource},
+		    keyword = #{keyword},
+		    title = #{title},
+		    messagecontent = #{messageContent},
+		    issuccess = #{isSuccess},
+		    sendtime = #{sendTime},
+		    isread = #{isRead},
+		    readtime = #{readTime}
+		WHERE recordid = #{recordId}
+	</update>
+</mapper>

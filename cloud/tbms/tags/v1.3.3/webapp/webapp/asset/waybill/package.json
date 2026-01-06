@@ -1,0 +1,10 @@
+{
+    "name": "waybill",
+    "family": "tms",
+    "description": "运单模块",
+    "author": "lance",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["waybill-print.js","waybillaudit.js","waybill.js","waybilladd.js","waybillchildbills.js","pickupdispatchadd.js","pickupdispatchbinding.js",,"pickupdispatch.js","pickupmaintain.js","troublepackage.js","troublepackageadd.js","troublepackagedispose.js"]
+    }
+}

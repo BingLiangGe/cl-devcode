@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.transit.gps.IGpsBindingDao">
+	<!-- Result Map -->
+	<resultMap id="GpsBindingMap" type="com.chenlai.cloud.tms.transit.gps.GpsBinding">
+		<result column="gpsbindingid" property="gpsBindingId"/>
+		<result column="tenantid"  property="tenantId" />
+		<result column="vehicleno"  property="vehicleNo" />
+		<result column="vehicletypeid"  property="vehicleTypeId" />
+		<result column="vehicletypename"  property="vehicleTypeName" />
+		<result column="contactor"  property="contactor" />
+		<result column="tel"  property="tel" />
+		<result column="gpsno"  property="gpsNo" />
+		<result column="gpsinterface"  property="gpsInterface" />
+		<result column="remark"  property="remark" />
+		<result column="creator"  property="creator" />
+		<result column="createtime"  property="createTime" />
+		<result column="getinterval"  property="getInterval" />
+	</resultMap>
+	
+	<!-- 添加gps绑定设置-->
+	<insert id="insert" parameterType="com.chenlai.cloud.tms.transit.gps.GpsBinding">
+		INSERT INTO st_gpsbinding 
+		(tenantid,vehicleno,vehicletypeid,contactor,tel,gpsno,gpsinterface,remark,creator,createtime,getinterval) 
+		VALUES(#{tenantId},#{vehicleNo},#{vehicleTypeId},#{contactor},#{tel},#{gpsNo},#{gpsInterface},#{remark},#{creator},#{createTime},#{getInterval})
+	</insert>
+	
+	<!-- 修改gps绑定表单 -->
+	<update id="update" parameterType="com.chenlai.cloud.tms.transit.gps.GpsBinding">
+	   UPDATE st_gpsbinding SET
+	   tenantid = #{tenantId},vehicleno = #{vehicleNo},vehicletypeid = #{vehicleTypeId},
+	   contactor = #{contactor},tel = #{tel},gpsno = #{gpsNo},gpsinterface = #{gpsInterface},
+	   remark = #{remark},creator = #{creator},createtime = #{createTime},getinterval = #{getInterval}
+	   WHERE gpsbindingid = #{gpsBindingId}
+	</update>
+	
+	<!-- 根据gsp绑定设置删除记录-->
+	<delete id="delete" parameterType="com.chenlai.cloud.tms.transit.gps.GpsBinding">
+		DELETE FROM st_gpsbinding
+		WHERE gpsbindingid = #{gpsBindingId}
+	</delete>
+	
+	<!-- 查询gps绑定设置 -->
+	<select id="findGpsBinding" resultMap="GpsBindingMap" parameterType="Object">
+		SELECT
+   		gps.gpsbindingid,gps.tenantid,gps.vehicleno,gps.vehicletypeid,vt.vehicletypename,gps.contactor,gps.tel,gps.gpsno,gps.gpsinterface,gps.remark,gps.creator,gps.createtime,gps.getinterval
+		FROM
+   		st_gpsbinding gps LEFT JOIN pub_vehicletype vt ON gps.vehicletypeid = vt.vehicletypeid AND gps.tenantid = vt.tenantid
+   		WHERE gps.tenantid = #{tenantId}
+   		<if test="vehicleNo != null and vehicleNo != ''">
+   			AND gps.vehicleno like CONCAT('%',#{vehicleNo},'%')
+   		</if>
+	</select>
+	
+	<select id="findByVehicleNo" resultMap="GpsBindingMap" parameterType="Object">
+		SELECT
+   		gps.gpsbindingid,gps.tenantid,gps.vehicleno,gps.vehicletypeid,vt.vehicletypename,gps.contactor,gps.tel,gps.gpsno,gps.gpsinterface,gps.remark,gps.creator,gps.createtime
+		FROM
+		st_gpsbinding gps LEFT JOIN pub_vehicletype vt ON gps.vehicletypeid = vt.vehicletypeid AND gps.tenantid = vt.tenantid
+		WHERE gps.vehicleno=#{vehicleNo} AND gps.tenantid = #{tenantId}
+	</select>
+	
+	<!-- 保存车辆位置信息 -->
+	<insert id="saveVehiclePosition">
+	    INSERT INTO st_goodstracking
+			(tenantid,
+			vehicleno,
+			tracktime,
+			trackmode,
+			tracker,
+			drivingstate,
+			vehiclestate,
+			location,
+			remark,
+			creator,
+			createtime)
+			VALUES
+			(#{tenantid},
+			#{vehicleNo},
+			#{tracktime},
+			#{trackmode},
+			#{tracker},
+			#{drivingstate},
+			#{vehiclestate},
+			#{location},
+			#{remark},
+			#{creator},
+			#{createtime})
+	</insert>
+	
+	<!-- 根据gps编号查找该车辆量是否已经绑定该gps编号 -->
+	<select id="judgeGpsNoIsExists" resultMap="GpsBindingMap" parameterType="Object">
+		SELECT
+   		gps.gpsbindingid,gps.tenantid,gps.vehicleno,gps.vehicletypeid,vt.vehicletypename,gps.contactor,gps.tel,gps.gpsno,gps.gpsinterface,gps.remark,gps.creator,gps.createtime
+		FROM
+		st_gpsbinding gps LEFT JOIN pub_vehicletype vt ON gps.vehicletypeid = vt.vehicletypeid AND gps.tenantid = vt.tenantid
+		WHERE gps.gpsno=#{gpsNo} AND gps.tenantid = #{tenantId}
+	</select>
+	
+	<!-- 判断gps编号与车牌号是否已经同时存在 -->
+	<select id="judgeGpsNoAndVehicleNoIsExists" resultMap="GpsBindingMap" parameterType="Object">
+		SELECT
+   		gps.gpsbindingid,gps.tenantid,gps.vehicleno,gps.vehicletypeid,vt.vehicletypename,gps.contactor,gps.tel,gps.gpsno,gps.gpsinterface,gps.remark,gps.creator,gps.createtime
+		FROM
+		st_gpsbinding gps LEFT JOIN pub_vehicletype vt ON gps.vehicletypeid = vt.vehicletypeid AND gps.tenantid = vt.tenantid
+		WHERE gps.gpsno=#{gpsNo}
+		AND gps.vehicleno=#{vehicleNo}
+		AND gps.tenantid = #{tenantId}
+	</select>
+</mapper>

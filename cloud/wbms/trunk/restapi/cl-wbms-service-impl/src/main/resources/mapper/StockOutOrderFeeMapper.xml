@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockout.order.dao.IStockOutOrderFeeDao">
+    
+    <resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stockout.order.entity.StockOutOrderFee" >
+        <result column="tenantid" property="tenantId" />
+		<result column="orderid" property="orderId" />
+		<result column="feeid" property="feeId" />
+		<result column="amount" property="amount" />
+    </resultMap>
+    
+    <!-- 查询出库订单费用 -->
+    <select id="findByOrderId" resultMap="baseResultMap">
+		SELECT 	tenantid,  orderid, feeid, amount FROM out_stockoutorderfee WHERE tenantid =#{tenantId} AND orderid = #{orderId} 
+    </select>
+	
+	
+</mapper>

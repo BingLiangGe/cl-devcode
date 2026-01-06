@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+<script type="text/javascript">
+	jslet.define("device", "../../js/device/device.js", "jslet");
+	jslet.define("tenant", "../../js/tenant/tenant.js", "jslet");
+	//jslet 登录权限处理
+	jslet.define('filter', '../../js/filter.js');
+	jslet.require('jslet,device,jquery,tenant,filter', initialize);
+	function initialize() {
+		var deviceFldCfg = [
+		                   	{ name: 'deviceNo', type: 'S', length: 60, label: 'PDA编号', displayWidth: 18,required:true},
+		                   	{ name: 'tenantId', type: 'N', length: 12, label: '所属机构',displayWidth: 12, lookup: {dataset: 'Tenant'}},
+		                   	{ name: 'status', type: 'S', length: 12, label: '设备状态',lookup: {dataset: 'status'},required:true, defaultValue: 0},
+		                   	{ name: 'model', type: 'S', length: 12, label: '设备型号', displayWidth: 12},
+		                   	{ name: 'siteCode', type: 'S', length: 12, label: '所属网点',displayWidth: 12, lookup: {dataset: 'Site'},required:true},
+		                    { name: 'purchesDate', type: 'D', label: '购买日期',dateFormat:'yyyy-MM-dd'},
+		                   	{ name: 'getDate', type: 'D', label: '发生日期',dateFormat:'yyyy-MM-dd'},
+		                   	{ name: 'returnDate', type: 'D', label: '归还日期',dateFormat:'yyyy-MM-dd'},
+		                   	{ name: 'isDeviceManage', type: 'N',visible:false,defaultValue:0}
+		                   	];
+		var dsEmployee = jslet.data.createDataset('employee',deviceFldCfg);
+		
+		//PDA编码自定义验证
+		dsEmployee.getField("deviceNo").regularExpr(/^[\w|;]*$/ig,"只能输入字符,多个IMEI号请用';'隔开");
+
+		dsEmployee.submitUrl("../../device/saveDevice.do");
+		dsEmployee.queryUrl('../../device/findAllDevice.do');
+
+		dsEmployee.recordClass('com.chenlai.cloud.ems.device.Device');
+		dsEmployee.autoShowError(true);
+		var dsCriteria = dsEmployee.clone('criteria', [ 'deviceNo', 'tenantId',
+				'status', 'siteCode', 'purchesDate','getDate','isDeviceManage' ]);
+		
+		var dsSiteColone = dsSite.clone('siteClone');
+		dsSiteColone.autoRefreshHostDataset(true);
+		var dsSitelkf = new jslet.data.FieldLookup();
+		dsSitelkf.dataset(dsSiteColone);
+		dsCriteria.getField('siteCode').lookup(dsSitelkf);
+		dsCriteria.getField('purchesDate').valueStyle(
+				jslet.data.FieldValueStyle.BETWEEN);
+		dsCriteria.getField('getDate').valueStyle(
+				jslet.data.FieldValueStyle.BETWEEN);
+		dsCriteria.getField('deviceNo').required(false);
+		dsCriteria.getField('siteCode').required(false);
+		dsCriteria.getField('status').required(false).defaultValue("");
+		dsCriteria.insertRecord();
+		dsCriteria.autoShowError(false);
+		
+		dsCriteria.onFieldChange(function(fldName, value){
+			if(fldName==='status'){
+				if(value==0||value==3||value==4){
+					dsCriteria.getField('purchesDate').visible(true);
+					dsCriteria.getField('getDate').visible(false);
+				}else{
+					dsCriteria.getField('purchesDate').visible(false);
+					dsCriteria.getField('getDate').visible(true);
+				}
+					if(jslet('#criteriaPanel')){
+						jslet('#criteriaPanel').renderAll();
+					}
+			}
+		});
+
+		dsEmployee.onFieldChange(function(fldName, value){
+			if(fldName==='status'){
+				if(value==0){
+					dsEmployee.getField('purchesDate').visible(true);
+					dsEmployee.getField('getDate').visible(false);
+					dsEmployee.getField('returnDate').visible(false);
+				}else if(value==3||value==4){
+					dsEmployee.getField('purchesDate').visible(false);
+					dsEmployee.getField('getDate').visible(true);
+					dsEmployee.getField('returnDate').visible(false);
+				}else{
+					dsEmployee.getField('getDate').visible(true);
+					dsEmployee.getField('returnDate').visible(true);
+					dsEmployee.getField('purchesDate').visible(false);
+				}
+					if(jslet('#editPanel')){
+						jslet('#editPanel').renderAll();
+					}
+			}
+		});
+		
+		dsEmployee.getField("purchesDate").customValidator(function(data,value){
+			var startDate = new Date();
+			if(!value){
+				return null;
+			}
+			if(startDate <  value){
+				EMSUI.Message.Alert("购买时间不能大于当前时间。","error",true);
+				return "购买时间不能大于当前时间";
+			}
+		});
+		
+		dsEmployee.getField("getDate").customValidator(function(data,value){
+			var startDate = new Date();
+			if(!value){
+				return null;
+			}
+			if(startDate <  value){
+				EMSUI.Message.Alert("发生时间不能大于当前时间。","error",true);
+				return "发生时间不能大于当前时间";
+			}
+		});
+		
+		var tenantId_now;
+
+		$(function() {
+			$("#search-btn").click(function() {
+				dsCriteria.getField('isDeviceManage').setValue(0);
+				dsEmployee.query(dsCriteria.getRecord());
+			});
+			$("#opt-new").click(function(){
+				dsEmployee.appendRecord();
+				dsEmployee.getField('tenantId').setValue(tenantId_now);
+			});
+			$("#opt-del").click(function(){
+				dsEmployee.deleteRecord();
+			});
+			$("#opt-submit").click(function(){
+				var submit = dsEmployee.submit();
+				if(submit){
+					submit.done(function(data){
+						EMSUI.Message.Alert("保存成功。","success");
+					}).fail(function(data){
+						EMSUI.Message.Alert(data.errorMessage || "数据保存失败。","error");
+					});
+					
+				}
+			});
+			$("#cancel-btn").click(function(){
+				dsCriteria.cancel();
+			});
+		});
+		dsEmployee.datasetListener(function(evtType){
+			if (evtType == jslet.data.DatasetEvent.AFTERSCROLL) {
+	               var row = this.getRecord();
+	               if(row.tenantId){
+	            	   $("#opt-del").attr("disabled","true");
+	               }else{
+	            	   $("#opt-del").removeAttr("disabled");
+	               }
+	            }
+		});
+		
+		synchronizer.done(function(){
+			dsEmployee.query({isDeviceManage:0}).done(function(model){
+			dsSiteColone.dataList(dsSite.dataList());
+			var rule1 ;
+			var rule3 ;
+			tenantId_now = model.extraInfo.user.tenantId;
+ 			if(model.extraInfo.user.admin){
+ 				rule1 = {
+						status:['update','other'],
+						rules:[
+						{field: 'deviceNo', meta: {disabled: false}},
+						{field: 'tenantId', meta: {disabled: false}}
+						]
+					};
+ 				
+ 				rule3 = {
+ 						status:['insert'], //新增状态时
+ 						rules:[
+ 						{field: 'deviceNo', meta: {disabled: false}},
+ 						{field: 'tenantId', meta: {disabled: false},value:model.extraInfo.user.tenantId},
+ 						{field: 'model', meta: {disabled: false}},
+ 						{field: 'siteCode', meta: {disabled: false}},
+ 						{field: 'purchesDate', meta: {disabled: false}},
+ 						{field: 'getDate', meta: {disabled: false}},
+ 						{field: 'returnDate', meta: {disabled: false}}
+ 						]
+ 					};
+			}else{
+				dsCriteria.getField('tenantId').visible(false);
+				rule1 = {
+						status:['update','other'],
+						rules:[
+						{field: 'deviceNo', meta: {disabled: false}},
+						{field: 'tenantId', meta: {disabled: true}}
+						]
+					};
+				
+				rule3 = {
+ 						status:['insert'], //新增状态时
+ 						rules:[
+ 						{field: 'deviceNo', meta: {disabled: false}},
+ 						{field: 'tenantId', meta: {disabled: true},value:model.extraInfo.user.tenantId},
+ 						{field: 'model', meta: {disabled: false}},
+ 						{field: 'siteCode', meta: {disabled: false}},
+ 						{field: 'purchesDate', meta: {disabled: false}},
+ 						{field: 'getDate', meta: {disabled: false}},
+ 						{field: 'returnDate', meta: {disabled: false}}
+ 						]
+ 					};
+			}
+			 var rule4 = {
+					condition: '[tenantId]',
+					rules: [
+					{field: 'siteCode', lookup: {filter: '[Site!tenantId] == ${tenantId}'}}
+					]
+				};
+			 var rule5 = {
+						condition: '[tenantId]',
+						rules: [
+						{field: 'siteCode', lookup: {filter: '[siteClone!tenantId] == ${tenantId}'}}
+						]
+					};
+			dsEmployee.contextRules([rule1,rule3,rule4]);
+			dsEmployee.enableContextRule();
+			dsCriteria.contextRules([rule5]);
+			dsCriteria.enableContextRule();
+			dsCriteria.getField('tenantId').setValue(model.extraInfo.user.tenantId);
+ 			if(jslet('#criteriaPanel')){
+				jslet('#criteriaPanel').renderAll();
+			}
+		});
+		});
+	}
+</script>
+<title>Insert title here</title>
+</head>
+<body>
+<div class="userpage">
+		<!-- ********************************* 搜索区域  start ********************************* -->
+		<div class="row row-top">
+			<div class="col-xs-6 col-md-6" style="margin-left: -25px; padding: 0; min-width: 770px;">
+				<div id="criteriaPanel" class="searchPanel" data-jslet="type:'DBEditPanel',dataset:'criteria', columnCount:2"></div>
+			</div>
+			<div class="col-xs-1 col-md-1">
+				<button type="button" class="btn btn-default mt10" id="search-btn"><i class="fa fa-search"></i> 查询</button>
+				<button type="button" class="btn btn-default" id="cancel-btn"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		</div>
+		<div class="row-bottom">
+			<!-- ********************************* 列表 start ********************************* -->
+			<div id="device_fix" class="form-horizontal" data-jslet='type:"DBTable",dataset:"employee"' style="width: 100%;background:#fff;height: 320px;" role="form"></div>
+			<!-- ********************************* 列表 end ********************************* -->
+			<!-- ********************************* 列表编辑 start ********************************* -->
+			<div class="form-horizontal w990">
+				<div id="editPanel" data-jslet="type:'DBEditPanel',dataset: 'employee',labelCols:1"></div>
+				<div class="form-group">
+					<label class="col-sm-1"></label>
+					<div class="col-sm-3">
+						<button id="opt-new"  type="button" class="btn btn-default"><i class="fa fa-plus"></i> 新增 </button>
+						<button id="opt-del" type="button" class="btn btn-default" disabled="disabled"><i class="fa fa-times"></i>取消</button>
+						<button id="opt-submit" type="button" class="btn btn-default"><i class="fa fa-check"></i> 提交</button>
+					</div>
+				</div>
+			</div>
+			<!-- <div class="form-horizontal w990" data-jslet='dataset:"employee"' role="form">
+				<div class="form-group">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"tenantId"'></label>
+					<div class="col-sm-3">
+						<input type="text" data-jslet='type:"DBText",field:"tenantId"' />
+						<select data-jslet='type:"DBSelect",field:"tenantId"'></select>
+					</div>
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"deviceNo"'></label>
+					<div class="col-sm-3">
+						<input type="text" data-jslet='type:"DBText",field:"deviceNo"' />
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"status"'></label>
+					<div class="col-sm-3">
+						<select data-jslet='type:"DBSelect",field:"status"'></select>
+					</div>
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"model"'></label>
+					<div class="col-sm-3">
+						<input type="text" data-jslet='type:"DBText",field:"model"' />
+					</div>
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"purchesDate"'></label>
+					<div class="col-sm-3">
+						<div data-jslet='type:"DBDatePicker",field:"purchesDate"' ></div>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"siteCode"'></label>
+					<div class="col-sm-3">
+						<input type="text" data-jslet='type:"DBText",field:"siteCode"'></input>
+						<select data-jslet='type:"DBSelect",field:"siteCode"'></select>
+					</div>
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"getDate"'></label>
+					<div class="col-sm-3">
+						<div data-jslet='type:"DBDatePicker",field:"getDate"' ></div>
+					</div>
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"returnDate"'></label>
+					<div class="col-sm-3">
+						<div data-jslet='type:"DBDatePicker",field:"returnDate"' ></div>
+					</div>
+				</div>
+			</div> -->
+			<!-- ********************************* 列表编辑 end ********************************* -->
+		</div>
+	</div>
+	
+	<link rel="stylesheet" href="../../css/reset-jl-ui.css"/>
+</body>
+</html>

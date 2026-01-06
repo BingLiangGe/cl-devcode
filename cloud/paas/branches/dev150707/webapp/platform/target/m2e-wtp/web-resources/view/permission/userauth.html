@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>网点授权</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+    <style>
+    	.tree-icon-user,.tree-icon-branch{
+	      background: url(/jslib/gallery/bui4/img/sprite-469-300.png) no-repeat -999px -999px;
+	    }
+	    .tree-icon-user{
+	      background-position: -168px 3px;
+	    }
+	    
+	    .tree-icon-branch{
+	      background-position: -216px 3px;
+	    }
+	    #btnRemark{
+	    	display: none;
+	    }
+    </style>
+</head>
+<body>
+	 <div class="container-fluid">
+	 
+	 	<div class="panel panel-default">
+	 		<div class="panel-heading"><i class="fa"></i>
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnSubmit"><i class="fa fa-check"></i> 保存</button>
+				</div>
+	 		</div>
+	 		<div class="panel-body">
+			 	<div class="form-group">
+					<div class="col-sm-4">
+						<div class="panel left-panel">
+							<!-- 网点树形结构  -->
+							<div id="treeUser">
+		          				
+		        			</div>
+						</div>
+					</div>
+					<div class="col-sm-8">
+						<div class="panel right-panel">
+							<!-- 业务对象的树形  -->
+							<div id="treeBiz">
+		          				
+		        			</div>
+						</div>
+					</div>
+				</div>
+	 		</div>
+	 	</div>
+	 
+	</div>
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="/paas/sea-config.js"></script>
+<script>seajs.use('userauth');</script>
+</body>
+</html>

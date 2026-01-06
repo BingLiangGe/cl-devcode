@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>TMS专线运输管理系统</title>
+    <meta name="renderer" content="webkit">
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/index.css"/>
+</head>
+<body class="body">
+<div class="clui-page">
+    <div class="clui-page-header">
+        <div class="header-logo"></div>
+        <div class="header-right">
+	        <div class="header-userinfo">
+	        	<i class="fa fa-user"></i>
+	            <span class="lblUserName"></span>
+	            <div id="settingDrop" class="setting-drop">
+		          	<div class="userdata">
+		           		<h4 class="lblUserName"></h4>
+		                <span class="email">您好！</span>
+		                <ul>
+		               	<li><a href=""><i class="fa fa-gears"></i> 设置</a></li>
+		                   <li><a id="btnRefresh"><i class="fa fa-refresh"></i> 刷新缓存</a></li>
+		                   <li><a id="btnSwitch"><i class="fa fa-retweet"></i>  切换产品</a></li>
+		                   <!-- <li><a id="btndeleteCache"><i class="fa fa-refresh"></i> 删除缓存</a></li> -->
+		                   <li><a id="btnHelp"><i class="fa fa-question-circle"></i> 帮助</a></li>
+		                   <li><a id="btnLogout"><i class="fa fa-sign-out"></i> 退出</a></li>
+		                </ul>
+		                <div class="changetheme">
+		               	   <a class="default"></a>
+		                   <a class="black"></a>
+		                   <a class="blue"></a>
+		                   <a class="contrast"></a>
+		                   <a class="custombg"></a>
+		                </div>
+		          	</div>
+	       		</div>
+	       		
+	       		<div id="productDrop" class="setting-drop product-drop">
+		          	<div class="userdata">
+		          		 <ul id="productList">
+		               	<!-- <li><a href=""><i class="fa fa-gears"></i> 设置</a></li>
+		                   <li><a id="btnRefresh"><i class="fa fa-refresh"></i> 刷新缓存</a></li>
+		                   <li><a id="btnSwitch"><i class="fa fa-retweet"></i>  切换产品</a></li>
+		                   <li><a id="btndeleteCache"><i class="fa fa-refresh"></i> 删除缓存</a></li>
+		                   <li><a id="btnHelp"><i class="fa fa-question-circle"></i> 帮助</a></li>
+		                   <li><a id="btnLogout"><i class="fa fa-sign-out"></i> 退出</a></li> -->
+		                </ul>
+		          	</div>
+		          	</div>
+	       		
+	        </div>
+        </div>
+    </div>
+    <div class="clui-page-wrapper">
+        <div class="clui-page-wrapper-nav">
+        	<div class="wrapper-nav-header">
+        		<span id="productCode">TMS™</span>
+        		<a class="toggle-nav" id="navToggle" href="#"><i class="fa fa-exchange"></i></a>
+        	</div>
+            <div id="cluiAccordion"></div>
+        </div>
+        <div class="clui-page-wrapper-content">
+            <div id="tabNav"></div>
+        </div>
+    </div>
+    <div class="clui-page-footer"></div>
+</div>
+<p class="clui-box-footer">Copyright © 2014-2015 深圳市辰来信息科技有限公司. All rights reserved</p>
+
+
+<script id="tplAccordion" type="text/x-handlebars-template">
+<ul class="clui-accordion">
+{{#each menus}}
+<li class="clui-accordion-tab">
+	<a href="javascript:void(0);"><i class="cat cat-{{@index}}"></i><span>{{menuName}}</span><i class="clui-accordion-arrow fa fa-chevron-right"></i></a>
+	<span class="clui-accordion-box"></span>
+	<div class="clui-accordion-content fn-hide">
+		<ul class="clui-accordion-content-ul">
+		{{#each children}}
+		{{#if children}}
+		<li class="sub-content">
+		<ul class="clui-accordion-content-ul">
+		{{#each children}}
+		<li class="sub-li">
+			<a data-menuid="{{menuId}}" data-url="{{url}}" data-name="{{menuName}}" href="javascript:void(0);">{{menuName}}</a>
+		</li>
+		{{/each}}
+		</ul>
+		</li>
+		{{else}}
+		<li class="sub-li">
+			<a data-menuid="{{menuId}}" data-url="{{url}}" data-name="{{menuName}}" href="javascript:void(0);">{{menuName}}</a>
+		</li>
+		{{/if}}
+		{{/each}}
+		</ul>
+	</div>
+</li>
+{{/each}}
+</ul>
+</script>
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="/paas/sea-config.js"></script>
+<script>seajs.use('index');</script>
+</body>
+</html>

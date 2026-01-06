@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>自提管理</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+
+	<div class="container-fluid" >
+	
+		<!--  展示区域  start -->
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+		  		<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnStockQuery"><i class="fa fa-search"></i> 查 询</button>
+					<button class="btn btn-sm btn-default" id="btnStockClear"><i class="fa fa-trash-o"></i> 清 空</button>
+				</div>
+		  </div>
+		  <div class="panel-body">
+		  
+		    <div class="fn-mt5">
+		    
+				<div class="col-sm-12">
+					<div class="col-sm-4 col-billno">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'stockCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [
+							  		{field: 'wayBillNos'}
+							  ]">
+						</div>
+					</div>
+					
+					<div class="col-sm-8 col-xxs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'stockCriteria',columnCount:2,onlySpecifiedFields: true,
+							  fields: [
+							  		{field: 'senderBranch'},{field: 'senderCustomer'},
+							  		{field: 'senderTel'},
+							  		{field: 'receiverCustomer'},{field: 'receiverTel'},{field: 'wayBillState'}
+							  ]">
+						</div>
+					</div>
+				</div>
+			</div>
+		  </div>
+		</div>
+		
+		<div class="panel panel-default">
+		    <div class="panel-heading"><i class="fa fa-list"></i> 数据结果</div>
+		    <div class="panel-body">
+				<div class="clui-display">
+					<div class="result" style="height: 400px !important;" data-jslet="tblCfg"></div>
+				</div>
+			</div>
+  		</div>
+  		
+	</div>
+	
+	<!-- dialog dom -->
+	<div id="dialogPwdConfirm" class="fn-hide">
+		<div class="col-sm-12">
+			<input type="password" id="deliveryPwd"/>&nbsp;&nbsp;&nbsp;
+			<button class="btn btn-sm btn-default" id="btnPwdConfirm"><i class="fa fa-check"></i> 确 定</button>
+		</div>
+	</div>
+
+
+	
+	<!-- dialog dom -->
+	<div id="dialogDetail" class="fn-hide">
+	
+		<div class="dialog-left col-xxs" style="width:50%;display:inline-block;border:0px solid #ddd;padding:2px">
+			
+			<div class="panel panel-default">
+			    <div class="panel-heading"><i class="fa fa-list"></i> 运单信息</div>
+			    <div class="panel-body">
+					<div class="clui-display">
+					
+						<div class="form-horizontal" data-jslet='dataset:"stockDataSet"' role="form" style="margin:0">
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"wayBillNo"'></label>
+								<div class="col-sm-5">
+									 <input type="text" data-jslet='type:"DBText",field:"wayBillNo"' />
+								</div>
+								
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderBranch"'></label>
+								<div class="col-sm-5">
+								    <input type="text" data-jslet='type:"DBText",field:"senderBranch"' />
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"sendTime"'></label>
+								<div class="col-sm-6">
+									<div data-jslet='type:"DBDatePicker",field:"sendTime"' ></div>
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm fn-mt10">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderCustomer"'></label>
+								<div class="col-sm-5">
+								    <input type="text" data-jslet='type:"DBText",field:"senderCustomer"' />
+								</div>
+								
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderTel"'></label>
+								<div class="col-sm-5">
+								    <input type="text" data-jslet='type:"DBText",field:"senderTel"' />
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"pickupAddress"'></label>
+								<div class="col-sm-11">
+								    <input type="text" data-jslet='type:"DBText",field:"pickupAddress"' />
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm fn-mt10">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverCustomer"'></label>
+								<div class="col-sm-5">
+								    <input type="text" data-jslet='type:"DBText",field:"receiverCustomer"' />
+								</div>
+								
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverTel"'></label>
+								<div class="col-sm-5">
+								    <input type="text" data-jslet='type:"DBText",field:"receiverTel"' />
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverAddress"'></label>
+								<div class="col-sm-11">
+								    <input type="text" data-jslet='type:"DBText",field:"receiverAddress"' />
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm fn-mt10">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"goodsArrivalDate"'></label>
+								<div class="col-sm-6">
+								    <div data-jslet='type:"DBDatePicker",field:"goodsArrivalDate"' ></div>
+								</div>
+							</div>
+							
+						</div>
+			
+					</div>
+					
+					<!-- 货物明细表格 -->
+					<div class="clui-display fn-mt5">
+						<div class="form-group-sm" style="height: 100px" data-jslet="{type:'DBTable', hasSeqCol: false,dataset: 'stockDetailDataSet'}"></div>
+					</div>
+					
+					<div class="clui-display fn-mt5">
+						<div class="form-horizontal" data-jslet='dataset:"stockDataSet"' role="form" style="margin:0">
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"collectAmount"'></label>
+								<div class="col-sm-5">
+									 <input type="text" data-jslet='type:"DBText",field:"collectAmount"' />
+								</div>
+								
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"goodsPayment"'></label>
+								<div class="col-sm-5">
+								    <input type="text" data-jslet='type:"DBText",field:"goodsPayment"' />
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"existBackBill"'></label>
+								<div class="col-sm-5">
+								    <input type="checkbox" data-jslet='type:"DBCheckBox",field:"existBackBill"' />
+								</div>
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"backBillNo"'></label>
+								<div class="col-sm-5">
+									 <input type="text" data-jslet='type:"DBText",field:"backBillNo"' />
+								</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+								
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"backBillRemark"'></label>
+								<div class="col-sm-11">
+								    <input type="text" data-jslet='type:"DBText",field:"backBillRemark"' />
+								</div>
+							</div>
+						</div>
+					</div>
+			 	</div>
+  			</div>	
+		</div>
+		
+		<div class="dialog-right col-xxs" style="width:50%;display:inline-block;border:0px solid #ddd;vertical-align: top;padding:2px">
+			
+			
+			<div class="form-horizontal" data-jslet='dataset:"signDs"' role="form" style="margin:0">
+				<div class="form-group form-group-sm">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"shippingDate"'></label>
+					<div class="col-sm-6">
+						<div data-jslet='type:"DBDatePicker",field:"shippingDate"' ></div>
+					</div>
+					
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"signedPeople"'></label>
+					<div class="col-sm-4">
+					    <input type="text" data-jslet='type:"DBText",field:"signedPeople"' />
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"confirmMode"'></label>
+					<div class="col-sm-6">
+						<select data-jslet='type:"DBSelect",field:"confirmMode" '></select>
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"idNumber"'></label>
+					<div class="col-sm-11">
+					    <input type="text" data-jslet='type:"DBText",field:"idNumber"' />
+					</div>
+				</div>
+				
+				<div class="form-group form-group-sm">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"signRemark"'></label>
+					<div class="col-sm-11">
+						<input type="text" data-jslet='type:"DBText",field:"signRemark"'></input>
+					</div>
+				</div>
+			</div>
+			
+			<div class="panel panel-default">
+		    <div class="panel-heading"><i class="fa fa-list"></i> 到付款信息</div>
+		    <div class="panel-body">
+				<div class="clui-display">
+					<div class=" form-horizontal" data-jslet='dataset:"signDs"' role="form" style="margin:0">
+					
+					 	<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"realCollectAmount"'></label>
+							<div class="col-sm-4">
+							    <input type="text" data-jslet='type:"DBText",field:"realCollectAmount"' />
+							</div>
+							
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"getCollectDate"'></label>
+							<div class="col-sm-6">
+								<div data-jslet='type:"DBDatePicker",field:"getCollectDate"' ></div>
+							</div>
+						</div>
+				
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"collectPaymethod"'></label>
+							<div class="col-sm-4">
+							    <select data-jslet='type:"DBSelect",field:"collectPaymethod" '></select>
+							</div>
+						</div>
+				
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"collectDifference"'></label>
+							<div class="col-sm-11">
+								<input type="text" data-jslet='type:"DBText",field:"collectDifference"'></input>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+  		</div>
+  		
+  		
+  		<div class="panel panel-default">
+		    <div class="panel-heading"><i class="fa fa-list"></i> 代收货款信息</div>
+		    <div class="panel-body">
+		    	<div class="clui-display">
+	    			<div class=" form-horizontal" data-jslet='dataset:"signDs"' role="form" style="margin:0">
+	    			
+				       <div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"realGoodsPayment"'></label>
+							<div class="col-sm-4">
+							    <input type="text" data-jslet='type:"DBText",field:"realGoodsPayment"' />
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"getPaymentDate"'></label>
+							<div class="col-sm-6">
+								<div data-jslet='type:"DBDatePicker",field:"getPaymentDate"' ></div>
+							</div>
+						</div>
+				
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"paymentPaymethod"'></label>
+							<div class="col-sm-4">
+							     <select data-jslet='type:"DBSelect",field:"paymentPaymethod" '></select>
+							</div>
+						</div>
+					
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"paymentDifference"'></label>
+							<div class="col-sm-11">
+								<input type="text" data-jslet='type:"DBText",field:"paymentDifference"'></input>
+							</div>
+						</div>
+					
+					</div>
+				</div>
+			</div>
+  		</div>	
+  		
+  		
+  		<div class="panel panel-default">
+		    <div class="panel-heading"><i class="fa fa-list"></i> 回单信息</div>
+		    <div class="panel-body">
+		    	<div class="clui-display">
+	    			<div class=" form-horizontal" data-jslet='dataset:"signDs"' role="form" style="margin:0">
+				        <div class="form-group form-group-sm">
+					    	<label class="col-sm-1" data-jslet='type:"DBLabel",field:"backBillState"'></label>
+							<div class="col-sm-4">
+							    <input type="checkbox" data-jslet='type:"DBCheckBox",field:"backBillState"' />
+							</div>
+							
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"signDate"'></label>
+							<div class="col-sm-6">
+								<div data-jslet='type:"DBDatePicker",field:"signDate"' ></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+  		</div>
+	</div>
+	
+	<div class="form-group fn-tc">
+		<div class="btn-group btn-group-sm">
+			<button class="btn btn-sm btn-default" id="btnSign"><i class="fa fa-check"></i> 确 认</button>
+			<button class="btn btn-sm btn-default" id="btnSignCancel"><i class="fa fa-close"></i> 关 闭</button>
+		</div>
+	</div>
+  		
+</div>
+
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("sign");
+	</script>
+</body>
+</html>

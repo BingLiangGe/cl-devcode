@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+<script type="text/javascript">
+	jslet.define("device", "../../js/device/device.js", "jslet");
+	jslet.define("tenant", "../../js/tenant/tenant.js", "jslet");
+	//jslet 登录权限处理
+	jslet.define('filter', '../../js/filter.js');
+	jslet.require('jslet,device,jquery,tenant,filter', initialize);
+	function initialize() {
+		var deviceFldCfg = [
+		                   	{ name: 'deviceNo', type: 'S', length: 60, label: 'PDA编号', displayWidth: 18,required:true},
+		                   	{ name: 'tenantId', type: 'N', length: 12, label: '所属机构',displayWidth: 12, lookup: {dataset: 'Tenant'},visible:false},
+		                   	{ name: 'siteCode', type: 'S', length: 12, label: '所属网点',displayWidth: 12, lookup: {dataset: 'Site'},required:true},
+		                   	{ name: 'faultInfo', type: 'S', label: '故障信息',displayWidth: 12},
+		                   	{ name: 'fixStatus', type: 'S', length: 12, label: '维修状态',lookup: {dataset: 'fixStatus'}, defaultValue: 0,required:true},
+		                    { name: 'fixedDate', type: 'D', label: '登记日期',displayFormat:'yyyy-MM-dd hh:mm:ss', defaultValue: new Date()},
+		                    { name: 'isDeviceManage', type: 'N',visible:false,defaultValue:1}
+		                   	];
+		var dsEmployee = jslet.data.createDataset('employee',deviceFldCfg);
+		
+		//PDA编码自定义验证
+		dsEmployee.getField("deviceNo").regularExpr(/^[\w|;]*$/ig,"只能输入字符,多个IMEI号请用';'隔开");
+		
+		dsEmployee.submitUrl("../../device/saveDevice.do");
+		dsEmployee.queryUrl('../../device/findAllDevice.do');
+		dsEmployee.recordClass('com.chenlai.cloud.ems.device.Device');
+		dsEmployee.autoShowError(true);
+		var dsCriteria = dsEmployee.clone('criteria', [ 'deviceNo', 'tenantId',
+				'fixStatus', 'siteCode', 'fixedDate','isDeviceManage' ]);
+		dsCriteria.getField('fixedDate').defaultValue(null);
+		dsCriteria.getField('fixedDate').valueStyle(
+				jslet.data.FieldValueStyle.BETWEEN);
+		dsCriteria.getField('fixStatus').defaultValue(null);
+		dsCriteria.getField('deviceNo').required(false);
+		dsCriteria.getField('siteCode').required(false);
+		dsCriteria.getField('fixStatus').required(false);
+		dsCriteria.insertRecord();
+		dsCriteria.autoShowError(false);
+		
+		dsEmployee.onFieldChange(function(fldName, value){
+			if(fldName==='fixStatus'){
+				dsEmployee.getField('fixedDate').setValue(new Date());
+			}
+		});
+	
+		synchronizer.done(function(){
+			dsEmployee.query({isDeviceManage:1}).done(function(model){
+				if(model.extraInfo.user.admin){
+					dsCriteria.getField('tenantId').visible(true);
+				}
+				var rule1 = {
+						status: ['update', 'other'],
+						condition: '[fixStatus] === 0||[fixStatus] === 1||[fixStatus] === 2||[fixStatus] === 3||[fixStatus] === 4', //新增状态时
+						rules:[
+						{field: 'tenantId', meta: {disabled: true}},
+						{field: 'fixStatus', meta: {disabled: false}}
+						]
+					};
+				var rule2 = {
+						status:['insert'], //新增状态时
+						rules:[
+						{field: 'deviceNo', meta: {disabled: false}},
+						{field: 'tenantId', meta: {disabled: true},value:model.extraInfo.user.tenantId},
+						{field: 'siteCode', meta: {disabled: false}},
+						{field: 'fixStatus', meta: {disabled: true}},
+						{field: 'fixedDate', meta: {disabled: true}},
+						{field: 'faultInfo', meta: {disabled: false}}
+						]
+					};
+				var rule4 = {
+						condition: '[tenantId]',
+						rules: [
+						{field: 'siteCode', lookup: {filter: '[Site!tenantId] == ${tenantId}'}}
+						]
+					};
+				dsEmployee.contextRules([rule1,rule2]);
+				dsEmployee.enableContextRule();
+				dsCriteria.contextRules([rule4]);
+				dsCriteria.enableContextRule();
+				dsCriteria.getField('tenantId').setValue(model.extraInfo.user.tenantId);
+				dsEmployee.getField('tenantId').setValue(model.extraInfo.user.tenantId);
+	 			if(jslet('#criteriaPanel')){
+					jslet('#criteriaPanel').renderAll();
+				}
+			});
+		});
+
+		$(function() {
+			$("#search-btn").click(function() {
+				dsCriteria.getField('isDeviceManage').setValue(1);
+				dsEmployee.query(dsCriteria.getRecord());
+			});
+			$("#opt-new").click(function(){
+				dsEmployee.appendRecord();
+			});
+			$("#opt-submit").click(function(){
+				var submit = dsEmployee.submit();
+				if(submit){
+					submit.done(function(data){
+						EMSUI.Message.Alert("保存成功。","success");
+					}).fail(function(data){
+						EMSUI.Message.Alert(data.errorMessage || "数据保存失败。","error");
+					});
+					
+				}
+			});
+			$("#cancel-btn").click(function(){
+				dsCriteria.cancel();
+			});
+		});
+	}
+</script>
+<title>Insert title here</title>
+</head>
+<body>
+	<div class="userpage">
+		<!-- ********************************* 搜索区域  start ********************************* -->
+		<div class="row row-top">
+			<div class="col-xs-6 col-md-6" style="margin-left: -25px; padding: 0; min-width: 770px;">
+				<div id="criteriaPanel" class="searchPanel" data-jslet="type:'DBEditPanel',dataset:'criteria', columnCount:2"></div>
+			</div>
+			<div class="col-xs-1 col-md-1">
+				<button type="button" class="btn btn-default mt10" id="search-btn"><i class="fa fa-search"></i> 查询</button>
+				<button type="button" class="btn btn-default" id="cancel-btn"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		</div>
+		<!-- ********************************* 搜索区域   end ********************************* -->
+		<div class="row-bottom">
+			<!-- ********************************* 列表 start ********************************* -->
+			<div id="device_fix" class="form-horizontal" data-jslet='type:"DBTable",dataset:"employee"' style="width: 100%;background:#fff;height: 320px;" role="form"></div>
+			<!-- ********************************* 列表 end ********************************* -->
+			<!-- ********************************* 列表编辑 start ********************************* -->
+			<div class="form-horizontal w990" data-jslet='dataset:"employee"' role="form">
+				<div class="form-group">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"deviceNo"'></label>
+					<div class="col-sm-3">
+						<input type="text" data-jslet='type:"DBText",field:"deviceNo"' />
+					</div>
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"tenantId"'></label>
+					<div class="col-sm-3">
+						<!-- <input type="text" data-jslet='type:"DBText",field:"tenantId"' /> -->
+						<select data-jslet='type:"DBSelect",field:"tenantId"'></select>
+					</div>
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"fixedDate"'></label>
+					<div class="col-sm-3">
+						<div data-jslet='type:"DBDatePicker",field:"fixedDate"' ></div>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"fixStatus"'></label>
+					<div class="col-sm-3">
+						<select data-jslet='type:"DBSelect",field:"fixStatus"'></select>
+					</div>
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"siteCode"'></label>
+					<div class="col-sm-3">
+						<!-- <input type="text" data-jslet='type:"DBText",field:"siteCode"'></input> -->
+						<select data-jslet='type:"DBSelect",field:"siteCode"'></select>
+					</div>
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"faultInfo"'></label>
+					<div class="col-sm-3">
+						<input type="text" data-jslet='type:"DBText",field:"faultInfo"'></input>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-1"></label>
+					<div class="col-sm-3">
+						<button id="opt-new"  type="button" class="btn btn-default"><i class="fa fa-plus"></i> 新增 </button>
+						<button id="opt-submit" type="button" class="btn btn-default"><i class="fa fa-check"></i> 提交</button>
+					</div>
+				</div>
+			</div>
+			<!-- ********************************* 列表编辑 end ********************************* -->
+		</div>
+	</div>
+	
+	<link rel="stylesheet" href="../../css/reset-jl-ui.css"/>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+    "name": "goodsarrive",
+    "family": "tms",
+    "description": "到货确认模块",
+    "author": "henry.liu",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["goodsarrive.js"]
+    }
+}

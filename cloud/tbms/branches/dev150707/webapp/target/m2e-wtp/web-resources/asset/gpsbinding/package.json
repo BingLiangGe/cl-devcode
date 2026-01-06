@@ -1,0 +1,10 @@
+{
+    "name": "vehicleposition",
+    "family": "tms",
+    "description": "车辆位置信息录入",
+    "author": "henry.liu",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["gpsbinding.js","vehicleposition.js"]
+    }
+}

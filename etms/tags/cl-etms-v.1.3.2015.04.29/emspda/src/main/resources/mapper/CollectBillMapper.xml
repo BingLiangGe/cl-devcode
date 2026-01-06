@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.collectbill.ICollectBillDao">
+    
+    <!-- 揽件map -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.ems.collectbill.CollectBill">
+	    <result column="COLLECTBILLID"  property="collectBillId" />
+		<result column="TENANTID"  		property="tenantId" />
+		<result column="BILLCODE"  		property="billCode" />
+		<result column="OPERATIONDATE"  property="operationDate" />
+		<result column="SITECODE"  		property="siteCode" />
+		<result column="STAFFCODE" 		property="staffCode" />
+		<result column="COLLECTDATE"  	property="collectDate" />
+		<result column="DEVICENO"  		property="deviceNo" />
+		<result column="DESTINATIONCODE" property="destinationCode" />
+		<result column="CUSTOMERCODE"  	property="customerCode" />
+		<result column="WEIGHT"  		property="weight" />
+		<result column="QUANTITY"  		property="quantity" />
+		<result column="PAYMENTTERM"  	property="paymentTerm" />
+		<result column="PAYMENTTYPE"  	property="paymentType" />
+		<result column="FREIGHT"  		property="freight" />
+		<result column="AGENCYFUND"  	property="agencyFund" />
+		<result column="EMSTYPE"  		property="emsType" />
+		<result column="GOODSTYPE"  	property="goodsType" />
+		<result column="SERVICEMODE"  	property="serviceMode" />
+		<result column="RETURNNO"  		property="returnNo" />
+		<result column="ASSESSMENT"  	property="assessMent" />
+		<result column="INSURANCEFEE"  	property="insuranceFee" />
+		<result column="MESSAGENOTICE"  property="messageNotice" />
+		<result column="PHOTOGRAPH"  	property="photograph" />
+		<result column="STATUS"  		property="status" />
+		<result column="COMMENTS"  		property="comments" />
+	</resultMap>
+	
+	
+	<resultMap type="com.chenlai.cloud.ems.collectbill.CollectBill" id="extMap" extends="BaseResultMap">
+	    <result column="sitename"  	property="siteName" />
+	    <result column="username"  	property="userName" />
+	</resultMap>
+	
+	
+	
+	<!-- 添加用户 -->
+	<insert id="addCollectBill" parameterType="com.chenlai.cloud.ems.collectbill.CollectBill">
+		INSERT INTO
+		collectbill (TENANTID, BILLCODE, OPERATIONDATE, SITECODE,
+		STAFFCODE,
+		COLLECTDATE, DEVICENO, DESTINATIONCODE, CUSTOMERCODE,
+		WEIGHT,
+		QUANTITY,
+		PAYMENTTERM, PAYMENTTYPE, FREIGHT, AGENCYFUND,
+		EMSTYPE, GOODSTYPE,
+		SERVICEMODE, RETURNNO, ASSESSMENT,
+		INSURANCEFEE,
+		MESSAGENOTICE,
+		PHOTOGRAPH, STATUS)
+		VALUES
+		(#{tenantId},#{billCode},#{operationDate},#{siteCode},#{staffCode},
+		#{collectDate},#{deviceNo},#{destinationCode},#{customerCode},#{weight},
+		#{quantity},#{paymentTerm},#{paymentType},#{freight},#{agencyFund},
+		#{emsType},#{goodsType},#{serviceMode},#{returnNo},#{assessMent},
+		#{insuranceFee},#{messageNotice},#{photograph},#{status})
+	</insert>
+	
+	<!-- 查询揽件记录-->
+	<select id="getCollectBillByStatus" resultMap="extMap">
+	    SELECT 
+
+		c.billcode,u.username,s.sitename,c.deviceno,c.collectdate,c.comments 
+		
+		FROM 
+			collectbill c 
+			LEFT JOIN user u ON c.staffcode = u.usercode AND c.tenantid = u.tenantid 
+			LEFT JOIN site s ON  c.sitecode = s.sitecode AND c.tenantid = s.tenantid
+			
+		WHERE c.tenantid = #{tenantId} and c.status=#{status}
+		<!-- 
+	    SELECT
+		billcode, sitecode,staffcode,deviceno,collectdate,comments 
+		FROM 
+		collectbill 
+		WHERE tenantid = #{tenantId} and status=#{status} 
+		 -->
+	</select>	
+	
+	<!-- 更新揽件导出状态-->
+	<update id="updateCollectBillStatus">
+	    update collectbill set status=#{status},comments=#{comments} where billcode=#{billCode} and tenantid =#{tenantId}
+	</update>
+	
+	<!-- 查询重复揽件扫描记录-->
+	<select id="getRepeatCollectBill" resultMap="extMap">
+	    SELECT 
+	 	c.billcode, 
+	 	(SELECT username FROM user WHERE usercode = c.staffcode AND c.tenantid = tenantid) username,
+	 	(SELECT sitename FROM site WHERE sitecode = c.sitecode AND c.tenantid = tenantid) sitename,
+	 	c.deviceno,c.collectdate,c.comments ,COUNT(c.tenantid) COUNT 
+	   	FROM 
+	   	collectbill c  
+	    WHERE c.tenantid = #{tenantId} AND  (c.status=0 OR c.status=2)
+		GROUP BY 
+	   	c.tenantid, c.billcode
+	    HAVING COUNT > 1
+	   <!-- 
+	    SELECT 
+	   	billcode, sitecode,staffcode,deviceno ,count(sitecode) count 
+	   FROM 
+	   	collectbill where tenantid =#{tenantId} AND  (STATUS=0 or status=2)
+	   GROUP BY 
+	   	tenantid, billcode,destinationcode,collectdate, sitecode
+	   HAVING count > 1
+	    -->
+	</select>
+	<insert id="colInsertBatch" parameterType="java.util.List">
+		INSERT INTO
+		collectbill (TENANTID, BILLCODE, OPERATIONDATE, SITECODE,
+		STAFFCODE,
+		COLLECTDATE, DEVICENO, DESTINATIONCODE, CUSTOMERCODE,
+		WEIGHT,
+		QUANTITY,
+		PAYMENTTERM, PAYMENTTYPE, FREIGHT, AGENCYFUND,
+		EMSTYPE, GOODSTYPE,
+		SERVICEMODE, RETURNNO, ASSESSMENT,
+		INSURANCEFEE,
+		MESSAGENOTICE,
+		PHOTOGRAPH, STATUS)
+		values	
+		<foreach collection="list" item="item" index="index" separator=",">
+		    (#{item.tenantId},#{item.billCode},#{item.operationDate},#{item.siteCode},#{item.staffCode},
+		#{item.collectDate},#{item.deviceNo},#{item.destinationCode},#{item.customerCode},#{item.weight},
+		#{item.quantity},#{item.paymentTerm},#{item.paymentType},#{item.freight},#{item.agencyFund},
+		#{item.emsType},#{item.goodsType},#{item.serviceMode},#{item.returnNo},#{item.assessMent},
+		#{item.insuranceFee},#{item.messageNotice},#{item.photograph},#{item.status})
+		</foreach>
+	</insert>		
+</mapper>

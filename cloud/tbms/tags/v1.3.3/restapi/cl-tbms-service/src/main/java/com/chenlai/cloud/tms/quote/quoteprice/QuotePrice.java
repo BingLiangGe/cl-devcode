@@ -1,0 +1,461 @@
+/*
+ * Copyright (c) 2014-2018 Chenlaisoft Co.Ltd. All rights reserved.
+ */
+
+package com.chenlai.cloud.tms.quote.quoteprice;
+
+import java.util.Date;
+import java.util.List;
+
+import com.chenlai.cloud.paas.common.entity.AbstractStaticEntity;
+
+/**
+ * 费用报价实体
+ * 
+ * @author jerry.chen
+ */
+public class QuotePrice extends AbstractStaticEntity {
+
+	private static final long serialVersionUID = -7076584191451658671L;
+
+	private Integer quoteId;
+
+	private Integer tenantId;
+
+	private String quoteName;
+
+	private String branchCode;
+
+	private Integer calFeeMode;
+
+	private Integer getValueMode;
+
+	private Integer goodsTypeId;
+
+	private Integer transportTypeId;
+
+	private Integer pickupMethodId;
+
+	private Integer shippingMethodId;
+
+	private Integer isPaymentCollect;
+
+	private Integer isBackBill;
+
+	private Integer quoteType;
+
+	private String customerGroup;
+
+	private String senderRegion;
+
+	private String destinationRegion;
+
+	private double minimumCharge;
+
+	private Date startTime;
+
+	private Date endTime;
+
+	private Integer creator;
+
+	private Date createTime;
+
+	private List<QuotePriceDetail> details;
+
+	/**
+	 * 获取报价表达式明细
+	 *
+	 * @return details 报价表达式明细
+	 */
+	public List<QuotePriceDetail> getDetails() {
+		return details;
+	}
+
+	/**
+	 * 设置报价表达式明细
+	 *
+	 * @param details 报价表达式明细
+	 */
+	public void setDetails(List<QuotePriceDetail> details) {
+		this.details = details;
+	}
+
+	/**
+	 * 获取报价ID
+	 *
+	 * @return quoteId 报价ID
+	 */
+	public Integer getQuoteId() {
+		return quoteId;
+	}
+
+	/**
+	 * 设置报价ID
+	 *
+	 * @param quoteId 报价ID
+	 */
+	public void setQuoteId(Integer quoteId) {
+		this.quoteId = quoteId;
+	}
+
+	/**
+	 * 获取租户ID
+	 *
+	 * @return tenantId 租户ID
+	 */
+	public Integer getTenantId() {
+		return tenantId;
+	}
+
+	/**
+	 * 设置租户ID
+	 *
+	 * @param tenantId 租户ID
+	 */
+	public void setTenantId(Integer tenantId) {
+		this.tenantId = tenantId;
+	}
+
+	/**
+	 * 获取报价名称
+	 *
+	 * @return quoteName 报价名称
+	 */
+	public String getQuoteName() {
+		return quoteName;
+	}
+
+	/**
+	 * 设置报价名称
+	 *
+	 * @param quoteName 报价名称
+	 */
+	public void setQuoteName(String quoteName) {
+		this.quoteName = quoteName;
+	}
+
+	/**
+	 * 获取网点编号
+	 *
+	 * @return branchCode 网点编号
+	 */
+	public String getBranchCode() {
+		return branchCode;
+	}
+
+	/**
+	 * 设置网点编号
+	 *
+	 * @param branchCode 网点编号
+	 */
+	public void setBranchCode(String branchCode) {
+		this.branchCode = branchCode;
+	}
+
+	/**
+	 * 获取计费方式
+	 *
+	 * @return calFeeMode 计费方式
+	 */
+	public Integer getCalFeeMode() {
+		return calFeeMode;
+	}
+
+	/**
+	 * 设置计费方式
+	 *
+	 * @param calFeeMode 计费方式
+	 */
+	public void setCalFeeMode(Integer calFeeMode) {
+		this.calFeeMode = calFeeMode;
+	}
+
+	/**
+	 * 获取取重方式
+	 *
+	 * @return getValueMode 取重方式
+	 */
+	public Integer getGetValueMode() {
+		return getValueMode;
+	}
+
+	/**
+	 * 设置取重方式
+	 *
+	 * @param getValueMode 取重方式
+	 */
+	public void setGetValueMode(Integer getValueMode) {
+		this.getValueMode = getValueMode;
+	}
+
+	/**
+	 * 获取货物类型
+	 *
+	 * @return goodsTypeId 货物类型
+	 */
+	public Integer getGoodsTypeId() {
+		return goodsTypeId;
+	}
+
+	/**
+	 * 设置货物类型
+	 *
+	 * @param goodsTypeId 货物类型
+	 */
+	public void setGoodsTypeId(Integer goodsTypeId) {
+		this.goodsTypeId = goodsTypeId;
+	}
+
+	/**
+	 * 获取运输类型
+	 *
+	 * @return transportTypeId 运输类型
+	 */
+	public Integer getTransportTypeId() {
+		return transportTypeId;
+	}
+
+	/**
+	 * 设置运输类型
+	 *
+	 * @param transportTypeId 运输类型
+	 */
+	public void setTransportTypeId(Integer transportTypeId) {
+		this.transportTypeId = transportTypeId;
+	}
+
+	/**
+	 * 获取收货方式
+	 *
+	 * @return pickupMethodId 收货方式
+	 */
+	public Integer getPickupMethodId() {
+		return pickupMethodId;
+	}
+
+	/**
+	 * 设置收货方式
+	 *
+	 * @param pickupMethodId 收货方式
+	 */
+	public void setPickupMethodId(Integer pickupMethodId) {
+		this.pickupMethodId = pickupMethodId;
+	}
+
+	/**
+	 * 获取送货方式
+	 *
+	 * @return shippingMethodId 送货方式
+	 */
+	public Integer getShippingMethodId() {
+		return shippingMethodId;
+	}
+
+	/**
+	 * 设置送货方式
+	 *
+	 * @param shippingMethodId 送货方式
+	 */
+	public void setShippingMethodId(Integer shippingMethodId) {
+		this.shippingMethodId = shippingMethodId;
+	}
+
+	/**
+	 * 获取代收货款
+	 *
+	 * @return isPaymentCollect 代收货款
+	 */
+	public Integer getIsPaymentCollect() {
+		return isPaymentCollect;
+	}
+
+	/**
+	 * 设置代收货款
+	 *
+	 * @param isPaymentCollect 代收货款
+	 */
+	public void setIsPaymentCollect(Integer isPaymentCollect) {
+		this.isPaymentCollect = isPaymentCollect;
+	}
+
+	/**
+	 * 获取回单
+	 *
+	 * @return isBackBill 回单
+	 */
+	public Integer getIsBackBill() {
+		return isBackBill;
+	}
+
+	/**
+	 * 设置回单
+	 *
+	 * @param isBackBill 回单
+	 */
+	public void setIsBackBill(Integer isBackBill) {
+		this.isBackBill = isBackBill;
+	}
+
+	/**
+	 * 获取报价类型
+	 *
+	 * @return quoteType 报价类型
+	 */
+	public Integer getQuoteType() {
+		return quoteType;
+	}
+
+	/**
+	 * 设置报价类型
+	 *
+	 * @param quoteType 报价类型
+	 */
+	public void setQuoteType(Integer quoteType) {
+		this.quoteType = quoteType;
+	}
+
+	/**
+	 * 获取客户组
+	 *
+	 * @return customerGroup 客户组
+	 */
+	public String getCustomerGroup() {
+		return customerGroup;
+	}
+
+	/**
+	 * 设置客户组
+	 *
+	 * @param customerGroup 客户组
+	 */
+	public void setCustomerGroup(String customerGroup) {
+		this.customerGroup = customerGroup;
+	}
+
+	/**
+	 * 获取寄件区域
+	 *
+	 * @return senderRegion 寄件区域
+	 */
+	public String getSenderRegion() {
+		return senderRegion;
+	}
+
+	/**
+	 * 设置寄件区域
+	 *
+	 * @param senderRegion 寄件区域
+	 */
+	public void setSenderRegion(String senderRegion) {
+		this.senderRegion = senderRegion;
+	}
+
+	/**
+	 * 获取目的区域
+	 *
+	 * @return destinationRegion 目的区域
+	 */
+	public String getDestinationRegion() {
+		return destinationRegion;
+	}
+
+	/**
+	 * 设置目的区域
+	 *
+	 * @param destinationRegion 目的区域
+	 */
+	public void setDestinationRegion(String destinationRegion) {
+		this.destinationRegion = destinationRegion;
+	}
+
+	/**
+	 * 获取最低收费
+	 *
+	 * @return minimumCharge 最低收费
+	 */
+	public double getMinimumCharge() {
+		return minimumCharge;
+	}
+
+	/**
+	 * 设置最低收费
+	 *
+	 * @param minimumCharge 最低收费
+	 */
+	public void setMinimumCharge(double minimumCharge) {
+		this.minimumCharge = minimumCharge;
+	}
+
+	/**
+	 * 获取开始时间
+	 *
+	 * @return startTime 开始时间
+	 */
+	public Date getStartTime() {
+		return startTime;
+	}
+
+	/**
+	 * 设置开始时间
+	 *
+	 * @param startTime 开始时间
+	 */
+	public void setStartTime(Date startTime) {
+		this.startTime = startTime;
+	}
+
+	/**
+	 * 获取结束时间
+	 *
+	 * @return endTime 结束时间
+	 */
+	public Date getEndTime() {
+		return endTime;
+	}
+
+	/**
+	 * 设置结束时间
+	 *
+	 * @param endTime 结束时间
+	 */
+	public void setEndTime(Date endTime) {
+		this.endTime = endTime;
+	}
+
+	/**
+	 * 获取创建人
+	 *
+	 * @return creator 创建人
+	 */
+	public Integer getCreator() {
+		return creator;
+	}
+
+	/**
+	 * 设置创建人
+	 *
+	 * @param creator 创建人
+	 */
+	public void setCreator(Integer creator) {
+		this.creator = creator;
+	}
+
+	/**
+	 * 获取创建时间
+	 *
+	 * @return createTime 创建时间
+	 */
+	public Date getCreateTime() {
+		return createTime;
+	}
+
+	/**
+	 * 设置创建时间
+	 *
+	 * @param createTime 创建时间
+	 */
+	public void setCreateTime(Date createTime) {
+		this.createTime = createTime;
+	}
+
+}

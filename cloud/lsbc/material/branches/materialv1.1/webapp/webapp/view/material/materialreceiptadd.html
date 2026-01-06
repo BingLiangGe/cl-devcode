@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang= "zh">
+<head>
+	<meta charset="UTF-8">
+	<title>入库登记</title>
+	<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<div class ="container-fluid">
+
+	<div class="panel panel-default">
+	
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  
+		  <div class="panel-body form-horizontal">		  
+		  
+		    <div class="form-group fn-mt5">
+		    
+		    	<div class="col-sm-4 col-billno-strict" id="receiptsNo">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'receiptsNo'}]">
+					</div>
+				</div>
+		    	
+		    	<div class="col-sm-8 col-xs">
+				<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:3,onlySpecifiedFields: true,
+					  fields: [
+					  		{field: 'materialId'},
+					  		{field: 'supplier'},
+					  		{field: 'payState'},
+					  		{field: 'branchCode'}
+					  							  		
+					  ]">
+				</div>	
+				<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:2,onlySpecifiedFields: true,
+					  fields: [					  	
+					  		{field: 'receiptDate'}					  		
+					  ]">					  
+				</div>			
+			</div>
+				 
+		  </div>
+		</div>
+			
+		<div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa fa-list"></i> 入库登记记录	
+			 	<div class="fn-abs-right">	
+				    <div class="btn-group btn-group-sm">
+					    <button class="btn btn-default" id="btnNew"><i class="fa fa-plus"></i> 新 增</button>
+					    <button class="btn btn-default" id="btnEdit"><i class="fa fa-pencil-square-o"></i> 编辑</button>			
+						<button class="btn btn-sm btn-default" id="btnDel"><i class="fa fa-trash-o"></i> 删 除</button>
+						<button class="btn btn-default" id="btnSave"><i class="fa fa-check"></i> 保 存</button>
+						<button id="btnSave"  type="button" class="btn btn-default"><i class="fa fa-check"></i> 保存 </button>
+						<button class="btn btn-default" id="btnExport"><i class="fa fa-download"></i> 导出</button>
+			  		</div>
+			  	</div>	
+			 </div>			   	  		
+			 <div class="panel-body">
+			  	<div id="device_fix" class="result form-horizontal" data-jslet='type:"DBTable",dataset:"dsMaterialReceipts",hasSelectCol:true' role="form"></div>
+			 </div>	
+		  </div>	  	  
+		  
+		<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 入库登记</div>
+	 	<div id="materialreceiptadd" class="form-horizontal panel-body fn-prl10" data-jslet="dataset:'dsMaterialReceipts'">
+			<div class="row">
+			<div class="col-sm">
+			
+			<div class="form-group form-group-sm">
+					 <label class="col-xs-1" data-jslet='type:"DBLabel",field:"receiptsNo"'></label>
+					 <div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"receiptsNo"' /></div>
+					
+					 <label class="col-xs-1" data-jslet='type:"DBLabel",field:"receiptDate"'></label>
+			         <div class="col-xs-2">
+				        <div data-jslet='type:"DBDatePicker",field:"receiptDate"'></div>
+			         </div>
+					 
+					 <label class="col-xs-1" data-jslet='type:"DBLabel",field:"materialId"'></label>
+					<div class="col-xs-2">
+						<input type="text" data-jslet='type:"DBAutoComplete",field:"materialId"'></input>
+					</div>
+					 
+					 
+					 <label class="col-xs-1" data-jslet='type:"DBLabel",field:"materialPackUnitId"'></label>
+					 <div class="col-xs-2"><input type="text"  data-jslet='type:"DBAutoComplete",field:"materialPackUnitId"' /></div> 
+				</div>
+				
+				<div class="form-group form-group-sm">
+					<label class="col-xs-1" data-jslet='type:"DBLabel",field:"packQuantity"'></label>
+					 <div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"packQuantity"' /></div> 
+					 
+					<label class="col-xs-1" data-jslet='type:"DBLabel",field:"quantity"'></label>
+					<div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"quantity"' /></div>
+					
+					<label class="col-xs-1" data-jslet='type:"DBLabel",field:"materialUnitId"'></label>
+					 <div class="col-xs-2"><input type="text"  data-jslet='type:"DBAutoComplete",field:"materialUnitId"' /></div> 
+					
+					<label class="col-xs-1" data-jslet='type:"DBLabel",field:"purchasePrice"'></label>
+					 <div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"purchasePrice"' /></div>
+				</div>
+				
+				<div class="form-group form-group-sm">
+					<label class="col-xs-1" data-jslet='type:"DBLabel",field:"needPay"'></label>
+					 <div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"needPay"' /></div>
+					
+					<label class="col-xs-1" data-jslet='type:"DBLabel",field:"supplier"'></label>
+					 <div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"supplier"' /></div>
+					 
+					<label class="col-xs-1" data-jslet='type:"DBLabel",field:"startNo"'></label>
+					<div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"startNo"' /></div>
+					
+					 <label class="col-xs-1" data-jslet='type:"DBLabel",field:"endNo"'></label>
+					 <div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"endNo"' /></div>
+				</div>
+				
+				<div class="form-group form-group-sm">
+					<label class="col-xs-1" data-jslet='type:"DBLabel",field:"payState"'></label>
+			         <div class="col-xs-2">
+				        <input type="checkbox" data-jslet='type:"DBCheckBox",field:"payState"'/>
+			         </div>
+			         
+					<label class="col-xs-1" data-jslet='type:"DBLabel",field:"remark"'></label>
+					<div class="col-xs-2"><input type="text" data-jslet='type:"DBText",field:"remark"' /></div>
+				</div>
+
+			</div>			
+			</div>
+			</div>
+		</div>
+	</div>	
+	
+</div> 
+<script src="/jslib/seajs/sea.js"></script>
+<script src="/dbms/sea-config.js"></script>
+<script>
+    seajs.use("materialreceiptadd");
+</script>
+</body>
+</html>

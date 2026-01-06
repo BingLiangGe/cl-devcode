@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+
+<mapper namespace="com.chenlai.cloud.wms.stockin.ngscan.dao.INgScanDao" >
+  <resultMap id="BaseResultMap" type="com.chenlai.cloud.wms.stockin.ngscan.entity.NgScan" >
+    <result column="tenantid" property="tenantId" jdbcType="INTEGER" />
+    <result column="orderid" property="orderId" jdbcType="INTEGER" />
+    <result column="branchcode" property="branchCode" jdbcType="VARCHAR" />
+    <result column="customerid" property="customerId" jdbcType="INTEGER" />
+    <result column="goodsno" property="goodsNo" jdbcType="INTEGER" />
+    <result column="goodsid" property="goodsId" jdbcType="INTEGER" />
+    <result column="operatetime" property="operateTime" jdbcType="TIMESTAMP" />
+    <result column="operatorid" property="operatorId" jdbcType="INTEGER" />
+    <result column="issuecode" property="issueCode" jdbcType="VARCHAR" />
+  </resultMap>
+  
+  
+  
+	<sql id="Base_Column_List">
+		tenantid, orderid, branchcode, customerid, goodsno,
+		goodsid,
+		operatetime,operatorid, issuecode
+	</sql>
+	<insert id="saveNgsacn">
+        insert into in_ngscan(tenantid, orderid, branchcode, customerid, goodsno,goodsid,operatetime,operatorid, issuecode)
+        VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+             (#{item.tenantId},#{item.orderId},#{item.branchCode},#{item.customerId},
+             #{item.goodsNo},#{item.goodsId},#{item.operateTime},#{item.operatorId},#{item.issueCode})
+        </foreach>
+          ON DUPLICATE KEY UPDATE orderid=values(orderid),branchcode=values(branchcode),customerid=values(customerid),goodsid=values(goodsid),
+                                  operatetime=values(operatetime),operatorid=values(operatorid),issuecode=values(issuecode)
+	</insert>
+
+  
+  <!--  不合格扫描scanMap -->
+   <resultMap type="com.chenlai.cloud.wms.stockin.prestockin.entity.Scan"  id="scanMap">
+       <result column="tenantid"  property="tenantId"/>
+       <result column="orderid"  property="orderId"/>
+       <result column="goodsno" property="goodsNo"/>
+       <result column="ordercode" property="orderCode"/>
+       <result column="customerid" property="customerId"/>
+       <result column="operatetime" property="operateTime"/>
+       <result column="goodsid" property="goodsId"/>
+       <result column="goodsname" property="goodsName"/>
+       <result column="barcode" property="barCode"/>
+       <result column="packagetypeid" property="packageTypeId"/>
+       <result column="brand" property="brand"/>
+       <result column="suppliername" property="supplierName"/>
+       <result column="properties" property="properties"/>
+       <result column="issuedesc" property="issueDesc"/>
+   </resultMap>
+    
+	<!-- 查询条件 -->
+	<sql id="Scan_Query_Where_Clause">
+	    WHERE g.tenantid = n.tenantid
+		AND s.tenantid = n.tenantid
+		AND sd.orderid = s.orderid 
+		AND n.goodsno = sd.goodsno 
+		AND g.goodsid = sd.goodsid
+		AND n.tenantid = #{tenantId} 
+		AND s.branchcode =  #{branchCode}
+		<choose>
+		    <when test="goodsNos != null">
+		        AND n.goodsNo in 
+		        <foreach collection="goodsNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <otherwise>
+		        <choose>
+				    <when test="orderCode != null">
+				        AND s.ordercode = #{orderCode} 
+				    </when>
+				    <otherwise>
+						<if test="customerId != null and customerId != ''">
+						    AND s.customerid = #{customerId}
+						</if>
+						<if test="startTime != null">
+							<![CDATA[ AND n.operatetime >= #{startTime} ]]>
+						</if>
+						<if test="endTime != null">
+							<![CDATA[ AND n.operatetime <= #{endTime} ]]>
+						</if>
+				    </otherwise>
+				</choose>
+		    </otherwise>
+		</choose>
+	</sql>
+	
+	<!-- 查询不合格扫描 -->
+	<select id="findNgScan" resultMap="scanMap">
+		SELECT n.tenantid,s.orderid,n.goodsno,s.ordercode,s.customerid,n.operatetime,g.goodsid,g.goodsname,
+		g.barcode,g.packagetypeid,g.brand,g.suppliername,
+		(SELECT troubletypename FROM pub_troubletype t WHERE t.troubletypecode = n.issuecode ) issuedesc,
+		CONCAT( (CASE WHEN g.ext1 IS NOT NULL THEN g.ext1 ELSE '' END), (CASE WHEN g.ext2 IS NOT NULL THEN
+		CONCAT(',',g.ext2) ELSE '' END), (CASE WHEN g.ext3 IS NOT NULL THEN
+		CONCAT(',',g.ext3) ELSE '' END), (CASE WHEN g.ext4 IS NOT NULL THEN
+		CONCAT(',',g.ext4) ELSE '' END), (CASE WHEN g.ext5 IS NOT NULL THEN
+		CONCAT(',',g.ext5) ELSE '' END), (CASE WHEN g.ext6 IS NOT NULL THEN
+		CONCAT(',',g.ext6) ELSE '' END), (CASE WHEN g.ext7 IS NOT NULL THEN
+		CONCAT(',',g.ext7) ELSE '' END), (CASE WHEN g.ext8 IS NOT NULL THEN
+		CONCAT(',',g.ext8) ELSE '' END), (CASE WHEN g.ext9 IS NOT NULL THEN
+		CONCAT(',',g.ext9) ELSE '' END), (CASE WHEN g.ext10 IS NOT NULL THEN
+		CONCAT(',',g.ext10) ELSE '' END) ) properties
+		FROM pub_goods g,in_ngscan n ,in_stockinorder s,st_stockdetail sd 
+		<include refid="Scan_Query_Where_Clause"/>
+	</select>
+	
+	<!-- 根据租户ID与条码、所属仓库删除不合格扫描记录 -->
+	<delete id="delete">
+		DELETE FROM in_ngscan
+		WHERE tenantid = #{tenantId} AND goodsno = #{goodsNo} AND branchcode = #{branchCode}
+	</delete>
+</mapper>

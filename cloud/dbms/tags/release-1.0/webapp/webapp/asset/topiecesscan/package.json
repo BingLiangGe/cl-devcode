@@ -1,0 +1,10 @@
+{
+    "name": "topiecesscan",
+    "family": "dbms",
+    "description": "柜台到件扫描",
+    "author": "lance.lin",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["topiecesscan.js"]
+    }
+}

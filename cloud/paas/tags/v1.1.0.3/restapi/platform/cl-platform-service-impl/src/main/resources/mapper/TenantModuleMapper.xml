@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.tenant.dao.ITenantModuleDao">
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.paas.tenant.entity.TenantModule">
+		<result column="moduleid" property="moduleId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="bocode" property="boCode" />
+		<result column="actioncode" property="actionCode" />
+	</resultMap>
+	
+	<!-- 新增租户模块 -->
+	<insert id="insertModule" useGeneratedKeys="true" keyProperty="moduleId" parameterType="com.chenlai.cloud.paas.tenant.entity.TenantModule">
+		INSERT INTO 
+			sys_tenant_module (moduleid, tenantid, bocode, actioncode)
+		VALUES
+			(#{moduleId},#{tenantId},#{boCode},#{actionCode})
+	</insert>
+	
+	<!-- 根据租户id删除模块 -->
+	<delete id="deleteByTenantId" parameterType="Integer">
+		DELETE FROM sys_tenant_module 	WHERE tenantid = #{tenantId} 
+	</delete>
+	
+	<!-- 根据租户id查询模块 -->
+	<select id="findByTenantId" parameterType="Integer" resultMap="BaseResultMap">
+		SELECT 	moduleid, tenantid, bocode, actioncode FROM sys_tenant_module WHERE tenantid = #{tenantId}
+	</select>
+</mapper>

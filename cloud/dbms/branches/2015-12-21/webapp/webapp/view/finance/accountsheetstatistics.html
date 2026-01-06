@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>网点货款统计查询</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+	<div class="container-fluid" >
+	
+		<!--  展示区域  start -->
+		<div class="clui-tabs">
+	        <ul>
+	            <li class="clui-tab-item"><a href="javascript:void(0)">按网点</a></li>
+	            <li class="clui-tab-item"><a href="javascript:void(0)">按日期</a></li>
+	        </ul>
+    	</div>
+    	<div class="clui-panels">
+    		<div class="clui-panel-content">
+		    	<div class="panel panel-default">
+				  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+						<div class="btn-group btn-group-sm fn-abs-right">
+							<button class="button button-sm button-default" id="btnCustomerQuery"><i class="fa fa-search"></i> 查 询</button>
+							<button class="button button-sm button-default" id="btnCustomerClear"><i class="fa fa-trash-o"></i> 清 空</button>
+							<button class="button button-sm button-default" id="btnCustomerExport"><i class="fa fa-download"></i> 导 出</button>
+						</div>
+				  </div>
+				  <div class="panel-body">
+				  <div class="fn-mt5">
+						<div class="col-sm-12">
+				    	 <div class="form-horizontal" data-jslet='dataset:"accountSheetStatisticsCriteria"'  style="margin:0">
+						  <div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"dispatchBranch"'></label>
+							<div class="col-sm-2">
+							    <input type="text" data-jslet='type:"DBAutoComplete",field:"dispatchBranch"' />
+							</div>
+							
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"orderTime"'></label>
+							<div class="col-sm-6">
+							     <div data-jslet='type:"DBBetweenEdit",field:"orderTime"' ></div>
+							</div>
+						   </div>
+						  </div>
+				    	</div>
+					</div>
+				  </div>
+				</div>
+				
+				<div class="panel panel-default">
+				    <div class="panel-heading"><i class="fa fa-list"></i> 数据结果</div>
+				    <div class="panel-body">
+						<div class="clui-display">
+							<div class="form-group-sm result"  data-jslet="accountSheetStatisticsTblCfg"></div>
+						</div>
+					</div>
+		  		</div>
+	  		</div>
+    	<div class="clui-panel-content">
+		    	<div class="panel panel-default">
+				  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+				  	<div class="btn-group btn-group-sm fn-abs-right">
+						<button class="button button-sm button-default" id="btnDateQuery"><i class="fa fa-search"></i> 查 询</button>
+						<button class="button button-sm button-default" id="btnDateClear"><i class="fa fa-trash-o"></i> 清 空</button>
+						<button class="button button-sm button-default" id="btnDateExport"><i class="fa fa-download"></i> 导 出</button>
+					</div>
+				  </div>
+				  <div class="panel-body">
+				    <div class="fn-mt5">
+						<div class="col-sm-12">
+				    	 <div class="form-horizontal" data-jslet='dataset:"dateAccountSheetStatisticsCriteria"'  style="margin:0">
+						  <div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"dispatchBranch"'></label>
+							<div class="col-sm-2">
+							    <input type="text" data-jslet='type:"DBAutoComplete",field:"dispatchBranch"' />
+							</div>																			
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"orderTime"'></label>
+							<div class="col-sm-6">
+							     <div data-jslet='type:"DBBetweenEdit",field:"orderTime"' ></div>
+							</div>
+						   </div>
+						  </div>
+				    	</div>
+					</div>
+				  </div>
+				</div>
+				
+				<div class="panel panel-default">
+				    <div class="panel-heading"><i class="fa fa-list"></i> 数据结果</div>
+				    <div class="panel-body">
+						<div class="clui-display">
+							<div class="form-group-sm result" data-jslet="dateAccountSheetStatisticsTblCfg"></div>
+						</div>
+					</div>
+		  		</div>
+	  		</div> 
+  		</div>
+	</div>
+	
+	<!-- 账单明细-->
+	<div id="dateAccountSheetDialog" class="panel panel-default fn-hide">
+		<div class="panel panel-default">
+					<div class="panel-heading"><i class="fa fa-file-text-o"></i> 账单明细
+						<div class="btn-group btn-group-sm fn-abs-right">
+								<button class="button button-default" id="btnAccountSheetExport"  ><i class="fa fa-download"></i> 导出</button>
+							</div>
+				    </div>
+			<div class="form-group-sm result" data-jslet="orderTblCfg" ></div>
+		   </div>
+	</div>	
+
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		 seajs.use("accountsheetstatistics");
+	</script>
+</body>
+</html>
+
+

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>费用报价试算</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<div class="container-fluid">
+	<div class="col-sm-8 col-xs">
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-search"></i> 试算条件</div>
+			<div class="panel-body">
+				<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCalculationCriteria',columnCount:3,onlySpecifiedFields: true,
+					  fields: [{field: 'customer'},{field: 'senderBranch'},{field: 'destination'},{field: 'branchCode'},{field: 'pickupMethodId'},
+	        						 {field: 'goodsTypeId'},{field: 'transportTypeId'},{field: 'shippingMethodId'},{field: 'quoteType'},{field: 'isPaymentCollect'},
+	        						 {field: 'isBackBill'},]">
+				</div>
+				<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCalculationCriteria',columnCount:3,onlySpecifiedFields: true,
+					  fields: [{field: 'calFeeMode'}]">
+				</div>
+				<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCalculationCriteria',columnCount:3,onlySpecifiedFields: true,
+					  fields: [{field: 'weight'},{field: 'volume'},{field: 'counts'}]">
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="col-sm-4">
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-search"></i> 计算结果</div>
+			<div class="panel-body">
+				<input type="text" id="calcResult" class="form-control" disabled="disabled"/>
+				<div class="btn-group btn-group-sm fn-mt10">
+					<button class="btn btn-default" id="btnCalc"><i class="fa fa-calculator"></i> 计算</button>
+					<button class="btn btn-default" id="btnCancel"><i class="fa fa-trash-o"></i> 清空</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+</div>
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>
+    seajs.use("trycalculation");
+</script>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.device.IDeviceDao">
+	<!-- PDA设备map -->
+	<resultMap id="DeviceMap" type="com.chenlai.cloud.ems.device.Device">
+	    <result column="deviceserialno"  property="deviceSerialNo" />
+		<result column="deviceno"  property="deviceNo" />
+		<result column="tenantid"  property="tenantId" />
+		<result column="sitecode"  property="siteCode" />
+		<result column="usercode"  property="userCode" />
+		<result column="model"  property="model" />
+		<result column="status"  property="status" />
+		<result column="fixstatus"  property="fixStatus" />
+		<result column="snnumber"  property="snNumber" />
+		<result column="receiveddate"  property="receivedDate" />
+		<result column="purchesdate"  property="purchesDate" />
+		<result column="assetsid"  property="assetsId" />
+		<result column="returndate"  property="returnDate" />
+		<result column="fixeddate"  property="fixedDate" />
+		<result column="actuallyfixdate"  property="actuallyFixDate" />
+		<result column="getdate"  property="getDate" />
+		<result column="faultinfo"  property="faultInfo" />
+		<result column="isdevicemanage"  property="isDeviceManage" />
+	</resultMap>
+	<!-- PDA设备IMEI号map -->
+	<resultMap id="DeviceItemMap" type="com.chenlai.cloud.ems.device.DeviceItem">
+	    <result column="deviceserialno"  property="deviceSerialNo" />
+		<result column="deviceno"  property="deviceNo" />
+	</resultMap>
+	<!-- 添加设备PDA -->
+	<insert id="addDevice" parameterType="com.chenlai.cloud.ems.device.Device" useGeneratedKeys="true" keyProperty="deviceSerialNo">
+		INSERT INTO device (tenantId,deviceno,sitecode,usercode,model,status,fixstatus,snnumber,receiveddate,purchesdate,assetsid,returndate,fixeddate,actuallyfixdate,getdate,faultinfo,isdevicemanage) 
+		VALUES(#{tenantId},#{deviceNo},#{siteCode},#{userCode},#{model},#{status},#{fixStatus},#{snNumber},#{receivedDate},#{purchesDate},#{assetsId},#{returnDate},#{fixedDate},#{actuallyFixDate},#{getDate},#{faultInfo},#{isDeviceManage})
+	</insert>
+	
+	<update id="updateDevice" parameterType="com.chenlai.cloud.ems.device.Device">
+	    UPDATE device SET 
+	    <trim suffixOverrides=",">
+	    <if test="deviceNo != null and deviceNo != ''">
+	        deviceno=#{deviceNo},
+	    </if>
+	    <if test="siteCode != null and siteCode != ''">
+	        sitecode=#{siteCode},
+	    </if>
+	    <if test="userCode != null and userCode != ''">
+	        usercode=#{userCode},
+	    </if>
+	    <if test="model != null and model != ''">
+	        model=#{model},
+	    </if>
+	    <if test="status !=null">
+	        status=#{status},
+	    </if>
+	    <if test="fixStatus !=null">
+	        fixstatus=#{fixStatus},
+	    </if>
+	    <if test="snNumber != null and snNumber != ''">
+	        snnumber=#{snNumber},
+	    </if>
+	    <if test="receivedDate != null">
+	        receiveddate=#{receivedDate},
+	    </if>
+	        purchesdate=#{purchesDate},
+	    <if test="assetsId != null and assetsId != ''">
+	        assetsid=#{assetsId},
+	    </if>
+	        returndate=#{returnDate},
+	    <if test="fixedDate != null">
+	        fixeddate=#{fixedDate},
+	    </if>
+	    <if test="actuallyFixDate != null">
+	        actuallyfixdate=#{actuallyFixDate},
+	    </if>
+	        getdate=#{getDate},
+	    <if test="faultInfo != null and faultInfo != ''">
+	        faultinfo=#{faultInfo},
+	    </if>
+	    </trim>
+	    WHERE deviceserialno=#{deviceSerialNo}
+	</update>
+	
+	<!-- 根据条件查询数据量 -->
+	<select id="getDevicePageCountByModel" parameterType="com.chenlai.cloud.ems.device.DeviceModel" resultType="int">
+	    select count(1) from device
+	    <include refid="Device_Query_Where_Clause"/>
+	</select>
+	<!-- 根据条件分页查询数据 -->
+	<select id="getDevicePageListByModel" resultMap="DeviceMap" parameterType="com.chenlai.cloud.ems.device.DeviceModel">
+		SELECT
+		deviceserialno,tenantid,deviceno,sitecode,usercode,model,status,fixstatus,snnumber,receiveddate,purchesdate,assetsid,returndate,fixeddate,actuallyfixdate,getdate,faultinfo,isdevicemanage
+		FROM
+		device
+		<include refid="Device_Query_Where_Clause" />
+		<!-- <if test="pager.orderSQL != null and pager.orderSQL != ''">
+			${pager.orderSQL}
+		</if>
+		<if test="pager.limitSQL != null and pager.limitSQL != ''">
+			${pager.limitSQL}
+		</if> -->
+	</select>
+	<!-- 查询唯一PDA信息 -->
+	<select id="getUniqueDeviceByModel" resultMap="DeviceMap">
+	    SELECT
+		deviceserialno,tenantid,deviceno,sitecode,usercode,model,status,fixstatus,snnumber,receiveddate,purchesdate,assetsid,returndate,fixeddate,actuallyfixdate,getdate,faultinfo
+		FROM
+		device
+		WHERE tenantid=#{tenantId} AND deviceserialno=#{deviceSerialNo}
+	</select>
+	<!-- 查询条件 -->
+	<sql id="Device_Query_Where_Clause">
+		where 1=1
+		<trim suffixOverrides=",">
+			<if test="deviceNo != null and deviceNo != ''">
+				AND deviceno like UPPER(CONCAT('%', #{deviceNo}, '%'))
+			</if>
+			<if test="tenantId != null and tenantId != ''">
+				AND tenantid = #{tenantId}
+			</if>
+			<if test="siteCode != null and siteCode != ''">
+				AND sitecode = #{siteCode}
+			</if>
+			<if test="userCode != null and userCode != ''">
+				AND usercode = #{userCode}
+			</if>
+			<if test="model != null and model != ''">
+				AND model = #{model}
+			</if>
+			<if test="status != null">
+				AND status = #{status}
+			</if>
+			<if test="fixStatus !=null">
+	        	AND fixstatus=#{fixStatus}
+	    	</if>
+			<if test="assetsId != null  and assetsId != ''">
+				AND assetsid = #{assetsId}
+			</if>
+			<if test="snNumber != null and snNumber != ''">
+				AND snnumber = #{snNumber}
+			</if>
+			<if test="startTime != null">
+				AND purchesdate &gt;= #{startTime}
+			</if>
+			<if test="endTime != null">
+				AND purchesdate &lt;= #{endTime}
+			</if>
+			<if test="firstTime != null">
+				AND getdate &gt;= #{firstTime}
+			</if>
+			<if test="secondTime != null">
+				AND getdate &lt;= #{secondTime}
+			</if>
+			<if test="firstFixTime != null">
+				AND fixeddate &gt;= #{firstFixTime}
+			</if>
+			<if test="secondFixTime != null">
+				AND fixeddate &lt;= #{secondFixTime}
+			</if>
+			<if test="isDeviceManage != null">
+				AND isdevicemanage = #{isDeviceManage}
+			</if>
+		</trim>
+	</sql>
+	<!-- 查询租户对应的PDA设备信息（租户编号，用户名） -->
+	<select id="getDeviceByUserInfo" parameterType="Object"
+		resultMap="DeviceMap">
+		select snnumber 
+		from
+		device
+		where tenantid=#{tenantId} and usercode=#{userCode}
+	</select>
+	<!-- 依据PDA串号查询PDA设备信息（PDA串号） -->
+	<select id="getDeviceBySnNumber" parameterType="Object"
+		resultMap="DeviceMap">
+		select tenantid
+		from
+		device
+		where snnumber=#{snNumber}
+	</select>
+	
+	<!-- PDA监控统计resultMap -->
+	<resultMap id="DeviceMonitorCountMap" type="com.chenlai.cloud.ems.device.Device">
+		<result column="tenantid" jdbcType="INTEGER" property="tenantId" />
+		<result column="tenantname" jdbcType="VARCHAR" property="tenantName" />
+		<result column="sitecode" jdbcType="VARCHAR" property="siteCode" />
+		<result column="sitename" jdbcType="VARCHAR" property="siteName" />
+		<result column="normalusenum" jdbcType="INTEGER" property="normalUseNum" />
+		<result column="registerednum" jdbcType="INTEGER" property="registeredNum" />
+		<result column="repairingnum" jdbcType="INTEGER" property="repairingNum" />
+		<result column="retrofitnum" jdbcType="INTEGER" property="retrofitNum" />
+		<result column="recoverednum" jdbcType="INTEGER" property="recoveredNum" />
+		<result column="returnednum" jdbcType="INTEGER" property="returnedNum" />
+		<result column="scrapnum" jdbcType="INTEGER" property="scrapNum" />
+		<result column="devicecount" jdbcType="INTEGER" property="deviceCount" />
+	</resultMap>
+	<!-- PDA监控统计查询 -->
+	<select id="getDeviceMonitorCountInfo" parameterType="Object" resultMap="DeviceMonitorCountMap">
+	    SELECT 
+		    d.tenantid,
+		    t.tenantname,
+		    d.sitecode,
+		    s.sitename,
+		    SUM(CASE
+		        WHEN d.fixstatus is null THEN 1
+		        WHEN d.fixstatus = 4 THEN 1
+		        ELSE 0
+		    END) normalusenum,
+		    SUM(CASE
+		        WHEN fixstatus = 0 THEN 1
+		        ELSE 0
+		    END) AS registerednum,
+		    SUM(CASE
+		        WHEN fixstatus = 1 THEN 1
+		        ELSE 0
+		    END) AS repairingnum,
+		    SUM(CASE
+		        WHEN fixstatus = 2 THEN 1
+		        ELSE 0
+		    END) AS retrofitnum,
+		    SUM(CASE
+		        WHEN fixstatus = 3 THEN 1
+		        ELSE 0
+		    END) AS recoverednum,
+		    SUM(CASE
+		        WHEN fixstatus = 4 THEN 1
+		        ELSE 0
+		    END) AS returnednum,
+		    SUM(CASE
+		        WHEN fixstatus = 5 THEN 1
+		        ELSE 0
+		    END) AS scrapnum,
+		    count(1) as devicecount	
+		FROM
+		    device d left join tenant t on d.tenantid=t.tenantid
+		    left join site s on d.sitecode=s.sitecode
+		    
+		    <include refid="DeviceMonitor_Query_Where_Clause"/>
+		    
+		GROUP BY d.tenantid , d.sitecode
+		
+		union all
+		SELECT 
+		    '' as tenantid,
+		    '合计' as tenantname,
+		    '' as sitecode,
+		    '' as sitename,
+		    SUM(CASE
+		        WHEN d.fixstatus is null THEN 1
+		        WHEN d.fixstatus = 4 THEN 1
+		        ELSE 0
+		    END) normalusenum,
+		    SUM(CASE
+		        WHEN fixstatus = 0 THEN 1
+		        ELSE 0
+		    END) AS registerednum,
+		    SUM(CASE
+		        WHEN fixstatus = 1 THEN 1
+		        ELSE 0
+		    END) AS repairingnum,
+		    SUM(CASE
+		        WHEN fixstatus = 2 THEN 1
+		        ELSE 0
+		    END) AS retrofitnum,
+		    SUM(CASE
+		        WHEN fixstatus = 3 THEN 1
+		        ELSE 0
+		    END) AS recoverednum,
+		    SUM(CASE
+		        WHEN fixstatus = 4 THEN 1
+		        ELSE 0
+		    END) AS returnednum,
+		    SUM(CASE
+		        WHEN fixstatus = 5 THEN 1
+		        ELSE 0
+		    END) AS scrapnum,
+		    count(1) as devicecount		  
+		    	FROM
+		    device d left join tenant t on d.tenantid=t.tenantid
+		    left join site s on d.sitecode=s.sitecode
+		    <include refid="DeviceMonitor_Query_Where_Clause"/>
+	</select>
+	
+	<!-- PDA监控查询条件 -->
+	<sql id="DeviceMonitor_Query_Where_Clause">
+		where isdevicemanage=1
+		<trim suffixOverrides=",">
+		    <if test="deviceNo != null and deviceNo != ''">
+				AND deviceno like CONCAT('%', #{deviceNo}, '%')
+			</if>
+			<if test="siteCode != null and siteCode != ''">
+				AND d.sitecode = #{siteCode}
+			</if>
+			<if test="tenantName != null and tenantName != ''">
+				AND tenantname like CONCAT('%', #{tenantName}, '%')
+			</if>
+			<if test="fixStatus != null">
+				AND fixstatus = #{fixStatus}
+			</if>
+			<if test="tenantId !=null and tenantId!=''"><!-- 权限 -->
+			    and d.tenantId = #{tenantId}
+			</if>
+		</trim>
+	</sql>
+	
+	
+	<!-- PDA监控统计明细resultMap -->
+	<resultMap id="DeviceMonitorDetailMap" type="com.chenlai.cloud.ems.device.Device">
+	    <result column="deviceno" jdbcType="VARCHAR" property="deviceNo" />
+	    <result column="getdate" jdbcType="DATE" property="getDate" />
+		<result column="tenantid" jdbcType="INTEGER" property="tenantId" />
+		<result column="tenantname" jdbcType="VARCHAR" property="tenantName" />
+		<result column="sitecode" jdbcType="VARCHAR" property="siteCode" />
+		<result column="sitename" jdbcType="VARCHAR" property="siteName" />
+		<result column="fixstatustr" jdbcType="VARCHAR" property="fixstatuStr" />
+		
+	</resultMap>
+	<!-- PDA监控统计明细查询 -->
+	<select id="getDeviceMonitorDetailInfo" parameterType="Object" resultMap="DeviceMonitorDetailMap">
+	    SELECT 
+		    d.deviceno,
+		    d.getdate,
+		    d.tenantid,
+		    t.tenantname,
+		    d.sitecode,
+		    s.sitename,
+		    (CASE
+		        WHEN d.fixstatus = 0 THEN '已登记'
+		        WHEN d.fixstatus = 1 THEN '维修中'
+		        WHEN d.fixstatus = 2 THEN '维修中'
+		        WHEN d.fixstatus = 3 THEN '已修复'
+		        WHEN d.fixstatus = 4 THEN '正常'
+		        WHEN d.fixstatus = 5 THEN '报废'
+		        ELSE ''
+		    END) AS fixstatuStr
+		FROM
+		    device d
+		        LEFT JOIN
+		    tenant t ON d.tenantid = t.tenantid
+		        LEFT JOIN
+		    site s ON d.sitecode = s.sitecode
+		<include refid="DeviceMonitorDetail_Query_Where_Clause"/>
+	</select>
+	
+	<!-- PDA监控查询条件 -->
+	<sql id="DeviceMonitorDetail_Query_Where_Clause">
+		where isdevicemanage=1
+		<trim suffixOverrides=",">
+		    <if test="tenantId != null">
+		        AND d.tenantid = #{tenantId}
+		    </if>
+		     <if test="siteCode != null and siteCode != ''">
+		         <if test="siteCode == 'null'">
+			        AND d.sitecode is NULL
+			     </if>
+			     <if test="siteCode != 'null'">
+			        AND d.sitecode = #{siteCode}
+			     </if>
+		    </if>
+		    <if test="status != null">
+				AND (d.fixstatus IS NULL OR d.fixstatus = 4)
+			</if>
+			<if test="fixStatus != null">
+				AND d.fixstatus = #{fixStatus}
+			</if>
+		</trim>
+	</sql>
+	
+	
+	<!-- 根据设备号查询-->
+	<select id="getDevicByNo" resultMap="DeviceMap" parameterType="com.chenlai.cloud.ems.device.DeviceModel">
+		SELECT
+			d.deviceserialno,d.tenantid,d.deviceno,d.sitecode,d.usercode,d.model,d.status,d.fixstatus,d.snnumber,d.receiveddate,d.purchesdate,d.assetsid,d.returndate,d.fixeddate,d.actuallyfixdate,d.getdate,d.faultinfo,d.isdevicemanage
+		FROM
+			device d
+		LEFT JOIN deviceitem di ON d.deviceserialno = di.deviceserialno
+		WHERE  di.deviceno =  #{deviceNo} 
+		<if test="tenantId != null">
+		    AND d.tenantid = #{tenantId}
+		</if>
+		AND d.isdevicemanage = #{isDeviceManage}
+		LIMIT 1
+	</select>
+	
+	
+	<insert id="addDeviceItem">
+	    INSERT INTO deviceitem (deviceserialno,deviceno) 
+		VALUES(#{deviceSerialNo},#{deviceNo})
+	</insert>
+	
+	<select id="getDeviceItemList" resultMap="DeviceItemMap">
+	    SELECT 
+	    	deviceserialno,deviceno
+	    FROM 
+	    	deviceitem 
+	    WHERE 1=1 
+	    <if test="deviceSerialNo != null">
+		    AND deviceserialno = #{deviceSerialNo}
+	    </if>
+	    <if test="deviceNo !=null and deviceNo !=''">
+	        AND deviceno = #{deviceNo}
+	    </if>
+	</select>
+	
+	<delete id="deleteDeviceItem">
+	    DELETE FROM deviceitem WHERE deviceserialno = #{deviceSerialNo}
+	</delete>
+	
+</mapper>

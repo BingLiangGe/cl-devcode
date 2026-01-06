@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>付款</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+<style>
+.pro-red{
+	color: red;
+}
+</style>
+
+</head>
+<body>
+
+	<div id="table"  class="container-fluid" >
+	
+		<!--  展示区域  start -->
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+		  		<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnQuery"><i class="fa fa-search"></i> 查 询</button>
+					<button class="btn btn-sm btn-default" id="btnClear"><i class="fa fa-trash-o"></i> 清 空</button>
+				</div>
+		  </div>
+		  <div class="panel-body">
+		  
+		    <div class="fn-mt5">
+		    
+		    	<div class="form-horizontal" data-jslet='dataset:"queryCriteria"'  style="margin:0">
+		    	
+					<div class="col-sm-12">
+						<div class="col-sm-4 col-billno">
+							<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"wayBillNos"'></label>
+								<div class="col-sm-11">
+									  <textarea data-jslet="type:'DBTextArea',field:'wayBillNos'" style="height:70px!important"></textarea>
+								</div>
+							</div>
+						</div>
+						
+						<div class="col-sm-8 col-xxs">
+						
+							<div class="form-group form-group-sm">
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"etd"'></label>
+									<div class="col-sm-7">
+										  <div data-jslet='type:"DBBetweenEdit",field:"etd"' ></div>
+									</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"senderBranch"'></label>
+									<div class="col-sm-4">
+										  <input type="text" data-jslet='type:"DBAutoComplete",field:"senderBranch",onGetFilterField:"filterBranch"' />
+									</div>
+							</div>
+							
+							<div class="form-group form-group-sm">
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiverBranch"'></label>
+									<div class="col-sm-4">
+									    <input type="text" data-jslet='type:"DBAutoComplete",field:"receiverBranch",onGetFilterField:"filterBranch"' />
+									</div>
+									
+									
+									<label class="col-sm-1" data-jslet='type:"DBLabel",field:"collectState"'></label>
+									<div class="col-sm-1">
+									    <input type="checkbox" data-jslet='type:"DBCheckBox",field:"collectState"' />
+									</div>
+							</div>
+							
+						</div>
+					</div>
+				</div>
+			</div>
+		  </div>
+		</div>
+		
+		<div class="panel panel-default">
+		    <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+		    	<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnSave"><i class="fa fa-check"></i> 保 存</button>
+				</div>
+		    </div>
+		    <div class="panel-body">
+				<div class="clui-display">
+					<div class="result form-group-sm" data-jslet="tblCfg" ></div>
+				</div>
+			</div>
+  		</div>
+  		
+  		
+  		<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-calculator"></i> 收款合计
+			
+		</div>
+		<div class="panel-body">
+			<div class="form-horizontal" data-jslet='dataset:"sumDs"'  style="margin:0">
+			<div class="col-sm-12">
+				<div class="form-group form-group-sm">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"wayBillNoSum"'></label>
+						<div class="col-sm-2">
+						    <input type="text" data-jslet='type:"DBText",field:"wayBillNoSum"' />
+						</div>
+						
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"goodsPaymentSum"'></label>
+						<div class="col-sm-2">
+						    <input type="text" data-jslet='type:"DBText",field:"goodsPaymentSum"' />
+						</div>
+						
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"payAmountCash"'></label>
+						<div class="col-sm-2">
+						    <input type="text" data-jslet='type:"DBText",field:"payAmountCash"' />
+						</div>
+						
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"payAmountPos"'></label>
+						<div class="col-sm-2">
+						    <input type="text" data-jslet='type:"DBText",field:"payAmountPos"' />
+						</div>
+				</div>
+			</div>
+			</div>
+		</div>
+	</div>
+	</div>
+
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("goodspaymentreceive");
+	</script>
+</body>
+</html>

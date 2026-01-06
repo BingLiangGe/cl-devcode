@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.tenant.dao.ITenantDao">
+	<!-- 租户map -->
+	<resultMap id="TenantMap" type="com.chenlai.cloud.paas.tenant.entity.Tenant">
+	    <result column="tenantid" property="tenantId" />
+		<result column="tenantcode" property="tenantCode" />
+		<result column="tenantshortCode" property="tenantShortCode" />
+		<result column="tenantname" property="tenantName" />
+		<result column="shortname" property="shortName" />
+		<result column="startdate" property="startDate" />
+		<result column="enddate" property="endDate" />
+		<result column="status" property="status" />
+		<result column="contactman" property="contactman" />
+		<result column="legalperson" property="legalPerson" />
+		<result column="officephone" property="officePhone" />
+		<result column="email" property="email" />
+		<result column="province" property="province" />
+		<result column="city" property="city" />
+		<result column="registedaddress" property="registedAddress" />
+		<result column="officeaddress" property="officeAddress" />
+		<result column="address" property="address" />
+		<result column="remark" property="remark" />
+		<result column="loginlogo" property="loginLogo" />
+		<result column="statusbarlogo" property="statusBarLogo" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="TenantColumns">
+	    <![CDATA[
+			tenantid,tenantcode,tenantshortcode,tenantname,shortname,
+			startdate,enddate,status,contactman,legalperson,
+			officephone,email,province,city,registedaddress,
+			officeaddress,address,remark,loginlogo,statusbarlogo
+	    ]]>
+	</sql>
+	
+	<!-- 查询条件 -->
+	<sql id="Tenant_Query_Where_Clause">
+		WHERE 1=1
+		<trim suffixOverrides=",">
+			<if test="tenantName != null and tenantName != ''">
+				AND tenantname like CONCAT('%', #{tenantName}, '%')
+			</if>
+		    <if test="status != null">
+				AND status = #{status}
+			</if>
+			<if test="tenantId != null">
+				AND tenantid = #{tenantId}
+			</if>
+			<if test="tenantCode != null and tenantCode != ''">
+				AND tenantcode = #{tenantCode}
+			</if>
+		</trim>
+	</sql>
+	
+	<!-- 添加租户信息 -->
+	<insert id="insert" parameterType="com.chenlai.cloud.paas.tenant.entity.Tenant" useGeneratedKeys="true" keyProperty="tenantId" >
+		INSERT INTO sys_tenant(tenantcode,tenantshortcode,tenantname,shortname,startdate,
+								enddate,status,contactman,legalperson,officephone,
+								email,province,city,registedaddress,officeaddress,
+								address,remark)
+		VALUES(#{tenantCode},#{tenantShortCode},#{tenantName},#{shortName},#{startDate},
+		       #{endDate},#{status},#{contactman},#{legalPerson},#{officePhone},
+		       #{email},#{province},#{city},#{registedAddress},#{officeAddress},
+		       #{address},#{remark})
+	</insert>
+	
+	<!-- 根据条件查询对象列表 -->
+	<select id="findByTenant" resultMap="TenantMap" parameterType="com.chenlai.cloud.paas.tenant.entity.Tenant">
+		SELECT <include refid="TenantColumns" />
+		FROM sys_tenant
+		<include refid="Tenant_Query_Where_Clause"/>
+	</select>
+	
+	<!-- 修改租户表单 -->
+	<update id="update" parameterType="com.chenlai.cloud.paas.tenant.entity.Tenant">
+	   update sys_tenant set
+		   tenantcode = #{tenantCode},
+		   tenantshortcode = #{tenantShortCode},
+		   tenantname = #{tenantName},
+		   shortname = #{shortName},
+		   startdate = #{startDate},
+		   enddate = #{endDate},
+		   status = #{status},
+		   contactman = #{contactman},
+		   legalperson = #{legalPerson},
+		   officephone = #{officePhone},
+		   email = #{email},
+		   province = #{province},
+		   city = #{city},
+		   registedaddress = #{registedAddress},
+		   officeaddress = #{officeAddress},
+		   address = #{address},
+		   remark = #{remark}
+	   WHERE tenantid = #{tenantId}
+	</update>
+	
+	<!-- 根据ID修改租户的图标路径 -->
+	<update id="updateTenantLogoById" parameterType="com.chenlai.cloud.paas.tenant.entity.Tenant">
+	   update sys_tenant set
+		   loginlogo = #{loginLogo},
+		   statusbarlogo = #{statusBarLogo}
+	   WHERE tenantid = #{tenantId}
+	</update>
+	
+	<!-- 根据租户名称删除记录 -->
+	<delete id="delete" parameterType="com.chenlai.cloud.paas.tenant.entity.Tenant">
+		DELETE FROM sys_tenant
+		WHERE tenantid = #{tenantId}
+	</delete>
+	
+	<!-- 根据条件统计记录数 -->
+	<select id="findTenantCount" resultType="int">
+		SELECT count(1) FROM sys_tenant
+	    <if test="tenantId != -1">
+			<![CDATA[WHERE tenantid <> #{tenantId} AND (tenantcode = #{tenantCode} OR tenantshortcode = #{tenantShortCode} OR tenantname = #{tenantName} OR shortname = #{shortName})]]>
+		</if>
+		<if test="tenantId == -1">
+			<![CDATA[WHERE tenantcode = #{tenantCode} OR tenantshortcode = #{tenantShortCode} OR tenantname = #{tenantName} OR shortname = #{shortName}]]>
+		</if>
+	</select>
+	
+	<!-- 根据公司编码查询公司信息 -->
+	<select id="findByCode" parameterType="Object" resultMap="TenantMap">
+		SELECT <include refid="TenantColumns" />
+		FROM
+		sys_tenant
+		WHERE tenantcode=#{tenantCode}
+	</select>
+	
+	<!-- 根据租户代号查询公司信息 -->
+	<select id="findByTenantShortCode" parameterType="Object" resultMap="TenantMap">
+		SELECT <include refid="TenantColumns" />
+		FROM
+		sys_tenant
+		WHERE tenantshortcode=#{tenantShortCode}
+	</select>
+	
+	<!-- 根据公司Id查询公司信息 -->
+	<select id="findById" parameterType="Object" resultMap="TenantMap">
+		SELECT <include refid="TenantColumns" />
+		FROM
+		sys_tenant
+		WHERE tenantid = #{tenantId}
+	</select>
+</mapper>

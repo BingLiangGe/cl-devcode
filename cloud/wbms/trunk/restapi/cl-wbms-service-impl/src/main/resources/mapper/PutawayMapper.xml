@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockin.putaway.dao.IPutawayDao">
+	<resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stockin.putaway.entity.PutawayAffirm">
+		<result column="orderid" property="orderId" />
+		<result column="ordercode" property="orderCode" />
+		<result column="customerid" property="customerId" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="totalvolume" property="totalVolume" />
+		<result column="operatetime" property="operateTime" />
+		<result column="remark" property="remark"/>
+		<result column="orderdate" property="orderDate"/>  
+	</resultMap>
+   
+   	<!--查询可以上架确认的订单数据 -->
+    <select id="findPutawayAffirmFromStockInOrder" resultMap="baseResultMap">
+		SELECT
+			so.orderid,
+			so.ordercode,
+			so.customerid,
+			so.totalquantity,
+			ROUND(so.totalvolume/1000000,2) totalvolume,
+			so.orderdate,
+			so.remark,
+			sum(sd.quantity) stocktotalquantity
+		FROM
+			in_stockinorder so
+			LEFT JOIN st_stockdetail sd ON so.tenantid = sd.tenantid
+				AND so.orderid = sd.orderid
+		WHERE
+			so.state = #{state}
+			and so.tenantid = #{tenantId}
+			AND so.branchcode = #{branchCode}
+			<if test="customerId != null and customerId != 0">
+			    AND so.customerid = #{customerId}
+			</if>
+			<if test="orderDateStart != null and orderDateStart != ''">
+		    	<![CDATA[ AND so.orderdate >= #{orderDateStart} ]]>
+	        </if>
+	        <if test="orderDateEnd != null and orderDateEnd != ''">
+	            <![CDATA[ AND so.orderdate <= #{orderDateEnd} ]]>
+	        </if>
+	        <if test="orderCodes != null and orderCodes.size() > 0">
+			    AND	so.ordercode in 
+			    <foreach collection="orderCodes" index="index" item="item" open="(" separator="," close=")">
+				    #{item} 
+				</foreach>
+			</if>
+		GROUP BY
+			so.orderid,
+			so.ordercode,
+			so.customerid,
+			so.totalquantity,
+			so.totalvolume,
+			so.orderdate,
+			so.remark
+	</select>		
+	
+    <resultMap id="GoodsResultMap" type="com.chenlai.cloud.wms.stockin.putaway.entity.PutawayAffirmGoods">
+        <result column="orderid" property="orderId" />
+        <result column="warehousecode" property="warehouseCode" />
+		<result column="goodscode" property="goodsCode" />
+		<result column="goodsname" property="goodsName" />
+		<result column="goodsno" property="goodsNo" />
+		<result column="properties" property="properties" />
+		<result column="stockintime" property="stockinTime" />
+		<result column="packagetypename" property="packageTypeName" />
+		<result column="brand" property="brand" />
+		<result column="suppliername" property="supplierName" />
+		<result column="operatorid" property="operatorId" />
+	</resultMap>
+	<!-- 根据订单ID查询货物明细数据 -->
+	<select id="findStockDetailGoodsByOrderId" resultMap="GoodsResultMap">
+	    SELECT
+			sd.orderid,
+			sd.warehousecode,
+			sd.goodsno,
+			g.goodscode,
+			g.goodsname,
+			CONCAT(
+				(
+					CASE
+					WHEN g.ext1 IS NOT NULL THEN
+						g.ext1
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext2 IS NOT NULL THEN
+						CONCAT(',', g.ext2)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext3 IS NOT NULL THEN
+						CONCAT(',', g.ext3)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext4 IS NOT NULL THEN
+						CONCAT(',', g.ext4)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext5 IS NOT NULL THEN
+						CONCAT(',', g.ext5)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext6 IS NOT NULL THEN
+						CONCAT(',', g.ext6)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext7 IS NOT NULL THEN
+						CONCAT(',', g.ext7)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext8 IS NOT NULL THEN
+						CONCAT(',', g.ext8)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext9 IS NOT NULL THEN
+						CONCAT(',', g.ext9)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext10 IS NOT NULL THEN
+						CONCAT(',', g.ext10)
+					ELSE
+						''
+					END
+				)
+			) properties,
+			pack.packagetypename,
+			g.brand,
+			g.suppliername,
+			sd.stockintime,
+			so.operatorid
+		FROM
+			st_stockdetail sd
+		LEFT JOIN pub_goods g ON sd.tenantid = g.tenantid
+			AND sd.goodsid = g.goodsid
+		LEFT JOIN pub_packagetype pack ON sd.tenantid = pack.tenantid
+			AND sd.packagetypeid = pack.packagetypeid
+		LEFT JOIN in_stockinorder so ON sd.tenantid = so.tenantid
+			AND sd.orderid=so.orderid
+		WHERE sd.tenantid = #{tenantId}
+		AND sd.branchcode = #{branchCode}
+		<if test="orderId != null and orderId !=0 > 0">
+		    AND sd.orderid = #{orderId}
+		</if>
+		GROUP BY
+			sd.orderid,
+			sd.warehousecode,
+			sd.goodsno,
+			g.goodscode,
+			g.goodsname,
+			pack.packagetypename,
+			g.brand,
+			g.suppliername,
+			sd.stockintime,
+			so.operatorid
+	</select>
+</mapper>

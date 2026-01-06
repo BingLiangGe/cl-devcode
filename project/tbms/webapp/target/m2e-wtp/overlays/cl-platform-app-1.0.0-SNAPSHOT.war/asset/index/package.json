@@ -1,0 +1,16 @@
+{
+  "name": "index",
+  "description": "系统主界面模块",
+  "author": "honger.zheng",
+  "version": "1.0.0",
+  "spm": {
+    "output": [
+      "index.js",
+      "welcome.js"
+    ],
+    "buildArgs": "--idleading paas/{{name}}/{{version}} --ignore $,utils,clui,bizcache,handlebars",
+    "dependencies": {
+      "import-style": "~1.0.0"
+    }
+  }
+}

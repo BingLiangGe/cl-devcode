@@ -1,0 +1,10 @@
+{
+    "name": "financialconter",
+    "family": "tms",
+    "description": "中心财务",
+    "author": "infi",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["proceedsmanage.js","payconfirm.js"]
+    }
+}

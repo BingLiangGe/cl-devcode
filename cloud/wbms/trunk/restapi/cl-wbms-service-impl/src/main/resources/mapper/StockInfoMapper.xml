@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stock.stock.dao.IStockInfoDao">
+	<!-- 网点map -->
+	<resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stock.stock.entity.StockInfo">
+		<result column="stockinfoid" property="stockInfoId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="customerid" property="customerId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="warehousecode" property="warehouseCode" />
+		<result column="volume" property="volume" />
+		<result column="volumein" property="volumeIn" />
+		<result column="quantity" property="quantity" />
+	</resultMap>
+
+	<!-- 批量新增库位详情 -->
+	<insert id="insertList" parameterType="java.util.List">
+	    INSERT INTO st_stockinfo 
+			(stockinfoid, tenantid, customerid, branchcode, warehousecode, volume, volumein, quantity)
+		VALUES
+		<foreach collection="list" item="item" index="index" separator=",">
+	   		(#{item.stockInfoId},#{item.tenantId},#{item.customerId},#{item.branchCode},#{item.warehouseCode},#{item.volume},#{item.volumeIn},#{item.quantity})
+	    </foreach>
+	</insert>
+	
+	<!-- 修改库位信息 -->
+	<update id="update" parameterType="Object">
+		UPDATE  st_stockinfo 
+				tenantid = #{tenantId},
+				customerid = #{customerId},
+				branchcode = #{branchCode},
+				warehousecode = #{warehouseCode},
+				volume = #{volume},
+				volumein = #{volumeIn},
+				quantity = #{quantity}
+		WHERE 	stockinfoid = #{stockInfoId} 
+	</update>
+	
+	
+</mapper>

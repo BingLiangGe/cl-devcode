@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>账务数据输入</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			  <div class="btn-group btn-group-sm fn-abs-right">
+				  <button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+			  </div>
+		  </div>
+		  <div class="panel-body">
+		    <div class="fn-mt5">
+				<div class="col-sm-6 col-xxs">
+					<div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria', columnCount:2, fields:[{field:'purchesDate', colSpan:2}]"></div>
+				</div>
+			</div>
+		  </div>
+		</div>
+	
+	<div class="panel panel-default">
+	  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+	  <div class="btn-toolbar fn-abs-right">
+		<div class="btn-group btn-group-sm">
+			<button id="btnNew" type="button" class="btn btn-default"><i class="fa fa-plus"></i> 新增</button>
+			<button class="btn btn-default" id="btnEdit"><i class="fa fa-pencil-square-o"></i> 编辑</button>
+			<button id="btnDelete" type="button" class="btn btn-default"><i class="fa fa-trash-o"></i> 删除</button>
+			<button id="btnSubmit" type="button" class="btn btn-default"><i class="fa fa-check"></i> 保存</button>
+			<button class="btn btn-sm btn-default" id="btnCancle" title="取消编辑内容"><i class="fa fa-undo"></i> 取消</button>
+		</div>
+	  </div>
+	  </div>
+	  <div class="panel-body">
+		<div id="fee_fix" class="clui-display-form form-horizontal" data-jslet='type:"DBTable",dataset:"dsFeeList"' role="form"></div>
+		<div id="fee_edit_fix" class="form-horizontal panel-body fn-prl10" data-jslet='type:"DBEditPanel",dataset:"dsFeeList"'></div>
+		</div>
+	  </div>
+	</div>
+  </div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/wbms/sea-config.js"></script>
+	<script>seajs.use("feelist");</script>
+</body>
+</html>

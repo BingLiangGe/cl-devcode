@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>上架清单</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<style>
+#orderCode textarea{
+	height:75px!important;
+}
+</style>
+</head>
+<body>
+<div class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+					<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+					<button id="btnGenerate" type="button" class="btn btn-default"><i class="fa fa-print"></i> 生成入库单</button> 
+				</div>
+	     </div>
+		   <div class="panel-body form-horizontal">
+	    <div class="form-group fn-mt5">
+	     <!-- 运单号 -->
+			<div class="col-sm-4 col-billno-strict" id="orderCode">
+				<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+					  fields: [{field: 'orderCode'}]">
+				</div>
+			</div>
+			<!-- 客户名称和业务员 -->
+			<div class="col-sm-8 col-xs">
+				<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:2,onlySpecifiedFields: true,
+					  fields: [{field: 'customerId'},{field: 'sales'}
+					  ]">
+				</div>
+			</div>
+		</div> 
+		<!-- 订单时间 -->
+		<div class="form-group">
+			<div class="col-sm-10 col-billno">
+				<div style="margin-left:28.3%;margin-top:-28px" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+					  fields: [{field: 'orderDate'}]">
+				</div>
+			</div>
+		</div>
+	  </div>
+   </div>
+		
+	<div class="panel panel-default">
+	  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果 </div>
+	  <div class="panel-body">
+	  	<div id="device_fix" class="result form-horizontal"  data-jslet="tableCfg"></div>
+	  </div>
+	</div>	
+	</div>
+	
+	<!-- 货物明细 -->
+	<div id="goodsDialog" class="fn-hide">
+		 <div class="panel-heading"> <i class="fa fa-file-text-o"></i>生成入库单明细
+		  	<div class="fn-abs-right">
+			    <div class="btn-group btn-group-sm">
+					<button id="btnDetailPrint" type="button" class="btn btn-default"><i class="fa fa-print">打印 </i></button>
+					<button id="btnDetailExport" class="btn btn-sm btn-default" ><i class="fa fa-download"></i>导 出</button>
+				</div>
+			</div>
+		</div>
+		<div class="panel panel-default">
+	   		<div class="panel-heading"><i class="fa fa-list"></i> 数据结果</div>
+			<div class="panel-body">
+				<div id="device_fix" class="result form-horizontal" data-jslet="goodsFldCfg"></div>
+			</div>
+		</div>
+	</div>
+	
+	<!-- 仓位分布 -->
+	<div id="warehouseDialog" class="fn-hide">
+		<iframe id="warehouseIframe" name="warehouseIframe"  height="100%" width="100%" frameBorder = "0"></iframe>
+	</div>
+
+<!--******************* 显示上架清单明细END*******************************************************************************-->
+
+
+<!-- 详情start -->
+	<!-- 上架清单详情数据dialog -->
+	<div id="detailDialogDetail" class="fn-hide">
+	  <iframe id="detailFrame"  name="detailFrame"  height="100%"  width="100%" ></iframe>
+	</div>
+<!-- end -->
+
+<!--******************* 生成入库单明细数据窗口 Start  *******************************************************************************-->
+<div id="dialogPackingList" class="fn-hide">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 生成入库单祥情
+		     <div class="fn-abs-right">
+				    <div class="btn-group btn-group-sm">
+				        <button id="btnGenerateSave" type="button" class="btn btn-default"><i class="fa fa-print">保存 </i></button>
+						<button id="btnGeneratePrint" type="button" class="btn btn-default"><i class="fa fa-print">打印 </i></button>
+					    <button id="btnGenerateexport" class="btn btn-sm btn-default" ><i class="fa fa-download"></i>导 出</button>
+					</div>
+			</div>
+		  </div>
+		  <div class="panel-body">
+				<div class="col-xxs fn-mt5">
+					<div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'packingListOrderDs', columnCount:3"></div> 
+				</div>
+		  </div>
+		</div>
+		
+	<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果</div>
+		  <div class="panel-body">
+		     <div id="device_fix" class="result form-horizontal" data-jslet="type:'DBTable',dataset:'packingListGoodsDs', hasSelectCol:false, hasSeqCol: true" role="form"></div>
+	    </div>
+	</div>
+ </div>
+ <!-- 数据集果 -->
+<!--******************* 生成入库单窗口 End   *************************************************************************************************************************-->
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/wbms/sea-config.js"></script>
+	<script>seajs.use("stocklist");</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.delivery.dao.IDeliveryInfoDao">
+    
+    <!-- 送货信息对象 -->
+    <resultMap id="baseResultMap" type="com.chenlai.cloud.wms.delivery.entity.DeliveryInfo" >
+        <result column="sendorderid" property="sendOrderId" />
+        <result column="sendordercode" property="sendOrderCode" />
+        <result column="orderid" property="orderId" />
+        <result column="customerid" property="customerId" />
+        <result column="contactor" property="contactor" />
+		<result column="contactorphone" property="contactorPhone" />
+		<result column="sendfee" property="sendFee" />
+		<result column="sendcompanyorderid" property="sendCompanyOrderId" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="totalvolume" property="totalVolume" />
+		<result column="sendaddress" property="sendAddress" />
+		<result column="operatetime" property="operateTime" />
+		<result column="ordercode" property="orderCode" />
+		<result column="branchcode" property="branchCode" />
+		<result column="receiverid" property="receiverId" />
+		<result column="receivername" property="receiverName" />
+		<result column="state" property="state" />
+		<result column="receivercompany" property="receiverCompany" />
+		<result column="sendcompany" property="sendCompany" />
+		<result column="sendername" property="senderName" />
+		<result column="sendertel" property="senderTel" />
+		<result column="remark" property="remark" />
+    </resultMap>
+    
+    <!-- 出库订单对象 -->
+    <resultMap id="orderResultMap" type="com.chenlai.cloud.wms.stockout.order.entity.StockOutOrder" >
+        <result column="orderid" property="orderId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="ordercode" property="orderCode" />
+		<result column="branchcode" property="branchCode" />
+		<result column="customerid" property="customerId" />
+		<result column="receiverid" property="receiverId" />
+		<result column="receivername" property="receiverName" />
+		<result column="orderdate" property="orderDate" />
+		<result column="operatorid" property="operatorId" />
+		<result column="operatetime" property="operateTime" />
+		<result column="sendaddress" property="sendAddress" />
+		<result column="contactor" property="contactor" />
+		<result column="contactorphone" property="contactorPhone" />
+		<result column="remark" property="remark" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="totalvolume" property="totalVolume" />
+		<result column="state" property="state" />
+    </resultMap>
+    
+    <!--根据送货单号 ID查询送货信息 -->
+    <select id="findDeliveryBySendOrderId" parameterType="Object" resultMap="baseResultMap">
+        SELECT 
+        	sendorderid,orderid,sendordercode,receivercompany,contactor,contactorphone,
+        	sendcompany,sendername,sendertel,sendcompanyorderid,sendaddress,sendfee
+       	FROM out_delivery  
+       	WHERE tenantid=#{tenantId} AND sendorderid=#{sendOrderId}
+    </select>
+    
+    <!-- 修改送货基本信息 -->
+    <update id="updateDeliveryBysendOrderId" parameterType="Object">
+        UPDATE 
+        	out_delivery SET receivercompany=#{receiverCompany},contactor=#{contactor},contactorphone=#{contactorPhone},sendcompany=#{sendCompany}, 
+        	sendername=#{senderName},sendertel=#{senderTel},sendcompanyorderid=#{sendCompanyOrderId},sendaddress=#{sendAddress},sendfee=#{sendFee}
+        WHERE tenantid=#{tenantId} AND sendorderid=#{sendOrderId}
+    </update>
+    
+	<!-- 查询送货信息 -->
+    <select id="findDeliverysByCondition" parameterType="Object" resultMap="baseResultMap">
+        SELECT 
+        	d.sendorderid,d.sendordercode,d.orderid,d.customerid,d.contactor,d.contactorphone,d.sendfee,d.sendcompanyorderid,d.sendcompany,d.sendername,d.sendertel,
+        	so.state,so.totalquantity,so.totalvolume,so.ordercode,so.branchcode,d.sendaddress,d.operatetime,d.receiverid,d.receivername,d.receivercompany,d.remark
+       	FROM out_delivery d 
+       	LEFT JOIN out_stockoutorder so ON d.orderid=so.orderid AND d.tenantid=so.tenantid
+		WHERE d.tenantid=#{tenantId}
+		AND d.branchcode=#{branchCode}
+		
+		<choose>
+		    <!-- 送货单号条件判断 -->
+		    <when test="sendOrderCodes != null">
+		      	AND sendordercode in 
+		        <foreach collection="sendOrderCodes" index="index" item="item" open="(" separator="," close=")">
+		          		#{item}
+		      	</foreach>
+		    </when>
+		    <otherwise>
+		        <choose>
+			        <!-- 订单编号条件判断 -->
+			   		<when test="orderCode != null">
+						AND so.ordercode LIKE CONCAT('%', #{orderCode}, '%')
+				    </when>
+				    <otherwise>
+				        <!-- 委托人条件判断 -->
+						<if test="customerId != null">
+						AND d.customerid=#{customerId}
+						</if>
+						
+						<!-- 送货公司条件判断 -->
+						<if test="receiverCompany != null and receiverCompany != ''">
+							AND d.receivercompany LIKE CONCAT('%', #{receiverCompany}, '%')
+						</if>
+						
+						<!-- 联系人条件判断 -->
+						<if test="contactor != null and contactor != ''">
+							AND d.contactor LIKE CONCAT('%', #{contactor}, '%')
+						</if>
+						
+						<!-- 联系电话条件判断 -->
+						<if test="contactorPhone != null and contactorPhone != ''">
+							AND d.contactorphone LIKE CONCAT('%', #{contactorPhone}, '%')
+						</if>
+						
+						<!-- 送货开始时间条件判断 -->
+						<if test="queryTimeStart!=null and queryTimeStart!=''">
+							 <![CDATA[
+							AND d.operatetime > #{queryTimeStart}
+							]]>
+						</if>
+						
+						<!-- 送货结束时间条件判断 -->
+						<if test="queryTimeEnd!=null and queryTimeEnd!=''">
+							 <![CDATA[
+							AND d.operatetime < #{queryTimeEnd}
+							]]>
+						</if>
+				    </otherwise>
+				</choose>
+		    </otherwise>
+		</choose>
+    </select>
+    
+    <!-- 查询送货信息 -->
+    <select id="findStockOutOrderList" resultMap="orderResultMap">
+        SELECT 
+        	orderid, 
+			tenantid, 
+			ordercode, 
+			branchcode, 
+			customerid, 
+			receiverid, 
+			receivername, 
+			orderdate, 
+			operatorid, 
+			operatetime, 
+			sendaddress, 
+			totalquantity, 
+			ROUND(IFNULL(totalvolume,0)/1000000,2) totalvolume,
+			contactor, 
+			contactorphone, 
+			receivetime,
+			ordersource,
+			state, 
+			remark
+		FROM out_stockoutorder
+		WHERE tenantid=#{tenantId} and state = #{state}
+		and branchcode=#{branchCode}
+		
+		<choose>
+		   <!-- 订单编号条件判断 -->
+		    <when test="orderCodes != null">
+		        AND ordercode in 
+		        <foreach collection="orderCodes" index="index" item="item" open="(" separator="," close=")">
+		          		#{item}
+		      	</foreach>
+		    </when>
+		    <otherwise>
+		        <!-- 委托人条件判断 -->
+				<if test="customerId != null">
+					AND customerid=#{customerId}
+				</if>
+				
+				<!-- 收货人条件判断 -->
+				<if test="receiverName != null">
+					AND receivername = #{receiverName}
+				</if>
+				
+				<!-- 送货地址条件判断 -->
+				<if test="sendAddress != null and sendAddress != ''">
+					AND sendaddress LIKE CONCAT('%', #{sendAddress}, '%')
+				</if>
+				
+				<!-- 订单开始时间条件判断 -->
+				<if test="startTime!=null">
+					 <![CDATA[
+					AND orderdate > #{startTime}
+					]]>
+				</if>
+				
+				<!-- 订单结束时间条件判断 -->
+				<if test="endTime!=null">
+					 <![CDATA[
+					AND orderdate < #{endTime}
+					]]>
+				</if>
+				ORDER BY orderdate DESC
+		    </otherwise>
+		</choose>
+    </select>
+    
+    <!-- 保存送货基本信息 -->
+    <insert id="saveDeliveryInfo" parameterType="Object" useGeneratedKeys="true" keyProperty="sendOrderId">
+        INSERT INTO out_delivery(sendorderid,sendordercode,tenantid,orderid,customerid,sendcompany,contactor, 
+			contactorphone,sendcompanyorderid,sendaddress,receiverid,receivername,operatorid,operatetime,
+			branchcode,receivercompany,sendername,sendertel,sendfee) 
+		VALUES
+        	(#{sendOrderId},#{sendOrderCode},#{tenantId},#{orderId},#{customerId},#{sendCompany},#{contactor},
+        	#{contactorPhone},#{sendCompanyOrderId},#{sendAddress},#{receiverId},#{receiverName},#{operatorId},
+        	#{operateTime},#{branchCode},#{receiverCompany},#{senderName},#{senderTel},#{sendFee})
+    </insert>
+    
+    <!-- 更新出库订单状态为已发货 -->
+    <update id="updateOutOrderState" parameterType="Object">
+        UPDATE 
+        	out_stockoutorder 
+     	SET state=#{state},operatetime=#{operateTime}
+     	WHERE orderid=#{orderId} 
+     	AND tenantid=#{tenantId}
+    </update>
+	
+</mapper>

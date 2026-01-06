@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>运单信息审核</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<style>
+#billNo textarea{
+	height:100px!important;
+}
+#permision-group .btn {
+	display: none;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  <div class="panel-body form-horizontal">
+		    <div class="form-group fn-mt5">
+				<div class="col-sm-4 col-billno-strict" id="billNo">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'wayBillNo'}]">
+					</div>
+				</div>
+				<div class="col-sm-8 col-xs">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:3,onlySpecifiedFields: true,
+						  fields: [{field: 'senderBranch'},{field: 'receiverDestination'},{field: 'receiverBranch'},
+						  		   {field: 'senderCustomer'},{field: 'receiverCustomer'},{field: 'state'},
+						  		   {field: 'senderTel'},{field: 'receiverTel'},{field: 'auditState'}
+						  ]">
+					</div>
+				</div>
+			</div>
+			<div class="form-group">
+				<div class="col-sm-10 col-billno">
+					<div style="margin-left:28.3%;margin-top:-28px" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'createTime'}]">
+					</div>
+				</div>
+			</div>
+		  </div>
+		</div>
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			  <div class="btn-group btn-group-sm fn-abs-right">
+			  	<button id="btnAudit" type="button" class="btn btn-default btm-sm"><i class="fa fa-pencil-square-o"></i> 审核</button>
+			  </div>
+		  </div>
+		  <div class="panel-body">
+		 	<div id="device_fix" class="result form-horizontal" data-jslet="childFldCfg"></div>
+		 	
+		 	<div class="panel panel-default">
+				<div class="panel-heading"><i class="fa fa-calculator"></i> 运单合计</div>
+				<div class="panel-body">
+					<label class="col-sm-1"></label>
+					<label class="col-sm-1 control-label">运单数 :</label>
+					<label class="col-sm-1" id="wayNoCountLab">0</label>
+					<label class="col-sm-1 control-label">运费 :</label>
+					<label class="col-sm-1" id="totalFreightSumLab">0</label>
+					<label class="col-sm-1 control-label">其他运费 :</label>
+					<label class="col-sm-1" id="otherFeeSumLab">0</label>
+				</div>
+		   	</div>
+		  </div>
+		</div>	
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("waybillaudit");</script>
+</body>
+</html>

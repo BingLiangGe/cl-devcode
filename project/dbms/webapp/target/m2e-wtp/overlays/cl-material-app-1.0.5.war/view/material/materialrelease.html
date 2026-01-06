@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang= "zh">
+<head>
+	<meta charset="UTF-8">
+	<title>物料发放</title>
+	<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<div class="container-fluid">
+	<div class="panel panel-default">
+	
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		  </div>
+		  
+		  <div class="panel-body form-horizontal">
+		  	<div class="form-group fn-mt5">
+		  	
+		  		<div class="col-sm-4 col-billno-strict" id="releaseNo">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'applyNo'}]">
+					</div>
+				</div>
+				
+				<div class="col-sm-8 col-xs">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:3,onlySpecifiedFields: true,
+						  fields: [{field: 'applyBranch'},{field: 'materialId'},{field: 'payMethod'}
+						  ]">
+					</div>
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:2,onlySpecifiedFields: true,
+						  fields: [{field: 'applyTime'}]">
+					</div>
+				</div>
+				
+		  	</div>
+		  </div>
+		  
+	</div>
+	
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			<div class="btn-group btn-group-sm fn-abs-right">
+			  	<button id="btnRelease" type="button" class="btn btn-default btm-sm"><i class="fa fa-download"></i> 物料发放</button>
+			  </div>
+		</div>
+		
+	  <div class="panel-body"> 
+			<div class="form-group-sm result" id= "MaterialApplicationDs" data-jslet="type:'DBTable',dataset:'materialApplicationDs',hasSelectCol:true,readOnly:false,fixedCols:7"></div>
+	  </div>
+			
+	</div><!--44panel  -->
+</div>
+
+<div id="successDialog" class="fn-hide">
+		<div class="col-xs-12" style="margin-top: 10px">
+			<div class="col-xs-12 fn-tc fn-mt50" style="margin-top: 47px;"><label class="control-label" style="font-size: 20px"><strong>发放成功，发放单号为：<font color="blue">S0001</font></strong></label></div>
+			<div id="successContent" style="padding-top: 20px;"></div>
+			<div class="col-xs-12 fn-tc">
+				<div class="btn-group btn-group-sm fn-mt25">
+					<button class="btn btn-default" style="margin-top: 39px;margin-left: 266px;" id="btnSuccessConfirm"><i class="fa fa-check"></i>确认</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="/dbms/sea-config.js"></script>
+<script>
+    seajs.use("materialrelease");
+</script>
+</body>
+</html>

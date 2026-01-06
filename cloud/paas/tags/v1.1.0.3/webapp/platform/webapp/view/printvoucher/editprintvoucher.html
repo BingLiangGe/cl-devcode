@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+<title>打印设计</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		   <div class="panel-heading"><i class="fa fa-list"></i> 面单创建</div>
+		   <div class="panel-body form-horizontal">
+		   		<div class="form-group form-group-sm fn-mt5 col-xs">
+					<div class="col-sm-8" data-jslet="dataset:'dsTempalte'">
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"tenantId"'></label>
+						<div class="col-sm-3">
+							 <input type="text" data-jslet='type:"DBAutoComplete",field:"tenantId"' />
+						</div>
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"templateName"'></label>
+						<div class="col-sm-3">
+							<select type="text" data-jslet='type:"DBSelect",dataset:"tplname",field:"templateName"'></select>
+						</div>
+						<label class="col-sm-1" data-jslet='type:"DBLabel",field:"orderType"'></label>
+						<div class="col-sm-3">
+							<select type="text" data-jslet='type:"DBSelect",field:"orderType"'></select>
+						</div>
+						<div class="col-sm-3 fn-tr">
+							<input type="checkbox" data-jslet="type:'DBCheckBox',field:'isdefault'" />
+							<label data-jslet="type:'DBLabel',field:'isdefault'" ></label>
+						</div>
+					</div>
+					<div class="col-sm-4 fn-tc">
+						<div class="btn-group btn-group-sm">
+						  	<button class="btn btn-sm btn-default" id="btnEdit"><i class="fa fa-check"></i> 修改模板</button>
+						  	<button class="btn btn-sm btn-default" id="btnDelete"><i class="fa fa-remove"></i> 删除模板</button>
+					    </div>
+					</div>
+				</div>
+			</div>
+		  </div>
+		
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading form-horizontal">
+				<div data-jslet="dataset:'dsTempalte'">
+					<div class="form-group form-group-sm">
+						<div class="col-sm-10">
+						    <div class="col-sm-4 col-billno">
+							    <label class="control-label col-sm-1">可选字段：</label>
+								<div class="col-sm-11">
+								  	<select id="fieldSelect" class="form-control"></select>
+								</div>
+							</div>
+							<div class="col-sm-3 col-billno">
+								<label class="control-label col-sm-1">常量：</label>
+								<div class="col-sm-11">
+								  	<input id="fieldInput" class="form-control" placeholder="按回车键生效" />
+								</div>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"pageWidth"'></label>
+							<div class="col-sm-1">
+								<input type="text" data-jslet='type:"DBText",field:"pageWidth"'></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"pageHeight"'></label>
+							<div class="col-sm-1">
+								<input type="text" data-jslet='type:"DBText",field:"pageHeight"'></input>
+							</div>
+						</div>
+						<div class="col-sm-2 fn-tc">
+							<div class="btn-group btn-group-sm" id="container">
+					    		<button id="pickfiles" type="button" class="btn btn-default" ><i class="fa fa-upload"></i> 上传面单</button>
+						    </div>
+						    <span id="filelist" class="fn-hide"></span>
+						</div>
+					</div>
+					<div id="subOrder" class="form-group form-group-sm fn-mt5 fn-hide sub-order col-less">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"rows"'></label>
+							<div class="col-sm-1">
+								<input type="text" data-jslet='type:"DBText",field:"rows"'></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"columns"'></label>
+							<div class="col-sm-1">
+								<input type="text" data-jslet='type:"DBText",field:"columns"'></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"columnSpace"'></label>
+							<div class="col-sm-1">
+								<input type="text" data-jslet='type:"DBText",field:"columnSpace"'></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"rowSpace"'></label>
+							<div class="col-sm-1">
+								<input type="text" data-jslet='type:"DBText",field:"rowSpace"'></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"topMargin"'></label>
+							<div class="col-sm-1">
+								<input type="text" data-jslet='type:"DBText",field:"topMargin"'></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"leftMargin"'></label>
+							<div class="col-sm-1">
+								<input type="text" data-jslet='type:"DBText",field:"leftMargin"'></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"bWidth"'></label>
+							<div class="col-sm-1">
+								<input type="text" data-jslet='type:"DBText",field:"bWidth"'></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"bHeight"'></label>
+							<div class="col-sm-1">
+								<input type="text" data-jslet='type:"DBText",field:"bHeight"'></input>
+							</div>
+					</div>
+				</div>
+		  </div>
+		  <div class="panel-body form-horizontal" id="print">
+	        <div class="print-container">
+			    <div id="imgPanel">
+			    </div>
+			</div>
+		  </div>
+		</div>
+		
+		<div class="clui-remark-panel" data-jslet="type:'DBEditPanel',dataset:'dsTempalte',columnCount:1,onlySpecifiedFields: true,
+			  fields: [
+			  		{field: 'remark'},
+			  ]">  
+        </div>
+       
+	</div>
+	
+	<div id="saveDialog" class="fn-hide">
+		<label>面单名：</label><input id="templateName" name="" style="margin-right:10px;"/>
+		<div class="btn-group btn-group-sm ">
+		    <button id="btnSure" type="button" class="btn btn-default" >确定</button>
+	    </div>
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/paas/sea-config.js"></script>
+	<script>seajs.use("editprintvoucher");</script>
+</body>
+</html>

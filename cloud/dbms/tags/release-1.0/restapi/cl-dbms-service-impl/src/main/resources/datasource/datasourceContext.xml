@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:tx="http://www.springframework.org/schema/tx" xmlns:p="http://www.springframework.org/schema/p"
+	xmlns:aop="http://www.springframework.org/schema/aop" xmlns:util="http://www.springframework.org/schema/util"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans  http://www.springframework.org/schema/beans/spring-beans.xsd
+	   http://www.springframework.org/schema/context  http://www.springframework.org/schema/context/spring-context.xsd
+	   http://www.springframework.org/schema/tx  http://www.springframework.org/schema/tx/spring-tx.xsd  
+	   http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd 
+	   http://www.springframework.org/schema/aop  http://www.springframework.org/schema/aop/spring-aop.xsd">
+	
+    <bean id="ds-dbms" parent="abstractXADataSource">
+        <property name="uniqueResourceName" value="mysql/ds-dbms" />
+        <property name="xaDataSourceClassName" value="com.mysql.jdbc.jdbc2.optional.MysqlXADataSource" />
+        <property name="xaProperties">
+            <props>
+                <prop key="URL">${jdbc.dms.url}</prop>
+                <prop key="user">${jdbc.dms.username}</prop>
+                <prop key="password">${jdbc.dms.password}</prop>
+            </props>
+        </property>
+    </bean>
+
+    <!-- MyBatis的配置 -->
+	<bean id="sqlSessionFactory-dbms" class="org.mybatis.spring.SqlSessionFactoryBean">
+	    <property name="dataSource" ref="ds-dbms" />
+		<property name="mapperLocations" value="classpath*:mapper/*.xml" />
+	</bean>
+	
+	<bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+		<property name="basePackage" value="com.chenlai.cloud.dms" />
+		<property name="markerInterface" value="com.chenlai.cloud.dms.IDbmsMarker" />
+		<property name="sqlSessionFactoryBeanName" value="sqlSessionFactory-dbms" />
+	</bean>
+	
+	<!-- JDBC Template 配置 -->
+	<bean id="jdbcTemplate-dbms" class="org.springframework.jdbc.core.JdbcTemplate" p:dataSource-ref="ds-dbms" />
+	
+	
+	<bean id="ds-material" parent="abstractXADataSource">
+        <property name="uniqueResourceName" value="mysql/ds-material" />
+        <property name="xaDataSourceClassName" value="com.mysql.jdbc.jdbc2.optional.MysqlXADataSource" />
+        <property name="xaProperties">
+            <props>
+                <prop key="URL">${jdbc.material.url}</prop>
+                <prop key="user">${jdbc.material.username}</prop>
+                <prop key="password">${jdbc.material.password}</prop>
+            </props>
+        </property>
+    </bean> 
+
+    <!-- MyBatis的配置 -->
+	<bean id="sqlSessionFactory-material" class="org.mybatis.spring.SqlSessionFactoryBean">
+	    <property name="dataSource" ref="ds-material" />
+		<property name="mapperLocations" value="classpath*:mapper/*.xml" />
+	</bean>
+	
+	<bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+		<property name="basePackage" value="com.chenlai.cloud.material" />
+		<property name="markerInterface" value="com.chenlai.cloud.material.IMaterialMarker" />
+		<property name="sqlSessionFactoryBeanName" value="sqlSessionFactory-material" />
+	</bean>
+	
+	<!-- JDBC Template 配置 -->
+	<bean id="jdbcTemplate-material" class="org.springframework.jdbc.core.JdbcTemplate" p:dataSource-ref="ds-material" />
+	
+	
+	<bean id="ds-complaint" parent="abstractXADataSource">
+        <property name="uniqueResourceName" value="mysql/ds-complaint" />
+        <property name="xaDataSourceClassName" value="com.mysql.jdbc.jdbc2.optional.MysqlXADataSource" />
+        <property name="xaProperties">
+            <props>
+                <prop key="URL">${jdbc.complaint.url}</prop>
+                <prop key="user">${jdbc.complaint.username}</prop>
+                <prop key="password">${jdbc.complaint.password}</prop>
+            </props>
+        </property>
+    </bean> 
+
+    <!-- MyBatis的配置 -->
+	<bean id="sqlSessionFactory-complaint" class="org.mybatis.spring.SqlSessionFactoryBean">
+	    <property name="dataSource" ref="ds-complaint" />
+		<property name="mapperLocations" value="classpath*:mapper/*.xml" />
+	</bean>
+	
+	
+	<bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+		<property name="basePackage" value="com.chenlai.cloud.complaint" />
+		<property name="markerInterface" value="com.chenlai.cloud.complaint.IComplaintMarker" />
+		<property name="sqlSessionFactoryBeanName" value="sqlSessionFactory-complaint" />
+	</bean>
+	
+	<!-- JDBC Template 配置 -->
+	<bean id="jdbcTemplate-complaint" class="org.springframework.jdbc.core.JdbcTemplate" p:dataSource-ref="ds-complaint" />
+	
+    <bean id="ds-advancepay" parent="abstractXADataSource">
+        <property name="uniqueResourceName" value="mysql/ds-advancepay" />
+        <property name="xaDataSourceClassName" value="com.mysql.jdbc.jdbc2.optional.MysqlXADataSource" />
+        <property name="xaProperties">
+            <props>
+                <prop key="URL">${jdbc.advancepay.url}</prop>
+                <prop key="user">${jdbc.advancepay.username}</prop>
+                <prop key="password">${jdbc.advancepay.password}</prop>
+            </props>
+        </property>
+    </bean> 
+
+    <!-- MyBatis的配置 -->
+	<bean id="sqlSessionFactory-advancepay" class="org.mybatis.spring.SqlSessionFactoryBean">
+	    <property name="dataSource" ref="ds-advancepay" />
+		<property name="mapperLocations" value="classpath*:mapper/*.xml" />
+	</bean>
+	
+	<bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+		<property name="basePackage" value="com.chenlai.cloud.advancepay" />
+		<property name="markerInterface" value="com.chenlai.cloud.advancepay.IAdvancePayMarker" />
+		<property name="sqlSessionFactoryBeanName" value="sqlSessionFactory-advancepay" />
+	</bean>
+	
+	<!-- JDBC Template 配置 -->
+	<bean id="jdbcTemplate-advancepay" class="org.springframework.jdbc.core.JdbcTemplate" p:dataSource-ref="ds-advancepay" />
+		
+		
+</beans>

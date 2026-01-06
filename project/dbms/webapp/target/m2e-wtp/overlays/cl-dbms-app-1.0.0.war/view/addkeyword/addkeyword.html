@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>地址关键字</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+	<div class="container-fluid" >
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+		  		<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnQuery"><i class="fa fa-search"></i> 查 询</button>
+					<button class="btn btn-sm btn-default" id="btnClear"><i class="fa fa-trash-o"></i> 清 空</button>
+					<button class="btn btn-sm btn-default" id="btnImport"><i class="fa fa-upload"></i> 导入</button>
+					<button class="btn btn-sm btn-default" id="btnDown"><i class="fa fa-download"></i> 模板下载</button>
+					<button class="btn btn-sm btn-default" id="btnExport"><i class="fa fa-download"></i> 导出</button>
+				</div>
+			</div>
+		  	
+	 		<div class="panel-body form-horizontal">
+			   <div class="form-group fn-mt5">
+					<div class="col-sm-12 col-xs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteriaDs',columnCount:4,onlySpecifiedFields: true,
+							  fields: [{field: 'provinceCode'},{field: 'cityCode'},{field: 'districtCode'},{field: 'keyword1'},{field: 'branchCode'},{field: 'destinationCode'}]">
+						</div>
+					</div>
+				</div>
+		   </div>
+		</div>
+		
+		<div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			  	<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnNew"><i class="fa fa-plus"></i> 新增</button>
+					<button class="btn btn-sm btn-default" id="btnUpdate"><i class="fa fa-pencil-square-o"></i> 编辑</button>
+					<button class="btn btn-sm btn-default" id="btnDelete"><i class="fa fa-trash-o"></i> 删除</button>
+					<button class="btn btn-sm btn-default" id="btnSave"><i class="fa fa-check"></i> 保存</button>
+				</div>
+			  </div>
+			  <div class="panel-body">
+					 <div class="form-group fn-mt5">
+						<div data-jslet="dataset:'editDs'">
+							<div class="form-group form-group-sm fn-mt5 fn-abs-left">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"branchCode"'></label>
+								<div class="col-sm-2">
+									<input type="text" data-jslet='type: "DBAutoComplete", field: "branchCode"' />
+								</div>
+								
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"destinationCode"'></label>
+								<div class="col-sm-2">
+									<input type="text" data-jslet='type: "DBAutoComplete", field: "destinationCode"' />
+								</div>
+								<div class="col-sm-1">
+									<button class="btn btn-sm btn-default" id="btnReplace"  ><i class="fa fa-floppy-o"></i> 批量替换</button>
+								</div>
+							</div>
+						</div> 
+					</div>
+					<div class="form-group col-sm-12 fn-mt5">
+			  			<div id="addkeywordTable" class="result form-group-sm"   data-jslet="addKeywordTblCfg"></div>
+			  		</div>
+			  </div>
+		</div>	
+	</div>
+	
+	
+	<!-- 数据导入Dialog -->        
+    <div id="queUploadDialog" class="fn-hide">
+		<div id="uploader">您的浏览器不支持html5引擎</div>
+	</div>
+							
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("addkeyword");
+	</script>
+</body>
+</html>

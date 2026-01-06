@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.lsbc.complaint.IComplaintReplyDao">
+
+	<!--投诉回复内容map -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.lsbc.complaint.ComplaintReply">
+		<result column="replyid" property="replyId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="complaintid" property="complaintId" />
+		<result column="replyer" property="replyer" />
+		<result column="replybranchcode" property="replyBranchCode" />
+		<result column="replytime" property="replyTime" />
+		<result column="replycontent" property="replyContent" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="ComplaintReplyColumns">
+	    <![CDATA[
+			wcr.replyid,wcr.tenantid,wcr.complaintid,wcr.replyer,wcr.replybranchcode,wcr.replytime,wcr.replycontent
+	    ]]>
+	</sql>
+	
+	<!-- 根据条件查询投诉管理记录 -->
+	<select id="findByEntity" parameterType="Object" resultMap="BaseResultMap">
+		SELECT 
+			<include refid="ComplaintReplyColumns" />
+		from wb_complaintreply wcr
+		where
+		tenantid=#{tenantId}
+		and complaintid = #{complaintId}
+	</select>
+	
+	
+	<!-- 新增 -->
+	<insert id="addComplaintReply" parameterType="Object"> 
+	    INSERT INTO wb_complaintreply (tenantid,complaintid,replyer,replybranchcode,replytime,replycontent)  
+	    VALUES(#{tenantId},#{complaintId},#{replyer},#{replyBranchCode},#{replyTime},#{replyContent})
+	</insert>
+	
+	
+	
+</mapper>

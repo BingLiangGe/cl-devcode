@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.chenlai.cloud.wms.warehouse.dao.IWarehouseInfoDao">
+	<resultMap id="BaseResultMap"
+		type="com.chenlai.cloud.wms.warehouse.entity.WarehouseInfo">
+		<id column="warehouseid" property="warehouseId" jdbcType="INTEGER" />
+		<result column="tenantid" property="tenantId" jdbcType="INTEGER" />
+		<result column="warehousecode" property="warehouseCode"
+			jdbcType="VARCHAR" />
+		<result column="warehousename" property="warehouseName"
+			jdbcType="VARCHAR" />
+		<result column="parentid" property="parentId" jdbcType="INTEGER" />
+		<result column="warehousetypeid" property="warehouseType"
+			jdbcType="INTEGER" />
+		<result column="sortorder" property="sortOrder" jdbcType="INTEGER" />
+		<result column="length" property="length" jdbcType="DECIMAL" />
+		<result column="width" property="width" jdbcType="DECIMAL" />
+		<result column="height" property="height" jdbcType="DECIMAL" />
+		<result column="rows" property="rows" jdbcType="INTEGER" />
+		<result column="columns" property="columns" jdbcType="INTEGER" />
+		<result column="layers" property="layers" jdbcType="INTEGER" />
+		<result column="remark" property="remark" jdbcType="VARCHAR" />
+		<result column="wholecode" property="wholeCode" jdbcType="VARCHAR" />
+	</resultMap>
+	<sql id="Base_Column_List">
+		warehouseid, tenantid, UPPER(warehousecode) warehousecode, warehousename,
+		parentid, warehousetypeid,
+		sortorder,
+		length, width, height, rows,
+		columns, layers, remark,wholecode
+	</sql>
+	<select id="findByWholeCode" resultMap="BaseResultMap">
+		select
+		<include refid="Base_Column_List" />
+		from pub_warehouse
+		where wholeCode = #{wholeCode,jdbcType=VARCHAR} and tenantid=#{tenantId}
+	</select>
+	<select id="findById" resultMap="BaseResultMap">
+		select
+		<include refid="Base_Column_List" />
+		from pub_warehouse
+		where warehouseid = #{warehouseId,jdbcType=VARCHAR}
+		and tenantid=#{tenantId}
+	</select>
+
+	<!-- 查找子节点 -->
+	<select id="getWarehouseByParentId" resultMap="BaseResultMap">
+		select
+		<include refid="Base_Column_List" />
+		from pub_warehouse
+		where parentid=#{parentId,jdbcType=VARCHAR} and
+		tenantid=#{tenantId,jdbcType=INTEGER}
+		 <if test="warehouseId!=null">  
+		    and warehouseid!=#{warehouseId,jdbcType=INTEGER} 
+		 </if>
+		ORDER BY sortorder
+	</select>
+	<delete id="deleteByWholeCodes">
+		DELETE from pub_warehouse
+		WHERE tenantid=#{tenantId,jdbcType=INTEGER} AND wholecode in  
+		<foreach collection="wholeCodes" index="index" item="item" open="("
+				separator="," close=")">
+				#{item,jdbcType=VARCHAR}
+		</foreach> 
+	</delete>
+	<insert id="insert" parameterType="com.chenlai.cloud.wms.warehouse.entity.WarehouseInfo">
+		insert into pub_warehouse (warehouseid, tenantid,
+		warehousecode,wholecode,
+		warehousename, parentid, warehousetypeid,
+		sortorder, length, width,
+		height, rows, columns,
+		layers,
+		remark,branchcode)
+		values (#{warehouseId,jdbcType=INTEGER},
+		#{tenantId,jdbcType=INTEGER},#{warehouseCode,jdbcType=VARCHAR},
+		#{wholeCode,jdbcType=VARCHAR},#{warehouseName,jdbcType=VARCHAR},#{parentId,jdbcType=INTEGER},
+		#{warehouseType,jdbcType=INTEGER},#{sortOrder,jdbcType=INTEGER},#{length,jdbcType=DECIMAL},
+		#{width,jdbcType=DECIMAL},#{height,jdbcType=DECIMAL},#{rows,jdbcType=INTEGER},#{columns,jdbcType=INTEGER},
+		#{layers,jdbcType=INTEGER},
+		#{remark,jdbcType=VARCHAR},#{branchCode,jdbcType=VARCHAR})
+	</insert>
+	<update id="updateByPrimaryKey"
+		parameterType="com.chenlai.cloud.wms.warehouse.entity.WarehouseInfo">
+		  UPDATE pub_warehouse
+				set tenantid =#{tenantId,jdbcType=INTEGER},
+				warehousecode =#{warehouseCode,jdbcType=VARCHAR},
+				warehousename =#{warehouseName,jdbcType=VARCHAR},
+				parentid =#{parentId,jdbcType=INTEGER},
+				warehousetypeid =#{warehouseType,jdbcType=INTEGER},
+				sortorder =#{sortOrder,jdbcType=INTEGER},
+				length = #{length,jdbcType=DECIMAL},
+				width = #{width,jdbcType=DECIMAL},
+				height = #{height,jdbcType=DECIMAL},
+				rows = #{rows,jdbcType=INTEGER},
+				columns = #{columns,jdbcType=INTEGER},
+				layers = #{layers,jdbcType=INTEGER},
+				remark =#{remark,jdbcType=VARCHAR},
+				wholecode=#{wholeCode,jdbcType=VARCHAR}
+			WHERE 
+			   warehouseid = #{warehouseId,jdbcType=INTEGER} AND
+			   tenantid=#{tenantId,jdbcType=INTEGER}
+	</update>
+	<!-- 批量修改库存 -->
+	<update id="batchUpdateWarehouse">
+	     <foreach collection="warehouseInfos" item="item" index="index" open="" close="" separator=";">  	    	    
+		    UPDATE pub_warehouse
+				set 
+				warehousecode =#{warehouseCode,jdbcType=VARCHAR},
+				warehousename =#{warehouseName,jdbcType=VARCHAR},
+				parentid =#{parentId,jdbcType=INTEGER},
+				warehousetypeid =#{warehouseType,jdbcType=INTEGER},
+				sortorder =#{sortOrder,jdbcType=INTEGER},
+				length = #{length,jdbcType=DECIMAL},
+				width = #{width,jdbcType=DECIMAL},
+				height = #{height,jdbcType=DECIMAL},
+				rows = #{rows,jdbcType=INTEGER},
+				columns = #{columns,jdbcType=INTEGER},
+				layers = #{layers,jdbcType=INTEGER},
+				remark =#{remark,jdbcType=VARCHAR},
+				wholecode=#{wholeCode,jdbcType=VARCHAR}
+			WHERE 
+			   warehouseid = #{warehouseId,jdbcType=INTEGER} 
+			   AND tenantid=#{tenantId,jdbcType=INTEGER}
+		</foreach>
+	</update>
+	<!-- 货物库位数据，根据库位编号排序。jslet树结构中的节点顺序必须和查询结果顺序一致。所以要对树节点的code严格定义 -->
+	<select id="findWarehouseOrderByCode" resultMap="BaseResultMap">
+		select
+		warehouseid,
+		tenantid,
+		wholecode warehousecode,
+		warehousename,
+		wholecode,
+		parentid,
+		warehousetypeid,
+		sortorder,
+		length,
+		width,
+		height,
+		rows,
+		columns,
+		layers,
+		remark
+		from pub_warehouse
+		where tenantid = #{tenantId}
+		order by
+		wholecode,sortorder
+	</select>
+</mapper>

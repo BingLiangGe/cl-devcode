@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper
+	namespace="com.chenlai.cloud.boss.versionmanagement.dao.IVersionManagementDao">
+
+	<!-- 版本管理Map -->
+	<resultMap id="VersionManagementMap" type="com.chenlai.cloud.boss.versionmanagement.entity.VersionManagement">
+		<id column="versionid" property="versionId" jdbcType="TINYINT" />
+		<result column="tenantid" property="tenantId" jdbcType="TINYINT" />
+		<result column="tenantname" property="tenantName" jdbcType="VARCHAR" />
+		<result column="productname" property="productName" jdbcType="VARCHAR" />
+		<result column="versionno" property="versionNo" jdbcType="VARCHAR" />
+		<result column="versioncontent" property="versionContent" jdbcType="VARCHAR" />
+		<result column="publiser" property="publiser" jdbcType="VARCHAR" />
+		<result column="publishtime" property="publishTime" jdbcType="TIMESTAMP" />
+		<result column="attachname" property="attachName" jdbcType="VARCHAR" />
+		<result column="attachurl" property="attachUrl" jdbcType="VARCHAR" />
+		<result column="uploder" property="uploder" jdbcType="VARCHAR" />
+		<result column="uploadtime" property="uploadTime" jdbcType="TIMESTAMP" />
+		<result column="remark" property="remark" jdbcType="VARCHAR" />
+	</resultMap>
+
+	<sql id="Base_Column_List" >
+	    versionid, tenantid, productname, versionno, versioncontent, publiser, publishtime, 
+	    attachname, attachurl, uploder, uploadTime, remark
+     </sql>
+
+	 <!-- 添加 -->
+	<insert id="save">
+    INSERT INTO version_management (tenantid, productname, 
+      versionno, versioncontent, publiser, 
+      publishtime, attachname, attachurl, 
+      uploder, uploadTime, remark
+      )
+    VALUES (#{tenantId,jdbcType=TINYINT},#{productName,jdbcType=VARCHAR}, 
+      #{versionNo,jdbcType=VARCHAR}, #{versionContent,jdbcType=VARCHAR}, #{publiser,jdbcType=VARCHAR}, 
+      #{publishTime,jdbcType=TIMESTAMP}, #{attachName,jdbcType=VARCHAR}, #{attachUrl,jdbcType=VARCHAR}, 
+      #{uploder,jdbcType=VARCHAR}, #{uploadTime,jdbcType=TIMESTAMP}, #{remark,jdbcType=VARCHAR}
+      )
+	</insert>
+
+    <!-- 更新 版本信息-->
+	<update id="update">
+	UPDATE version_management
+    SET tenantid = #{tenantId,jdbcType=TINYINT},
+      productname = #{productName,jdbcType=VARCHAR},
+      versionno = #{versionNo,jdbcType=VARCHAR},
+      versioncontent = #{versionContent,jdbcType=VARCHAR},
+      publiser = #{publiser,jdbcType=VARCHAR},
+      publishtime = #{publishTime,jdbcType=TIMESTAMP},
+      attachname = #{attachName,jdbcType=VARCHAR},
+      attachurl = #{attachUrl,jdbcType=VARCHAR},
+      uploder = #{uploder,jdbcType=VARCHAR},
+      uploadtime = #{uploadTime,jdbcType=TIMESTAMP},
+      remark = #{remark,jdbcType=VARCHAR}
+     WHERE tenantid = #{tenantId} AND versionid = #{versionId}
+	</update>
+
+	 <!-- 删除 版本信息-->
+	<delete id="delete">
+        DELETE FROM version_management WHERE tenantid = #{tenantId} AND versionid = #{versionId}
+	</delete>
+
+    <!-- 查找 -->
+	<select id="find" resultMap="VersionManagementMap">
+	  select  <include refid="Base_Column_List"/> from version_management
+	  where 1 = 1 
+	  <if test="productName !=null and productName !=''">
+	     AND  productname =#{productName}
+	  </if>
+	  <if test="versionNo !=null and versionNo != ''">
+	     AND versionno LIKE CONCAT('%', #{versionNo}, '%')
+	  </if>
+	  <if test="startTime != null">
+		 <![CDATA[ AND publishTime >= #{startTime} ]]>
+	   </if>
+	   <if test="endTime != null">
+	      <![CDATA[ AND publishTime <= #{endTime} ]]>
+	    </if>
+	</select>
+	
+	<!-- 查询版本号是否重复 -->
+	<select id="findByVersionNo"  resultMap="VersionManagementMap">
+	    select  <include refid="Base_Column_List"/> from version_management
+	    WHERE tenantid = #{tenantId}
+	     <if test="versionNo != null and versionNo != ''">
+	        AND versionno=#{versionNo}
+	    </if>
+	</select>
+	
+</mapper>
+

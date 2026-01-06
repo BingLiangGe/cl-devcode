@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.material.IMaterialApplicationDao">
+    
+    <resultMap type="java.util.HashMap" id="getmaterialapplicationMap">
+        <result column="applicationid" property="applicationId"/>
+        <result column="tenantid" property="tenantId"/>
+        <result column="materialid" property="materialId"/>
+        <result column="materialid" property="materialName"/>
+        <result column="applypacks" property="applyPacks"/>
+        <result column="applyquantity" property="applyQuantity"/>
+        <result column="paymethod" property="payMethod"/>
+        <result column="remark" property="remark"/>
+        <result column="applybranch" property="applyBranch"/>
+        <result column="applicant" property="applicant"/>
+        <result column="applytime" property="applyTime"/>
+        
+        <result column="auditState" property="auditState"/>
+	    <result column="auditor" property="auditor"/>
+   	    <result column="auditBranch" property="auditBranch"/>
+	    <result column="auditTime" property="auditTime"/>
+	    <result column="cancelState" property="cancelState"/>
+   	    <result column="cancelPeople" property="cancelPeople"/>
+	    <result column="cancelBranch" property="cancelBranch"/>
+	    <result column="cancelTime" property="cancelTime"/>
+    </resultMap>
+    	
+	<insert id="save">
+	INSERT INTO ma_materialapplication
+		(tenantid,
+		materialid,
+		applypacks,
+		applyquantity,
+		paymethod,
+		remark,
+		applybranch,
+		applicant,
+		applytime
+		)
+		VALUES		
+		   (#{tenantId},
+			#{materialId},
+			#{applyPacks},
+			#{applyQuantity},
+			#{payMethod},
+			#{remark},
+			#{branchCode},
+			#{userId},
+			#{applyTime}
+			)	 		
+	</insert>
+	
+    <update id="update">
+        UPDATE ma_materialapplication SET materialid = #{materialId}, applypacks = #{applyPacks}, applyquantity = #{applyQuantity},
+               paymethod = #{payMethod}, remark = #{remark}
+        WHERE  tenantid = #{tenantId} 
+        AND applicationid = #{applicationId}      
+        
+    </update>
+    
+    <delete id="delete">
+       DELETE FROM ma_materialapplication 
+       WHERE 
+       tenantid = #{tenantId}
+       AND
+       applicationid = #{applicationId}  
+    </delete>
+    
+   <select id="find"  resultMap="getmaterialapplicationMap">
+       SELECT m.applicationid, m.tenantid, m.materialid, m.applypacks, m.applyquantity, m.paymethod, 
+       		m.remark, m.applybranch, m.applicant, m.applytime,
+       		m.auditstate,
+	        m.auditor,
+	        m.auditbranch,
+	        m.audittime,
+	        m.cancelstate,
+	        m.cancelpeople,
+	        m.cancelbranch,
+	        m.canceltime
+       FROM  
+       ma_materialapplication m
+       LEFT JOIN cl_paas.pub_branch p ON m.applybranch = p.branchCode AND m.tenantid = p.tenantid
+       WHERE 
+       m.tenantid = #{tenantId} 
+       <if test="applyBranch != null and applyBranch != ''">
+           AND m.applybranch = #{applyBranch}
+       </if> 
+       <if test="innerCode != null and innerCode != ''">
+           AND p.innercode LIKE CONCAT(#{innerCode}, '%')
+       </if> 
+       <if test="materialId != null and materialId != ''">
+           AND m.materialid = #{materialId}
+       </if>
+       <if test="payMethod != null and payMethod != ''">
+           AND m.paymethod = #{payMethod}
+       </if>
+       <if test="(auditState != null and auditState != '') or auditState == 0">
+           AND m.auditstate = #{auditState}
+       </if>
+       <if test="(cancelState != null and cancelState != '') or cancelState == 0">
+           AND m.cancelstate = #{cancelState}
+       </if>
+       <if test="startTime != null">
+		  <![CDATA[ AND m.applytime >= #{startTime} ]]>
+	   </if>
+	   <if test="endTime != null">
+	       <![CDATA[ AND m.applytime <= #{endTime} ]]>
+	   </if>
+             
+   </select>
+	
+	
+</mapper>

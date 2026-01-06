@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.bizobject.dao.IBizModuleDao">
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BizModuleMap" type="com.chenlai.cloud.paas.bizobject.entity.BizModule">
+		<result column="moduleid" jdbcType="INTEGER" property="moduleId" />
+		<result column="modulecode" jdbcType="INTEGER" property="moduleCode" />
+		<result column="modulename" jdbcType="VARCHAR" property="moduleName" />
+		<result column="parentmoduleid" jdbcType="INTEGER" property="parentModuleId" />
+		<result column="productcode" jdbcType="VARCHAR" property="productCode" />
+		<result column="remark" jdbcType="VARCHAR" property="remark" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="BizModuleColumns">
+	    <![CDATA[
+			moduleid,modulecode,modulename,parentmoduleid,productcode,remark
+	    ]]>
+	</sql>
+	
+	<!-- 根据条件查询列表 -->
+	<select id="findBizModule" resultMap="BizModuleMap">
+		SELECT <include refid="BizModuleColumns" />
+		FROM bo_bizmodule t WHERE t.productcode in (#{productCode},'PAAS')
+	</select>
+</mapper>

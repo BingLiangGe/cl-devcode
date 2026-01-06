@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.pdascan.ITtPdaBillScanDao">
+	<resultMap id="TtPdaBillScanMap" type="com.chenlai.cloud.tms.pdascan.TtPdaBillScan">
+		<result column="transitbillid" property="transitBillId" />
+		<result column="staffcode" property="staffCode" />
+		<result column="branchcode" property="branchCode" />
+		<result column="operatetime" property="operateTime" />
+		<result column="orderno" property="orderNo" />
+		<result column="uploadtime" property="uploadTime" />
+		<result column="deviceno" property="deviceNo" />
+		<result column="weight" property="weight" />
+		<result column="volume" property="volume" />
+		<result column="sitecode" property="siteCode" />
+		<result column="customercode" property="customerCode" />
+		<result column="truckno" property="truckNo" />
+		<result column="status" property="status" />
+		<result column="scantype" property="scanType" />
+		<result column="photograph" property="photoGraph" />
+		<result column="tenantid" property="tenantId" />
+		<result column="comments" property="comments" />
+		<result column="quantity" property="quantity" />
+		<result column="userid" property="userId" />
+		<result column="customername" property="customerName" />
+		<result column="operatetimeconvert" property="operateTimeConvert" />
+	</resultMap>
+	
+	<insert id="insertPdaBillScan" parameterType="Object" >
+     INSERT INTO pda_transitbill
+	 	(staffcode,branchcode,operatetime,orderno,uploadtime,deviceno,weight,volume,sitecode,customercode,truckno,status,scantype,
+	 	photograph,tenantid,comments,quantity,operatetimeconvert) 
+	 VALUES
+	 	(#{staffCode},#{branchCode},#{operateTime},#{orderNo},#{uploadTime},#{deviceNo},#{weight},#{volume},#{siteCode},#{customerCode},
+	 	#{truckNo},#{status},#{scanType},#{photoGraph},#{tenantId},#{comments},#{quantity},#{operateTimeConvert})
+	</insert>	
+	
+	
+	<!-- 批量保存扫码数据 -->
+	<insert id="saveTransitBills" parameterType="java.util.List">
+	    INSERT INTO pda_transitbill(staffcode,branchcode,operatetime,orderno,uploadtime,deviceno,weight,
+	    volume,sitecode,customercode,truckno,status,scantype,photograph,tenantid,comments,quantity,operatetimeconvert) 
+	    VALUES
+	    <foreach collection="list" item="item" index="index" separator=",">
+	    (#{item.staffCode},
+	     #{item.branchCode},
+	     #{item.operateTime},
+	     #{item.orderNo},
+	     #{item.uploadTime},
+	     #{item.deviceNo},
+	     #{item.weight},
+	     #{item.volume},
+	     #{item.siteCode},
+	     #{item.customerCode},
+	     #{item.truckNo},
+	     #{item.status},
+	     #{item.scanType},
+	     #{item.photoGraph},
+	     #{item.tenantId},
+	     #{item.comments},
+	     #{item.quantity},
+	     #{item.operateTimeConvert}
+	     )
+	    </foreach>
+	</insert>
+	
+	
+	<select id="findBillScanByCondition" resultMap="TtPdaBillScanMap">
+	    SELECT
+		transitbillid,staffcode,branchcode,operatetime,orderno,uploadtime,deviceno,weight,volume,sitecode,customercode,truckno,status,scantype,photograph,tenantid,comments,quantity
+		FROM
+	    pda_transitbill
+	    WHERE tenantid =  #{tenantId}
+	    AND branchcode = #{branchCode} 
+        <if test="truckNo != null and truckNo != ''">
+           AND truckno = #{truckNo}
+        </if>
+        <if test="scanType != null and scanType != ''">
+	   	   AND scantype = #{scanType}
+        </if>
+	</select>
+	
+   <select id="comfirmWaybillSign"  resultType="Integer">
+       select count(*) from st_signfor where tenantid = #{tenantId} and waybillno = #{waybillNo}
+   </select>
+   
+    <select id="findTroubleType"  resultType="Integer">
+       select p.troubletypeid from cl_paas.pub_troubletype  p where p.tenantid = #{tenantId} and p.troubletypecode = #{troubleTypeCode}
+   </select>
+   
+   <select id="findWaybillReceiverBranch"  resultType="String">
+       select receiverbranch  from wb_waybill where tenantid = #{tenantId} and waybillno = #{waybillNo}
+   </select>
+    
+</mapper>

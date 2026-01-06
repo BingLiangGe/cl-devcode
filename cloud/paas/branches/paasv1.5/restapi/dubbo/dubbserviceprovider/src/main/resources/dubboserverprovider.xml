@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+	xmlns:dubbo="http://code.alibabatech.com/schema/dubbo" 
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:util="http://www.springframework.org/schema/util"
+        xmlns:tx="http://www.springframework.org/schema/tx"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans   
+		http://www.springframework.org/schema/beans/spring-beans-4.0.xsd   
+		http://www.springframework.org/schema/context   
+		http://www.springframework.org/schema/context/spring-context-4.0.xsd
+        http://code.alibabatech.com/schema/dubbo
+        http://code.alibabatech.com/schema/dubbo/dubbo.xsd
+        http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx-2.5.xsd
+        http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-4.0.xsd">
+    
+   <context:component-scan base-package="com.*"/> 
+  	<dubbo:application name="fileuploadserverimpl"/>   
+  <!-- 	<dubbo:registry protocol="zookeeper" address="192.168.10.241:2181" /> -->
+   <!-- <context:property-placeholder location="file:/data/fileserver/*.properties"/> -->
+   <!-- <util:properties id="properties" location="file:/data/fileserver/config.properties"/> -->
+
+	<bean id="propertyPlaceholderConfigurer" class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">  
+  		<property name="locations">  
+       		<list>  
+           		<!-- <value>classpath:jdbc.properties</value> 
+           		<value>classpath*:config.properties</value> --> 
+           		<value>file:/data/service/conf/jdbc.properties</value>
+           		<value>file:/data/service/conf/config.properties</value>    
+       		</list>  
+  		</property>
+	</bean>
+
+	<bean id="myProperties"
+	      class="org.springframework.beans.factory.config.PropertiesFactoryBean">
+	  <property name="locations">
+	    <list>
+	      <!-- <value>classpath*:config.properties</value> -->
+	      <value>file:/data/service/conf/config.properties</value>  
+	    </list>
+	  </property>
+	</bean>
+	
+	<dubbo:registry  protocol="zookeeper"  address="${zk.address}" /> 
+  	<!-- <dubbo:registry protocol="zookeeper" address="192.168.1.84:2181"  file="C:\dubbo\cache\demo-server.cache" /> -->
+  	<!--使用multicast广播注册中心暴露服务地址 -->
+  	<dubbo:protocol name="dubbo" port="20880" />
+  	<!-- <dubbo:monitor protocol="registery"/> -->
+  
+   <bean id="cacheservice" class="com.chenlai.cloud.paas.cachemanager.cacheimpl.CacheServerImpl" />
+  	<dubbo:service interface="com.chenlai.cloud.paas.cachemanager.cache.ICacheServer"  ref="cacheservice" executes="800"/>
+    
+    <bean id="fileuploadservice" class="com.chenlai.cloud.paas.filemanager.fileuploadimpl.FastDFSFileUpload" />
+  	<dubbo:service interface="com.chenlai.cloud.paas.filemanager.fileupload.IFileUpload"  ref="fileuploadservice" executes="800"/> 	
+	
+	<!-- <bean id="messageService" class="com.chenlai.cloud.paas.pushmessage.MessageServiceImpl" />
+  	<dubbo:service interface="com.chenlai.cloud.paas.pushmessage.service.IMessageService"  ref="messageService" executes="800"/>	 -->
+	
+	<!-- 相同部分 -->
+<!--   	<bean id="dataSource_paas" class="org.apache.commons.dbcp.BasicDataSource">
+		<property name="driverClassName" value="${jdbc.paas.driver}"></property>
+		<property name="username" value="${jdbc.paas.username}"></property>
+		<property name="url" value="${jdbc.paas.url}"></property>
+		<property name="password" value="${jdbc.paas.password}"></property>
+		maxActive: 最大连接数量    
+        <property name="maxActive" value="50"/>  
+        minIdle: 最小空闲连接    
+        <property name="minIdle" value="5"/>  
+        maxIdle: 最大空闲连接    
+        <property name="maxIdle" value="20"/>  
+        initialSize: 初始化连接    
+        <property name="initialSize" value="10"/>  
+        连接被泄露时是否打印  
+        <property name="logAbandoned" value="true"/>  
+         removeAbandoned: 是否自动回收超时连接    
+        <property name="removeAbandoned"  value="true"/>  
+        removeAbandonedTimeout: 超时时间(以秒数为单位)    
+        <property name="removeAbandonedTimeout" value="100"/>  
+	</bean> -->
+	<!-- common数据库 -->
+  	<bean id="dataSource_common" class="org.apache.commons.dbcp.BasicDataSource">
+		<property name="driverClassName" value="${jdbc.common.driver}"></property>
+	    <property name="url" value="${jdbc.common.url}"></property>
+		<property name="username" value="${jdbc.common.username}"></property>
+		<property name="password" value="${jdbc.common.password}"></property>
+		<!--maxActive: 最大连接数量-->    
+        <property name="maxActive" value="50"/>  
+        <!--minIdle: 最小空闲连接-->    
+        <property name="minIdle" value="5"/>  
+        <!--maxIdle: 最大空闲连接-->    
+        <property name="maxIdle" value="20"/>  
+        <!--initialSize: 初始化连接-->    
+        <property name="initialSize" value="10"/>  
+        <!-- 连接被泄露时是否打印 -->  
+        <property name="logAbandoned" value="true"/>  
+         <!--removeAbandoned: 是否自动回收超时连接-->    
+        <property name="removeAbandoned"  value="true"/>  
+        <!--removeAbandonedTimeout: 超时时间(以秒数为单位)-->    
+        <property name="removeAbandonedTimeout" value="100"/>  
+        <property name="testOnBorrow" value="true"/>
+        <property name="validationQuery" value="SELECT NOW() FROM DUAL"/> 
+	</bean>
+	<!-- 将连接池注入 jdbcTemplate -->
+<!--     <bean id="paas_jdbcTemplate" class="org.springframework.jdbc.core.JdbcTemplate">
+        <property name="dataSource" ref="dataSource_paas"></property>
+    </bean> -->
+    <bean id="common_jdbcTemplate" class="org.springframework.jdbc.core.JdbcTemplate">
+        <property name="dataSource" ref="dataSource_common"></property>
+    </bean>
+    <!-- 事务管理 -->
+  <!-- <bean id="txManager_common"  
+        class="org.springframework.jdbc.datasource.DataSourceTransactionManager">  
+        <property name="dataSource" ref="dataSource_common" />  
+    </bean>  -->
+<!--     <bean id="txManager_paas"  
+        class="org.springframework.jdbc.datasource.DataSourceTransactionManager">  
+        <property name="dataSource" ref="dataSource_paas" />  
+    </bean>   -->
+   <!-- <tx:annotation-driven transaction-manager="txManager_common" />   -->
+</beans>

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.complaint.complaints.IComplaintDao">
+
+	<!--投诉管理map -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.complaint.complaints.Complaint">
+		<result column="auditbranch" property="auditBranch" />
+		<result column="auditor" property="auditor" />
+		<result column="auditstate" property="auditState" />
+		<result column="audittime" property="auditTime" />
+		<result column="claimamount" property="claimAmount" />
+		<result column="complaintbranch" property="complaintBranch" />
+		<result column="complaintcontent" property="complaintContent" />
+		<result column="complaintedbranch" property="complaintedBranch" />
+		<result column="complaintedpeople" property="complaintedPeople" />
+		<result column="complainter" property="complainter" />
+		<result column="complaintid" property="complaintId" />
+		<result column="complaintno" property="complaintNo" />
+		<result column="complainttime" property="complaintTime" />
+		<result column="complainttype" property="complaintType" />
+		<result column="contactsphone" property="contactsPhone" />
+		<result column="handlebranch" property="handleBranch" />
+		<result column="handler" property="handler" />
+		<result column="handleresult" property="handleResult" />
+		<result column="handletime" property="handleTime" />
+		<result column="payforamount" property="payforAmount" />
+		<result column="tenantid" property="tenantId" />
+		<result column="waybillno" property="wayBillNo" />
+		<result column="querytimestart" property="queryTimeStart" />
+		<result column="querytimeend" property="queryTimeEnd" />
+		<result column="attachname" property="attachName" />
+		<result column="attachurl" property="attachUrl" />
+		<result column="complaintwaynotypeid" property="complaintWayNoTypeId" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="ComplaintColumns">
+	    <![CDATA[
+			wc.complaintid,wc.auditbranch,wc.auditor,wc.auditstate,wc.audittime,wc.claimamount,wc.complaintbranch,wc.complaintcontent,wc.complaintedbranch,
+	  		wc.complaintedpeople,wc.complainter,wc.complaintno,wc.complainttime,wc.complainttype,wc.contactsphone,wc.handlebranch,wc.handler,wc.handleresult,
+	  		wc.handletime,wc.payforamount,wc.tenantid,wc.waybillno,wc.attachname,wc.attachurl,wc.complaintwaynotypeid
+	    ]]>
+	</sql>
+	
+	<!-- 根据条件查询投诉管理记录 -->
+	<select id="findByEntity" parameterType="Object" resultMap="BaseResultMap">
+		SELECT 
+			<include refid="ComplaintColumns" />
+		from wb_complaints wc
+		where
+		tenantid=#{tenantId}
+		<if test="branchCodeList != null and branchCodeList != ''">
+			AND (wc.complaintbranch IN			
+			<foreach collection="branchCodeList" index="index" item="item" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+				OR wc.complaintedbranch IN
+			<foreach collection="branchCodeList" index="index" item="item" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+			)
+		</if>
+	    <include refid="complaintQuery_Query_Where_Clause" />
+	</select>
+	
+	<sql id="complaintQuery_Query_Where_Clause">
+	    <choose>
+		    <when test="wayBillNos != null">
+		        AND wc.waybillno in 
+		        <foreach collection="wayBillNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <otherwise>
+			    <if test="complaintBranch != null">
+			      	AND  wc.complaintbranch = #{complaintBranch}
+			    </if>
+		        <if test="complainter != null">
+			        AND  wc.complainter = #{complainter}
+			    </if>
+		        <if test="complaintType != null">
+			        AND  wc.complainttype = #{complaintType}
+			    </if>
+		        <if test="complaintedBranch != null">
+			        AND  wc.complaintedbranch = #{complaintedBranch}
+			    </if>
+			    <if test="complaintedPeople != null">
+			        AND  wc.complaintedpeople = #{complaintedPeople}
+			    </if>
+			    <if test="auditState != null">
+			        AND  wc.auditstate = #{auditState}
+			    </if>  
+			    <if test="queryTimeStart != null">
+					<![CDATA[ AND wc.complainttime >= #{queryTimeStart} ]]>
+				</if>
+				<if test="queryTimeEnd != null">
+					<![CDATA[ AND wc.complainttime <= #{queryTimeEnd} ]]>
+				</if>
+				<if test="complaintNo != null and complaintNo != ''">
+			        AND  wc.complaintno = #{complaintNo}
+			    </if>  
+			</otherwise>
+		</choose>		
+	</sql>
+	
+	<!-- 新增 -->
+	<insert id="save" parameterType="Object"> 
+		INSERT INTO wb_complaints (auditbranch,auditor,auditstate,audittime,claimamount,complaintbranch,complaintcontent,complaintedbranch,
+		complaintedpeople,complainter,complaintno,complainttime,complainttype,contactsphone,handlebranch,handler,handleresult,
+		handletime,payforamount,tenantid,waybillno,attachname,attachurl,complaintwaynotypeid) VALUES(#{auditBranch},#{auditor},#{auditState},
+		#{auditTime},#{claimAmount},#{complaintBranch},#{complaintContent},#{complaintedBranch},#{complaintedPeople},#{complainter},#{complaintNo},
+		#{complaintTime},#{complaintType},#{contactsPhone},#{handleBranch},#{handler},#{handleResult},#{handleTime},#{payforAmount},#{tenantId},
+		#{wayBillNo},#{attachName},#{attachUrl},#{complaintWayNoTypeId})
+		
+	</insert>
+	
+	<!-- 修改 -->
+	<update id="updateComplaint" parameterType="Object">
+		UPDATE wb_complaints  set 
+		claimamount=#{claimAmount},complaintcontent=#{complaintContent},complaintedbranch=#{complaintedBranch},
+		complaintedpeople=#{complaintedPeople},complainttype=#{complaintType},contactsphone=#{contactsPhone},
+		attachname=#{attachName},attachurl=#{attachUrl}
+		where 
+	    complaintid=#{complaintId}
+	    and tenantid = #{tenantId}
+	</update>
+	
+	<!-- 投诉处理 -->
+	<update id="disposeComplaint" parameterType="Object">
+		UPDATE wb_complaints  set 
+		payforAmount=#{payforAmount},
+		handleResult=#{handleResult},handleBranch=#{handleBranch},handler=#{handler},handleTime=#{handleTime},
+		auditState=#{auditState},auditBranch=#{auditBranch},auditTime=#{auditTime},auditor=#{auditor}
+		where 
+	    complaintid=#{complaintId}
+	    and tenantid = #{tenantId}
+	</update>
+	
+	<delete id="deleteById">
+	    DELETE FROM wb_complaints WHERE complaintid = #{complaintId} AND tenantid = #{tenantId}
+	</delete>
+	
+	<!-- 验证投诉类型是否有使用 -->
+	<select id="findByComplaintTypeId" parameterType="int" resultMap="BaseResultMap">
+		SELECT
+			<include refid="ComplaintColumns" />
+		FROM wb_complaints wc WHERE tenantid = #{tenantId} AND complainttype = #{complaintTypeId}
+	</select>
+	
+	<!-- 检验网点单号有没有被投诉过 -->
+	<select id="findComplaintByNo" parameterType="Object">
+	    SELECT complaintid,complaintno,waybillno 
+	    FROM wb_complaints 
+	    WHERE tenantid = #{tenantId}
+	    AND complaintbranch = #{complaintBranch}
+	    AND waybillno = #{wayBillNo}
+	</select>
+	
+</mapper>

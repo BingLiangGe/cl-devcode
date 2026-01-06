@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.permission.delegation.dao.IDelegationDao">
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.paas.permission.delegation.entity.Delegation">
+		<result column="tenantid" property="tenantId" />
+		<result column="delegationid" property="delegationId" />
+		<result column="fromuserid" property="fromUserId" />
+		<result column="touserid" property="toUserId" />
+		<result column="starttime" property="startTime" />
+		<result column="endtime" property="endTime" />
+		<result column="state" property="state" />
+		<result column="createtime" property="createTime" />
+	</resultMap>
+	
+	
+	<!-- 指派用户权限  -->
+	<insert id="delegateUser" useGeneratedKeys="true" keyProperty="delegationId" parameterType="com.chenlai.cloud.paas.permission.delegation.entity.Delegation">
+		INSERT INTO auth_delegation 
+			(tenantid, delegationid, fromuserid, touserid, starttime, endtime, state, createtime)
+		VALUES
+			(#{tenantId}, #{delegationId}, #{fromUserId}, #{toUserId}, #{startTime}, #{endTime}, #{state}, now())
+	</insert>
+	
+	<!-- 停止指派用户权限  -->
+	<update id="stopDelegation" parameterType="com.chenlai.cloud.paas.permission.delegation.entity.Delegation">
+		UPDATE auth_delegation  SET state = 0  WHERE delegationid = #{delegationId}
+	</update>
+	
+	<!-- 查询用户所有的指派列表 -->
+	<select id="findListByFromUserId" resultMap="BaseResultMap" parameterType="Integer">
+		select 
+			tenantid, delegationid, fromuserid, touserid, starttime, endtime, state, createtime 
+		from 
+			auth_delegation 
+		where tenantid = #{tenantId}
+			and fromuserid = #{fromUserId} 
+		order by createtime desc
+	</select>
+	
+</mapper>

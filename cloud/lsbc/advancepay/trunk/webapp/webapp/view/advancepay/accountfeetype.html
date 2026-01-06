@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>预付款费用类型</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+<style type="text/css">
+.pro-undeal{
+	background-color: rgb(21,255,255);
+}
+.pro-dealing{
+	background-color: rgb(255,255,255);
+}
+.pro-dealed{
+	background-color: rgb(238, 174, 238);
+}
+.pro-box{
+	display: inline-block;
+	width:25px;
+	height:10px;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="col-sm-12">
+		
+			<div class="panel panel-default">
+			    <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			    	<div class="btn-group btn-group-sm fn-abs-right">
+						<button class="btn btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+						<button class="btn btn-default" id="btnCancel"><i class="fa fa-trash-o"></i> 清 空</button>
+					</div>
+			    </div>
+			    
+			    <div class="panel-body">
+			    	<div class="col-sm-12">
+			    		 <div class="form-horizontal" data-jslet='dataset:"queryCriteria"' role="form" style="margin:0">
+			    		 	<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"branchCode"'></label>
+								<div class="col-sm-2">
+								    <input type="text" data-jslet='type:"DBAutoComplete",field:"branchCode"' />
+								</div>
+							</div>
+			    		 </div>
+					</div>
+				</div>
+  			</div>
+  			
+			<div class="panel panel-default">
+			    <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+				    <div class="btn-group btn-group-sm fn-abs-right">
+				    	<button class="btn btn-default" id="btnAdd"><i class="fa fa-plus"></i> 新 增</button>
+						<button class="btn btn-default" id="btnEdit"><i class="fa fa-edit"></i> 编 辑</button>
+						<button class="btn btn-default" id="btnSave"><i class="fa fa-save"></i> 保 存</button>
+			  		</div>
+			    </div>
+			    <div class="panel-body">
+			    	<div class="col-sm-6">
+			    		<div class="form-group-sm" style="height: 250px!important;" data-jslet="tblCfg"></div>
+			    	</div>
+			    </div>
+			</div>
+			
+			<div class="panel panel-default">
+			
+			    <div class="panel-heading"><i class="fa edit"></i> 编辑区
+			    	<div class="btn-group btn-group-sm fn-abs-right">
+					</div>
+			    </div>
+			    
+			    <div class="panel-body">
+			    	<div class="col-sm-7">
+			    		 <div class="form-horizontal" data-jslet='dataset:"accountDs"' role="form" style="margin:0">
+			    		 	<div class="form-group form-group-sm">
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"branchCode"'></label>
+								<div class="col-sm-2">
+								    <input type="text" data-jslet='type:"DBAutoComplete",field:"branchCode"' />
+								</div>
+							</div>
+						</div>
+					</div>
+					
+					<div class="col-sm-6">
+						<div class="form-group-sm" style="height: 250px!important;" data-jslet="feeTypetblCfg"></div>
+			    	</div>
+				</div>
+				
+			    
+  			</div>
+			
+		</div>
+	</div>
+    
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/dbms/sea-config.js"></script>
+	<script>
+		seajs.use("accountfeetype");
+	</script>
+</body>
+</html>

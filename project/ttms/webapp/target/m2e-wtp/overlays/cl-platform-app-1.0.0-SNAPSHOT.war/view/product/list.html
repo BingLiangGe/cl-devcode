@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Demeostrate how to use UI widget: SplitPanel">
+    <title>添加列表</title>
+    <style type="text/css">
+    
+    	.seachbox .fields { text-align: right;}
+    	.seachbox .buttons { text-align: right;}
+    </style>
+  	<script type="text/javascript" src="../js/loader/jslet.loader.js"></script>
+  	<script type="text/javascript">
+	  	jslet.require("jslet,jquery", initialize);
+		var dsProduct;
+		function initialize() {
+			var lkf, dataList;
+			var fldCfg = [{
+				name : 'productCode',
+				type : 'S',
+				length : 10,
+				label : '产品代码'
+			}, {
+				name : 'productName',
+				type : 'S',
+				length : 10,
+				label : '产品名称'
+			}, {
+				name : 'mainPage',
+				type : 'S',
+				length : 20,
+				label : '主页'
+			}, {
+				name : 'remark',
+				type : 'S',
+				length : 10,
+				label : '备注'
+			}];
+			dsProduct = jslet.data.createDataset('product', fldCfg, {
+				autoRefreshHostDataset : false
+			});
+			dsProduct.queryUrl('/cl-restapi/product/datalist.do?useUnicode=true&characterEncoding=utf8');
+			dsProduct.query();
+// 			var data = [{
+// 				productCode: 1,
+// 				productName: 'Tom',
+// 				mainPage: '0101',
+// 				remark: 'M'
+// 			},{
+// 				productCode: 1,
+// 				productName: 'Tom',
+// 				mainPage: '0101',
+// 				remark: 'M'
+// 			}]
+// 			dsProduct.dataList(data); 
+
+			//查询数据集
+			fldCfg = [ {
+				name : 'productCode',
+				type : 'S',
+				length : 5,
+				label : '产品代码'
+			},{
+				name : 'productName',
+				type : 'S',
+				length : 5,
+				label : '产品名称'
+			}];
+
+			dsCriteria = jslet.data.createDataset('criteria', fldCfg);
+			dsCriteria.insertRecord();
+			dsCriteria.autoShowError(false);
+		}
+		
+		
+		//查询
+		function doQuery() {
+			//If dsCriteria is still in edit mode, confirm it.
+			if(dsCriteria.confirm()) {
+				dsProduct.query(dsCriteria.getRecord());
+			}
+		}
+		//清空查询条件
+		function doCancel(){
+			if(dsCriteria.confirm()) {
+				dsCriteria.cancel();
+				dsCriteria.insertRecord();
+			}
+		}
+    </script>
+</head>
+<body>
+ 	    <div class="row row-top">
+			<div class="col-xs-6 col-md-6" style="margin-left: 15px; padding: 0;min-width:670px;">
+				<div id="criteriaPanel"
+					data-jslet="type:'DBEditPanel',dataset:'criteria', columnCount:2"></div>
+			</div>
+			<div class="col-xs-2 col-md-2" style="padding: 10,0,0,0;">
+				<button type="button" class="btn btn-default" onclick="doQuery()">查询</button>
+				<button type="button" class="btn btn-default" onclick="doCancel()">清空</button>
+			</div>
+		</div>
+	<div class="row-bottom">
+	    <div data-jslet='type:"DBTable",dataset:"product",readOnly:true,fixedCols:0'
+			style="width: 100%; height: 500px;background:#fff"></div>
+   	</div>
+   	
+   	
+ <!-- ********************************* 编辑  start ********************************* -->  	
+   	<div class="container">	
+<div class="panel panel-default">
+<div class="panel-body">
+		
+	<div class="form-horizontal" data-jslet='dataset:"product"' role="form">
+	
+		<div class="form-group">
+			<label class="col-sm-2" data-jslet='type:"DBLabel",field:"productCode"'></label>
+			<div class="col-sm-3">
+				<input type="text" data-jslet='type:"DBText",field:"productCode"' />
+			</div>
+			
+			<label class="col-sm-2" data-jslet='type:"DBLabel",field:"productName"'></label>
+			<div class="col-sm-3">
+				<input type="text" data-jslet='type:"DBText",field:"productName"' />
+			</div>
+		</div>
+		<div class="form-group">
+			<label class="col-sm-2" data-jslet='type:"DBLabel",field:"mainPage"'></label>
+			<div class="col-sm-3">
+				<input type="text" data-jslet='type:"DBText",field:"mainPage"'></input>
+			</div>
+			
+			<label class="col-sm-2" data-jslet='type:"DBLabel",field:"remark"'></label>
+			<div class="col-sm-3">
+				<input type="text" data-jslet='type:"DBText",field:"remark"' />
+			</div>			
+		</div>	
+	</div>
+</div>
+</div>
+</div>
+<!-- ********************************* 编辑 end ********************************* -->
+</body>
+</html>

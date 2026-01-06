@@ -1,0 +1,10 @@
+{
+    "name": "complaint",
+    "family": "complaint",
+    "description": "投诉管理模块",
+    "author": "Hardy.cui",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["complaintquery.js","complaintdispose.js"]
+    }
+}

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.dict.IDictDao">
+	<!-- 字典表map -->
+	<resultMap id="DictMap" type="com.chenlai.cloud.ems.dict.Dict">
+	    <result column="DICTID" jdbcType="INTEGER" property="dictId" />
+	    <result column="TENANTID" jdbcType="INTEGER" property="tenantId" />
+		<result column="DICTCODE" jdbcType="VARCHAR" property="dictCode" />
+		<result column="DICTNAME" jdbcType="VARCHAR" property="dictName" />
+		<result column="TENANTNAME" jdbcType="VARCHAR" property="tenantName" />
+		<result column="ITEMCODE" jdbcType="VARCHAR" property="itemCode" />
+		<result column="ITEMVALUE" jdbcType="VARCHAR" property="itemValue" />
+		<result column="REMARK" jdbcType="VARCHAR" property="remark" />
+		<result column="UPDATETIME" jdbcType="DATE" property="updateTime" />
+	</resultMap>
+	
+	<!-- 查询字典信息 -->
+	<select id="getDictsByWhere" parameterType="Object" resultMap="DictMap">
+		SELECT d.dictid,di.dictcode,d.dictname,di.tenantid,t.tenantname,di.itemcode,di.itemvalue,di.remark,d.updatetime
+		FROM dicitem di
+		LEFT JOIN dict d ON di.dictcode=d.dictcode
+		LEFT JOIN tenant t ON di.tenantid=t.tenantid
+		    <include refid="DictInfo_JoinJQuery_Where_Clause"/>
+	</select>
+	<!-- 客户信息查询条件 -->
+	<sql id="DictInfo_JoinJQuery_Where_Clause">
+		where 1=1 
+		<trim suffixOverrides=",">
+			<if test="dictName != null and dictName != ''">
+				and  d.dictname like CONCAT('%', #{dictName}, '%')
+			</if>
+			<if test="tenantName != null and tenantName != ''">
+				and t.tenantname like CONCAT('%', #{tenantName}, '%')
+			</if>
+			<if test="tenantId !=null and tenantId!=''"><!-- 权限 -->
+			    and d.tenantId = #{tenantId}
+			</if>
+		</trim>
+		order by d.tenantid,d.dictcode,di.itemcode
+	</sql>
+	
+	<select id="getDictsByTenantId" parameterType="Object" resultMap="DictMap">
+		SELECT * FROM dict WHERE tenantid = #{tenantId}
+	</select>
+	
+	<select id="getDictsItemByTenantId" parameterType="Object" resultMap="DictItemMap">
+		SELECT * FROM dicitem WHERE tenantid = #{tenantId}
+	</select>
+	
+	<!-- 字典明细表map -->
+	<resultMap id="DictItemMap" type="com.chenlai.cloud.ems.dict.DictItem">
+	    <result column="DICITEMID" jdbcType="INTEGER" property="dicitemId" />
+	    <result column="TENANTID" jdbcType="INTEGER" property="tenantId" />
+	    <result column="TENANTNAME" jdbcType="VARCHAR" property="tenantName" />
+		<result column="DICTCODE" jdbcType="VARCHAR" property="dictCode" />
+		<result column="DICTNAME" jdbcType="VARCHAR" property="dictName" />
+		<result column="ITEMCODE" jdbcType="VARCHAR" property="itemCode" />
+		<result column="ITEMVALUE" jdbcType="VARCHAR" property="itemValue" />
+		<result column="REMARK" jdbcType="VARCHAR" property="remark" />
+		<result column="UPDATETIME" jdbcType="DATE" property="updateTime" />
+	</resultMap>
+	
+	<!-- 查询字典信息 -->
+	<select id="getDictsItemByWhere" parameterType="Object" resultMap="DictItemMap">
+		SELECT di.dicitemid,di.dictcode,d.dictname,di.tenantid,t.tenantname,di.itemcode,di.itemvalue,di.remark,di.updatetime 
+		FROM dicitem di
+		LEFT JOIN dict d ON di.dictcode=d.dictcode
+		LEFT JOIN tenant t ON di.tenantid=t.tenantid
+		    <include refid="DictItemInfo_JoinJQuery_Where_Clause"/>
+	</select>
+	<!-- 客户信息查询条件 -->
+	<sql id="DictItemInfo_JoinJQuery_Where_Clause">
+		where 1=1 
+		<trim suffixOverrides=",">
+			<if test="tenantId != null and tenantId != ''">
+				and  di.tenantid = #{tenantId}
+			</if>
+			<if test="dictCode != null and dictCode != ''">
+				and di.dictcode = #{dictCode}
+			</if>
+		</trim>
+	</sql>
+</mapper>

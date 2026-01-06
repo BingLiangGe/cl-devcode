@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	 xmlns:context="http://www.springframework.org/schema/context"
+	 xmlns:tx="http://www.springframework.org/schema/tx"
+	 xmlns:p="http://www.springframework.org/schema/p"
+	 xmlns:c="http://www.springframework.org/schema/c"
+	 xmlns:aop="http://www.springframework.org/schema/aop"
+     xmlns:cache="http://www.springframework.org/schema/cache"
+	 xsi:schemaLocation="http://www.springframework.org/schema/beans  http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+	   http://www.springframework.org/schema/context  http://www.springframework.org/schema/context/spring-context-3.0.xsd
+	   http://www.springframework.org/schema/tx  http://www.springframework.org/schema/tx/spring-tx-3.0.xsd  
+	   http://www.springframework.org/schema/aop  http://www.springframework.org/schema/aop/spring-aop-3.0.xsd
+	   http://www.springframework.org/schema/cache http://www.springframework.org/schema/cache/spring-cache.xsd">
+
+	<cache:annotation-driven cache-manager="tenantCacheManager"/>
+	
+	<bean id="cacheManager" class="org.springframework.cache.support.CompositeCacheManager" p:fallbackToNoOpCache="true">
+		<property name="cacheManagers">
+			<list>
+				<ref bean="simpleCacheManager" />
+				<ref bean="commonCacheManager" />
+			</list>
+		</property>
+	</bean>
+		
+	<bean id="simpleCacheManager" class="org.springframework.cache.support.SimpleCacheManager">
+		<property name="caches">
+			<set>
+				<bean class="org.springframework.cache.concurrent.ConcurrentMapCacheFactoryBean" p:name="local" />
+			</set>
+		</property>
+	</bean>
+
+	<!-- jedis PoolConfig配置 -->  
+	<bean id="poolConfig" class="redis.clients.jedis.JedisPoolConfig">  
+        <property name="maxTotal" value="${redis.maxTotal}" />  
+        <property name="minIdle" value="${redis.minIdle}" />  
+        <property name="maxWaitMillis" value="${redis.maxWaitTime}" />  
+        <property name="maxIdle" value="${redis.maxIdle}" />  
+        <property name="testOnBorrow" value="${redis.testOnBorrow}" />  
+        <property name="testOnReturn" value="true" />  
+        <property name="testWhileIdle" value="true" />  
+    </bean>  
+    
+	<!-- jedis sentinel pool配置 -->  
+	<bean id="jedisSentinelPool" class="redis.clients.jedis.JedisSentinelPool">
+		<constructor-arg index="0" value="${redis.sentinel.masterName}" />
+		<constructor-arg index="1">
+			<set>
+				<value>${redis.sentinel1.host}:${redis.sentinel1.port}</value>
+				<value>${redis.sentinel2.host}:${redis.sentinel2.port}</value>
+				<value>${redis.sentinel3.host}:${redis.sentinel3.port}</value>
+			</set>
+		</constructor-arg>
+		<constructor-arg index="2" ref="poolConfig" />
+	</bean>
+ 
+	<!-- jedis sentinel配置 -->
+	<bean id="sentinelConfiguration" class="org.springframework.data.redis.connection.RedisSentinelConfiguration">
+	   <property name="master">  
+            <bean class="org.springframework.data.redis.connection.RedisNode">  
+                <property name="name" value="${redis.sentinel.masterName}"></property>  
+            </bean>  
+        </property> 
+       <property name="sentinels">  
+            <set>  
+                <bean class="org.springframework.data.redis.connection.RedisNode">  
+                    <constructor-arg name="host"  
+                        value="${redis.sentinel1.host}"></constructor-arg>  
+                    <constructor-arg name="port"  
+                        value="${redis.sentinel1.port}"></constructor-arg>  
+                </bean>  
+                <bean class="org.springframework.data.redis.connection.RedisNode">  
+                    <constructor-arg name="host"  
+                        value="${redis.sentinel2.host}"></constructor-arg>  
+                    <constructor-arg name="port"  
+                        value="${redis.sentinel2.port}"></constructor-arg>  
+                </bean> 
+                <bean class="org.springframework.data.redis.connection.RedisNode">  
+                    <constructor-arg name="host"  
+                        value="${redis.sentinel3.host}"></constructor-arg>  
+                    <constructor-arg name="port"  
+                        value="${redis.sentinel3.port}"></constructor-arg>  
+                </bean>                   
+            </set>  
+        </property>  
+	</bean>	
+	
+	<!-- jedis factory配置 -->
+	<bean id="jedisConnectionFactory"  
+        class="org.springframework.data.redis.connection.jedis.JedisConnectionFactory">  
+        <constructor-arg name="sentinelConfig" ref="sentinelConfiguration"></constructor-arg>  
+        <constructor-arg name="poolConfig" ref="poolConfig"></constructor-arg>  
+    </bean> 
+
+	<!-- key序列化定义 -->
+    <bean id="keyRedisSerializer" class="org.springframework.data.redis.serializer.StringRedisSerializer" />
+    
+    <!-- Redis template definition -->
+    <bean
+        id="stringRedisTemplate"
+        class="org.springframework.data.redis.core.RedisTemplate"
+        p:connection-factory-ref="jedisConnectionFactory"
+        p:keySerializer-ref="keyRedisSerializer"
+        />
+	
+    <bean
+        id="ByteRedisTemplate"
+        class="org.springframework.data.redis.core.RedisTemplate"
+        p:connection-factory-ref="jedisConnectionFactory"/>
+    
+    <!-- Common Redis Cache Manager -->
+    <bean id="commonCacheManager" class="org.springframework.data.redis.cache.RedisCacheManager" c:template-ref="ByteRedisTemplate">
+        <property name="usePrefix" value="true" />
+        <property name="cacheNames">
+            <set>
+                <value>c</value>
+            </set>
+        </property>
+    </bean>
+    
+    <!-- 校验码缓存管理器及其包装类 -->
+    <bean id="verificationCacheManager" class="org.springframework.data.redis.cache.RedisCacheManager" c:template-ref="stringRedisTemplate">
+        <property name="defaultExpiration" value="${redis.verification.expire.time}" />
+        <property name="usePrefix" value="true" />
+    </bean>
+	
+	<bean class="org.springframework.beans.factory.config.MethodInvokingFactoryBean">
+		<property name="staticMethod" value="com.chenlai.cloud.paas.common.cache.VerificationCacheWrapper.setVerificationCacheManager" />
+		<property name="arguments" ref="verificationCacheManager" />
+	</bean>
+
+    <!-- Session缓存管理器及其包装类 -->
+    <bean id="sessionCacheManager" class="org.springframework.data.redis.cache.RedisCacheManager" c:template-ref="stringRedisTemplate">
+        <property name="usePrefix" value="true" />
+    </bean>
+    
+	<bean class="org.springframework.beans.factory.config.MethodInvokingFactoryBean">
+		<property name="staticMethod" value="com.chenlai.cloud.paas.common.cache.SessionCacheWrapper.setSessionCacheManager" />
+		<property name="arguments" ref="sessionCacheManager" />
+	</bean>
+		
+	<bean class="org.springframework.beans.factory.config.MethodInvokingFactoryBean">
+		<property name="staticMethod" value="com.chenlai.cloud.paas.common.cache.SessionCacheWrapper.setRedisTemplate" />
+		<property name="arguments" ref="stringRedisTemplate" />
+	</bean>
+    
+	<bean class="org.springframework.beans.factory.config.MethodInvokingFactoryBean">
+		<property name="staticMethod" value="com.chenlai.cloud.paas.common.cache.SessionCacheWrapper.setExpiredTime" />
+		<property name="arguments" value="${redis.session.expire.time}" />
+	</bean>
+	
+	<bean class="org.springframework.beans.factory.config.MethodInvokingFactoryBean">
+		<property name="staticMethod" value="com.chenlai.cloud.paas.common.cache.SessionCacheWrapper.setAppExpiredTime" />
+		<property name="arguments" value="${app.redis.session.expire.time}" />
+	</bean>
+    
+    <!-- 租户隔离的缓存管理器  -->
+    <bean id="tenantCacheManager" class="com.chenlai.cloud.paas.common.cache.redis.TenantRedisCacheManager" c:template-ref="ByteRedisTemplate"> 
+        <property name="usePrefix" value="true" />
+    </bean>
+    
+    <!-- 基础资料缓存配置管理器 -->
+    <bean class="org.springframework.beans.factory.config.MethodInvokingFactoryBean">
+		<property name="staticMethod" value="com.chenlai.cloud.paas.common.cache.RedisCacheLoaderWrapper.setCacheManager" />
+		<property name="arguments" ref="sessionCacheManager" />
+	</bean>
+	
+	<bean class="org.springframework.beans.factory.config.MethodInvokingFactoryBean">
+		<property name="staticMethod" value="com.chenlai.cloud.paas.common.cache.RedisCacheLoaderWrapper.setRedisTemplate" />
+		<property name="arguments" ref="stringRedisTemplate" />
+	</bean>
+</beans>

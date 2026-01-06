@@ -1,0 +1,10 @@
+{
+    "name": "stowage",
+    "family": "tms",
+    "description": "事后配载",
+    "author": "infi",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["stowage.js","stowage.css"]
+    }
+}

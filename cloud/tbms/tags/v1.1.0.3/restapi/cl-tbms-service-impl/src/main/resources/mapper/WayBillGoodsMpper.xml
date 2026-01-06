@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.waybill.IWayBillGoodsDao">
+	<!-- 运单货物明细map -->
+	<resultMap id="WayBillGoodsMap" type="com.chenlai.cloud.tms.waybill.WayBillGoods">
+		<result column="billdetailid" property="billDetailId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="waybillno" property="wayBillNo" />
+		<result column="goodsid" property="goodsId" />
+		<result column="goodsname" property="goodsName" />
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="packagetypeid" property="packageTypeId" />
+		<result column="quantity" property="quantity" />
+		<result column="weight" property="weight" />
+		<result column="length" property="length" />
+		<result column="width" property="width" />
+		<result column="height" property="height" />
+		<result column="volume" property="volume" />
+		<result column="calfeemode" property="calFeeMode" />
+		<result column="goodsvalue" property="goodsValue" />
+		<result column="freight" property="freight" />
+		<result column="insurance" property="insurance" />
+		<result column="transferfee" property="transferFee" />
+		<result column="deliveryfee" property="deliveryFee" />
+		<result column="branchcode" property="branchCode" />
+	</resultMap>
+
+	<sql id="WayBillGoods_Query_Where_Clause">
+		<trim suffixOverrides=",">
+			<if test="wayBillNo!=null and wayBillNo!=''">
+				and w.waybillno = #{wayBillNo}
+			</if>
+			<if test="branchCode!=null and branchCode!=''">
+				and p.innercode LIKE CONCAT(#{branchCode}, '%') 
+			</if>
+		</trim>
+	</sql>
+	
+	<!-- 库存查询 -->
+	<select id="findByWaybillno" parameterType="Object" resultMap="WayBillGoodsMap">
+		SELECT w.tenantid,w.billdetailid,w.waybillno,w.branchcode,w.goodsid,
+		       w.goodsname,w.goodstypeid,w.packagetypeid,w.quantity,w.weight,
+		       w.length,w.width,w.height,w.volume,w.calfeemode,
+		       w.goodsvalue,w.freight,w.insurance,w.transferfee,w.deliveryfee
+		FROM wb_waybillgoods w LEFT JOIN pub_branch p ON p.branchcode = w.branchcode AND p.tenantid = w.tenantid
+		WHERE w.tenantid = #{tenantId}
+		<include refid="WayBillGoods_Query_Where_Clause" />
+	</select>
+
+	<!-- 根据运单编号查询货物的名称 -->
+	<select id="findGoodsNameByWaybillNo" resultMap="WayBillGoodsMap">
+		SELECT wg.waybillno, wg.goodsname FROM wb_waybillgoods wg WHERE wg.tenantid = #{tenantId}
+		AND wg.waybillno in 
+        <foreach collection="wayBillNos" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>
+	</select>
+
+</mapper>

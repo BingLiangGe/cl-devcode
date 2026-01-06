@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><project-modules id="moduleCoreId" project-version="1.5.0">
+    <wb-module deploy-name="cl-project-complaint-restapi">
+        <wb-resource deploy-path="/" source-path="/target/m2e-wtp/web-resources"/>
+        <wb-resource deploy-path="/" source-path="/src/main/webapp" tag="defaultRootSource"/>
+        <wb-resource deploy-path="/WEB-INF/classes" source-path="/src/main/java"/>
+        <wb-resource deploy-path="/WEB-INF/classes" source-path="/src/main/resources"/>
+        <dependent-module archiveName="cl-platform-web-2.0.0-SNAPSHOT.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-platform-web/cl-platform-web">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-platform-service-2.0.0-SNAPSHOT.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-platform-service/cl-platform-service">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-platform-service-impl-2.0.0-SNAPSHOT.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-platform-service-impl/cl-platform-service-impl">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-resource-2.0.0-SNAPSHOT.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-resource/cl-resource">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-common-2.0.0-SNAPSHOT.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-common/cl-common">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-message-service-1.0.0.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-message-service/cl-message-service">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-complaint-web-2.0.0.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-complaint-web/cl-complaint-web">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-complaint-service-impl-2.0.0.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-complaint-service-impl/cl-complaint-service-impl">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-complaint-service-2.0.0.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-complaint-service/cl-complaint-service">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <property name="context-root" value="cl-project-complaint-restapi"/>
+        <property name="java-output-path" value="/cl-project-complaint-restapi/target/classes"/>
+    </wb-module>
+</project-modules>

@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.bizobject.dao.IBizFieldMetaDao">
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BizFieldMetaMap" type="com.chenlai.cloud.paas.bizobject.entity.BizFieldMeta">
+		<result column="tenantid" jdbcType="INTEGER" property="tenantId" />
+		<result column="bocode" jdbcType="VARCHAR" property="boCode" />
+		<result column="fieldcode" jdbcType="VARCHAR" property="fieldCode" />
+		<result column="fieldname" jdbcType="VARCHAR" property="fieldName" />
+		<result column="displayname" jdbcType="VARCHAR" property="displayName" />
+		<result column="fieldtype" jdbcType="INTEGER" property="fieldType" />
+		<result column="datatype" jdbcType="VARCHAR" property="dataType" />
+		<result column="dbcolumn" jdbcType="VARCHAR" property="dbColumn" />
+		<result column="length" jdbcType="INTEGER" property="length" />
+		<result column="scale" jdbcType="INTEGER" property="scale" />
+		<result column="displayorder" jdbcType="INTEGER" property="displayOrder" />
+		<result column="displaywidth" jdbcType="INTEGER" property="displayWidth" />
+		<result column="displaytip" jdbcType="VARCHAR" property="displayTip" />
+		<result column="uniqued" jdbcType="INTEGER" property="uniqued" />
+		<result column="required" jdbcType="INTEGER" property="required" />
+		<result column="readonly" jdbcType="INTEGER" property="readonly" />
+		<result column="disabled" jdbcType="INTEGER" property="disabled" />
+		<result column="visible" jdbcType="INTEGER" property="visible" />
+		<result column="displayformat" jdbcType="VARCHAR" property="displayFormat" />
+		<result column="editmask" jdbcType="VARCHAR" property="editMask" />
+		<result column="defaultexpr" jdbcType="VARCHAR" property="defaultExpr" />
+		<result column="defaultvalue" jdbcType="VARCHAR" property="defaultValue" />
+		<result column="valuestyle" jdbcType="INTEGER" property="valueStyle" />
+		<result column="valuecountlimit" jdbcType="INTEGER" property="valueCountLimit" />
+		<result column="parentfieldcode" jdbcType="VARCHAR" property="parentFieldCode" />
+		<result column="nulltext" jdbcType="VARCHAR" property="nullText" />
+		<result column="editcontrol" jdbcType="VARCHAR" property="editControl" />
+		<result column="formula" jdbcType="VARCHAR" property="formula" />
+		<result column="urlexpr" jdbcType="VARCHAR" property="urlExpr" />
+		<result column="urltarget" jdbcType="VARCHAR" property="urlTarget" />
+		<result column="lookupsource" jdbcType="VARCHAR" property="lookupSource" />
+		<result column="realsource" jdbcType="VARCHAR" property="realSource" />
+		<result column="lookupparam" jdbcType="VARCHAR" property="lookupParam" />
+		<result column="datarange" jdbcType="VARCHAR" property="dataRange" />
+		<result column="customvalidator" jdbcType="VARCHAR" property="customValidator" />
+		<result column="regularexpr" jdbcType="VARCHAR" property="regularExpr" />
+		<result column="regularmessage" jdbcType="VARCHAR" property="regularMessage" />
+		<result column="i18nsupport" jdbcType="INTEGER" property="i18nSupport" />
+		<result column="predefined" jdbcType="INTEGER" property="predefined" />
+		<result column="detailbocode" jdbcType="VARCHAR" property="detailBocode" />
+		<result column="sysdefined" jdbcType="INTEGER" property="sysdefined" />
+		<result column="mergesame" jdbcType="INTEGER" property="mergeSame" />
+		<result column="mergesameby" jdbcType="VARCHAR" property="mergeSameBy" />
+		<result column="aggraded" jdbcType="INTEGER" property="aggraded" />
+		<result column="aggradedby" jdbcType="VARCHAR" property="aggradedBy" />
+		<result column="remark" jdbcType="VARCHAR" property="remark" />
+		<result column="queryoperator" jdbcType="VARCHAR" property="queryOperator" />
+		<result column="tabindex" jdbcType="INTEGER" property="tabindex" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="BizFieldMetaColumns">
+	    <![CDATA[
+			tenantid,bocode,fieldcode,fieldname,displayname,
+			fieldtype,datatype,dbcolumn,length,scale,
+			displayorder,displaywidth,displaytip,uniqued,required,
+			readonly,disabled,visible,displayformat,editmask,
+			defaultexpr,defaultvalue,valuestyle,valuecountlimit,parentfieldcode,
+			nulltext,editcontrol,formula,urlexpr,urltarget,
+			lookupsource,realsource,lookupparam,datarange,customvalidator,
+			regularexpr,regularmessage,i18nsupport,predefined,detailbocode,
+			sysdefined,mergesame,mergesameby,aggraded,aggradedby,
+			remark,queryoperator,tabindex
+	    ]]>
+	</sql>
+	
+	<!-- 查询条件 -->
+	<sql id="BizFieldMeta_Query_Where_Clause">
+		WHERE tenantid = #{tenantId}
+		<trim suffixOverrides=",">
+			<if test="boCode != null and boCode != ''">
+				AND bocode = #{boCode}
+			</if>
+			<if test="fieldCode != null and fieldCode != ''">
+				AND fieldcode = #{fieldCode}
+			</if>
+			<if test="fieldType != null">
+				AND fieldtype = #{fieldType}
+			</if>
+		</trim>
+	</sql>
+	
+	<!-- 新增列信息 -->
+	<insert id="insertBizFieldMeta" parameterType="com.chenlai.cloud.paas.bizobject.entity.BizFieldMeta">
+		INSERT INTO
+		bo_bizfieldmeta(tenantid,bocode,fieldcode,fieldname,displayname,
+					    fieldtype,datatype,dbcolumn,length,scale,
+					    displayorder,displaywidth,displaytip,uniqued,required,
+					    readonly,disabled,visible,displayformat,editmask,
+					    defaultexpr,defaultvalue,valuestyle,valuecountlimit,parentfieldcode,
+					    nulltext,editcontrol,formula,urlexpr,urltarget,
+					    lookupsource,realsource,lookupparam,datarange,customvalidator,
+					    regularexpr,regularmessage,i18nsupport,predefined,detailbocode,
+					    sysdefined,mergesame,mergesameby,aggraded,aggradedby,
+					    remark,queryoperator,tabindex)
+		VALUES(#{tenantId},#{boCode},#{fieldCode},#{fieldName},#{displayName},
+			   #{fieldType},#{dataType},#{dbColumn},#{length},#{scale},
+			   #{displayOrder},#{displayWidth},#{displayTip},#{uniqued},#{required},
+			   #{readonly},#{disabled},#{visible},#{displayFormat},#{editMask},
+			   #{defaultExpr},#{defaultValue},#{valueStyle},#{valueCountLimit},#{parentFieldCode},
+			   #{nullText},#{editControl},#{formula},#{urlExpr},#{urlTarget},
+			   #{lookupSource},#{realSource},#{lookupParam},#{dataRange},#{customValidator},
+			   #{regularExpr},#{regularMessage},#{i18nSupport},#{predefined},#{detailBocode},
+			   #{sysdefined},#{mergeSame},#{mergeSameBy},#{aggraded},#{aggradedBy},
+			   #{remark},#{queryOperator},#{tabindex})
+	</insert>
+	
+	<!-- 查询满足条件的列信息 -->
+	<select id="findBizFieldMeta" resultMap="BizFieldMetaMap">
+		SELECT <include refid="BizFieldMetaColumns" />
+		FROM bo_bizfieldmeta
+		WHERE tenantid = #{tenantId}
+		<trim suffixOverrides=",">
+			<if test="boCode != null and boCode != ''">
+				AND bocode = #{boCode}
+			</if>
+			<if test="fieldType != null">
+				AND fieldtype = #{fieldType}
+			</if>
+		</trim>
+		ORDER BY displayorder ASC
+	</select>
+	
+	<!-- 根据租户ID、业务对象编码查询所有的字段列表 -->
+	<select id="findByLookupSource" resultMap="BizFieldMetaMap">
+		SELECT ft.tenantid tenantid, ot.datasource realsource, ot.dbtable bocode, ft.fieldcode fieldcode, ft.dbcolumn dbcolumn 
+		FROM bo_bizfieldmeta ft LEFT JOIN bo_bizobjectmeta ot ON ft.tenantid = ot.tenantid AND ft.bocode = ot.bocode 
+		WHERE ft.tenantid = #{tenantId} 
+		      AND ft.fieldtype = 0 AND (ft.lookupsource = #{boCode} OR ft.realsource = #{boCode}) 
+		      AND ft.dbcolumn is not null
+	</select>
+	
+	<!-- 根据主键查询唯一一条记录 -->
+	<select id="findBizFieldMetaByKey" resultMap="BizFieldMetaMap">
+		SELECT <include refid="BizFieldMetaColumns" />
+		FROM bo_bizfieldmeta
+		<include refid="BizFieldMeta_Query_Where_Clause"/>
+	</select>
+	
+	<!-- 查询满足条件的列的统计记录数 -->
+	<select id="findBizFieldMetaCount" resultType="int">
+		SELECT count(1) FROM bo_bizfieldmeta
+		<include refid="BizFieldMeta_Query_Where_Clause"/>
+	</select>
+	
+	<!-- 根据组合主键删除记录 -->
+	<delete id="deleteBizFieldMeta">
+		DELETE FROM bo_bizfieldmeta
+		<include refid="BizFieldMeta_Query_Where_Clause"/>
+	</delete>
+	
+	<!-- 修改列信息 -->
+	<update id="updateBizFieldMeta" parameterType="com.chenlai.cloud.paas.bizobject.entity.BizFieldMeta">
+		UPDATE bo_bizfieldmeta
+		SET fieldname = #{fieldName},
+		displayname = #{displayName},
+		datatype = #{dataType},
+		dbcolumn = #{dbColumn},
+		length = #{length},
+		scale = #{scale},
+		displayorder = #{displayOrder},
+		displaywidth = #{displayWidth},
+		displaytip = #{displayTip},
+		uniqued = #{uniqued},
+		required = #{required},
+		readonly = #{readonly},
+		disabled = #{disabled},
+		visible = #{visible},
+		displayformat = #{displayFormat},
+		editmask = #{editMask},
+		defaultexpr = #{defaultExpr},
+		defaultvalue = #{defaultValue},
+		valuestyle = #{valueStyle},
+		valuecountlimit = #{valueCountLimit},
+		parentfieldcode = #{parentFieldCode},
+		nulltext = #{nullText},
+		editcontrol = #{editControl},
+		formula = #{formula},
+		urlexpr = #{urlExpr},
+		urltarget = #{urlTarget},
+		lookupsource = #{lookupSource},
+		realsource = #{realSource},
+		lookupparam = #{lookupParam},
+		datarange = #{dataRange},
+		customvalidator = #{customValidator},
+		regularexpr = #{regularExpr},
+		regularmessage = #{regularMessage},
+		i18nsupport = #{i18nSupport},
+		predefined = #{predefined},
+		detailbocode = #{detailBocode}, 
+		sysdefined = #{sysdefined},
+		mergesame = #{mergeSame},
+		mergesameby = #{mergeSameBy},
+		aggraded = #{aggraded},
+		aggradedby = #{aggradedBy},
+		remark = #{remark},
+		queryoperator = #{queryOperator},
+		tabindex = #{tabindex}
+		WHERE tenantid = #{tenantId} AND bocode = #{boCode} AND fieldcode = #{fieldCode} AND fieldtype = #{fieldType} 
+	</update>
+</mapper>

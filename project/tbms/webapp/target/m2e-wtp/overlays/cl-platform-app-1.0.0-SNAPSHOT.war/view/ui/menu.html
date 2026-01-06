@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>菜单页面</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+
+	<div class="container-fluid">
+		<div class="panel panel-default">
+	  	<div class="panel-heading"><i class="fa fa-list"></i> 菜单管理信息
+		  	<div class="btn-toolbar fn-abs-right">
+				<div class="btn-group btn-group-sm">
+					<button id="btnSearch" type="button" class="btn btn-default"><i class="fa fa-search"></i> 查询</button>
+					<button id="btnNew" type="button" class="btn btn-default"><i class="fa fa-plus"></i> 新增</button>
+					<button id="btnDelete" type="button" class="btn btn-default"><i class="fa fa-trash-o"></i> 删除</button>
+					<button id="btnSubmit" type="button" class="btn btn-default"><i class="fa fa-check"></i> 提交</button>
+				</div>
+		 	</div>
+	  	</div>
+	  <div class="panel-body">
+		<div id="device_fix" class="clui-display-form form-horizontal" data-jslet='type:"DBTable",dataset:"dsMenu"' style="width: 100%;background:#fff;" role="form"></div>
+		<div class="clui-display-modify form-horizontal" data-jslet='dataset:"dsMenu"' role="form">
+			<div class="form-group form-group-sm">
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"productCode"'></label>
+				<div class="col-sm-3">
+					<input type="text" data-jslet='type:"DBText",field:"productCode"' />
+				</div>
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"menuCode"'></label>
+				<div class="col-sm-3">
+					<input type="text" data-jslet='type:"DBText",field:"menuCode"' />
+				</div>
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"menuName"'></label>
+				<div class="col-sm-3">
+					<input type="text" data-jslet='type:"DBText",field:"menuName"'/>
+				</div>
+	 		 </div>
+	 		 
+			 <div class="form-group form-group-sm">
+			 	<label class="col-sm-1" data-jslet='type:"DBLabel",field:"parentMenuId"'></label>
+				<div class="col-sm-3">
+					<select data-jslet='type:"DBSelect",field:"parentMenuId"'></select>
+				</div>
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"icon"'></label>
+				<div class="col-sm-3">
+					<input type="text" data-jslet='type:"DBText",field:"icon"' />
+				</div>
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"url"'></label>
+				<div class="col-sm-3">
+					<input type="text" data-jslet='type:"DBText",field:"url"' />
+				</div>
+			 </div>
+			 
+			 <div class="form-group form-group-sm">
+				<label class="col-sm-1 control-label jl-lbl" >业务编号</label>
+				<div class="col-sm-3">
+					<input type="text"  id="txtBoCode"  class="form-control"/>
+				</div>
+				<label class="col-sm-1 control-label jl-lbl" >动作编号</label>
+				<div class="col-sm-3">
+					<select class="form-control" id="selectAction"></select>
+				</div>
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"displayOrder"'></label>
+				<div class="col-sm-3">
+					<input type="text" data-jslet='type:"DBText",field:"displayOrder"' />
+				</div>
+			 </div>
+			 
+			 <div class="form-group form-group-sm">
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"remark"'></label>
+				<div class="col-sm-3">
+					<input type="text" data-jslet='type:"DBText",field:"remark"' />
+				</div>
+			 </div>
+		  </div>
+	    </div>
+	  </div>
+  	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/paas/sea-config.js"></script>
+	<script>
+	    seajs.use("menu");
+	</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+    "name": "login",
+    "family": "tms",
+    "description": "系统登陆模块",
+    "author": "honger.zheng",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["login.js"]
+    }
+}

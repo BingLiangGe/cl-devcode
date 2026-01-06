@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.area.IAreaDao">
+	<resultMap id="AreaMap" type="com.chenlai.cloud.ems.area.Area">
+	    <result column="areaId"  property="areaId" />
+		<result column="areacode"  property="areaCode" />
+		<result column="areaname"  property="areaName" />
+		<result column="parentcode"  property="parentCode" />
+	</resultMap>
+	
+	<!-- 地区查询 -->
+	<select id="findArea" resultMap="AreaMap">
+	    SELECT 
+	    	a.areaId,a.areacode,a.areaname,a.parentcode
+		FROM area a 
+	</select>
+</mapper>

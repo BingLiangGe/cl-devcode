@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.chenlai.cloud.wms.fee.dao.IFinFeeListDao" >
+  <resultMap id="BaseResultMap" type="com.chenlai.cloud.wms.fee.entity.FinFeeList" >
+    <result column="customerid" property="customerId" jdbcType="INTEGER" />
+    <result column="tenantid" property="tenantId" jdbcType="INTEGER" />
+    <result column="branchcode" property="branchCode" jdbcType="VARCHAR" />
+    <result column="feename" property="feeName" jdbcType="VARCHAR" />
+    <result column="amount" property="amount" jdbcType="DECIMAL" />
+    <result column="operatorid" property="operatorId" jdbcType="INTEGER" />
+    <result column="operatortime" property="operatorTime" jdbcType="TIMESTAMP" />
+	<result column="feeid" property="feeId" jdbcType="INTEGER"/>
+	<result column="remark" property="remark" jdbcType="VARCHAR"/>
+  </resultMap>
+
+  <!-- 添加财务费用登记信息 -->
+  <insert id="insert" parameterType="com.chenlai.cloud.wms.fee.entity.FinFeeList" >
+    insert into fin_feelist (customerid, tenantid, branchcode, 
+      feeid, amount, operatorid, operatortime, remark)
+    values (#{customerId,jdbcType=INTEGER}, #{tenantId,jdbcType=INTEGER}, #{branchCode,jdbcType=VARCHAR}, 
+      #{feeId,jdbcType=INTEGER}, #{amount,jdbcType=DECIMAL}, #{operatorId,jdbcType=INTEGER}, 
+      #{operatorTime,jdbcType=TIMESTAMP}, #{remark,jdbcType=VARCHAR})
+  </insert>
+  
+  <select id="findFinFeeByCustomerId" resultMap="BaseResultMap">
+      select 
+        customerid, tenantid, branchcode, feeid, amount, operatorid,operatortime,remark,
+        (select feename from pub_fee where
+		  feeid=fin.feeid) feename
+      from 
+      fin_feelist fin
+      where tenantid=#{tenantId,jdbcType=INTEGER} and branchcode=#{branchCode,jdbcType=VARCHAR}
+      <if test="customerId != null">
+      	AND customerid=#{customerId,jdbcType=INTEGER}
+      </if>
+  </select>
+  
+  <!-- 根据租户ID查询费用基础表用于动态生成列头 -->
+  <select id="findFeeByTenantId" resultMap="BaseResultMap">
+     SELECT feeid, feeName FROM pub_fee WHERE tenantid=#{tenantId,jdbcType=INTEGER} 
+  </select>
+  
+  <!-- 根据所属客户ID、所属仓库删除财务费用登记记录 -->
+  <delete id="delete">
+	 DELETE FROM fin_feelist
+	 WHERE tenantid = #{tenantId}  AND branchcode = #{branchCode} AND customerid=#{customerId}
+  </delete>
+  
+  <!-- 根据条件统计记录数 -->
+  <select id="findFeeListByCustomerIdCount" resultType="int">
+	 SELECT count(1) FROM fin_feelist WHERE tenantid = #{tenantId}  AND branchcode = #{branchCode} AND customerid=#{customerId}
+  </select>
+</mapper>

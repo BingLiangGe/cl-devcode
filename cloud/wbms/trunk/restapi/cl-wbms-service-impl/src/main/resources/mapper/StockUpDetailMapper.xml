@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockin.stockup.dao.IStockUpDetailDao">
+	<resultMap type="com.chenlai.cloud.wms.stockin.stockup.entity.StockupDetail"
+		id="baseResultMap">
+		<result column="stockupid" property="stockupId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="orderid" property="orderId" />
+		<result column="goodsid" property="goodsId" />
+		<result column="warehousecode" property="warehouseCode" />
+		<result column="seqno" property="seqNo" />
+		<result column="quantity" property="quantity" />
+		<result column="stockdetailid" property="stockDetailId" />
+	</resultMap>
+	<!-- 保存明细 -->
+	<insert id="saveInStockupDetailList" parameterType="java.util.List">
+		INSERT INTO
+		in_stockupdetail(stockupid,tenantid,orderid,goodsid,warehousecode,seqno,quantity,stockdetailid)
+		VALUES
+		<foreach collection="list" item="item" index="index"
+			separator=",">
+			(#{item.stockupId},#{item.tenantId},#{item.orderId},#{item.goodsId},#{item.warehouseCode},#{item.seqno},#{item.quantity},#{item.stockDetailId})
+		</foreach>
+	</insert>
+	<select id="findListByStockUpId" resultMap="baseResultMap">
+	    select stockupid,tenantid,orderid,goodsid,warehousecode,seqno,quantity,stockdetailid FROM in_stockupdetail
+	    where tenantid=#{tenantId} and stockupid=#{stockupId}
+	</select>
+	<!-- 查询总数量 -->
+	<select id="findTotalQuantityByStockUpId" resultType="java.lang.Integer">
+	    select SUM(quantity) AS totalquantity FROM in_stockupdetail
+	    where tenantid=#{tenantId} and stockupid=#{stockupId}
+	</select>
+</mapper>
+
+

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>货款查询</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<style>
+#billNo textarea{
+	height:75px!important;
+}
+.curRecord{
+	
+}
+</style>
+</head>
+<body>
+	<div id="table"  class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+				<button class="btn btn-sm btn-default" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+			</div>
+		  </div>
+		  <div class="panel-body form-horizontal">
+		    <div class="form-group fn-mt5">
+				<div class="col-sm-4 col-billno-strict" id="billNo">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'waybillNo'}]">
+					</div>
+				</div>
+				<div class="col-sm-8 col-xxs">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:2,onlySpecifiedFields: true,
+						  fields: [{field: 'monitorBranch'},{field: 'senderBranch'},{field: 'receiverBranch'},
+						  		  
+						  		  
+						  ]">
+					</div>
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'createTime'}]">
+					</div>
+				</div>
+			</div>
+		  </div>
+		</div>
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			  <div class="btn-group btn-group-sm fn-abs-right">
+			  </div>
+		  </div>
+		  <div class="panel-body">
+		  	 <div class="clui-display">
+				<div class="result"  data-jslet="type:'DBTable',dataset:'dstotalTable'"></div>
+			 </div>
+		  </div>
+		</div>	
+	</div>
+	
+	<div id="backBillDetail" class="fn-hide">
+	    <div class="form-group-sm" style="height: 320px;" data-jslet="tblCfg"></div>
+    </div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("paymentsearch");</script>
+</body>
+</html>
+    <!-- <div class="result form-group-sm" data-jslet="type:'DBTable',dataset:'dsTable',readOnly:false,fixedCols:0">		 -->  

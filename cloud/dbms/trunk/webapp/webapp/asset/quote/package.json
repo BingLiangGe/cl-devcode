@@ -1,0 +1,10 @@
+{
+    "name": "quote",
+    "family": "dms",
+    "description": "费用报价",
+    "author": "jerry.chen",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["quoteprice.js","quotepricequery.js","quotepricesendfee.js","trycalculation.js"]
+    }
+}

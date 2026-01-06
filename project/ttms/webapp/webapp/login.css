@@ -1,0 +1,145 @@
+html, body {
+	overflow: auto;
+	min-width: 1000px;
+}
+.header {
+	width: 100%;
+	height:50px;
+}
+.header > .header-inner {
+	width: 80%;
+	margin: 0 auto;
+}
+.header h1 {
+	width:150px;
+	height:50px;
+	margin: 0;
+	padding: 0;	
+	text-indent: -9999px;
+	background: url('img/login_logo.png') no-repeat center;
+}
+.banners {
+	position: relative;
+	height: 600px;
+	overflow: hidden;
+}
+.banners > .banner {
+	display: none;
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	left: 0;
+	top: 0;
+}
+.banners > .banner1 {
+	background: url('img/login_banner01.jpg') center no-repeat;
+}
+.banners > .banner2 {
+	background: url('img/login_banner02.jpg') center no-repeat;
+}
+.banners > .banner3 {
+	background: url('img/login_banner03.jpg') center no-repeat;
+}
+.banners > .banner4 {
+	background: url('img/login_banner04.jpg') center no-repeat;
+}
+.banners > .banner5 {
+	background: url('img/login_banner05.jpg') center no-repeat;
+}
+.banner-btns {
+	position: absolute;
+	width: 100%;
+	height: 40px;
+	left: 0;
+	bottom: 0;
+	z-index: 100;
+}
+.banner-btns > ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	text-align: center;
+}
+.banner-btns > ul > li {
+	list-style: none;
+	width: 10px;
+	height: 10px;
+	background: #fff;
+	border-radius: 5px;
+	display: inline-block;
+	*display: inline;
+	zoom: 1;
+	margin-left: 24px;
+	cursor: pointer;
+}
+.banner-btns > ul > li:hover,
+.banner-btns > ul > li.active {
+	background: #08c;
+}
+.footer {
+	position: fixed;
+	bottom: 0;
+	text-align: center;
+	heght: 50px;
+	width: 100%;	
+}
+.block-center {
+	text-align:center;
+}
+.btn-login {
+	word-spacing:3px;
+	letter-spacing:3px;
+	padding:6px 25px!important;
+}
+.content {
+	position: relative;
+}
+.ui-login-box {
+	width: 25.6%;
+	max-width: 400px;
+	min-width: 300px;
+	height: 310px;
+	margin: auto;
+	border: 1px solid transparent;
+	position: absolute;
+	top: 15%;
+	right: 12%;
+	background: url("img/loginbox_bg.png") no-repeat;
+	background-size: cover;
+	z-index: 9999;
+	padding-top: 125px;
+}
+.ui-login-box iframe {
+    width: 250px;
+    height: 350px;
+    margin: 0 auto;
+    overflow: hidden;
+}
+.ui-box-footer {
+	width:100%;
+	text-align:center;
+	color: #907F90;
+	margin-top:40px;
+}
+.form-group {
+	margin-bottom: 10px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

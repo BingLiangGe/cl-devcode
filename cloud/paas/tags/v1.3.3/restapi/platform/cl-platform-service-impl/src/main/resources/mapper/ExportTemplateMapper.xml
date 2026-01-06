@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.export.IExportTemplatetDao">
+	<!-- 属性字段映射关系 -->
+	<resultMap id="TemplateMap" type="com.chenlai.cloud.paas.export.ExportTemplate">
+		<result column="exportid" property="exportId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="ownertype" property="ownerType" />
+		<result column="owner" property="owner" />
+		<result column="bocode" property="boCode" />
+		<result column="fieldcode" property="fieldCode" />
+		<result column="templatename" property="templateName" />
+		<result column="fieldcodes" property="fieldCodes" />
+		<result column="tabindex" property="tabIndex" />
+	</resultMap>
+	
+	<!--新增 -->
+	<insert id="addExportTemplateField" parameterType="Object">
+		INSERT INTO 
+		bo_bizexporttemplate(exportid,tenantid,ownertype,owner,bocode,fieldcode,templatename,tabindex) 
+		VALUES(#{exportId},#{tenantId},#{ownerType},#{owner},#{boCode},#{fieldCode},#{templateName},#{tabIndex})
+	</insert>
+	
+	<!-- 查询满足条件的记录 -->
+	<select id="findTemplateName" resultMap="TemplateMap">
+		<!-- select templatename from bo_bizexporttemplate t group by t.templatename -->
+		SELECT templatename,GROUP_CONCAT(fieldcode) fieldcodes FROM bo_bizexporttemplate  t
+	 	WHERE t.bocode=#{boCode} AND t.tenantid = #{tenantId} AND t.owner = #{owner}
+		group by templatename;
+	</select>
+	
+	
+	<!-- 删除模板  -->
+	<delete id="deleteExportTemplate" parameterType="Object">		
+		DELETE FROM bo_bizexporttemplate WHERE  tenantid = #{tenantId} AND ownertype = #{ownerType} AND owner = #{owner}  AND templatename = #{templateName} 
+	</delete>
+</mapper>

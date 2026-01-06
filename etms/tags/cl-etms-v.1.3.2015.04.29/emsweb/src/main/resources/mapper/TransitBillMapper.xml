@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.transitbill.ITransitBillDao">
+
+    <!-- 扫描map -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.ems.transitbill.TransitBill">
+	    <result column="transitbillid"  	property="transitBillId" />
+		<result column="tenantid"  			property="tenantId" />
+		<result column="operationdate"  	property="operationDate" />
+		<result column="sitecode"  			property="siteCode" />
+		<result column="siteoperator"  		property="siteOperator" />
+		<result column="scandate" 			property="scanDate" />
+		<result column="deviceno"  			property="deviceNo" />
+		<result column="scantype" 			property="scanType" />
+		<result column="preornextstation"  	property="preOrNextStation" />
+		<result column="billcode"  			property="billCode" />
+		<result column="transitmode"  		property="transitMode" />
+		<result column="classtype"  		property="classType" />
+		<result column="destinationcode"  	property="destinationCode" />
+		<result column="weight"  			property="weight" />
+		<result column="quantity"  			property="quantity" />
+		<result column="goodstype"  		property="goodsType" />
+		<result column="emstype"  			property="emsType" />
+		<result column="agencyfund"  		property="agencyFund" />
+		<result column="orderreceipt"  		property="orderReceipt" />
+		<result column="comments"  			property="comments" />
+		<result column="photograph"  		property="photograph" />
+		<result column="status"  			property="status" />
+	</resultMap>
+	
+	<resultMap type="com.chenlai.cloud.ems.transitbill.TransitBill" id="extMap" extends="BaseResultMap">
+	    <result column="sitename"  	property="siteName" />
+	    <result column="username"  	property="userName" />
+	</resultMap>
+	
+	<!-- 新增签收记录-->	
+	<insert id="saveTransitBill" parameterType="com.chenlai.cloud.ems.transitbill.TransitBill">
+		INSERT INTO transitbill
+			(tenantid,operationdate,sitecode,siteoperator,
+			scandate,deviceno,scantype,preornextstation,billcode,
+			transitmode,classtype,destinationcode,weight,quantity,
+			goodstype,emstype,agencyfund,orderreceipt,comments,
+			photograph,status)
+		VALUES
+			(#{tenantId},#{operationDate},#{siteCode},#{siteOperator},
+			#{scanDate},#{deviceNo},#{scantype},#{preOrNextStation},#{billCode},
+			#{transitMode},#{classType},#{destinationCode},#{weight},#{quantity},
+			#{goodsType},#{emsType},#{agencyFund},#{orderReceipt},#{comments},
+			#{photograph},#{status});
+	</insert>
+	
+	<!-- 查询扫描记录-->
+	<select id="getTransitBillByStatus" resultMap="extMap">
+	    SELECT
+		t.billcode, s.sitename,u.username,
+		t.deviceno,
+		t.comments,
+		t.scandate,
+		t.tenantid,
+		t.operationdate,
+		t.sitecode,
+		t.siteoperator,
+		t.scantype,
+		t.preornextstation,
+		t.transitmode,
+		t.classtype,
+		t.destinationcode,
+		t.weight,t.quantity,
+		t.goodstype,
+		t.emstype,
+		t.agencyfund,
+		t.orderreceipt,
+		t.photograph,
+		t.status
+		FROM 
+		transitbill t 
+		
+		LEFT JOIN user u ON t.siteoperator = u.usercode AND t.tenantid = u.tenantid 
+		LEFT JOIN site s ON  t.sitecode = s.sitecode AND t.tenantid = s.tenantid
+		
+		WHERE t.status =#{status}  and t.tenantid = #{tenantId} 
+		<!-- 
+	    SELECT
+		billcode, sitecode,siteoperator,deviceno,comments,scandate 
+		FROM 
+		transitbill
+		WHERE status=#{status} and tenantid = #{tenantId}
+		 -->
+	</select>	
+	
+	<select id="getTransitBillByStatusForInsert" resultMap="extMap">
+	    SELECT
+		t.billcode, s.sitename,u.username,
+		t.deviceno,
+		t.comments,
+		t.scandate,
+		t.tenantid,
+		t.operationdate,
+		t.sitecode,
+		t.siteoperator,
+		t.scantype,
+		t.preornextstation,
+		t.transitmode,
+		t.classtype,
+		t.destinationcode,
+		t.weight,t.quantity,
+		t.goodstype,
+		t.emstype,
+		t.agencyfund,
+		t.orderreceipt,
+		t.photograph,
+		t.status
+		FROM 
+		transitbill_error t 
+		
+		LEFT JOIN user u ON t.siteoperator = u.usercode AND t.tenantid = u.tenantid 
+		LEFT JOIN site s ON  t.sitecode = s.sitecode AND t.tenantid = s.tenantid
+		
+		WHERE t.status = #{status}  and t.tenantid = #{tenantId} LIMIT 10000
+	</select>	
+	
+	<select id="getTransitBillErrorByBillCodeAndStatusAndTenantId" resultMap="extMap">
+	    SELECT
+		t.billcode, s.sitename,u.username,
+		t.deviceno,
+		t.comments,
+		t.scandate,
+		t.tenantid,
+		t.operationdate,
+		t.sitecode,
+		t.siteoperator,
+		t.scantype,
+		t.preornextstation,
+		t.transitmode,
+		t.classtype,
+		t.destinationcode,
+		t.weight,t.quantity,
+		t.goodstype,
+		t.emstype,
+		t.agencyfund,
+		t.orderreceipt,
+		t.photograph,
+		t.status
+		FROM 
+		transitbill_error t 
+		
+		LEFT JOIN user u ON t.siteoperator = u.usercode AND t.tenantid = u.tenantid 
+		LEFT JOIN site s ON  t.sitecode = s.sitecode AND t.tenantid = s.tenantid
+		
+		WHERE t.billcode = #{billCode} and t.status =#{status} and t.tenantid = #{tenantId}  LIMIT 10000
+	</select>	
+	
+	
+	<select id="getTransitBillByBillCodeAndStatusAndTenantId" resultMap="extMap">
+	    SELECT  *
+		FROM 
+		transitbill t 
+		WHERE t.billcode = #{billCode} and t.status =#{status} and t.tenantid = #{tenantId}  
+	</select>	
+	
+	
+	
+	
+	
+	
+	<!-- 查询扫描记录-->
+	<select id="getTransitBillByStatusForStatic" resultMap="extMap">
+	    SELECT
+		t.billcode, s.sitename,u.username,
+		t.deviceno,
+		t.comments,
+		t.scandate,
+		t.tenantid,
+		t.operationdate,
+		t.sitecode,
+		t.siteoperator,
+		t.scantype,
+		t.preornextstation,
+		t.transitmode,
+		t.classtype,
+		t.destinationcode,
+		t.weight,t.quantity,
+		t.goodstype,
+		t.emstype,
+		t.agencyfund,
+		t.orderreceipt,
+		t.photograph,
+		t.status
+		FROM 
+		transitbill_error t 
+		
+		LEFT JOIN user u ON t.siteoperator = u.usercode AND t.tenantid = u.tenantid 
+		LEFT JOIN site s ON  t.sitecode = s.sitecode AND t.tenantid = s.tenantid
+		
+		WHERE t.status = #{status}  and t.tenantid = #{tenantId} 
+	</select>	
+	
+	<!-- 查询扫描记录-->
+	<select id="getTransitBillByStatusForStaticForException" resultMap="extMap">
+	    SELECT
+		t.billcode, s.sitename,u.username,
+		t.deviceno,
+		t.comments,
+		t.scandate,
+		t.tenantid,
+		t.operationdate,
+		t.sitecode,
+		t.siteoperator,
+		t.scantype,
+		t.preornextstation,
+		t.transitmode,
+		t.classtype,
+		t.destinationcode,
+		t.weight,t.quantity,
+		t.goodstype,
+		t.emstype,
+		t.agencyfund,
+		t.orderreceipt,
+		t.photograph,
+		t.status
+		FROM 
+		transitbill_error t 
+		
+		LEFT JOIN user u ON t.siteoperator = u.usercode AND t.tenantid = u.tenantid 
+		LEFT JOIN site s ON  t.sitecode = s.sitecode AND t.tenantid = s.tenantid
+		
+		WHERE t.status = 2  and t.tenantid = #{tenantId} 
+	</select>
+	
+	<!-- 查询重复的扫描记录 -->
+	<select id="getRepeatTransitBill" resultMap="extMap">
+	    
+	     SELECT 
+	   	 t.billcode,
+	   	(SELECT sitename FROM site WHERE sitecode = t.sitecode ) sitename,
+	   	(SELECT username FROM user WHERE usercode = t.siteoperator ) username,
+	   	t.scandate,t.deviceno,t.comments,COUNT(t.sitecode) COUNT ,t.status,t.tenantid,t.preornextstation,t.destinationcode,
+	   	t.siteoperator
+	    FROM 
+	   	transitbill t 
+	   	WHERE t.tenantid = #{tenantId} AND  t.status=0 
+	    GROUP BY 
+	   	t.billcode,t.preornextstation,t.destinationcode,t.scandate,t.siteoperator,t.tenantid
+	    HAVING COUNT > 1
+	   
+	   <!-- 
+	   select 
+	   	billcode, sitecode,siteoperator,deviceno ,count(sitecode) count 
+	   from 
+	   	transitbill where tenantid = #{tenantid} and  (status=0 or status=2)
+	   group by 
+	   	tenantid, scantype, scandate, siteoperator, billcode 
+	   having count > 1;
+	    -->
+	</select>
+	
+	<!-- 更新扫描导出状态-->
+	<update id="updateTransitBillStatus">
+	    update transitbill set status=#{status},comments=#{comments} where billcode=#{billCode} and tenantid = #{tenantId}
+	</update>
+	
+	
+	<delete id="deleteTransitBillErrorStatus">
+	    delete from transitbill_error where tenantid = #{tenantId} and status  in (0,2)
+	</delete>
+<!-- <insert id="transitInsertBatch" parameterType="java.util.List">
+		insert into transitbill(transitbillId,tenantid)
+		values	
+		<foreach collection="list" item="item" index="index" separator=",">
+			select 
+			    19782974,
+				#{item.tenantid}
+			
+		</foreach>
+	</insert>	 -->
+	
+	
+			<!-- 复杂业务按照执行顺序开始 -->
+	<insert id="insertTransitBillHistoryStatus" parameterType="com.chenlai.cloud.ems.transitbill.TransitBill">
+		INSERT INTO transitbill_history
+			(tenantid,
+			operationdate,
+			sitecode,
+			siteoperator,
+			scandate,
+			deviceno,
+			scantype,
+			preornextstation,
+			billcode,
+			transitmode,
+			classtype,
+			destinationcode,
+			weight,
+			quantity,
+			goodstype,
+			emstype,
+			agencyfund,
+			orderreceipt,
+			comments,
+			photograph,
+			status)
+		VALUES
+			(#{tenantId},
+			#{operationDate},
+			#{siteCode},
+			#{siteOperator},
+			#{scanDate},
+			#{deviceNo},
+			#{scanType},
+			#{preOrNextStation},
+			#{billCode},
+			#{transitMode},
+			#{classType},
+			#{destinationCode},
+			#{weight},
+			#{quantity},
+			#{goodsType},
+			#{emsType},
+			#{agencyFund},
+			#{orderReceipt},
+			#{comments},
+			#{photograph},
+			#{status});
+	</insert>
+	
+	<delete id="deleteTransitBillStatus">
+	    delete from transitbill where tenantid = #{tenantId} and status  = 0
+	</delete>
+		<delete id="deleteTransitBillStatusForError">
+	    delete from transitbill_error where tenantid = #{tenantId} and status  = 2
+	</delete>
+	
+	<insert id="insertTransitBillErrorStatus" parameterType="com.chenlai.cloud.ems.transitbill.TransitBill">
+		INSERT INTO transitbill_error
+			(tenantid,operationdate,sitecode,siteoperator,
+			scandate,deviceno,scantype,preornextstation,billcode,
+			transitmode,classtype,destinationcode,weight,quantity,
+			goodstype,emstype,agencyfund,orderreceipt,comments,
+			photograph,status)
+		VALUES
+			(#{tenantId},#{operationDate},#{siteCode},#{siteOperator},
+			#{scanDate},#{deviceNo},#{scantype},#{preOrNextStation},#{billCode},
+			#{transitMode},#{classType},#{destinationCode},#{weight},#{quantity},
+			#{goodsType},#{emsType},#{agencyFund},#{orderReceipt},#{comments},
+			#{photograph},#{status});
+	</insert>
+				<!-- 复杂业务按照执行顺序结束 -->
+				
+				
+				
+	<insert id="transitInsertBatch" parameterType="java.util.List">
+		insert into transitbill(tenantid,operationdate,sitecode,siteoperator,
+			scandate,deviceno,scantype,preornextstation,billcode,
+			transitmode,classtype,destinationcode,weight,quantity,
+			goodstype,emstype,agencyfund,orderreceipt,comments,
+			photograph,status)
+		values	
+		<foreach collection="list" item="item" index="index" separator=",">
+				(#{item.tenantId},
+				#{item.operationDate},
+				#{item.siteCode},
+				#{item.siteOperator},
+				#{item.scanDate},
+				#{item.deviceNo},
+				#{item.scantype},
+				#{item.preOrNextStation},
+				#{item.billCode},
+				#{item.transitMode},
+				#{item.classType},
+				#{item.destinationCode},
+				#{item.weight},
+				#{item.quantity},
+				#{item.goodsType},
+				#{item.emsType},
+				#{item.agencyFund},
+				#{item.orderReceipt},
+				#{item.comments},
+				#{item.photograph},
+				#{item.status})
+		</foreach>
+	</insert>	
+	
+</mapper>	

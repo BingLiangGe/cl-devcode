@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:context="http://www.springframework.org/schema/context"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+		http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/context
+		http://www.springframework.org/schema/context/spring-context.xsd">
+
+	<!-- 任务配置 -->
+	<bean class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
+		<property name="triggers">
+			<list>	
+			    <!-- 任务列表 -->
+				<ref bean="sendOfflineMessageJobTrigger" />
+			</list>
+		</property>
+		<property name="autoStartup" value="true" />
+	</bean>
+
+	<!-- 发送离线消息 -->
+	<bean id="sendOfflineMessageJobTrigger"
+		class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+		<property name="jobDetail" ref="sendOfflineMessageJobDetail" />
+		<!-- 每隔30分钟钟触发一次 -->
+		<property name="cronExpression" value="0 */30 * * * ?" />
+	</bean>
+	<bean id="sendOfflineMessageJobDetail"
+		class="org.springframework.scheduling.quartz.MethodInvokingJobDetailFactoryBean">
+		<property name="targetObject" ref="sendOfflineMessageJob" />
+		<property name="targetMethod" value="excute" />
+		<!-- 是否允许任务并发执行。当值为false时，表示必须等到前一个线程处理完毕后才再启一个新的线程 -->
+		<property name="concurrent" value="false" />
+	</bean>
+	<bean id="sendOfflineMessageJob" class="com.chenlai.cloud.paas.pushmessage.job.SendOfflineMessageJob">
+	    <!-- 查询多少天以内的离线消息，单位：天 -->
+		<property name="overdueDays" value="7" />
+		<!-- 一次查询的消息条数 -->
+		<property name="fetchSize" value="20000" />
+	</bean>
+</beans>

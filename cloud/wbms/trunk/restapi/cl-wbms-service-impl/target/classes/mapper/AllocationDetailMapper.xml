@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockin.allocation.dao.IAllocationDetailDao">
+    
+    <resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stockin.allocation.entity.AllocationDetail" >
+        
+        <result column="allocationdetailid" property="allocationDetailId" />
+        <result column="allocationid" property="allocationId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="orderid" property="orderId" />
+		<result column="goodsid" property="goodsId" />
+		<result column="customerid" property="customerId" />
+		<result column="warehousecode" property="warehouseCode" />
+		<result column="seqno" property="seqNo" />
+    </resultMap>
+    
+    <!-- 保存从PDA上传的收货明细  -->
+	<select id="findDetailById" parameterType="String" resultMap="baseResultMap">
+		SELECT allocationdetailid,allocationid,tenantid,branchcode,orderid,goodsid,customerid,warehousecode,seqno
+		FROM in_allocationdetail
+	    WHERE orderid=#{orderId} and tenantid=#{tenantId}
+	</select>
+	
+	<resultMap id="allocationResultMap" type="com.chenlai.cloud.wms.stockin.allocation.entity.Allocation" >
+		<result column="allocationid" property="allocationId" />
+		<result column="allocationcode" property="allocationCode" />
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="customerid" property="customerId" />
+		<result column="orderid" property="orderId" />
+		<result column="goodsid" property="goodsId" />
+		<result column="operatorid" property="operatorId" />
+		<result column="operatetime" property="operateTime" />
+	</resultMap>
+
+	<!-- 新增分配主表数据 -->
+    <insert id="addAllocation" parameterType="com.chenlai.cloud.wms.stockin.allocation.entity.Allocation" useGeneratedKeys="true" keyColumn="allocationid" keyProperty="allocationId">
+        INSERT INTO in_allocation(allocationcode,tenantid,branchcode,customerid,orderid,operatorid,operatetime) 
+ 		VALUES
+ 		(#{allocationCode},#{tenantId},#{branchCode},#{customerId},#{orderId},#{operatorId},#{operateTime})
+ 	</insert>
+    
+    <!-- 新增分配明细表数据 -->
+    <insert id="addAllocationDetail" parameterType="java.util.List">
+        INSERT INTO in_allocationdetail(allocationid,tenantid,branchcode,customerid,orderid,goodsid,warehousecode,seqno,quantity)
+ 		VALUES
+ 		<foreach collection="list" item="item" index="index" separator=",">
+ 		   (#{item.allocationId},#{item.tenantId},#{item.branchCode},#{item.customerId},#{item.orderId},#{item.goodsId},#{item.warehouseCode},#{item.seqNo},#{item.quantity})
+ 		</foreach>
+ 	</insert>
+ 	
+</mapper>

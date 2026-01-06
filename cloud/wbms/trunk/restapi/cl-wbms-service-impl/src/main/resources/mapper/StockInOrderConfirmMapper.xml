@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockin.stockin.dao.IStockInConfirmDao">
+    
+     <resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stockout.order.entity.StockOutOrderGoods" >
+       	<result column="tenantid" property="tenantId" />
+		<result column="orderid" property="orderId" />
+		<result column="goodsid" property="goodsId" />
+		<result column="lotno" property="lotNo" />
+		<result column="quantity" property="quantity" />
+    </resultMap>
+    
+   <!--  上架清单resultMap -->
+   <resultMap type="java.util.HashMap" id="findStockInOrderMap">
+       <result column="orderid"  property="orderId"/>
+       <result column="ordercode"  property="orderCode"/>
+       <result column="customerid" property="customerId"/>
+       <result column="customername" property="customerName"/>
+       <result column="totalquantity" property="totalQuantity"/>
+       <result column="totalvolume" property="totalVolume"/>
+       <result column="amount" property="amount"/>
+       <result column="orderdate" property="orderDate"/>
+       <result column="chargemode" property="chargeMode"/>
+       
+   </resultMap>
+   
+    <!-- 上架清单明细resultMap -->
+   <resultMap type="java.util.HashMap" id="findStockInDetailMap">
+       <result column="orderid"  property="orderId"/>
+       <result column="ordercode"  property="orderCode"/>
+       <result column="goodscode" property="goodsCode" />
+	   <result column="goodsname" property="goodsName" />
+	   <result column="quantity"  property="quantity"/> 
+	   <result column="warehousecode"  property="warehouseCode"/>
+	   <result column="goodstypeid" property="goodsTypeId" />
+		<result column="packagetypeid" property="packageTypeId" />
+		<result column="unitweight" property="unitWeight" />
+		<result column="remark" property="remark" />
+		<result column="length" property="length" />
+		<result column="width" property="width" />
+		<result column="height" property="height" />
+		<result column="suppliername" property="supplierName" />
+		<result column="goodscode" property="goodsCode" />
+		<result column="lotno" property="lotno" />
+   </resultMap>
+   
+     <!-- 生成入库单resultMap -->
+   <resultMap type="java.util.HashMap" id="findStockInDetailMapById">
+       <result column="orderid"  property="orderId"/>
+       <result column="ordercode"  property="orderCode"/>
+       <result column="goodscode" property="goodsCode" />
+	   <result column="goodsname" property="goodsName" />
+	   <result column="quantity"  property="quantity"/> 
+	   <result column="warehousecode"  property="warehouseCode"/>
+	   <result column="goodstypeid" property="goodsTypeId" />
+		<result column="packagetypeid" property="packageTypeId" />
+		<result column="unitweight" property="unitWeight" />
+		<result column="remark" property="remark" />
+		<result column="length" property="length" />
+		<result column="width" property="width" />
+		<result column="height" property="height" />
+		<result column="suppliername" property="supplierName" />
+		<result column="goodscode" property="goodsCode" />
+		<result column="lotno" property="lotNo" />
+		<result column="seqno" property="seqNo"/>
+   </resultMap>
+   
+    <!-- 生成入库单数据-->
+   <select id="findStockInConfirmDetail" resultMap="findStockInOrderMap" parameterType="java.util.HashMap">
+    SELECT 
+    st.orderid,
+    st.ordercode,
+    it.amount,
+    st.state,
+    st.customerid,
+    st.totalquantity,
+    st.totalvolume,
+    st.orderdate,
+    st.sales,
+    st.chargemode
+FROM
+    in_stockinorder st
+        LEFT JOIN
+    in_stockinorderfee it ON st.orderid = it.orderid
+        AND st.tenantid = it.tenantid
+	 AND st.tenantid = #{tenantId}
+	 AND st.branchcode = #{branchCode} 
+	 where 1 = 1 
+	 AND st.state = 3 
+		       <if test="orderCode != null and orderCode != ''">
+		           AND ordercode = #{orderCode}
+		       </if>
+		       <if test="sales != null and sales != ''">
+		           AND sales = #{sales}
+		       </if>
+		       <if test="customerId != null">
+					AND customerid = #{customerId}
+			   </if>
+				<if test="startTime != null">
+					<![CDATA[ AND orderDate >= #{startTime} ]]>
+				</if>
+				<if test="endTime != null">
+					<![CDATA[ AND orderDate <= #{endTime} ]]>
+				</if>
+	</select>
+   
+ <select id="findStockInDetail" resultMap="findStockInDetailMap" parameterType="java.util.HashMap">
+    SELECT DISTINCT
+    st.orderid,
+    inst.ordercode,
+    st.quantity,
+    g.lotno,
+    g.goodscode,
+    g.branchcode,
+    g.goodsname,
+    g.goodstypeid,
+    g.packagetypeid,
+    g.customerid,
+    g.unitweight,
+    g.length,
+    g.width,
+    g.height,
+    g.unitvolume,
+    g.suppliername,
+    g.remark,
+    st.warehousecode
+FROM
+    st_stockdetail st
+        LEFT JOIN
+    pub_goods g ON st.goodsid = g.goodsid
+        AND st.tenantid = g.tenantid
+        LEFT JOIN
+    in_stockinordergoods insg ON insg.goodsid = st.goodsid
+    AND st.goodsid = insg.goodsid
+        AND st.orderid = insg.orderid
+        AND g.tenantid = insg.tenantid
+        LEFT JOIN
+    in_stockinorder inst ON insg.orderid = inst.orderid
+        AND insg.tenantid = inst.tenantid
+	 where st.orderid = #{orderId}
+	 and st.tenantid = #{tenantId}
+</select>
+   
+   
+    <resultMap id="orderGoodsResultMap"  extends="baseResultMap" type="com.chenlai.cloud.wms.goods.entity.OrderGoods">
+		<result column="goodscode" property="goodsCode" />
+		<result column="goodsname" property="goodsName" />
+		<result column="branchcode" property="branchCode" />
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="packagetypeid" property="packageTypeId" />
+		<result column="unitweight" property="unitWeight" />
+		<result column="unitvolume" property="unitVolume" />
+		<result column="remark" property="remark" />
+		<result column="length" property="length" />
+		<result column="width" property="width" />
+		<result column="height" property="height" />
+		<result column="suppliername" property="supplierName" />
+		<result column="lotno" property="lotNo" />
+		<result column="color" property="color" />
+		<result column="size" property="size" />
+		<result column="customerid" property="customerId" />
+		<result column="stockupcode" property="stockupCode" />
+		<result column="stockupid"  property="stockupId"/>
+		<result column="seqno" property="seqNo"/>
+		<result column="ext1" property="ext1" />
+		<result column="ext2" property="ext2" />
+		<result column="ext3" property="ext3" />
+		<result column="ext4" property="ext4" />
+		<result column="ext5" property="ext5" />
+    </resultMap>
+   
+  <!-- 根据订单id查询信息生成入库单 -->
+    <select id="findById" parameterType="java.util.HashMap" resultMap="orderGoodsResultMap">
+	  SELECT DISTINCT
+    st.tenantid,
+    st.orderid,
+    st.goodsid,
+    st.seqno,
+    og.lotno,
+    st.quantity,
+    st.warehousecode,
+    so.ordercode,
+    so.sales,
+    so.orderdate,
+    g.goodscode,
+    g.branchcode,
+    g.goodsname,
+    g.goodstypeid,
+    g.packagetypeid,
+    g.customerid,
+    g.unitweight,
+    g.length,
+    g.width,
+    g.height,
+    g.unitvolume,
+    g.suppliername,
+    g.remark,
+    g.ext1,
+    g.ext2,
+    g.ext3,
+    g.ext4,
+    g.ext5,
+    st.stockdetailid
+FROM
+    st_stockdetail st
+        LEFT JOIN
+    pub_goods g ON st.goodsid = g.goodsid
+        AND st.tenantid = g.tenantid
+        LEFT JOIN
+    in_stockinordergoods og ON og.goodsid = st.goodsid
+        AND og.orderid = st.orderid
+        AND og.tenantid = st.tenantid
+        LEFT JOIN
+    in_stockinorder so ON st.tenantid = so.tenantid
+        AND st.orderid = so.orderid
+		WHERE
+		     st.orderid = #{orderId}
+		     AND st.tenantid= #{tenantId}
+    </select>
+</mapper>
+
+

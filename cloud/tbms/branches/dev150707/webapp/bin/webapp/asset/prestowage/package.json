@@ -1,0 +1,10 @@
+{
+    "name": "prestowage",
+    "family": "tms",
+    "description": "预配载",
+    "author": "Summer.Wu",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["prestowage.js"]
+    }
+}

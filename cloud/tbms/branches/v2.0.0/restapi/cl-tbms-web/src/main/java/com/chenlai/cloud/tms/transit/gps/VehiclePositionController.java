@@ -1,0 +1,54 @@
+/*
+ * Copyright (c) 2014-2018 Chenlaisoft Co.Ltd. All rights reserved.
+ */
+
+package com.chenlai.cloud.tms.transit.gps;
+
+import java.util.ArrayList;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.chenlai.cloud.paas.common.entity.DynamicEntity;
+import com.chenlai.cloud.paas.common.entity.DynamicExchangeEntity;
+import com.chenlai.cloud.paas.common.entity.IDynamicEntity;
+import com.chenlai.cloud.paas.common.session.UserSession;
+import com.chenlai.cloud.paas.common.session.UserSessionContext;
+
+/**
+ * 车辆位置录入控制器
+ *
+ * @author wolf.lang
+ */
+@RestController
+@RequestMapping("/vehicleposition")
+public class VehiclePositionController {
+
+	@Autowired
+	private IGpsBindingService gpsBindingService;
+
+	/**
+	 * 保存车辆位置信息（手动录入）
+	 *
+	 * @param entity 包含表单中数据entity
+	 * @param request
+	 * @return
+	 */
+	@RequestMapping(value = "/save", method = RequestMethod.POST)
+	public DynamicExchangeEntity save(@RequestBody DynamicEntity entity) {
+		DynamicExchangeEntity dynamicExchangeEntity = new DynamicExchangeEntity();
+
+		// 得到登录用户的信息
+		UserSession userSession = UserSessionContext.getSessionContext();
+
+		if (!gpsBindingService.saveVehiclePosition(entity, userSession)) {
+			dynamicExchangeEntity.setErrorCode("0");
+		}
+
+		dynamicExchangeEntity.setMain(new ArrayList<IDynamicEntity>()); // 为了前端能调用回调函数必须这样才能通过jslet的框架验证
+		return dynamicExchangeEntity;
+	}
+}

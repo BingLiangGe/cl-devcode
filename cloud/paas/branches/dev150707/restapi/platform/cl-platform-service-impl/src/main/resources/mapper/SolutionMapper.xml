@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.solution.dao.ISolutionDao">
+	<!-- 属性字段映射关系 -->
+	<resultMap id="solutionMap" type="com.chenlai.cloud.paas.solution.entity.Solution">
+		<result column="solutioncode" jdbcType="VARCHAR" property="solutionCode" />
+		<result column="solutionname" jdbcType="VARCHAR" property="solutionName" />
+		<result column="products" jdbcType="VARCHAR" property="products" />
+		<result column="logo" jdbcType="VARCHAR" property="logo" />
+		<result column="remark" jdbcType="VARCHAR" property="remark" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="solutionColumns">
+	    <![CDATA[
+			solutioncode,solutionname,products,logo,remark
+	    ]]>
+	</sql>
+	
+	<!-- 查询所有的解决方案 -->
+	<select id="findSolution" resultMap="solutionMap">
+		SELECT <include refid="solutionColumns" />
+		FROM sys_solution t
+	</select>
+	
+	<!-- 查询唯一的解决方案 -->
+	<select id="findSolutionByCode" resultMap="solutionMap">
+		SELECT <include refid="solutionColumns" />
+		FROM sys_solution t WHERE t.solutioncode = #{solutionCode}
+	</select>
+</mapper>

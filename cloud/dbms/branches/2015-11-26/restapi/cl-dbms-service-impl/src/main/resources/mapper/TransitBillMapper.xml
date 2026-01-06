@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.dms.transitbill.dao.ITransitBillDao">
+	
+	<resultMap type="com.chenlai.cloud.dms.transitbill.entity.TransitBill" id="baseMap">
+		<id column="transitbillId" property="transitbillId" jdbcType="INTEGER" />
+	    <result column="tenantid" property="tenantId" jdbcType="INTEGER" />
+	     <result column="orderno" property="orderNo" jdbcType="VARCHAR" />
+	    <result column="operationdate" property="operationDate" jdbcType="VARCHAR" />
+	    <result column="sitecode" property="siteCode" jdbcType="VARCHAR" />
+	    <result column="siteoperator" property="siteOperator" jdbcType="VARCHAR" />
+	    <result column="scandate" property="scanDate" jdbcType="VARCHAR" />
+	    <result column="deviceno" property="deviceNo" jdbcType="VARCHAR" />
+	    <result column="scantype" property="scanType" jdbcType="VARCHAR" />
+	    <result column="preornextstation" property="preOrNextStation" jdbcType="VARCHAR" />
+	    <result column="billcode" property="billCode" jdbcType="VARCHAR" />
+	    <result column="transitmode" property="transitMode" jdbcType="DOUBLE" />
+	    <result column="classtype" property="classType" jdbcType="VARCHAR" />
+	    <result column="destinationcode" property="destinationCode" jdbcType="VARCHAR" />
+	    <result column="weight" property="weight" jdbcType="DOUBLE" />
+	    <result column="quantity" property="quantity" jdbcType="DOUBLE" />
+	    <result column="goodstype" property="goodsType" jdbcType="VARCHAR" />
+	    <result column="emstype" property="emsType" jdbcType="VARCHAR" />
+	    <result column="agencyfund" property="agencyFund" jdbcType="VARCHAR" />
+	    <result column="orderreceipt" property="orderReceipt" jdbcType="VARCHAR" />
+	    <result column="comments" property="comments" jdbcType="VARCHAR" />
+	    <result column="photograph" property="photoGraph" jdbcType="VARCHAR" />
+	    <result column="status" property="status" jdbcType="TINYINT" />
+	    <result column="sendman" property="sendMan" jdbcType="VARCHAR" />
+	    <result column="entertime" property="enterTime" jdbcType="DATE" />
+	    <result column="enteruser" property="enterUser" jdbcType="VARCHAR" />
+	    <result column="iselect" property="isElect" jdbcType="TINYINT" />
+	    <result column="centerid" property="centerId" jdbcType="VARCHAR" />
+	    <result column="eweight" property="eweight" jdbcType="DECIMAL" />
+	    <result column="LCTYPE" property="lcType" jdbcType="VARCHAR" />
+  </resultMap>
+  <sql id="Base_Column_List" >
+    transitbillId, tenantid, orderno, operationdate,sitecode, siteoperator, scandate, deviceno, 
+    scantype, preornextstation, billcode, transitmode, classtype, destinationcode, weight, 
+    quantity, goodstype, emstype, agencyfund, orderreceipt, comments, photograph, status, 
+    sendman, entertime, enteruser, iselect, centerid, eweight, LCTYPE
+  </sql>
+	
+	<select id="findBillScan" resultMap="baseMap">
+	    SELECT
+		<include refid="Base_Column_List"/>
+		FROM
+		scan_transitbill s
+		WHERE s.tenantid = #{tenantId}
+		<if test="branchCodes != null and branchCodes.size() > 0">
+		    AND s.sitecode IN
+		    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+		        #{item}
+		    </foreach>
+		</if>
+		<choose>
+		    <when test="waybillNos != null">
+		        AND s.orderno in 
+		        <foreach collection="waybillNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    
+		    <otherwise>
+		        <if test="scanType != null and scanType != ''">
+		             AND s.scantype=#{scanType}
+		        </if>
+		        
+		        <if test="siteOperator != null and siteOperator != ''">
+		             AND s.siteoperator like CONCAT('%', #{siteOperator},'%')
+		        </if>
+		        
+		        <if test="operateTimeStart != null and operateTimeEnd != null">
+			    	AND s.scandate &gt;= #{operateTimeStart} AND s.scandate &lt;= #{operateTimeEnd}
+				</if>
+		        <if test="siteCode != null and siteCode != ''">
+		             AND s.sitecode=#{siteCode}
+		        </if>
+		        <if test="preOrNextStation != null and preOrNextStation != ''">
+		             AND s.preornextstation=#{preOrNextStation}
+		        </if>
+		    </otherwise>
+	     </choose>
+	</select>
+	
+	<!-- 保存扫描数据 -->
+	<insert id="insertTransitBills" parameterType="java.util.List">
+	    INSERT INTO scan_transitbill (
+	              tenantid,orderno, operationdate,
+			      sitecode, siteoperator, scandate, 
+			      deviceno, scantype, preornextstation, 
+			      billcode, transitmode, classtype, 
+			      destinationcode, weight, quantity, 
+			      goodstype, emstype, agencyfund, 
+			      orderreceipt, comments, photograph, 
+			      status, sendman, entertime, 
+			      enteruser, iselect, centerid, 
+			      eweight, lctype)
+   			 VALUES
+				  (#{tenantId,jdbcType=INTEGER},#{orderNo,jdbcType=VARCHAR},#{operationDate,jdbcType=VARCHAR},#{siteCode,jdbcType=VARCHAR}, 
+				   #{siteOperator,jdbcType=VARCHAR},#{scanDate,jdbcType=VARCHAR},#{deviceNo,jdbcType=VARCHAR}, #{scanType,jdbcType=VARCHAR}, 
+				   #{preOrNextStation,jdbcType=VARCHAR}, #{billCode,jdbcType=VARCHAR}, #{transitMode,jdbcType=DOUBLE},#{classType,jdbcType=VARCHAR}, 
+				   #{destinationCode,jdbcType=VARCHAR}, #{weight,jdbcType=DOUBLE},#{quantity,jdbcType=DOUBLE}, #{goodsType,jdbcType=VARCHAR}, 
+				   #{emsType,jdbcType=VARCHAR},#{agencyFund,jdbcType=VARCHAR}, #{orderReceipt,jdbcType=VARCHAR}, #{comments,jdbcType=VARCHAR}, 
+				   #{photoGraph,jdbcType=VARCHAR}, #{status,jdbcType=TINYINT}, #{sendMan,jdbcType=VARCHAR},#{enterTime,jdbcType=DATE},
+				   #{enterUser,jdbcType=VARCHAR}, #{isElect,jdbcType=TINYINT},#{centerId,jdbcType=VARCHAR},#{eweight,jdbcType=DECIMAL},
+				   #{lcType,jdbcType=VARCHAR})
+	</insert>
+	
+	<insert id="insertTransitBillForList">
+	    INSERT INTO scan_transitbill (tenantid,orderno, operationdate,
+			      sitecode, siteoperator, scandate, 
+			      deviceno, scantype, preornextstation, 
+			      billcode, transitmode, classtype, 
+			      destinationcode, weight, quantity, 
+			      goodstype, emstype, agencyfund, 
+			      orderreceipt, comments, photograph, 
+			      status, sendman, entertime, 
+			      enteruser, iselect, centerid, 
+			      eweight, lctype)
+   		     values
+   			   <foreach collection="transitBills" item="item" index="index" separator=",">
+				  (#{item.tenantId},#{item.orderNo},
+				   #{item.operationDate},#{item.siteCode},#{item.siteOperator},
+				   #{item.scanDate},#{item.deviceNo},#{item.scanType}, 
+				   #{item.preOrNextStation}, #{item.billCode},#{item.transitMode}, 
+				   #{item.classType},#{item.destinationCode},#{item.weight}, 
+				   #{item.quantity}, #{item.goodsType}, #{item.emsType}, 
+				   #{item.agencyFund}, #{item.orderReceipt}, #{item.comments}, 
+				   #{item.photoGraph}, #{item.status}, #{item.sendMan}, 
+				   #{item.enterTime}, #{item.enterUser}, #{item.isElect},
+				   #{item.centerId},#{item.eweight}, #{item.lcType})
+	          </foreach> 
+	</insert>
+	
+	
+	<resultMap type="com.chenlai.cloud.dms.transitbill.entity.TransitBill" id="transitDetailMap">
+	    <result column="orderno" property="orderNo"  />
+	    <result column="preornextstation" property="preOrNextStation" />
+	    <result column="siteoperator" property="siteOperator" />
+	    <result column="scandate" property="scanDate" />
+	    <result column="scantype" property="scanType" />
+	    <result column="senderCustomerId" property="senderCustomerId" />
+  	</resultMap>
+  
+	<!-- 收件监控，查看扫描件明细infi.wang2015-08-25 -->
+	<select id="findTransitBillDetail" resultMap="transitDetailMap">
+	    SELECT
+			t.orderno,
+			t.preornextstation,
+			t.siteoperator,
+			str_to_date(t.scandate, '%Y%m%d %H%i%s') scandate,
+			t.scantype
+		FROM
+			scan_transitbill t
+		WHERE t.tenantid = #{tenantId} AND t.scantype='01'
+		<if test="customerCode != null and customerCode != ''">
+			AND t.preornextstation = #{customerCode}
+		</if>
+		<if test="scanStartDate != null">
+			<![CDATA[and str_to_date(t.scandate, '%Y%m%d %H%i%s') >= #{scanStartDate}]]>
+		</if>
+		<if test="scanEndDate != null">
+			<![CDATA[and str_to_date(t.scandate, '%Y%m%d %H%i%s') <= #{scanEndDate}]]>
+		</if>
+	</select>
+	<!-- 收件监控，查看扫描件明细，只存在于扫描表，没有订单与其对应infi.wang2015-08-25 -->
+	<select id="findOnlyTransitBillDetail" resultMap="transitDetailMap">
+	    SELECT
+			t.orderno,
+			t.preornextstation,
+			t.siteoperator,
+			str_to_date(t.scandate, '%Y%m%d %H%i%s') scandate,
+			t.scantype
+		FROM
+			(
+			SELECT orderno FROM odr_order 
+			<where>
+			    tenantid = #{tenantId}
+			    <if test="senderCustomerId != null and senderCustomerId != '' ">
+			        AND sendercustomerid = #{senderCustomerId}
+			    </if>
+			    <if test="orderStartTime != null">
+				    <![CDATA[AND createtime >= #{orderStartTime}]]>
+			    </if>
+			    <if test="orderEndTime != null">
+					<![CDATA[AND createtime <= #{orderEndTime}]]>
+			    </if>
+			</where>
+			) o
+		RIGHT JOIN 
+			(
+			SELECT 
+				orderno,preornextstation,siteoperator,scandate,scantype
+			FROM scan_transitbill 
+			WHERE tenantid = #{tenantId} AND scantype='01'
+			<if test="customerCode != null and customerCode != ''">
+		        AND preornextstation = #{customerCode}
+		    </if>
+		    <if test="scanStartDate != null">
+		        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') >= #{scanStartDate}]]>
+		    </if>
+		    <if test="scanEndDate != null">
+		        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') <= #{scanEndDate}]]>
+		    </if>
+			) t
+		ON o.orderno = t.orderno
+		WHERE o.orderno IS NULL
+	</select>
+</mapper>

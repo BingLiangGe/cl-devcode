@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.waybill.ITroublePackageReplyDao">
+	<!-- 问题件回复map -->
+	<resultMap id="TroublePackageReplyMap" type="com.chenlai.cloud.tms.waybill.TroublePackageReply">
+		<result column="replyid"  property="replyId" />
+	    <result column="tenantid"  property="tenantId" />
+		<result column="troublepackageid"  property="troublePackageId" />
+		<result column="replyer"  property="replyer" />
+		<result column="replybranchcode"  property="replyBranchCode" />
+		<result column="replytime"  property="replyTime" />
+		<result column="replycontent"  property="replyContent" />
+	</resultMap>
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="TroublePackageReplyColumns">
+	    <![CDATA[
+			replyid,tenantid,troublepackageid,replyer,
+			replybranchcode,replytime,replycontent
+	    ]]>
+	</sql>
+	
+	<!-- 根据问题件ID查询问题件回复对象列表 -->
+	<select id="findTroublePackageReply" resultMap="TroublePackageReplyMap" parameterType="com.chenlai.cloud.tms.waybill.TroublePackageReply">
+		SELECT 
+			<include refid="TroublePackageReplyColumns" />
+		FROM wb_troublepackagereply 
+		WHERE tenantid = #{tenantId} AND troublepackageid = #{troublePackageId}
+	</select>
+	
+	<!-- 根据问题件ID删除记录 -->
+	<delete id="delete" parameterType="com.chenlai.cloud.tms.waybill.TroublePackageReply">
+		DELETE FROM wb_troublepackagereply
+		WHERE tenantid = #{tenantId} AND troublepackageid = #{troublePackageId}
+	</delete>
+	
+	<!-- 添加问题件回复信息 -->
+	<insert id="insert" parameterType="com.chenlai.cloud.tms.waybill.TroublePackageReply">
+		INSERT INTO wb_troublepackagereply 
+		(tenantid,troublepackageid,replyer,replybranchcode,replytime,replycontent) 
+		VALUES(#{tenantId},#{troublePackageId},#{replyer},#{replyBranchCode},#{replyTime},#{replyContent})
+	</insert>
+</mapper>

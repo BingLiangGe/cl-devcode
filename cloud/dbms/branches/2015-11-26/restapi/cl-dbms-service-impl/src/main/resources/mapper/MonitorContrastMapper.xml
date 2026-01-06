@@ -1,0 +1,1019 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.dms.monitor.contrast.dao.IMonitorContrastDao">
+    
+    <!-- 收件监控统计表 -->
+    <resultMap id="receiverMap" type="com.chenlai.cloud.dms.monitor.contrast.entity.ReceiverOrder" >
+        <result column="orderno" property="orderNo" />
+		<result column="sendercustomerid" property="senderCustomerId" />
+		<result column="customercode" property="customerCode" />
+    </resultMap>
+    <!-- 收件监控条件下符合的订单数据集 hardy.cui 2015-9-28 -->
+    <select id="findReceiverOrder" resultMap="receiverMap">
+    	SELECT 
+    		orderno,sendercustomerid,'' customercode
+    	FROM odr_order
+    	<where>
+    		tenantid=#{tenantId}
+    		<if test="senderCustomerId != null and senderCustomerId != '' ">
+		        AND sendercustomerid = #{senderCustomerId}
+		    </if>
+		    <if test="orderStartTime != null">
+			    <![CDATA[AND createtime >= #{orderStartTime}]]>
+		    </if>
+		    <if test="orderEndTime != null">
+				<![CDATA[AND createtime <= #{orderEndTime}]]>
+		    </if>
+    	</where>
+    </select>
+    
+    <!-- 收件监控条件下符合的扫描数据集 hardy.cui 2015-9-28 -->
+    <select id="findReceiverScan" resultMap="receiverMap">
+    	SELECT 
+    		orderno,'' sendercustomerid,preornextstation customercode
+    	FROM scan_transitbill
+    	<where>
+    		tenantid = #{tenantId} AND scantype='01'
+			<if test="customerCode != null and customerCode != ''">
+		        AND preornextstation = #{customerCode}
+		    </if>
+		    <if test="scanStartDate != null">
+		        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') >= #{scanStartDate}]]>
+		    </if>
+		    <if test="scanEndDate != null">
+		        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') <= #{scanEndDate}]]>
+		    </if>
+    	</where>
+    </select>
+    
+	<!-- 收件监控，查询没有在扫描表中存在的订单编号列表 infi.wang 2015-08-26 -->
+    <select id="findOrderNosNotTransitBill" resultType="java.lang.String">
+		SELECT
+			o.orderno
+		FROM
+			(
+			SELECT orderno FROM odr_order 
+			<where>
+			    tenantid = #{tenantId}
+			    <if test="senderCustomerId != null and senderCustomerId != '' ">
+			        AND sendercustomerid = #{senderCustomerId}
+			    </if>
+			    <if test="orderStartTime != null">
+				    <![CDATA[AND createtime >= #{orderStartTime}]]>
+			    </if>
+			    <if test="orderEndTime != null">
+					<![CDATA[AND createtime <= #{orderEndTime}]]>
+			    </if>
+			</where>
+			) o
+		LEFT JOIN 
+			(
+			SELECT orderno FROM scan_transitbill WHERE tenantid = #{tenantId} AND scantype='01'
+			<if test="customerCode != null and customerCode != ''">
+		        AND preornextstation = #{customerCode}
+		    </if>
+		    <if test="scanStartDate != null">
+		        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') >= #{scanStartDate}]]>
+		    </if>
+		    <if test="scanEndDate != null">
+		        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') <= #{scanEndDate}]]>
+		    </if>
+			) t
+		ON o.orderno = t.orderno
+		WHERE
+		    t.orderno IS NULL
+    </select>
+    
+    <!-- 签收监控Start infi.wang 2015-08-27 -->
+	<resultMap id="signAndTransitCountMap" type="com.chenlai.cloud.dms.monitor.contrast.entity.SignOrder">
+	    <result column="sitecode" property="siteCode" />
+		<result column="accountquantity" property="accountQuantity" />
+		<result column="transitquantity" property="transitQuantity" />
+		<result column="signedquantity" property="signedQuantity" />
+		<result column="unsignedquantity" property="unsignedQuantity" />
+	</resultMap>
+	<!-- 签收监控-按扫描监控签收统计数据 -->
+	<select id="findSignAndTransitCount" resultMap="signAndTransitCountMap">
+	    SELECT
+			mtab.sitecode,
+			COUNT(mtab.orderno) transitquantity,
+			SUM(
+				CASE
+				WHEN mtab.signorderno IS NOT NULL THEN
+					1
+				ELSE
+					0
+				END
+			) signedquantity,
+			SUM(
+				CASE
+				WHEN mtab.signorderno IS NULL THEN
+					1
+				ELSE
+					0
+				END
+			) unsignedquantity
+		FROM
+			(
+				SELECT DISTINCT
+					t.orderno,
+					t.sitecode,
+					s.orderno signorderno
+				FROM
+					scan_transitbill t
+				LEFT JOIN scan_signbill s ON t.orderno = s.orderno
+				AND t.tenantid = s.tenantid
+				WHERE
+					t.tenantid = #{tenantId}
+				AND (
+					t.scantype = '03'
+					OR t.scantype = '04'
+				)
+				<if test="siteCode != null and siteCode != ''">
+				    AND t.sitecode = #{siteCode}
+				</if>
+				<if test="scanStartDate != null">
+			        <![CDATA[AND str_to_date(t.scandate, '%Y%m%d %H%i%s') >= #{scanStartDate}]]>
+			    </if>
+			    <if test="scanEndDate != null">
+			        <![CDATA[AND str_to_date(t.scandate, '%Y%m%d %H%i%s') <= #{scanEndDate}]]>
+			    </if>
+			) mtab
+		GROUP BY
+			mtab.sitecode;
+	</select>
+	
+	<resultMap id="signAndTransitDetailMap" type="com.chenlai.cloud.dms.monitor.contrast.entity.SignOrderDetail">
+	    <result column="orderno" property="orderNo" />
+		<result column="siteoperator" property="siteOperator" />
+		<result column="scandate" property="scanDate" />
+		<result column="scantype" property="scanType" />
+		<result column="signname" property="signName" />
+		<result column="signdate" property="signDate" />
+	</resultMap>
+	<!-- 签收监控-按扫描监控签收明细数据 -->
+	<select id="findSignAndTransitDetail" resultMap="signAndTransitDetailMap">
+	    SELECT d.* FROM
+	    (
+		    SELECT
+				t.orderno,
+				t.siteoperator,
+				STR_TO_DATE(t.scandate, '%Y%m%d %H%i%s') scandate,
+				t.scantype,
+				s.signname,
+				s.createdate signdate
+			FROM
+				scan_transitbill t
+			LEFT JOIN scan_signbill s ON t.orderno = s.orderno
+			AND t.tenantid = s.tenantid
+			WHERE
+				t.tenantid = #{tenantId}
+			AND (
+				t.scantype = '03'
+				OR t.scantype = '04'
+			)
+			<if test="siteCode != null and siteCode != ''">
+			    AND t.sitecode = #{siteCode}
+			</if>
+			<if test="signStatus != null and signStatus == 'signed'">
+			    AND s.orderno IS NOT NULL
+			</if>
+			<if test="signStatus != null and signStatus == 'unsigned'">
+			    AND s.orderno IS NULL
+			</if>
+			<if test="scanStartDate != null">
+		        <![CDATA[AND str_to_date(t.scandate, '%Y%m%d %H%i%s') >= #{scanStartDate}]]>
+		    </if>
+		    <if test="scanEndDate != null">
+		        <![CDATA[AND str_to_date(t.scandate, '%Y%m%d %H%i%s') <= #{scanEndDate}]]>
+		    </if>
+		    ORDER BY t.scantype DESC
+	    ) d
+	    GROUP BY orderno
+	</select>
+	
+	<!-- 签收监控-按账单统计数据 -->
+	<select id="findSignAndAccountCount" resultMap="signAndTransitCountMap">
+		SELECT
+			mtab.nextsitecode sitecode,
+			COUNT(mtab.orderno) accountquantity,
+			SUM(
+				CASE
+				WHEN mtab.signorderno IS NOT NULL THEN
+					1
+				ELSE
+					0
+				END
+			) signedquantity,
+			SUM(
+				CASE
+				WHEN mtab.signorderno IS NULL THEN
+					1
+				ELSE
+					0
+				END
+			) unsignedquantity
+		FROM
+			(
+				SELECT DISTINCT
+					f.orderno,
+					f.nextsitecode,
+					s.orderno signorderno
+				FROM
+					fin_accountsheet f
+				LEFT JOIN scan_signbill s ON f.orderno = s.orderno
+				AND f.tenantid = s.tenantid
+				WHERE
+					f.tenantid = #{tenantId}
+					<if test="nextSiteCode != null and nextSiteCode != ''">
+					    AND f.nextsitecode = #{nextSiteCode}
+					</if>
+					<if test="createStartTime != null">
+				        <![CDATA[AND f.createtime >= #{createStartTime}]]>
+				    </if>
+				    <if test="createEndTime != null">
+				        <![CDATA[AND f.createtime <= #{createEndTime}]]>
+				    </if>
+			) mtab
+		GROUP BY
+			mtab.nextsitecode
+	</select>
+	<!-- 签收监控End infi.wang 2015-08-27 -->
+	
+    <!-- 到件监控统计表 hardy.cui 2015-08-26-->
+    <resultMap id="arriveOrderCountMap" type="com.chenlai.cloud.dms.monitor.contrast.entity.ArriveOrder">
+    	<result column="receiverquantity" property="receiverQuantity"/>
+    	<result column="arrivequantity" property="arriveQuantity"/>
+    	<result column="onlyreceiverquantity" property="onlyReceiverQuantity"/>
+    	<result column="onlyarrivequantity" property="onlyArriveQuantity"/>
+    </resultMap>
+	<select id="findArriveCount" resultMap="arriveOrderCountMap">
+		SELECT
+			SUM(rtab.receiverquantity) receiverquantity,
+			SUM(rtab.arrivequantity) arrivequantity,
+			SUM(rtab.onlyreceiverquantity) onlyreceiverquantity,
+			SUM(rtab.onlyarrivequantity) onlyarrivequantity
+		FROM
+			(
+			SELECT 
+				COUNT(orderno) receiverquantity,
+				0 arrivequantity,
+				0 onlyreceiverquantity,
+				0 onlyarrivequantity
+			FROM 
+				scan_transitbill
+			<where>
+				scantype='01' AND tenantid = #{tenantId} AND sitecode=#{branchCode}
+				<if test="receiverStartDate != null">
+			        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') >= #{receiverStartDate}]]>
+			    </if>
+			    <if test="receiverEndDate != null">
+			        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') <= #{receiverEndDate}]]>
+			    </if>
+			</where>
+			UNION
+			SELECT
+				0 receiverquantity,
+				COUNT(DISTINCT orderno) arrivequantity,
+				0 onlyreceiverquantity,
+				0 onlyarrivequantity
+			FROM 
+				scan_transitbill
+			<where>
+				(scantype='03' OR scantype='11') AND tenantid = #{tenantId} AND sitecode=#{branchCode}
+				<if test="arriveStartDate != null">
+			        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') >= #{arriveStartDate}]]>
+			    </if>
+			    <if test="arriveEndDate != null">
+			        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') <= #{arriveEndDate}]]>
+			    </if>
+			</where>
+			UNION
+			SELECT
+				0 receiverquantity,
+				0 arrivequantity,
+				COUNT(t1.orderno) onlyreceiverquantity,
+				0 onlyarrivequantity
+			FROM 
+				(
+				SELECT orderno FROM scan_transitbill
+				<where>
+					scantype='01' AND tenantid = #{tenantId} AND sitecode=#{branchCode}
+					<if test="receiverStartDate != null">
+				        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') >= #{receiverStartDate}]]>
+				    </if>
+				    <if test="receiverEndDate != null">
+				        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') <= #{receiverEndDate}]]>
+				    </if>
+				</where>
+				) t1 
+			LEFT JOIN
+				(
+				SELECT DISTINCT orderno FROM
+				scan_transitbill
+				<where>
+					(scantype='03' OR scantype='11') AND tenantid = #{tenantId} AND sitecode=#{branchCode}
+					<if test="arriveStartDate != null">
+				        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') >= #{arriveStartDate}]]>
+				    </if>
+				    <if test="arriveEndDate != null">
+				        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') <= #{arriveEndDate}]]>
+				    </if>
+				</where> 
+				)t2 
+			ON t1.orderno = t2.orderno
+			WHERE t2.orderno IS NULL
+			UNION 
+			SELECT
+				0 receiverquantity,
+				0 arrivequantity,
+				0 onlyreceiverquantity,
+				COUNT(t2.orderno) onlyarrivequantity
+			FROM 
+				(
+				SELECT orderno FROM scan_transitbill
+				<where>
+					scantype='01' AND tenantid = #{tenantId} AND sitecode=#{branchCode}
+					<if test="receiverStartDate != null">
+				        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') >= #{receiverStartDate}]]>
+				    </if>
+				    <if test="receiverEndDate != null">
+				        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') <= #{receiverEndDate}]]>
+				    </if>
+				</where>
+				) t1 
+			RIGHT JOIN
+				(
+				SELECT DISTINCT orderno FROM scan_transitbill
+				<where>
+					(scantype='03' OR scantype='11') AND tenantid = #{tenantId} AND sitecode=#{branchCode}
+					<if test="arriveStartDate != null">
+				        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') >= #{arriveStartDate}]]>
+				    </if>
+				    <if test="arriveEndDate != null">
+				        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') <= #{arriveEndDate}]]>
+				    </if>
+				</where>
+				) t2
+			ON t1.orderno=t2.orderno
+			WHERE t1.orderno IS NULL
+			)AS rtab
+	</select>
+	<!-- 到件监控扫描明细map -->
+	<resultMap id="arriveOrderDetailMap" type="com.chenlai.cloud.dms.monitor.contrast.entity.ArriveOrderDetail">
+		<result column="orderno"  property="orderNo" />
+		<result column="siteoperator"  property="siteOperator" />
+		<result column="scandate"  property="scanDate" />
+		<result column="scantype"  property="scanType" />
+	</resultMap>
+	<!-- 到件监控收件扫描数明细 -->
+	<select id="findArriveDetailOfReceiver" resultMap="arriveOrderDetailMap">
+		SELECT
+			orderno,scandate,siteoperator,scantype
+		FROM 
+			scan_transitbill
+		<where>
+			scantype='01' AND sitecode=#{branchCode} AND tenantid=#{tenantId}
+			<if test="receiverStartDate != null">
+		        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') >= #{receiverStartDate}]]>
+		    </if>
+		    <if test="receiverEndDate != null">
+		        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') <= #{receiverEndDate}]]>
+		    </if>
+		</where>
+	</select>
+	<!-- 到件监控到件扫描数明细 -->
+	<select id="findArriveDetailOfArrive" resultMap="arriveOrderDetailMap">
+		SELECT 
+			orderno,scandate,siteoperator,scantype 
+		FROM 
+			scan_transitbill
+		<where>
+			(scantype='03' OR scantype='11') AND sitecode=#{branchCode} AND tenantid=#{tenantId}
+			<if test="arriveStartDate != null">
+		        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') >= #{arriveStartDate}]]>
+		    </if>
+		    <if test="arriveEndDate != null">
+		        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') <= #{arriveEndDate}]]>
+		    </if>
+		</where>
+		GROUP BY orderno
+	</select>
+	<!-- 到件监控有收未到扫描数明细 -->
+	<select id="findArriveDetailOfOnlyReceiver" resultMap="arriveOrderDetailMap">
+		SELECT
+				t1.orderno,t1.scandate,t1.siteoperator,t1.scantype
+		FROM 
+			(
+			SELECT orderno,scandate,siteoperator,scantype FROM scan_transitbill
+			<where>
+				scantype='01' AND tenantid = #{tenantId} AND sitecode=#{branchCode}
+				<if test="receiverStartDate != null">
+			        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') >= #{receiverStartDate}]]>
+			    </if>
+			    <if test="receiverEndDate != null">
+			        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') <= #{receiverEndDate}]]>
+			    </if>
+			</where>
+			) t1 
+		LEFT JOIN
+			(
+			SELECT orderno,scandate,siteoperator,scantype FROM
+			scan_transitbill
+			<where>
+				(scantype='03' OR scantype='11') AND tenantid = #{tenantId} AND sitecode=#{branchCode}
+				<if test="arriveStartDate != null">
+			        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') >= #{arriveStartDate}]]>
+			    </if>
+			    <if test="arriveEndDate != null">
+			        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') <= #{arriveEndDate}]]>
+			    </if>
+			</where> 
+			GROUP BY orderno
+			)t2 
+		ON t1.orderno = t2.orderno
+		WHERE t2.orderno IS NULL
+	</select>
+	<!-- 到件监控有到未收扫描数明细 -->
+	<select id="findArriveDetailOfOnlyArrive" resultMap="arriveOrderDetailMap">
+		SELECT
+			t2.orderno,t2.scandate,t2.siteoperator,t2.scantype
+		FROM 
+			(
+			SELECT orderno,scandate,siteoperator,scantype FROM scan_transitbill
+			<where>
+				scantype='01' AND tenantid = #{tenantId} AND sitecode=#{branchCode}
+				<if test="receiverStartDate != null">
+			        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') >= #{receiverStartDate}]]>
+			    </if>
+			    <if test="receiverEndDate != null">
+			        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') <= #{receiverEndDate}]]>
+			    </if>
+			</where>
+			) t1 
+		RIGHT JOIN
+			(
+			SELECT orderno,scandate,siteoperator,scantype FROM scan_transitbill
+			<where>
+				(scantype='03' OR scantype='11') AND tenantid = #{tenantId} AND sitecode=#{branchCode}
+				<if test="arriveStartDate != null">
+			        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') >= #{arriveStartDate}]]>
+			    </if>
+			    <if test="arriveEndDate != null">
+			        <![CDATA[AND str_to_date(scandate, '%Y%m%d %H%i%s') <= #{arriveEndDate}]]>
+			    </if>
+			</where>
+			GROUP BY orderno
+			) t2
+		ON t1.orderno=t2.orderno
+		WHERE t1.orderno IS NULL
+	</select>
+	
+	<!-- 派件监控统计表 hardy.cui 2015-08-27-->
+    <resultMap id="dispatchOrderCountMap" type="com.chenlai.cloud.dms.monitor.contrast.entity.DispatchOrder">
+    	<result column="arrivequantity" property="arriveQuantity" />
+		<result column="dispatchquantity" property="dispatchQuantity" />
+		<result column="onlyarrivequantity" property="onlyArriveQuantity" />
+		<result column="onlydispatchquantity" property="onlyDispatchQuantity" />
+    </resultMap>
+	<select id="findDispatchCount" resultMap="dispatchOrderCountMap">
+		SELECT
+			SUM(rtab.arrivequantity) arrivequantity,
+			SUM(rtab.dispatchquantity) dispatchquantity,
+			SUM(rtab.onlyarrivequantity) onlyarrivequantity,
+			SUM(rtab.onlydispatchquantity) onlydispatchquantity
+		FROM
+			(
+			SELECT  
+				COUNT(orderno) arrivequantity,
+				0 dispatchquantity,
+				0 onlyarrivequantity,
+				0 onlydispatchquantity
+			FROM
+				scan_transitbill
+			WHERE tenantid=#{tenantId} AND scantype='03' AND sitecode=#{branchCode}
+				<if test="arriveStartDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{arriveStartDate}]]>
+				</if>
+				<if test="arriveEndDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{arriveEndDate}]]>
+				</if>
+			UNION
+			SELECT  
+				0 arrivequantity,
+				Count(orderno) dispatchquantity,
+				0 onlyarrivequantity,
+				0 onlydispatchquantity
+			FROM
+				scan_transitbill
+			WHERE tenantid=#{tenantId} AND scantype='04' AND sitecode=#{branchCode}
+				<if test="dispatchStartDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{dispatchStartDate}]]>
+				</if>
+				<if test="dispatchEndDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{dispatchEndDate}]]>
+				</if>
+			UNION
+			SELECT  
+				0 arrivequantity,
+				0 dispatchquantity,
+				Count(t1.orderno) onlyarrivequantity,
+				0 onlydispatchquantity
+			FROM
+				(
+				SELECT  
+					orderno
+				FROM
+					scan_transitbill
+				WHERE tenantid=#{tenantId} AND scantype='03' AND sitecode=#{branchCode}
+					<if test="arriveStartDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{arriveStartDate}]]>
+					</if>
+					<if test="arriveEndDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{arriveEndDate}]]>
+					</if>
+				) t1 
+				LEFT JOIN
+				(
+				SELECT  
+					orderno
+				FROM
+					scan_transitbill
+				WHERE tenantid=#{tenantId} AND scantype='04' AND sitecode=#{branchCode}
+					<if test="dispatchStartDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{dispatchStartDate}]]>
+					</if>
+					<if test="dispatchEndDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{dispatchEndDate}]]>
+					</if>	
+				) t2
+				ON t1.orderno=t2.orderno
+			WHERE t2.orderno IS NULL
+			UNION
+			SELECT  
+				0 arrivequantity,
+				0 dispatchquantity,
+				0 onlyarrivequantity,
+				Count(t2.orderno) onlydispatchquantity
+			FROM
+				(
+				SELECT  
+					orderno
+				FROM
+					scan_transitbill
+				WHERE tenantid=#{tenantId} AND scantype='03' AND sitecode=#{branchCode}
+					<if test="arriveStartDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{arriveStartDate}]]>
+					</if>
+					<if test="arriveEndDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{arriveEndDate}]]>
+					</if>
+				) t1 
+				RIGHT JOIN
+				(
+				SELECT  
+					orderno
+				FROM
+					scan_transitbill
+				WHERE tenantid=#{tenantId} AND scantype='04' AND sitecode=#{branchCode}
+					<if test="dispatchStartDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{dispatchStartDate}]]>
+					</if>
+					<if test="dispatchEndDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{dispatchEndDate}]]>
+					</if>	
+				) t2
+				ON t1.orderno=t2.orderno
+			WHERE t1.orderno IS NULL
+		)rtab
+	</select>
+	
+	<!-- 派件监控扫描明细map -->
+	<resultMap id="dispatchOrderDetailMap" type="com.chenlai.cloud.dms.monitor.contrast.entity.DispatchOrderDetail">
+		<result column="orderno" property="orderNo" />
+		<result column="siteoperator" property="siteOperator" />
+		<result column="scandate" property="scanDate" />
+		<result column="scantype" property="scanType" />
+		<result column="preornextstation" property="preOrNextStation" />
+	</resultMap>
+	
+	<!-- 派件监控扫描到件数订单详情 -->
+	<select id="findDispatchDetailOfArrive" resultMap="dispatchOrderDetailMap">
+		SELECT 
+			orderno,siteoperator,scandate,scantype,preornextstation
+		FROM
+			scan_transitbill
+		WHERE tenantid=#{tenantId} AND scantype='03' AND sitecode=#{branchCode}
+			<if test="arriveStartDate != null">
+				<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{arriveStartDate}]]>
+			</if>
+			<if test="arriveEndDate != null">
+				<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{arriveEndDate}]]>
+			</if>
+	</select>
+	
+	<!-- 派件监控扫描派件数订单详情 -->
+	<select id="findDispatchDetailOfDispatch" resultMap="dispatchOrderDetailMap">
+		SELECT 
+			orderno,siteoperator,scandate,scantype,preornextstation
+		FROM
+			scan_transitbill
+		WHERE tenantid=#{tenantId} AND scantype='04' AND sitecode=#{branchCode}
+			<if test="dispatchStartDate != null">
+				<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{dispatchStartDate}]]>
+			</if>
+			<if test="dispatchEndDate != null">
+				<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{dispatchEndDate}]]>
+			</if>
+	</select>
+	
+	<!-- 派件监控扫描有到无派数订单详情 -->
+	<select id="findDispatchDetailOfOnlyArrive" resultMap="dispatchOrderDetailMap">
+			SELECT  
+				t1.orderno,t1.siteoperator,t1.scandate,t1.scantype,t1.preornextstation
+			FROM
+				(
+				SELECT  
+					orderno,siteoperator,scandate,scantype,preornextstation
+				FROM
+					scan_transitbill
+				WHERE tenantid=#{tenantId} AND scantype='03' AND sitecode=#{branchCode}
+					<if test="arriveStartDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{arriveStartDate}]]>
+					</if>
+					<if test="arriveEndDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{arriveEndDate}]]>
+					</if>
+				) t1 
+				LEFT JOIN
+				(
+				SELECT  
+					orderno,siteoperator,scandate,scantype,preornextstation
+				FROM
+					scan_transitbill
+				WHERE tenantid=#{tenantId} AND scantype='04' AND sitecode=#{branchCode}
+					<if test="dispatchStartDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{dispatchStartDate}]]>
+					</if>
+					<if test="dispatchEndDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{dispatchEndDate}]]>
+					</if>
+				) t2
+				ON t1.orderno=t2.orderno
+			WHERE t2.orderno IS NULL
+	</select>
+	
+	<!-- 派件监控扫描有派无到订单详情 -->
+	<select id="findDispatchDetailOfOnlyDispatch" resultMap="dispatchOrderDetailMap">
+			SELECT  
+				t2.orderno,t2.siteoperator,t2.scandate,t2.scantype,t2.preornextstation
+			FROM
+				(
+				SELECT  
+					orderno,siteoperator,scandate,scantype,preornextstation
+				FROM
+					scan_transitbill
+				WHERE tenantid=#{tenantId} AND scantype='03' AND sitecode=#{branchCode}
+					<if test="arriveStartDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{arriveStartDate}]]>
+					</if>
+					<if test="arriveEndDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{arriveEndDate}]]>
+					</if>
+				) t1 
+				RIGHT JOIN
+				(
+				SELECT  
+					orderno,siteoperator,scandate,scantype,preornextstation
+				FROM
+					scan_transitbill
+				WHERE tenantid=#{tenantId} AND scantype='04' AND sitecode=#{branchCode}
+					<if test="dispatchStartDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{dispatchStartDate}]]>
+					</if>
+					<if test="dispatchEndDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{dispatchEndDate}]]>
+					</if>	
+				) t2
+				ON t1.orderno=t2.orderno
+			WHERE t1.orderno IS NULL
+	</select>
+	
+	<!-- 发件监控统计表 hardy.cui 2015-08-27-->
+    <resultMap id="senderOrderCountMap" type="com.chenlai.cloud.dms.monitor.contrast.entity.SenderOrder">
+    	<result column="senderquantity" property="senderQuantity" />
+    	<result column="arrivequantity" property="arriveQuantity" />
+		<result column="onlysenderquantity" property="onlySenderQuantity" />
+		<result column="onlyarrivequantity" property="onlyArriveQuantity" />
+    </resultMap>
+	<select id="findSenderCount" resultMap="senderOrderCountMap">
+		SELECT 
+			SUM(rtab.senderquantity) senderquantity,
+    		SUM(rtab.arrivequantity) arrivequantity,
+       		SUM(rtab.onlysenderquantity) onlysenderquantity,
+       		SUM(rtab.onlyarrivequantity) onlyarrivequantity
+    	FROM 
+		(
+			SELECT count(orderno) senderquantity,
+			       0 arrivequantity,
+			       0 onlysenderquantity,
+			       0 onlyarrivequantity
+			FROM 
+				scan_transitbill
+			<where>
+				tenantid=#{tenantId} AND scantype='02'
+				<if test="centerBranch != null and centerBranch != ''">
+					AND sitecode=#{centerBranch}
+				</if>
+				<if test="arriveBranch != null and arriveBranch != ''">
+					AND preornextstation=#{arriveBranch}
+				</if>
+				<if test="senderStartDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{senderStartDate}]]>
+				</if>
+				<if test="senderEndDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{senderEndDate}]]>
+				</if>
+			</where>
+			UNION
+			SELECT 0 senderquantity,
+			       count(orderno) arrivequantity,
+			       0 onlysenderquantity,
+			       0 onlyarrivequantity
+			FROM 
+				scan_transitbill
+			<where>
+				tenantid=#{tenantId} AND scantype='03'
+				<if test="arriveBranch != null and arriveBranch != ''">
+					AND sitecode=#{arriveBranch}
+				</if>
+				<if test="centerBranch != null and centerBranch != ''">
+					AND preornextstation=#{centerBranch}
+				</if>
+				<if test="arriveStartDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{arriveStartDate}]]>
+				</if>
+				<if test="arriveEndDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{arriveEndDate}]]>
+				</if>
+			</where>
+			UNION
+			SELECT 0 senderquantity,
+			       0 arrivequantity,
+			       count(t1.orderno) onlysenderquantity,
+			       0 onlyarrivequantity
+			FROM
+			(
+				SELECT 
+					orderno
+				FROM 
+					scan_transitbill
+				<where>
+					tenantid=#{tenantId} AND scantype='02'
+					<if test="centerBranch != null and centerBranch != ''">
+						AND sitecode=#{centerBranch}
+					</if>
+					<if test="arriveBranch != null and arriveBranch != ''">
+						AND preornextstation=#{arriveBranch}
+					</if>
+					<if test="senderStartDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{senderStartDate}]]>
+					</if>
+					<if test="senderEndDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{senderEndDate}]]>
+					</if>
+				</where>
+			)t1 
+			LEFT JOIN
+			(
+				SELECT
+					orderno
+				FROM 
+					scan_transitbill
+				<where>
+					tenantid=#{tenantId} AND scantype='03'
+					<if test="arriveBranch != null and arriveBranch != ''">
+						AND sitecode=#{arriveBranch}
+					</if>
+					<if test="centerBranch != null and centerBranch != ''">
+						AND preornextstation=#{centerBranch}
+					</if>
+					<if test="arriveStartDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{arriveStartDate}]]>
+					</if>
+					<if test="arriveEndDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{arriveEndDate}]]>
+					</if>
+				</where>
+			)t2
+			ON t1.orderno=t2.orderno
+			WHERE t2.orderno IS NULL
+			UNION
+			SELECT 0 senderquantity,
+			       0 arrivequantity,
+			       0 onlysenderquantity,
+			       count(t2.orderno) onlyarrivequantity
+			FROM
+			(
+				SELECT 
+					orderno
+				FROM 
+					scan_transitbill
+				<where>
+					tenantid=#{tenantId} AND scantype='02'
+					<if test="centerBranch != null and centerBranch != ''">
+						AND sitecode=#{centerBranch}
+					</if>
+					<if test="arriveBranch != null and arriveBranch != ''">
+						AND preornextstation=#{arriveBranch}
+					</if>
+					<if test="senderStartDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{senderStartDate}]]>
+					</if>
+					<if test="senderEndDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{senderEndDate}]]>
+					</if>
+				</where>
+			)t1 
+			RIGHT JOIN
+			(
+				SELECT
+					orderno
+				FROM 
+					scan_transitbill
+				<where>
+					tenantid=#{tenantId} AND scantype='03'
+					<if test="arriveBranch != null and arriveBranch != ''">
+						AND sitecode=#{arriveBranch}
+					</if>
+					<if test="centerBranch != null and centerBranch != ''">
+						AND preornextstation=#{centerBranch}
+					</if>
+					<if test="arriveStartDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{arriveStartDate}]]>
+					</if>
+					<if test="arriveEndDate != null">
+						<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{arriveEndDate}]]>
+					</if>
+				</where>
+			)t2
+			ON t1.orderno=t2.orderno
+			WHERE t1.orderno IS NULL							
+		)rtab
+	</select>
+	
+	<!-- 发件监控扫描明细map -->
+	<resultMap id="senderOrderDetailMap" type="com.chenlai.cloud.dms.monitor.contrast.entity.SenderOrderDetail">
+		<result column="orderno" property="orderNo" />
+		<result column="siteoperator" property="siteOperator" />
+		<result column="scandate" property="scanDate" />
+		<result column="scantype" property="scanType" />
+		<result column="preornextstation" property="preOrNextStation" />
+	</resultMap>
+	<!-- 发件监控中心发件数订单详情 -->
+	<select id="findSenderDetailOfSender" resultMap="senderOrderDetailMap">
+		SELECT  
+			orderno,siteoperator,scandate,scantype,preornextstation
+		FROM
+			scan_transitbill
+		<where>
+			tenantid=#{tenantId} AND scantype='02'
+			<if test="centerBranch != null and centerBranch != ''">
+				AND sitecode=#{centerBranch}
+			</if>
+			<if test="arriveBranch != null and arriveBranch != ''">
+				AND preornextstation=#{arriveBranch}
+			</if>
+			<if test="senderStartDate != null">
+				<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{senderStartDate}]]>
+			</if>
+			<if test="senderEndDate != null">
+				<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{senderEndDate}]]>
+			</if>
+		</where>
+	</select>
+	<!-- 发件监控网点到件数订单详情 -->
+	<select id="findSenderDetailOfArrive" resultMap="senderOrderDetailMap">
+		SELECT  
+			orderno,siteoperator,scandate,scantype,preornextstation
+		FROM
+			scan_transitbill
+		<where>
+			tenantid=#{tenantId} AND scantype='03'
+			<if test="arriveBranch != null and arriveBranch != ''">
+				AND sitecode=#{arriveBranch}
+			</if>
+			<if test="centerBranch != null and centerBranch != ''">
+				AND preornextstation=#{centerBranch}
+			</if>
+			<if test="arriveStartDate != null">
+				<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{arriveStartDate}]]>
+			</if>
+			<if test="arriveEndDate != null">
+				<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{arriveEndDate}]]>
+			</if>
+		</where>
+	</select>
+	<!-- 发件监控有发未到数订单详情 -->
+	<select id="findSenderDetailOfOnlySender" resultMap="senderOrderDetailMap">
+		SELECT
+			t1.orderno,t1.siteoperator,t1.scandate,t1.scantype,t1.preornextstation
+		FROM
+		(
+			SELECT 
+				orderno,siteoperator,scandate,scantype,preornextstation
+			FROM 
+				scan_transitbill
+			<where>
+				tenantid=#{tenantId} AND scantype='02'
+				<if test="centerBranch != null and centerBranch != ''">
+					AND sitecode=#{centerBranch}
+				</if>
+				<if test="arriveBranch != null and arriveBranch != ''">
+					AND preornextstation=#{arriveBranch}
+				</if>
+				<if test="senderStartDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{senderStartDate}]]>
+				</if>
+				<if test="senderEndDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{senderEndDate}]]>
+				</if>
+			</where>
+		)t1 
+		LEFT JOIN
+		(
+			SELECT
+				orderno,siteoperator,scandate,scantype,preornextstation
+			FROM 
+				scan_transitbill
+			<where>
+				tenantid=#{tenantId} AND scantype='03'
+				<if test="arriveBranch != null and arriveBranch != ''">
+					AND sitecode=#{arriveBranch}
+				</if>
+				<if test="centerBranch != null and centerBranch != ''">
+					AND preornextstation=#{centerBranch}
+				</if>
+				<if test="arriveStartDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{arriveStartDate}]]>
+				</if>
+				<if test="arriveEndDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{arriveEndDate}]]>
+				</if>
+			</where>
+		)t2
+		ON t1.orderno=t2.orderno
+		WHERE t2.orderno IS NULL
+	</select>
+	<!-- 发件监控有到未发数订单详情 -->
+	<select id="findSenderDetailOfOnlyArrive" resultMap="senderOrderDetailMap">
+		SELECT
+			t2.orderno,t2.siteoperator,t2.scandate,t2.scantype,t2.preornextstation
+		FROM
+		(
+			SELECT 
+				orderno,siteoperator,scandate,scantype,preornextstation
+			FROM 
+				scan_transitbill
+			<where>
+				tenantid=#{tenantId} AND scantype='02'
+				<if test="centerBranch != null and centerBranch != ''">
+					AND sitecode=#{centerBranch}
+				</if>
+				<if test="arriveBranch != null and arriveBranch != ''">
+					AND preornextstation=#{arriveBranch}
+				</if>
+				<if test="senderStartDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{senderStartDate}]]>
+				</if>
+				<if test="senderEndDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{senderEndDate}]]>
+				</if>
+			</where>
+		)t1 
+		RIGHT JOIN
+		(
+			SELECT
+				orderno,siteoperator,scandate,scantype,preornextstation
+			FROM 
+				scan_transitbill
+			<where>
+				tenantid=#{tenantId} AND scantype='03'
+				<if test="arriveBranch != null and arriveBranch != ''">
+					AND sitecode=#{arriveBranch}
+				</if>
+				<if test="centerBranch != null and centerBranch != ''">
+					AND preornextstation=#{centerBranch}
+				</if>
+				<if test="arriveStartDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')>=#{arriveStartDate}]]>
+				</if>
+				<if test="arriveEndDate != null">
+					<![CDATA[ AND  str_to_date(scandate,'%Y%m%d %H%i%s')<=#{arriveEndDate}]]>
+				</if>
+			</where>
+		)t2
+		ON t1.orderno=t2.orderno
+		WHERE t1.orderno IS NULL	
+	</select>
+</mapper>

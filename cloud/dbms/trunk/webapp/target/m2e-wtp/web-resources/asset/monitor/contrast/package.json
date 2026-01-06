@@ -1,0 +1,10 @@
+{
+    "name": "contrast",
+    "family": "dms",
+    "description": DMS监控数据对比模块",
+    "author": "infi.wang",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["receiver.js"]
+    }
+}

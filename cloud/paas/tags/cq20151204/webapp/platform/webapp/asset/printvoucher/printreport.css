@@ -1,0 +1,21 @@
+.ui-design-table {
+	position: relative;
+	display: inline-block;
+	width: 200px;
+	height: 400px;
+	border: 1px solid #222;
+}
+.ui-table-caption {
+	height: 30px;
+	line-height: 30px;
+	background-color: #eee;
+	text-align: center;
+	font-weight: bold;
+}
+.ui-table-body {
+	height:368px;
+	overflow: auto;
+}
+.ui-table-body ul {
+	margin-left: 10px;
+}

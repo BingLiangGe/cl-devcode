@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.boss.problemfeedback.dao.IProblemHandleDao">
+	<!-- 问题map -->
+	<resultMap id="ProblemHandleMap" type="com.chenlai.cloud.boss.problemfeedback.entity.ProblemHandle">
+		<result column="handleId" property="handleId"/>
+		<result column="questionId" property="questionId"/>
+		<result column="handler" property="handler" />
+		<result column="handleTime" property="handleTime" />
+		<result column="handleMethod" property="handleMethod" />
+		<result column="handleContent" property="handleContent" />
+		<result column="nextHandler" property="nextHandler" />
+	</resultMap>
+	
+	<!-- 添加问题处理信息 -->
+	<insert id="addProblemHandle" parameterType="com.chenlai.cloud.boss.problemfeedback.entity.ProblemHandle">
+		INSERT INTO problem_handle(questionid, handler, handletime, handlemethod, handlecontent, nexthandler) 
+		VALUES (#{questionId}, #{handler}, #{handleTime}, #{handleMethod}, #{handleContent}, #{nextHandler})
+	</insert>
+	
+	<!-- 查询问题处理信息 -->
+	<select id="queryProblemHandle" resultMap="ProblemHandleMap">
+	    SELECT handleid, questionid, handler, handletime, handlemethod, handlecontent, nexthandler
+	    FROM problem_handle
+	    WHERE 1=1 
+	    <if test="questionId != null and questionId != ''">
+	        AND questionid = #{questionId}
+	    </if>
+	    ORDER BY handleid desc;
+	</select>
+</mapper>

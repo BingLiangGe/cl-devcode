@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.pay.sys.dao.IProductDao"> 
+
+	<!-- Result Map  -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.pay.sys.entity.Product" >
+		<result column="productcode" property="productCode" />
+		<result column="productname" property="productName" />
+		<result column="productkey" property="productKey" />
+		<result column="remark" property="remark" />
+	</resultMap>
+	
+	<!-- 新增记录 -->
+	<insert id="add" parameterType="Object" >
+		INSERT INTO pay_product (productcode,productname,productkey,remark) VALUES (#{item.productCode},#{item.productName},#{item.productKey},#{item.remark})
+	</insert>
+	
+	<!-- 修改记录 -->
+	<update id="update">
+		UPDATE pay_product SET productcode = #{productCode},productname = #{productName},productkey = #{productKey},remark = #{remark} WHERE id = #{id}  
+	</update>
+	
+	<!--  获取产品密钥 -->
+	<select id="getProductKey" parameterType="Object" resultType="String">
+		SELECT productkey FROM pay_product WHERE productcode = #{productCode}
+	</select>
+</mapper>

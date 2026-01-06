@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:aop="http://www.springframework.org/schema/aop" xmlns:tx="http://www.springframework.org/schema/tx"
+	xmlns:mvc="http://www.springframework.org/schema/mvc" xmlns:task="http://www.springframework.org/schema/task"
+	xmlns:p="http://www.springframework.org/schema/p" xmlns:cache="http://www.springframework.org/schema/cache"
+	xmlns:c="http://www.springframework.org/schema/c" xmlns:util="http://www.springframework.org/schema/util" 
+	xsi:schemaLocation="http://www.springframework.org/schema/beans   
+		http://www.springframework.org/schema/beans/spring-beans-4.0.xsd   
+		http://www.springframework.org/schema/context   
+		http://www.springframework.org/schema/context/spring-context-4.0.xsd   
+		http://www.springframework.org/schema/tx   
+		http://www.springframework.org/schema/tx/spring-tx-4.0.xsd   
+		http://www.springframework.org/schema/aop    
+		http://www.springframework.org/schema/aop/spring-aop-4.0.xsd
+		http://www.springframework.org/schema/cache 
+		http://www.springframework.org/schema/cache/spring-cache.xsd  
+		http://www.springframework.org/schema/mvc  
+		http://www.springframework.org/schema/mvc/spring-mvc-4.0.xsd
+		http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task-4.0.xsd
+		http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-3.1.xsd">
+	<!-- 设置使用注解的类所在的jar包 -->
+	<context:component-scan base-package="com.chenlai.cloud.ems" />
+	<cache:annotation-driven />
+	<task:annotation-driven /> <!-- 定时器开关-->  
+	<import resource="classpath:net/bull/javamelody/monitoring-spring.xml" />
+	<context:property-placeholder location="file:c:/ems/conf/*.properties"/> 
+	<util:properties id="properties" location="file:c:/ems/conf/resource.properties"/>  
+	<bean id='jedisConnectionFactory'
+		class='org.springframework.data.redis.connection.jedis.JedisConnectionFactory'
+		p:host-name='${redis.host}' p:port='${redis.port}' p:use-pool='true' />
+    <bean id="stringRedisSerializer"  
+        class="org.springframework.data.redis.serializer.StringRedisSerializer">  
+    </bean> 
+	<!-- redis template definition -->
+	<bean id='redisTemplate' class='org.springframework.data.redis.core.RedisTemplate'
+		p:connection-factory-ref='jedisConnectionFactory' p:keySerializer-ref="stringRedisSerializer"  
+        p:hashKeySerializer-ref="stringRedisSerializer">
+	</bean>
+	<!-- declare Redis Cache Manager -->
+	<bean id="cacheManager" class="org.springframework.data.redis.cache.RedisCacheManager"
+		c:template-ref="redisTemplate" />
+
+	<bean id="abstractXADataSource" class="com.atomikos.jdbc.AtomikosDataSourceBean"
+		init-method="init" destroy-method="close" abstract="true">
+		<property name="poolSize" value="${jdbc.poolSize}" />
+		<property name="minPoolSize" value="${jdbc.minPoolSize}" />
+		<property name="maxPoolSize" value="${jdbc.maxPoolSize}" />
+		<property name="borrowConnectionTimeout" value="${jdbc.borrowConnectionTimeout}" />
+		<property name="reapTimeout" value="${jdbc.reapTimeout}" />
+		<!-- 最大空闲时间 -->
+		<property name="maxIdleTime" value="${jdbc.maxIdleTime}" />
+		<property name="maintenanceInterval" value="${jdbc.maintenanceInterval}" />
+		<property name="loginTimeout" value="${jdbc.loginTimeout}" />
+	    <property name="logWriter" value="${jdbc.logWriter}" />
+        <property name="maxLifetime" value="${jdbc.maxLifetime}" />
+	</bean>
+	<!-- mysql数据源 -->
+	<bean id="mysqlDataSource" parent="abstractXADataSource">
+		<!-- value只要两个数据源不同就行，随便取名 -->
+		<property name="uniqueResourceName" value="mysql" />
+		<property name="xaDataSourceClassName"
+			value="com.mysql.jdbc.jdbc2.optional.MysqlXADataSource" />
+		<property name="xaProperties">
+			<props>
+				<prop key="URL">${jdbc.url}</prop>
+				<prop key="user">${jdbc.username}</prop>
+				<prop key="password">${jdbc.password}</prop>
+				<prop key="pinGlobalTxToPhysicalConnection">true</prop>
+			</props>
+		</property>
+		<property name="testQuery">
+			<value>select 1</value>
+		</property>
+	</bean>
+	<!--oracle数据源 -->
+	<bean id="oracleDataSource" parent="abstractXADataSource">
+		<!-- value只要两个数据源不同就行，随便取名 -->
+		<property name="uniqueResourceName" value="oracle" />
+		<property name="xaDataSourceClassName"
+			value="oracle.jdbc.xa.client.OracleXADataSource" />          
+		<property name="xaProperties">
+			<props>
+				<prop key="URL">${jdbc.oracle.url}</prop>
+				<prop key="user">${jdbc.oracle.username}</prop>
+				<prop key="password">${jdbc.oracle.password}</prop>
+			</props>
+		</property>
+	</bean>
+
+	<!-- 分布式事务控制 -->
+	<bean id="atomikosTransactionManager" class="com.atomikos.icatch.jta.UserTransactionManager"
+		init-method="init" destroy-method="close">
+		<property name="forceShutdown">
+			<value>true</value>
+		</property>
+	</bean>
+	<bean id="atomikosUserTransaction" class="com.atomikos.icatch.jta.UserTransactionImp">
+		<property name="transactionTimeout" value="3000" />
+	</bean>
+	<bean id="springTransactionManager"
+		class="org.springframework.transaction.jta.JtaTransactionManager">
+		<property name="transactionManager">
+			<ref bean="atomikosTransactionManager" />
+		</property>
+		<property name="userTransaction">
+			<ref bean="atomikosUserTransaction" />
+		</property>
+		 <!-- 必须设置，否则程序出现异常 JtaTransactionManager does not support custom isolation levels by default -->
+		<property name="allowCustomIsolationLevels" value="true"/>
+	</bean>
+	<!--注解方式事务配置 <tx:annotation-driven transaction-manager="springTransactionManager" /> 
+	                           被拦截的service层需要基于接口开发的，否则事务没效
+	-->
+	<!--注解方式事务配置-->
+	<!-- <tx:annotation-driven transaction-manager="springTransactionManager" />  -->
+	<!-- 接口结尾Service下的所有方法都可以回滚 -->
+	<aop:config proxy-target-class="true">
+		<aop:pointcut expression="execution(* com.chenlai.cloud.ems.*.*Service.*(..))"
+			id="txPointcut" />
+		<aop:advisor advice-ref="txAdvice" pointcut-ref="txPointcut" />
+	</aop:config>
+	<tx:advice id="txAdvice" transaction-manager="springTransactionManager">
+		<tx:attributes>
+			<tx:method name="get*" propagation="REQUIRED" read-only="true" />
+			<tx:method name="count*" propagation="REQUIRED" read-only="true" />
+			<tx:method name="find*" propagation="REQUIRED" read-only="true" />
+			<tx:method name="query*" propagation="REQUIRED" read-only="true" />
+			<tx:method name="has*" propagation="REQUIRED" read-only="true" />
+			<tx:method name="locate*" propagation="REQUIRED" read-only="true" />
+			<tx:method name="list*" propagation="REQUIRED" read-only="true" />
+			<tx:method name="*" propagation="REQUIRED" rollback-for="Exception" />
+		</tx:attributes>
+	</tx:advice> 
+
+	<!-- 创建SqlSessionFactory，同时指定数据源 <property name="mapperLocations" value="classpath:com/tbs/mapper/User.xml" 
+		/> -->
+	<bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+		<property name="dataSource" ref="mysqlDataSource" />
+		<property name="configLocation" value="classpath:mybatis-config.xml"></property>
+		<!-- 所有配置的mapper文件 -->
+		<property name="mapperLocations" value="classpath:mapper/*.xml" />
+	</bean>
+	<bean id="oracle_jdbcTemplate" class="org.springframework.jdbc.core.JdbcTemplate">
+		<property name="dataSource" ref="oracleDataSource"></property>
+	</bean>
+	<bean id="emsMysql_jdbcTemplate" class="org.springframework.jdbc.core.JdbcTemplate">
+		<property name="dataSource" ref="mysqlDataSource"></property>
+	</bean>
+	<!-- 扫描Mybatis Mapper 加载到容器中 -->
+	<bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+		<property name="basePackage" value="com.chenlai.cloud.ems" />
+		<property name="markerInterface" value="com.chenlai.cloud.ems.basicdata.IMybatisDao" />
+	</bean>
+
+	<!-- Spring加载完成执行MessageService，初始化消息 -->
+	<bean class="com.chenlai.cloud.ems.util.message.MessageManager"
+		init-method="start" />
+
+	<bean id="quartzScheduler"
+		class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
+		<property name="exposeSchedulerInRepository" value="true" />
+	</bean>
+
+	<task:scheduled-tasks>  
+        <!--  这里表示的是每天23：55分执行   -->  
+        <task:scheduled ref="remotoDownDataService" method="synDataTask" cron="0 55 23 * * ?" />  
+        <!-- 每个月15号23：00触发 -->
+        <task:scheduled ref="remotoDownDataService" method="delAllHistoryTask" cron="0 0 23 15 * ?" />  
+        <!-- 数据上传，每五分钟执行一次 -->
+        <task:scheduled ref="xfDBUploadTask" method="uploadData" cron="0 0/5 * * * ?"/>
+    </task:scheduled-tasks>  
+</beans>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">CL_Util_hub</string>
+    <string name="hello_world">Hello world!</string>
+    <string name="action_settings">Settings</string>
+    <string name="title_activity_capture">CaptureActivity</string>
+    <string name="title_activity_qccode_local">QCCodeLocalActivity</string>
+    <string name="title_activity_amap">AMapActivity</string>
+    <string name="title_activity_location_activty">LocationActivty</string>
+    <string name="title_activity_geo_code_actity">GeoCodeActity</string>
+    <string name="title_activity_baidu_map">BaiduMapActivity</string>
+    <string name="title_activity_location_list">LocationListActivity</string>
+    <string name="title_activity_location_today_list">LocationTodayListActivity</string>
+
+</resources>

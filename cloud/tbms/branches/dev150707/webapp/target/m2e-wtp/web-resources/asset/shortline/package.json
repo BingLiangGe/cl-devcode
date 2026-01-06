@@ -1,0 +1,10 @@
+{
+    "name": "shortline",
+    "family": "tms",
+    "description": "短驳",
+    "author": "summer",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["shortline.js","shortline.css"]
+    }
+}

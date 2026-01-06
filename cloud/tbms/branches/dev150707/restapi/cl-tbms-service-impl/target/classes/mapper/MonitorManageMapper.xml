@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.monitormanage.ISendMonitorDao">
+    <resultMap id="StowageMap" type="com.chenlai.cloud.tms.monitormanage.StowageMonitorDetail">
+	    <result column="tenantid"  property="tenantId" />
+		<result column="prestowageno"  property="preStowageNo" />
+		<result column="truckno"  property="truckNo" />
+		<result column="stowagetype"  property="stowageType" />
+		<result column="jobtype"  property="jobType" />
+		<result column="stowageno"  property="stowageNo" />
+		<result column="transportjobno"  property="transportJobNo" />
+		<result column="etd"  property="etd" />
+		<result column="eta"  property="eta" />
+		<result column="depaturebranch"  property="depatureBranch" />
+		
+		<result column="viabranch"  property="viaBranch" />
+		<result column="targetbranch"  property="targetBranch" />
+		<result column="vehiclesupplier"  property="vehicleSupplier" />
+		<result column="contactor"  property="contactor" />
+		<result column="tel"  property="tel" />
+		<result column="vehicleno"  property="vehicleNo" />
+		<result column="vehiclelicense"  property="vehicleLicense" />
+		<result column="vehiclelicenseattach"  property="vehicleLicenseAttach" />
+		<result column="driver"  property="driver" />
+		<result column="drivinglicensename"  property="drivingLicenseName" />
+	
+		<result column="branchcode"  property="branchCode" />
+		<result column="remark"  property="remark" />
+		<result column="vehiclesupplier"  property="vehicleSupplier" />
+		<result column="creator"  property="creator" />
+		<result column="createtime"  property="createTime" />
+		
+		<result column="stowageamount"  property="stowageAmount" />
+		<result column="transitamount"  property="transitAmount" />
+		<result column="stowagenottransit"  property="stowageNotTransit" />
+		<result column="transitnotstowage"  property="transitNotStowage" />
+		<result column="goodsname" property = "goodsName"/>
+		<result column="receivercustomer" property = "receiverCustomer"/>
+		
+		<result column="totalquantity"  property="totalQuantity" />
+		<result column="totalvolume"  property="totalVolume" />
+		<result column="totalweight"  property="totalWeight" />
+		<result column="senderbranch"  property="senderBranch" />
+		<result column="receiverdestination" property = "receiverDestination"/>
+		<result column="destinationname" property = "destinationName"/>
+		<result column="receiverbranch" property = "receiverBranch"/>
+		
+		<result column="transporttypeid"  property="transPortTypeId" />
+		<result column="transporttypename"  property="transPortTypeName" />
+		<result column="pickupmethodid"  property="pickupMethodId" />
+		<result column="pickupmethodname"  property="pickupMethodName" />
+		<result column="shippingmethodid" property = "shippingMethodId"/>
+		<result column="shippingmethodname" property = "shippingMethodName"/>
+	</resultMap>
+  
+        	<!-- 用于select查询公用抽取的列 -->
+	<sql id="StowageDetailColumns">
+	    <![CDATA[
+		fa.tenantid,fa.prestowageno,fa.truckno,fa.stowagetype,fa.jobtype
+		,fa.stowageno,fa.transportjobno,fa.etd,fa.eta,fa.depaturebranch
+		,fa.viabranch,fa.targetbranch,fa.vehiclesupplier,fa.contactor,fa.tel
+		,fa.vehicleno,fa.vehiclelicense,fa.driver,fa.drivinglicensename
+		,fa.branchcode,fa.remark,fa.vehiclesupplier,fa.creator,fa.createtime
+		,(
+		SELECT if(
+						COUNT(dst.waybillno) is null
+						,0
+						,COUNT(dst.waybillno)
+						) 
+			FROM sw_stowagedetail dst 
+			 WHERE fa.stowageno = dst.stowageno AND fa.tenantid = dst.tenantid
+		GROUP BY dst.stowageno
+		) as stowageamount
+		,(
+			SELECT COUNT(tb.orderno)  
+			FROM pda_transitbill tb
+				where fa.truckno =tb.truckno AND tb.branchcode = fa.depaturebranch AND tb.tenantid = fa.tenantid AND tb.scantype = '05'
+			GROUP BY tb.truckno
+		)as transitamount
+		,(
+			SELECT COUNT(zz.orderno) FROM (SELECT tb.orderno,tb.scantype,st.* FROM 
+				(
+				SELECT st.truckno,st.depaturebranch,st.tenantid,dst.waybillno,st.stowageno FROM sw_stowage st , sw_stowagedetail dst
+				WHERE st.stowageno = dst.stowageno AND st.tenantid = dst.tenantid
+				) AS st
+			INNER JOIN pda_transitbill tb ON st.truckno =tb.truckno AND tb.branchcode = st.depaturebranch AND tb.tenantid = st.tenantid
+		) zz
+		WHERE  
+		zz.stowageno = fa.stowageno
+		AND zz.scantype = '05'
+		AND zz.orderno IS NOT NULL
+		AND ( zz.waybillno = zz.orderno)
+		GROUP BY zz.tenantid,zz.depaturebranch,zz.truckno
+
+		)as transitnotstowage
+		, (
+			SELECT COUNT(zz.waybillno) FROM (SELECT tb.orderno,tb.scantype,st.* FROM 
+				(
+				SELECT st.truckno,st.depaturebranch,st.tenantid,dst.waybillno,st.stowageno FROM sw_stowage st , sw_stowagedetail dst
+				WHERE st.stowageno = dst.stowageno AND st.tenantid = dst.tenantid
+				) AS st
+			INNER JOIN pda_transitbill tb ON st.truckno =tb.truckno AND tb.branchcode = st.depaturebranch AND tb.tenantid = st.tenantid
+		) zz
+		WHERE  
+		zz.stowageno = fa.stowageno
+		AND zz.scantype = '05'
+		AND zz.waybillno IS NOT NULL
+		AND ( zz.waybillno = zz.orderno)
+		GROUP BY zz.tenantid,zz.depaturebranch,zz.truckno
+
+		)as stowagenottransit
+	    ]]>
+	</sql>
+	
+	<sql id="StowageDetail_Where_Clause">
+	    WHERE fa.tenantid = #{tenantId}
+	    <choose>
+		    <when test="stowageNos != null and stowageNos.size>0">
+		        AND fa.stowageno in 
+		        <foreach collection="stowageNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		   <otherwise>
+	     <if test="depatureBranchs != null and depatureBranchs.size>0">
+		      AND fa.depaturebranch in 
+		   <foreach collection="depatureBranchs" index="index" item="item" open="(" separator="," close=")">
+		     #{item}
+		   </foreach>		         	     		
+		 </if>
+	    <if test="targetBranch != null and targetBranch != ''">
+					AND fa.targetbranch = #{targetBranch}
+		</if>
+	    <if test="truckNo != null and truckNo != ''">
+					AND fa.truckno = #{truckNo}
+		</if>
+		<if test="vehicleNo != null and vehicleNo !='' ">
+					AND fa.vehicleno = #{vehicleNo}
+		</if>
+		<if test="startTime != null and startTime != ''">
+		   			 <![CDATA[ AND fa.etd >= #{startTime} ]]>
+		</if>
+		<if test="endTime != null and endTime != ''">
+		    	 <![CDATA[ AND fa.etd <=  #{endTime} ]]>
+		</if>
+		</otherwise>
+	</choose>
+	</sql>
+	
+	<!-- 发货主界面数据数据 -->
+     <select id="findSendMonitor" parameterType="com.chenlai.cloud.tms.monitormanage.StowageMonitorDetail"  resultMap="StowageMap">
+   	SELECT 
+   		<include refid ="StowageDetailColumns"/>
+   	FROM sw_stowage fa
+   	<include refid="StowageDetail_Where_Clause"/>
+   	ORDER BY fa.createtime DESC
+     </select>
+      
+    <!-- 发货配载运单数 -->
+ 	<select id="findStowageDetail"  parameterType="com.chenlai.cloud.tms.monitormanage.StowageMonitorDetail"  resultMap="StowageMap">
+ 		    SELECT 
+ 		     fa.tenantid,fa.truckno,fa.stowagetype
+			,fa.stowageno,fa.etd,fa.depaturebranch
+			,fa.viabranch,fa.targetbranch,fa.contactor
+			,fa.vehicleno,fa.vehiclelicense,fa.branchcode
+			,wb.senderbranch,wb.sendercustomer,wb.sendercustomerid,wb.pickupmethodid
+			,wb.receiverdestination,wb.receiverbranch,wb.receivercustomerid,wb.receivercustomer
+			,wb.totalquantity,wb.totalweight,wb.totalvolume,wb.pickupmethodid,wb.shippingmethodid
+			,wb.transporttypeid,wbg.goodsname,put.transporttypename,pup.pickupmethodname
+			,pus.shippingmethodname,pds.destinationname,sd.wayBillNo
+ 		FROM sw_stowage fa
+		LEFT JOIN sw_stowagedetail sd ON fa.stowageno = sd.stowageno AND fa.tenantid = sd.tenantid
+		LEFT JOIN wb_waybill wb ON sd.waybillno = wb.waybillno AND sd.tenantid = wb.tenantid
+		LEFT JOIN wb_waybillgoods wbg ON wbg.waybillno = sd.waybillno AND sd.tenantid = wbg.tenantid
+		 LEFT JOIN cl_paas.pub_destination pds ON wb.receiverdestination = pds.destinationcode AND wb.tenantid = pds.tenantid
+	        LEFT JOIN
+	    cl_paas.pub_transporttype put ON wb.transPortTypeId = put.transporttypeid AND put.tenantid = wb.tenantid
+	        LEFT JOIN
+	    cl_paas.pub_shippingmethod pus ON wb.shippingmethodid = pus.shippingmethodid AND pus.tenantid = wb.tenantid
+	        LEFT JOIN
+	    pub_pickupmethod pup ON wb.pickupmethodid = pup.pickupmethodid AND pup.tenantid = wb.tenantid
+		WHERE 
+			fa.tenantid = #{tenantId}
+			AND fa.stowageno = #{stowageNo}
+			AND fa.depaturebranch= #{depatureBranch}
+ 	</select>
+   		
+   		<!-- 装车扫描数据 -->
+   		<resultMap type="java.util.HashMap" id="transitDetailMap">
+   		    	<result column="operatetime" property="operateTime" />
+				<result column="orderno" property="orderNo" />
+				<result column="scantype" property="scanType" />
+				<result column="truckno" property="truckNo" />
+				<result column="branchcode" property="branchCode" />
+				<result column="staffcode" property="staffCode" />
+   		</resultMap>
+   		
+   		<!-- 装车扫描数 -->
+		<select id="stowageTransitDetail"  parameterType="Object" resultMap="transitDetailMap">
+		    SELECT 
+		    	tb.operatetimeconvert as operatetime,tb.orderno,tb.scantype,tb.truckno,tb.branchcode,tb.staffcode 
+		    FROM sw_stowage fa
+			LEFT JOIN pda_transitbill tb 
+							ON fa.truckno=tb.truckno 
+							AND fa.depaturebranch = tb.branchcode
+							AND fa.tenantid = tb.tenantid
+			WHERE tb.scantype = '05'
+			AND fa.tenantid = #{tenantId}
+			AND fa.depaturebranch= #{depatureBranch}
+		    AND fa.truckno = #{truckNo}
+		</select>
+    
+    
+    	<!-- 到货查询start用于select查询公用抽取的列 -->
+	<sql id="ArriveStowageDetailColumns">
+	    <![CDATA[
+		fa.tenantid,fa.prestowageno,fa.truckno,fa.stowagetype,fa.jobtype
+		,fa.stowageno,fa.transportjobno,fa.etd,fa.eta,fa.depaturebranch
+		,fa.viabranch,fa.targetbranch,fa.vehiclesupplier,fa.contactor,fa.tel
+		,fa.vehicleno,fa.vehiclelicense,fa.driver,fa.drivinglicensename
+		,fa.branchcode,fa.remark,fa.vehiclesupplier,fa.creator,fa.createtime
+		,(
+		SELECT if(
+						COUNT(dst.waybillno) is null
+						,0
+						,COUNT(dst.waybillno)
+						) 
+			FROM sw_stowagedetail dst 
+			 WHERE fa.stowageno = dst.stowageno AND fa.tenantid = dst.tenantid
+		GROUP BY dst.stowageno
+		) as stowageamount
+		,(
+			SELECT COUNT(tb.orderno)  
+			FROM pda_transitbill tb
+				where fa.truckno =tb.truckno AND tb.branchcode = #{targetBranch} AND tb.tenantid = fa.tenantid AND tb.scantype = '04'
+			GROUP BY tb.truckno
+		)as transitamount
+		,(
+			SELECT COUNT(zz.orderno) FROM (SELECT tb.orderno,tb.scantype,st.* FROM 
+				(
+				SELECT st.truckno,st.depaturebranch,st.tenantid,dst.waybillno,st.stowageno FROM sw_stowage st , sw_stowagedetail dst
+				WHERE st.stowageno = dst.stowageno AND st.tenantid = dst.tenantid
+				) AS st
+			INNER JOIN pda_transitbill tb ON st.truckno =tb.truckno AND tb.branchcode = #{targetBranch} AND tb.tenantid = st.tenantid
+		) zz
+		WHERE  
+		zz.stowageno = fa.stowageno
+		AND zz.scantype = '04'
+		AND zz.orderno IS NOT NULL
+		AND ( zz.waybillno = zz.orderno)
+		GROUP BY zz.tenantid,zz.depaturebranch,zz.truckno
+
+		)as transitnotstowage
+		, (
+			SELECT COUNT(zz.waybillno) FROM (SELECT tb.orderno,tb.scantype,st.* FROM 
+				(
+				SELECT st.truckno,st.depaturebranch,st.tenantid,dst.waybillno,st.stowageno FROM sw_stowage st , sw_stowagedetail dst
+				WHERE st.stowageno = dst.stowageno AND st.tenantid = dst.tenantid
+				) AS st
+			INNER JOIN pda_transitbill tb ON st.truckno =tb.truckno AND tb.branchcode = #{targetBranch} AND tb.tenantid = st.tenantid
+		) zz
+		WHERE  
+		zz.stowageno = fa.stowageno
+		AND zz.scantype = '04'
+		AND zz.waybillno IS NOT NULL
+		AND ( zz.waybillno = zz.orderno)
+		GROUP BY zz.tenantid,zz.depaturebranch,zz.truckno
+
+		)as stowagenottransit
+	    ]]>
+	</sql>
+	
+	<sql id="ArriveStowageDetail_Where_Clause">
+	    WHERE fa.tenantid = #{tenantId}
+	    <choose>
+		    <when test="stowageNos != null and stowageNos.size>0">
+		        AND fa.stowageno in 
+		        <foreach collection="stowageNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+        		AND (fa.targetbranch = #{targetBranch} OR INSTR(CONCAT(',',fa.viabranch,','), #{viaBranch})>0)
+		    </when>
+		   <otherwise>
+		 <if test="depatureBranch != null and depatureBranch != ''">
+					AND fa.depaturebranch = #{depatureBranch}
+		</if>
+	    <if test="targetBranch != null and targetBranch != ''">
+					AND (fa.targetbranch = #{targetBranch} OR INSTR(CONCAT(',',fa.viabranch,','), #{viaBranch})>0)
+		</if>
+	    <if test="truckNo != null and truckNo != ''">
+					AND fa.truckno = #{truckNo}
+		</if>
+		<if test="vehicleNo != null and vehicleNo !='' ">
+					AND fa.vehicleno = #{vehicleNo}
+		</if>
+		<if test="startTime != null and startTime != ''">
+		   			 <![CDATA[ AND fa.etd >= #{startTime} ]]>
+		</if>
+		<if test="endTime != null and endTime != ''">
+		    	 <![CDATA[ AND fa.etd <=  #{endTime} ]]>
+		</if>
+		</otherwise>
+	</choose>
+	</sql>
+	
+      <select id="findArriveMonitor" parameterType="com.chenlai.cloud.tms.monitormanage.StowageMonitorDetail"  resultMap="StowageMap">
+    	SELECT 
+    		<include refid ="ArriveStowageDetailColumns"/>
+    	FROM sw_stowage fa
+    	<include refid="ArriveStowageDetail_Where_Clause"/>
+    	ORDER BY fa.createtime DESC
+      </select>
+      
+      	<!-- 到货卸车扫描数 -->
+		<select id="arriveTransitDetail"  parameterType="Object" resultMap="transitDetailMap">
+		    SELECT 
+		    	tb.operatetimeconvert as operatetime,tb.orderno,tb.scantype,tb.truckno,tb.branchcode,tb.staffcode 
+		    FROM sw_stowage fa
+			LEFT JOIN pda_transitbill tb 
+							ON fa.truckno=tb.truckno 
+							AND tb.branchcode =  #{targetBranch}
+							AND fa.tenantid = tb.tenantid
+			WHERE tb.scantype = '04'
+			AND fa.tenantid = #{tenantId}
+			AND (fa.targetbranch = #{targetBranch} OR INSTR(CONCAT(',',fa.viabranch,','), #{viaBranch})>0)
+		    AND fa.truckno = #{truckNo}
+		</select>
+		
+		<!-- 到货配载运单数 -->
+   		<select id="findArriveStowageDetail"  parameterType="com.chenlai.cloud.tms.monitormanage.StowageMonitorDetail"  resultMap="StowageMap">
+   		    SELECT 
+   		    	fa.tenantid,fa.truckno,fa.stowagetype
+				,fa.stowageno,fa.etd,fa.depaturebranch
+				,fa.viabranch,fa.targetbranch,fa.contactor
+				,fa.vehicleno,fa.vehiclelicense,fa.branchcode
+				,wb.senderbranch,wb.sendercustomer,wb.sendercustomerid,wb.pickupmethodid
+				,wb.receiverdestination,wb.receiverbranch,wb.receivercustomerid,wb.receivercustomer
+				,wb.totalquantity,wb.totalweight,wb.totalvolume,wb.pickupmethodid,wb.shippingmethodid
+				,wb.transporttypeid,wbg.goodsname,put.transporttypename,pup.pickupmethodname
+				,pus.shippingmethodname,pds.destinationname,sd.wayBillNo
+   		    FROM sw_stowage fa
+			LEFT JOIN sw_stowagedetail sd ON fa.stowageno = sd.stowageno AND fa.tenantid = sd.tenantid
+			LEFT JOIN wb_waybill wb ON sd.waybillno = wb.waybillno AND sd.tenantid = wb.tenantid
+			LEFT JOIN wb_waybillgoods wbg ON wbg.waybillno = sd.waybillno AND sd.tenantid = wbg.tenantid
+			 LEFT JOIN cl_paas.pub_destination pds ON wb.receiverdestination = pds.destinationcode AND wb.tenantid = pds.tenantid
+		        LEFT JOIN
+		    cl_paas.pub_transporttype put ON wb.transPortTypeId = put.transporttypeid AND put.tenantid = wb.tenantid
+		        LEFT JOIN
+		    cl_paas.pub_shippingmethod pus ON wb.shippingmethodid = pus.shippingmethodid AND pus.tenantid = wb.tenantid
+		        LEFT JOIN
+		    pub_pickupmethod pup ON wb.pickupmethodid = pup.pickupmethodid AND pup.tenantid = wb.tenantid
+			WHERE 
+				fa.tenantid = #{tenantId}
+				AND fa.stowageno = #{stowageNo}
+				AND	(fa.targetbranch = #{targetBranch} OR INSTR(CONCAT(',',fa.viabranch,','), #{viaBranch})>0)
+   		</select>
+		
+    	<!-- 到货查询end-->
+    <resultMap type="java.util.HashMap" id="findGroupInfoMap">
+        <result column="groupid" property="groupId"/>
+        <result column="tenantid" property="tenantId"/>
+        <result column="groupname" property="groupName"/>
+        <result column="customer" property="customer"/>
+    </resultMap>
+   
+</mapper>

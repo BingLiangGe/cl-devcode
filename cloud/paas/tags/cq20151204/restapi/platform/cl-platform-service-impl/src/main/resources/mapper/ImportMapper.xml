@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.orderimport.dao.IImportDao">
+	
+	<!-- 导入配置表map -->
+	<resultMap id="ExcelHeadMap" type="java.util.HashMap">
+	    <result column="importid"  property="importId" />
+		<result column="tenantid"  property="tenantId" />
+		<result column="bocode"  property="boCode" />
+		<result column="headername"  property="headerName" />
+	</resultMap>	
+	<!-- 查询导入项目模板的表头（原始Excel模版 ）-->
+	<select id="findImportTemplate" parameterType="java.util.HashMap" resultMap="ExcelHeadMap">
+	   SELECT
+	   		it.importId,
+	   		it.tenantid,
+	   		it.bocode,
+	   		im.importHeader,
+	   		im.fieldCode
+		FROM
+			 dx_importtemplate it
+		LEFT JOIN dx_importmapper im ON it.tenantid = im.tenantid AND it.importId = im.importId
+		WHERE it.tenantid = #{tenantId} AND it.importid = #{importId}
+	</select>
+	
+	<!-- 订单导入设置map -->
+	<resultMap id="BizfieldMetaMap" type="java.util.HashMap">
+	    <result column="bocode"  property="boCode" />
+		<result column="tenantid"  property="tenantId" />
+		<result column="fieldname"  property="fieldName" />
+		<result column="dbcolumn"  property="dbColumn" />
+		<result column="required"  property="required" />
+		<result column="datatype"  property="dataType" />
+		<result column="fieldcode"  property="fieldCode" />
+		<result column="keyfield"  property="keyField" />
+		<result column="codefield"  property="codeField" />
+		<result column="namefield"  property="nameField" />
+	</resultMap>
+	
+	<!-- 查询业务对象表匹配项目模版 -->
+	<select id="findBizfieldMetaList" parameterType="java.util.HashMap" resultMap="BizfieldMetaMap">
+	   SELECT
+	   		tenantid,bocode,fieldname ,dbcolumn,required,datatype,fieldcode
+		FROM
+			 bo_bizfieldmeta
+		WHERE 
+		tenantid = #{tenantId}
+		AND bocode = #{boCode}
+   		AND fieldtype = 0
+		AND fieldname is not null
+		<![CDATA[ AND fieldname != "" ]]>
+	</select>
+	
+	<!-- 查询需要校验字段相关的表和字段,用于拼接sql -->
+	<resultMap id="BizobjectMetaMap" type="java.util.HashMap">
+	    <result column="bocode"  property="boCode" />
+		<result column="keyfield"  property="keyField" />
+		<result column="codefield"  property="codeField" />
+		<result column="namefield"  property="nameField" />
+	</resultMap>
+	<select id="findTableInfo" resultMap="BizobjectMetaMap">
+	    SELECT 
+	    b.bocode ,
+	    b.keyfield,
+	    b.codefield,
+	    b.namefield
+	FROM
+	    cl_paas.bo_bizobjectmeta b
+	WHERE
+	    b.tenantid = #{tenantId}
+	        AND b.bocode = (SELECT 
+	            a.lookupsource
+	        FROM
+	            bo_bizfieldmeta a
+	        WHERE
+	            a.tenantid = #{tenantId}
+                AND a.bocode = #{boCode}
+                AND a.fieldcode = #{fieldCode})
+	</select>
+	
+	<!-- 查询需要校验的字段 -->
+	<select id="findValidataFieldList" resultType="String">
+	    SELECT a.fieldcode FROM bo_bizfieldmeta a
+		WHERE a.tenantid = #{tenantId} AND a.bocode=#{boCode}  AND a.lookupsource IS NOT NULL and lookupsource != '' 
+	</select>
+	
+	<!-- 查询模板id infi.wnag 2015-10-10 -->
+	<select id="findImportId" resultType="java.lang.Integer">
+	    SELECT
+			importid
+		FROM
+			dx_importtemplate
+		WHERE
+			tenantid = #{tenantId}
+			AND bocode = #{boCode}
+			<if test="addfield0 != null and addfield0 != ''">
+			   	AND addfield0 = #{addfield0}
+			</if>
+			<!-- addfield0不为空表示:默认模板 -->
+			<if test="addfield0 == null or addfield0 == ''">
+				AND (addfield0 IS NULL or addfield0 = '')
+			</if>
+			<if test="addfield1 != null">
+			   	AND addfield1 = #{addfield1}
+			</if>
+			<if test="addfield2 != null">
+			   	AND addfield2 = #{addfield2}
+			</if>
+		LIMIT 1
+	</select>
+</mapper>

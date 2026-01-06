@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>进销存报表</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<style>
+#billNo textarea{
+	height:65px!important;
+}
+
+.btn-group .btn-current{
+	border-bottom:red 1px solid;  
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+				<button id="btnPrint" type="button" class="btn btn-default btm-sm"><i class="fa fa-print"></i> 打 印</button>
+				<button id="btnExport" type="button" class="btn btn-default btm-sm"><i class="fa fa-download"></i> 导 出</button>
+			</div>
+		  </div>
+		  <div class="panel-body form-horizontal">
+		    <div class="form-group fn-mt5">
+				<div class="col-sm-4 col-billno-strict">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteriaDs',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'barCodes'}]">
+					</div>
+				</div>
+				<div class="col-sm-7 col-xs">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteriaDs',columnCount:2,onlySpecifiedFields: true,
+						  fields: [{field: 'customerId'}]">
+					</div>
+				</div>
+			</div>
+			<div class="form-group">
+				<div class="col-sm-10 col-billno">
+					<div style="margin-left:26.3%;margin-top:-35px" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteriaDs',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'transdate'}]">
+					</div>
+				</div>
+			</div>
+			
+		  </div>
+		</div>
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 数据列表</div>
+		  <div class="panel-body" id="body_fix">
+		  		<!-- 分类按钮区域信息 start -->
+		  		<div id="btnTypeArea" class="fn-hide">
+				  	<span>货物类型:</span>
+				  	<div id="btnTypeGroup" class="btn-group" role="group" ></div>
+			  	</div>
+			  	<!-- 分类按钮区域信息 end -->
+		  		 <div id="reportDsTbl" class="result form-horizontal" data-jslet="dataTblCfg"></div>
+		  </div>
+		</div>	
+		
+		<!-- 货物图片弹出框 -->
+		<div id="goodsImgDialog" class="fn-hide">
+				<img alt="" src="" data-jslet="type:'DBImage',dataset:'reportDs',field:'imgUrl',altField:'goodsName'"style="height: 220px; width: 230px" />
+		</div>
+		<!-- 货物图片弹出框 -->
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/wbms/sea-config.js"></script>
+	<script>seajs.use("stocktransationreport");</script>
+</body>
+</html>

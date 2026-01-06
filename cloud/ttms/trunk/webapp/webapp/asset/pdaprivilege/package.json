@@ -1,0 +1,10 @@
+{
+    "name": "tenant",
+    "family": "tms",
+    "description": "租户模块",
+    "author": "lance",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["padprivilege.js"]
+    }
+}

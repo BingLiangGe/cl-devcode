@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+	namespace="com.chenlai.cloud.tms.financialcenter.routepaystatistics.IFinRoutePayableStatisticsDao">
+
+	<!-- 干线费用统计  该数据需要在java代码中进行处理，才能和页面的显示效果相匹配-->
+	<resultMap id="BaseResultMap"
+		type="com.chenlai.cloud.tms.financialcenter.routepaystatistics.FinRoutePayableStatistics">
+		<result column="total" property="total" />
+		<result column="createtime" property="createTime" />
+		<result column="feeid" property="feeId" />
+		<result column="feename" property="feeName" />
+	</resultMap>
+	<select id="findFinRoutePayableStatistics" resultMap="BaseResultMap">
+	    SELECT
+			SUM(A.amount) total,
+			A.createtime,
+			fee.feeid,
+			fee.feename
+		FROM
+			(
+				SELECT
+				    sw.tenantid,
+					sw.stowageno,
+					sw.depaturebranch,
+					sw.branchcode,
+					date_format(sw.createtime, '%Y-%m-%d') createtime,
+					swfee.feeid,
+					swfee.amount
+				FROM
+					sw_stowage sw
+				LEFT JOIN sw_stowagefee swfee ON swfee.stowageno = sw.stowageno
+				AND sw.tenantid = swfee.tenantid
+				WHERE
+					sw.jobtype = 1
+				AND sw.tenantid = #{tenantId}
+				<if test="startQueryTime!=null">
+					AND sw.createtime >= #{startQueryTime}    
+				</if>
+				<if test="endQueryTime!=null">
+					<![CDATA[ AND sw.createtime <= #{endQueryTime} ]]>  
+				</if>
+				AND sw.branchcode IN (
+					SELECT
+						branchcode
+					FROM
+						cl_paas.pub_branch pb
+					WHERE
+						pb.tenantid = #{tenantId}
+					AND	pb.innercode LIKE CONCAT(
+							(
+								SELECT
+									p.innercode
+								FROM
+									cl_paas.pub_branch p
+								WHERE
+									p.branchcode = #{branchCode} and p.tenantid=#{tenantId}
+							),
+							'%'
+						)
+				)
+			) A
+		LEFT JOIN pub_fee fee ON fee.feeid = A.feeid and fee.tenantid = A.tenantid
+		WHERE A.tenantid = #{tenantId}
+		GROUP BY
+			A.createtime,
+			A.feeid
+	</select>
+
+</mapper>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><project-modules id="moduleCoreId" project-version="1.5.0">
+    <wb-module deploy-name="cl-project-tbms-restapi">
+        <wb-resource deploy-path="/" source-path="/target/m2e-wtp/web-resources"/>
+        <wb-resource deploy-path="/" source-path="/src/main/webapp" tag="defaultRootSource"/>
+        <wb-resource deploy-path="/WEB-INF/classes" source-path="/"/>
+        <dependent-module archiveName="cl-platform-web-1.0.0.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-platform-web/cl-platform-web">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-platform-service-1.0.0.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-platform-service/cl-platform-service">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-platform-service-impl-1.0.0.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-platform-service-impl/cl-platform-service-impl">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-common-1.0.0.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-common/cl-common">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cacheserver-1.0.0-SNAPSHOT.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cacheserver/cacheserver">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-tbms-web-1.0.0.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-tbms-web/cl-tbms-web">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-tbms-service-1.0.0.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-tbms-service/cl-tbms-service">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-tbms-service-impl-1.0.0.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-tbms-service-impl/cl-tbms-service-impl">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-resource-1.0.0.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-resource/cl-resource">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-ttms-web-1.0.0.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-ttms-web/cl-ttms-web">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-ttms-service-1.0.0.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-ttms-service/cl-ttms-service">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="cl-ttms-service-impl-1.0.0.jar" deploy-path="/WEB-INF/lib" handle="module:/resource/cl-ttms-service-impl/cl-ttms-service-impl">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <property name="context-root" value="cl-project-tbms-restapi"/>
+        <property name="java-output-path" value="/cl-project-tbms-restapi/target/classes"/>
+    </wb-module>
+</project-modules>

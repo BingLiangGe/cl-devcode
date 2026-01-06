@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>货物跟踪信息查询</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<div class="container-fluid">
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		</div>
+		<div class="panel-body">
+		    <div class="fn-mt5">
+				<div class="col-sm-4 col-billno" id="billNo">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+						  fields: [{field: 'stowageNo'}]">
+					</div>
+				</div>
+				<div class="col-sm-8 col-xs">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:3,onlySpecifiedFields: true,
+						  fields: [{field: 'vehicleNo'},{field: 'depatureBranch'}]">
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-sm-10 col-billno">
+						<div style="margin-left:28.3%;margin-top:-28px" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [{field: 'etd'}]">
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			<div class="btn-toolbar fn-abs-right">
+			  	<div class="btn-group btn-group-sm">
+			  		<button id="btnExports" type="button" class="btn btn-default"><i class="fa fa-download"></i> 导出</button>
+			  	</div>
+		 	 </div>
+		</div> 
+		<div class="panel-body">
+			<div class="clui-display">
+				<div class="result" id="tblField" data-jslet="tableCfg"></div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- dialog div -->
+<div id="dialogInfo" class="fn-hide">
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+		  <div class="btn-toolbar fn-abs-right">
+		  	<div class="btn-group btn-group-sm">
+		  		<button id="btnWayBillGoodsExports" type="button" class="btn btn-default"><i class="fa fa-download"></i> 导出</button>
+		  	</div>
+		  </div>
+		</div> 
+	</div>
+	<div id="dsDialog" class="clui-display-form form-horizontal" data-jslet='type:"DBTable",dataset:"dsDialog"' role="form"></div>
+</div>
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>
+    seajs.use("forecastarrival");
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+    "name": "pettycashbook",
+    "family": "tms",
+    "description": "备用金模块",
+    "author": "jerry.chen",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["pettycashbookadd.js","pettycashbookquery.js","pettycashbookstatistic.js"]
+    }
+}

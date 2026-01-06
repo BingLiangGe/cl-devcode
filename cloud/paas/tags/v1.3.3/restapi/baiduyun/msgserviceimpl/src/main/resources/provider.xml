@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:dubbo="http://code.alibabatech.com/schema/dubbo"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:util="http://www.springframework.org/schema/util"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://code.alibabatech.com/schema/dubbo
+        http://code.alibabatech.com/schema/dubbo/dubbo.xsd
+        http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.2.xsd
+        http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-3.1.xsd">
+
+	<!-- 引入jdbc配置文件 -->
+	<context:property-placeholder location="classpath:jdbc.properties" />
+	<!-- 开启注解扫描 -->
+	<context:component-scan base-package="com.chenlai"
+		use-default-filters="false">
+		<context:include-filter type="annotation"
+			expression="org.springframework.stereotype.Service" />
+		<context:include-filter type="annotation"
+			expression="org.springframework.stereotype.Component" />
+	</context:component-scan>
+
+	<dubbo:application name="messagedserverimpl" />
+	<dubbo:registry protocol="zookeeper" address="zk-3.chenlaisoft.sz:2181,zk-2.chenlaisoft.sz:2181,zk-3.chenlaisoft.sz:2181" />
+	<!--使用multicast广播注册中心暴露服务地址 -->
+	<dubbo:protocol name="dubbo" port="20880" />
+	<bean id="dataSource" class="org.apache.commons.dbcp.BasicDataSource">
+		<property name="driverClassName" value="${jdbc.driverClassName}"></property>
+		<property name="url" value="${jdbc.url}"></property>
+		<property name="username" value="${jdbc.username}"></property>
+		<property name="password" value="${jdbc.password}"></property>
+		<!--maxActive: 最大连接数量 -->
+		<property name="maxActive" value="${jdbc.maxActive}" />
+		<!--minIdle: 最小空闲连接 -->
+		<property name="minIdle" value="${jdbc.minIdle}" />
+		<!--maxIdle: 最大空闲连接 -->
+		<property name="maxIdle" value="${jdbc.maxIdle}" />
+		<!--initialSize: 初始化连接 -->
+		<property name="initialSize" value="${jdbc.initialSize}" />
+		<!-- 连接被泄露时是否打印 -->
+		<property name="logAbandoned" value="true" />
+		<!--removeAbandoned: 是否自动回收超时连接 -->
+		<property name="removeAbandoned" value="true" />
+		<!--removeAbandonedTimeout: 超时时间(以秒数为单位) -->
+		<property name="removeAbandonedTimeout" value="100" />
+	</bean>
+	<!-- 创建SqlSessionFactory，同时指定数据源 <property name="mapperLocations" value="classpath:com/tbs/mapper/User.xml" 
+		<bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean"> 
+		<property name="dataSource" ref="dataSource" /> <property name="configLocation" 
+		value="classpath:mybatis-config.xml"></property> 所有配置的mapper文件 <property 
+		name="mapperLocations" value="classpath:mapper/*.xml" /> </bean> 扫描Mybatis 
+		Mapper 加载到容器中 <bean class="org.mybatis.spring.mapper.MapperScannerConfigurer"> 
+		<property name="basePackage" value="com.chenlai.cloud.paas.service.impl.pushmessage.dao" 
+		/> <property name="markerInterface" value="com.chenlai.cloud.paas.service.impl.pushmessage.base.IMybatisDao" 
+		/> </bean> -->
+	<!-- 将连接池注入 jdbcTemplate -->
+	<bean id="jdbcTemplate" class="org.springframework.jdbc.core.JdbcTemplate">
+		<property name="dataSource" ref="dataSource"></property>
+	</bean>
+	<dubbo:service
+		interface="com.chenlai.cloud.paas.pushmessage.service.IMessageService"
+		ref="messageService" executes="800" />
+</beans>

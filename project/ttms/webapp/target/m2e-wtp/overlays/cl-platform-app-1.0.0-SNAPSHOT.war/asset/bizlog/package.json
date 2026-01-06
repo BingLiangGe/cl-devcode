@@ -1,0 +1,10 @@
+{
+    "name": "bizlog",
+    "family": "tms",
+    "description": "操作日志",
+    "author": "vincent",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["bizlog.js"]
+    }
+}

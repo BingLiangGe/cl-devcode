@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.dms.expresstrack.dao.IExpresstrackDao">
+    
+    <resultMap type="com.chenlai.cloud.dms.expresstrack.entity.ExpressModel" id="baseMap">
+        <result column="orderno" property="orderNo"/>
+        <result column="address" property="address"/>
+        <result column="scandate" property="scanDate"/>
+        <result column="scantype" property="scanType"/>
+        <result column="preornextstation" property="preOrNextStation"/>
+        <result column="signname" property="signName"/>
+        <result column="photograph" property="photograph"/>
+    </resultMap>
+    
+	<select id="findByOrderNo" resultMap="baseMap">
+		SELECT  b.orderno,str_to_date(b.scandate,'%Y%m%d%H%i%s')  scandate, b.sitecode address, b.scantype , b.preornextstation , '' signname , '' photograph 
+		FROM scan_transitbill b  
+		WHERE b.orderno = #{orderNo} AND b.tenantid = #{tenantId}
+	</select>
+	
+	<!-- 订单信息map -->
+	<resultMap id="OrderMap" type="com.chenlai.cloud.dms.order.entity.Order">
+		<result column="orderno"  property="orderNo" />
+		<result column="sendercustomerid"  property="senderCustomerId" />
+		<result column="sendertel"  property="senderTel" />
+		<result column="senderaddress"  property="senderAddress" />
+		<result column="receiverdestination"  property="receiverDestination" />
+		<result column="dispatchbranch"  property="dispatchBranch" />
+		<result column="receivercustomerid"  property="receiverCustomerId" />
+		<result column="receivertel"  property="receiverTel" />
+		<result column="receiverprovince"  property="receiverProvince" />
+		<result column="receivercity"  property="receiverCity" />
+		<result column="receiverdistrict"  property="receiverDistrict" />
+		<result column="receiverstreet"  property="receiverStreet" />
+		<result column="receiveraddress"  property="receiverAddress" />
+		<result column="goodsid"  property="goodsId" />
+		<result column="goodstypeid"  property="goodsTypeId" />
+		<result column="totalweight"  property="totalWeight" />
+		<result column="totalquantity"  property="totalQuantity" />
+		<result column="transporttypeid"  property="transportTypeId" />
+		<result column="state"  property="state" />
+		<result column="customerorderno"  property="customerOrderNo" />
+		<result column="ordertime"  property="orderTime" />
+		<result column="comments"  property="comments" />
+	</resultMap>
+	<sql id="OrderColumns">
+		<![CDATA[
+			orderno,sendercustomerid,sendertel,senderaddress,receiverdestination,dispatchbranch,receivercustomerid,receivertel,
+			receiverprovince,receivercity,receiverdistrict,receiverstreet,receiveraddress,goodsid,goodstypeid,totalweight,
+			totalquantity,transporttypeid,state,customerorderno,ordertime,comments
+		]]>
+	</sql>
+	<!-- 根据多个订单编号查询订单信息 -->
+	<select id="findByOrderNos" resultMap="OrderMap">
+		SELECT 
+			<include refid="OrderColumns" />
+		FROM odr_order
+		<where>
+			tenantid=#{tenantId}
+			<if test="orderNos != null and orderNos.size() > 0">
+				AND orderno IN
+				<foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">
+					#{item}
+				</foreach>
+			</if>
+		</where>
+	</select>
+	<!-- 根据多个订单编号查询订单状态 -->
+	<resultMap id="orderStateMap" type="com.chenlai.cloud.dms.expresstrack.entity.OrderState">
+       <result column="orderno" property="orderNo"/>
+       <result column="ordertime" property="orderTime"/>
+       <result column="creator" property="creator"/>
+       <result column="scandate" property="scanDate"/>
+       <result column="scantype" property="scanType"/>
+       <result column="sitecode" property="siteCode"/>
+       <result column="preornextstation" property="preOrNextStation"/>
+       <result column="siteoperator" property="siteOperator"/>
+       <result column="signName" property="signName"/>
+       <result column="createdate" property="createDate"/>
+       <result column="booktime" property="bookTime"/>
+        <result column="bookbranchcode" property="bookBranchCode"/>
+       <result column="troubletypeid" property="troubleTypeId"/>
+    </resultMap>
+	<select id="findStateByOrderNos" resultMap="orderStateMap">
+		SELECT 
+			d.orderno,d.ordertime,d.creator,d.scandate,d.sitecode,d.siteoperator,d.scantype,
+			d.preornextstation,d.signname,d.createdate,d.booktime,d.bookbranchcode,d.troubletypeid
+		FROM
+			(SELECT 
+				t.orderno,t.ordertime,t.creator,t.scandate,t.sitecode,t.siteoperator,t.scantype,
+				t.preornextstation,t.signname,t.createdate,t.booktime,t.bookbranchcode,t.troubletypeid
+			FROM
+				(SELECT
+					orderno,ordertime,creator,ordertime scandate,NULL sitecode,NULL siteoperator,NULL scantype,
+					NULL preornextstation,NULL signname,NULL createdate,NULL booktime,NULL bookbranchcode,NULL troubletypeid
+				FROM 
+					odr_order
+				<where>
+					tenantid=#{tenantId}
+					<if test="orderNos != null and orderNos.size() > 0">
+					AND orderno IN
+					<foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">
+						#{item}
+					</foreach>
+					</if>
+				</where>
+				UNION ALL
+				SELECT 
+					orderno,NULL ordertime,NULL creator,str_to_date(scandate,'%Y%m%d%H%i%s')scandate,sitecode,siteoperator,scantype,
+					preornextstation,NULL signname,NULL createdate,NULL booktime,NULL bookbranchcode,NULL troubletypeid
+				FROM 
+					scan_transitbill
+					<where>
+						tenantid=#{tenantId}
+						<if test="orderNos != null and orderNos.size() > 0">
+						AND orderno IN
+						<foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">
+							#{item}
+						</foreach>
+						</if>
+					</where>
+				UNION ALL
+				SELECT 
+					orderno,NULL ordertime,NULL creator,booktime scandate,NULL sitecode,NULL siteoperator,NULL scantype,
+					NULL preornextstation,NULL signname,NULL createdate,booktime,bookbranchcode,troubletypeid
+				FROM 
+					odr_troublepackage
+				<where>
+					tenantid=#{tenantId}
+					<if test="orderNos != null and orderNos.size() > 0">
+					AND orderno IN
+					<foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">
+						#{item}
+					</foreach>
+					</if>
+				</where>
+				UNION ALL
+				SELECT
+					orderno,NULL ordertime,NULL creator,createdate scandate,NULL sitecode,NULL siteoperator,NULL scantype,
+					NULL preornextstation,signname,createdate,NULL booktime,NULL bookbranchcode,NULL troubletypeid
+				FROM 
+					scan_signbill
+				<where>
+					tenantid=#{tenantId}
+					<if test="orderNos != null and orderNos.size() > 0">
+					AND orderno IN
+					<foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">
+						#{item}
+					</foreach>
+					</if>
+				</where>) t
+			ORDER BY t.scandate DESC) d
+		GROUP BY d.orderno
+	</select>
+	<select id="findStateDetail" resultMap="orderStateMap">
+		SELECT 
+			t.orderno,t.ordertime,t.creator,t.scandate,t.sitecode,t.siteoperator,t.scantype,
+			t.preornextstation,t.signname,t.createdate,t.booktime,t.bookbranchcode,t.troubletypeid
+		FROM
+			(SELECT
+				orderno,ordertime,creator,ordertime scandate,NULL sitecode,NULL siteoperator,NULL scantype,
+				NULL preornextstation,NULL signname,NULL createdate,NULL booktime,NULL bookbranchcode,NULL troubletypeid
+			FROM 
+				odr_order
+			<where>
+				tenantid=#{tenantId}
+				<if test="orderNo != null and orderNo !=''">
+					AND orderno=#{orderNo}
+				</if>
+			</where>
+			UNION ALL
+			SELECT 
+				orderno,NULL ordertime,NULL creator,str_to_date(scandate,'%Y%m%d%H%i%s')scandate,sitecode,siteoperator,scantype,
+				preornextstation,NULL signname,NULL createdate,NULL booktime,NULL bookbranchcode,NULL troubletypeid
+			FROM 
+				scan_transitbill
+				<where>
+					tenantid=#{tenantId}
+					<if test="orderNo != null and orderNo !=''">
+						AND orderno=#{orderNo}
+					</if>
+				</where>
+			UNION ALL
+			SELECT 
+				orderno,NULL ordertime,NULL creator,booktime scandate,NULL sitecode,NULL siteoperator,NULL scantype,
+				NULL preornextstation,NULL signname,NULL createdate,booktime,bookbranchcode,troubletypeid
+			FROM 
+				odr_troublepackage
+			<where>
+				tenantid=#{tenantId}
+				<if test="orderNo != null and orderNo !=''">
+					AND orderno=#{orderNo}
+				</if>
+			</where>
+			UNION ALL
+			SELECT
+				orderno,NULL ordertime,NULL creator,createdate scandate,NULL sitecode,NULL siteoperator,NULL scantype,
+				NULL preornextstation,signname,createdate,NULL booktime,NULL bookbranchcode,NULL troubletypeid
+			FROM 
+				scan_signbill
+			<where>
+				tenantid=#{tenantId}
+				<if test="orderNo != null and orderNo !=''">
+					AND orderno=#{orderNo}
+				</if>
+			</where>) t
+		ORDER BY t.scandate
+	</select>
+</mapper>

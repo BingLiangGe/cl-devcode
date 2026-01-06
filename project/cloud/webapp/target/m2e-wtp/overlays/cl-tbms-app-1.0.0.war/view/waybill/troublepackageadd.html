@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>问题件登记</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+<meta name="renderer" content="webkit">
+<style type="text/css">
+	#btnReturn{
+		display: none;
+	}
+	.pickfiles{
+		float: right;
+	}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="col-sm-4">
+			<div class="panel panel-default">
+				<div class="panel-heading">登记信息</div>
+				<div class="panel-body">
+					<div class="form-horizontal" data-jslet='dataset:"dsTroublePackage"'>
+						<div class="form-group form-group-sm">
+							<label class="col-xs-4" data-jslet='type:"DBLabel",field:"bookBranchCode"'></label>
+							<div class="col-xs-8"><input type="text" data-jslet='type:"DBText",field:"bookBranchCode"' /></div>
+						</div>
+			
+						<div class="form-group form-group-sm">
+							<label class="col-xs-4" data-jslet='type:"DBLabel",field:"wayBillNo"'></label>
+							<div class="col-xs-8"><input id="wayBillNo" type="text" data-jslet='type:"DBText", field:"wayBillNo"' /></div>
+						</div>
+						
+						<div class="form-group form-group-sm">
+							<label class="col-xs-4" data-jslet='type:"DBLabel",field:"receiveBranchCode"'></label>
+							<div class="col-xs-8"><input type="text" data-jslet='type:"DBAutoComplete",field:"receiveBranchCode"' /></div>
+						</div>
+			
+						<div class="form-group form-group-sm">
+							<label class="col-xs-4" data-jslet='type:"DBLabel",field:"troubleTypeId"'></label>
+							<div class="col-xs-8"><select data-jslet="type:'DBSelect', field:'troubleTypeId'"></select></div>
+						</div>
+			
+						<div class="form-group form-group-sm">
+							<label class="col-xs-4" data-jslet='type:"DBLabel",field:"remark"'></label>
+							<div class="col-xs-8"><textarea data-jslet="type:'DBTextArea',field:'remark'" style="height:248px!important"></textarea></div>
+						</div>
+						
+						<div class="form-group form-group-sm fn-tc">
+							<div id="container" class="btn-group btn-group-sm fn-mt5">
+								<button id="pickfiles" type="button" class="btn btn-default" ><i class="fa fa-upload"></i> 上传附件</button><div class="pickfiles" id="filelist"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="form-group form-group-sm fn-tc">
+				<div class="btn-group btn-group-sm">
+					<button class="btn btn-default" id="btnSave"><i class="fa fa-floppy-o"></i> 保存F7</button>
+					<button class="btn btn-default" id="btnCancel"><i class="fa fa-trash-o"></i> 清除</button>
+					<button class="btn btn-default" id="btnReturn"><i class="fa fa-undo"></i> 返回</button>
+				</div>
+			</div>
+		</div>
+		<div class="col-sm-8" id="wayBillDiv">
+			<div class="panel panel-default">
+				<div class="panel-heading">运单信息</div>
+				<div class="panel-body">
+					<div class="col-sm-12 col-xs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsWayBill',columnCount:4,onlySpecifiedFields: true,
+							  fields: [
+							  		{field: 'waybillNo'},{field: 'senderBranch'},{field: 'receiverBranch'}
+							  ]">
+						</div>
+					</div>
+					<div class="col-sm-6 fn-mb5">
+						<div class="panel-horizontal panel-default">
+							<div class="panel-heading "><i class="fa fa-send"></i>寄件</div>
+							<div class="panel-body body-yellow col-xxxs">
+								<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsWayBill',columnCount:2,onlySpecifiedFields: true,
+						  		fields: [
+						  			{field: 'senderCustomer'},{field: 'sender'},{field: 'senderTel'},{field: 'pickupAddress'}
+						  		]"></div>
+							</div>
+						</div>
+					</div>
+					<div class="col-sm-6">
+						<div class="panel-horizontal panel-default">
+							<div class="panel-heading"><i class="fa  fa-suitcase"></i>收件</div>
+							<div class="panel-body body-yellow col-xxxs">
+								<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsWayBill',columnCount:2,onlySpecifiedFields: true,
+						  		fields: [
+						  			{field: 'receiverCustomer'},{field: 'receiver'},{field: 'receiverTel'},{field: 'receiverAddress'}
+						  		]"></div>
+							</div>
+						</div>
+					</div>
+					<div class="col-sm-12 col-xs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsWayBill',columnCount:4,onlySpecifiedFields: true,
+							  fields: [
+							  		{field: 'transportTypeId'},{field: 'shippingMethodId'},{field: 'pickupMethodId'},
+							  		{field: 'goodsPayment'},{field: 'releaseCondition'}
+							  ]">
+						</div>
+					</div>
+					<div class="col-sm-12">
+						<div class="panel panel-default">
+							<div class="panel-heading"><i class="fa fa-glass"></i>货物信息</div>
+							<div class="panel-body">
+								<div data-jslet="{type:'DBTable', dataset: 'dsWayBillGoods', readOnly:false, hasSeqCol:false}"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("troublepackageadd");
+	</script>
+</body>
+</html>

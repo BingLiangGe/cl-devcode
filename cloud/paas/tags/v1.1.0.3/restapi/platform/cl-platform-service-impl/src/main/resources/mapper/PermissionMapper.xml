@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.permission.function.dao.IPermissionDao">
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.paas.permission.function.entity.Permission">
+		<result column="permissionid" property="permissionId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="ownertype" property="ownerType" />
+		<result column="owner" property="owner" />
+		<result column="bocode" property="boCode" />
+		<result column="actioncode" property="actionCode" />
+		<result column="state" property="state" />
+	</resultMap>
+	
+	<!-- 新增权限 -->
+	<insert id="insert" useGeneratedKeys="true" keyProperty="permissionId"
+		parameterType="com.chenlai.cloud.paas.permission.function.entity.Permission">
+		INSERT INTO auth_permission
+			(permissionid,tenantid,ownertype,owner,bocode,actioncode,state)
+		VALUES
+			(#{permissionId},#{tenantId},#{ownerType},#{owner},#{boCode},#{actionCode},#{state})
+	</insert>
+	
+	<!-- 根据用户或者角色删除权限  -->
+	<delete id="deleteActions" parameterType="Object">		
+		DELETE FROM auth_permission 
+		WHERE  ownerType = #{ownerType} 
+		AND owner = #{owner}
+		AND tenantid = #{tenantId}  
+		AND actioncode in  
+		<foreach item="item" index="index" collection="actionCodes" open="(" separator="," close=")">  
+		  #{item} 
+		</foreach>
+	</delete>
+	
+	<!-- 根据用户或者角色删除权限  -->
+	<delete id="deleteByOwner" parameterType="Object">		
+		delete FROM auth_permission WHERE ownerType = #{ownerType} and owner = #{owner} and tenantid = #{tenantId}  
+	</delete>
+	
+	<!-- 根据用户或者角色查找权限  -->
+	<select id="findByOwner" parameterType="Object" resultMap="BaseResultMap">		
+		SELECT permissionid,bocode,actioncode
+		 FROM auth_permission WHERE ownerType = #{ownerType} and owner = #{owner} and tenantid = #{tenantId}
+	</select>
+	
+	<!-- 根据用户ID查询用户所有的权限，包括用户权限、角色权限及网点权限  -->
+	<select id="findAllPermissionByUserId" parameterType="Object" resultMap="BaseResultMap">		
+		SELECT permissionid,bocode,actioncode
+		 	   FROM auth_permission WHERE ownerType = 1 AND tenantid = #{tenantId} AND owner = #{owner}
+		UNION
+		SELECT permissionid,bocode,actioncode
+		       FROM auth_permission WHERE ownerType = 2 AND tenantid = #{tenantId} AND owner IN(SELECT ur.roleid FROM auth_userrole ur WHERE ur.userid = #{owner})
+	</select>
+	
+	<!-- 根据用户ID查询用户所属角色的权限  -->
+	<select id="findRolePermissionByUserId" parameterType="Object" resultMap="BaseResultMap">		
+		SELECT permissionid,bocode,actioncode
+		       FROM auth_permission WHERE ownerType = 2 AND tenantid = #{tenantId} AND owner IN(SELECT ur.roleid FROM auth_userrole ur WHERE ur.userid = #{owner})
+	</select>
+	
+	<!--获取用户所有的权限，用户权限+角色权限合并的结果集  -->
+	<select id="findActionMerge" parameterType="Object" resultType="String">		
+		SELECT actioncode FROM auth_permission p WHERE p.ownerType=1 AND p.owner = #{userId}
+		UNION
+		SELECT actioncode FROM auth_permission p WHERE p.ownerType=2 AND 
+		EXISTS (
+			SELECT 1 FROM auth_userrole ur WHERE  ur.roleId = p.owner AND ur.userId = #{userId}
+		)
+	</select>
+	
+	<!-- 获取多个用户的权限+角色权限  -->
+	<select id="findInUser" parameterType="Object" resultMap="BaseResultMap">		
+		SELECT permissionid,tenantid,bocode,actioncode FROM auth_permission p 
+		WHERE p.ownerType=1 AND p.owner in  
+		<foreach item="item" index="index" collection="userIds" open="(" separator="," close=")">  
+		 	#{item} 
+		</foreach>
+		UNION
+		SELECT permissionid,tenantid,bocode,actioncode FROM auth_permission p WHERE p.ownerType=2 AND 
+		EXISTS (
+			SELECT 1 FROM auth_userrole ur WHERE  ur.roleId = p.owner AND ur.userId  in 
+			<foreach item="item" index="index" collection="userIds" open="(" separator="," close=")">  
+		 	#{item} 
+			</foreach>
+		)
+	</select>
+	
+	<!--  根据用户和业务编号查询 -->
+	<select id="findByUsersAndBocode" parameterType="Object" resultMap="BaseResultMap">		
+		SELECT permissionid,tenantid,bocode,actioncode FROM auth_permission p 
+		WHERE p.owner in  
+		<foreach item="item" index="index" collection="userIds" open="(" separator="," close=")">  
+		 	#{item} 
+		</foreach>
+		AND p.ownerType=1
+		AND p.bocode = #{boCode}
+		UNION
+		SELECT permissionid,tenantid,bocode,actioncode FROM auth_permission p WHERE
+		EXISTS (
+			SELECT 1 FROM auth_userrole ur WHERE  ur.roleId = p.owner AND ur.userId  in 
+			<foreach item="item" index="index" collection="userIds" open="(" separator="," close=")">  
+		 	#{item} 
+			</foreach>
+		)
+		AND p.ownerType=2 
+		AND p.bocode =  #{boCode}
+	</select>
+</mapper>

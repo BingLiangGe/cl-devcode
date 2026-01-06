@@ -1,0 +1,106 @@
+a[class="_turnTo"]{
+	    	position: absolute;
+			display: inline-block;
+    		width: 6%;
+    		height: 4%;
+    		/* border: 1px solid red;  */
+}
+#waybilladd {
+    		top: 28%;
+			left: 27%;
+    	}
+#pickupdispatch{
+    		top: 43%;
+			left: 16%;
+}
+#prestowage{
+			top:16%;
+			left:46%;
+}
+#affirmstowage{
+			top:16%;
+			left:65%;
+}
+#shortline{
+			top:39%;
+			left:40%;
+}
+#vehiclearrive{
+			top:39%;
+			left:51%;
+}
+#vehiclearrive2{
+			top:39%;
+			left:77%;
+}
+#goodsarrive{
+			top:39%;
+			left:64%;
+}
+#goodsarrive2{
+			top:52%;
+			left:76%;
+}
+#delivery{
+			top:66%;
+			left:64%;
+}
+#sign{
+			top:52%;
+			left:52%;
+}
+#sign2{
+			top:52%;
+			left:40%;
+}
+#stowage{
+			top:28%;
+			left:63%;
+}
+#goodstrackquery{
+			top:28%;
+			left:76%;
+}
+#deliveryverify{
+			top:66%;
+			left:40%;
+}
+/*数字样式*/
+a[class="_data"]{
+			position:absolute;
+			bottom:9.5%;
+			display:inline-block;
+			width:6.5%;
+			height:4%;
+			font-size:1.5em;
+			text-align: center;
+			/* border: 1px solid red; */
+}
+#waybillcount{
+			left:16.2%;
+			color:#4caefd;
+}
+#onwayvehicle{
+			left:26.5%;
+			color:#bd72d9;
+}
+#notsign{
+			left:36.6%;
+			color:#e8a61a;
+}
+#notbackbill{
+			left:46.7%;
+			color:#2cb663;
+}
+#notpaidgoods{
+			left:57%;
+			color:#4caefd;
+}
+#bulletin{
+			left:67%;
+			color:#e8a61a;
+}
+#troublepackage{
+			left:77.2%;
+			color:#bd72d9;
+}

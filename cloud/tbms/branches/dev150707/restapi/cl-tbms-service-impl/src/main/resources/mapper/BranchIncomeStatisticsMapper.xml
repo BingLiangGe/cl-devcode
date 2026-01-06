@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper
+	namespace="com.chenlai.cloud.tms.financialcenter.branchincome.IBranchIncomeStatisticsDao">
+
+    <!-- 运单明细里面固定的收入费用类型 -->
+    <resultMap id="branchSpecialFeeIncome" type="com.chenlai.cloud.tms.financialcenter.branchincome.BranchSpecialFeeIncome" >
+        <result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="feeid" property="feeId" />
+		<result column="total" property="total" />
+		<result column="feename" property="feeName" />
+    </resultMap>
+    
+    <!-- 用户自定义的其他网点运单收入类型 -->
+    <resultMap id="branchCommonFeeIncome" type="com.chenlai.cloud.tms.financialcenter.branchincome.BranchCommonFeeIncome" >
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="freight" property="freight" />
+		<result column="insurance" property="insurance" />
+		<result column="transferfee" property="transferFee" />
+		<result column="deliveryfee" property="deliveryFee" />
+    </resultMap>
+
+
+    <!-- 根据条件查询运单通用类型费用的报表 -->
+    <select id="findBranchCommonFeeIncomes" resultMap="branchCommonFeeIncome">
+        SELECT
+			bill.tenantid,
+			bill.senderbranch as branchcode,
+			SUM(wbg.freight) freight,
+			SUM(wbg.deliveryfee) deliveryfee,
+			SUM(wbg.insurance) insurance,
+			SUM(wbg.transferfee) transferfee
+		FROM
+			wb_waybill bill
+		LEFT JOIN wb_waybillgoods wbg ON wbg.waybillno = bill.waybillno
+		 and wbg.tenantid = bill.tenantid
+		WHERE
+			1 = 1 
+			AND bill.tenantid = #{tenantId}
+			<if test="startQueryTime!=null">
+				AND bill.createtime >= #{startQueryTime}    
+			</if>
+			<if test="endQueryTime!=null">
+				<![CDATA[ AND bill.createtime <= #{endQueryTime} ]]>  
+			</if>
+			<if test="branchCode != null and branchCode.size > 0">
+			    AND bill.senderbranch IN
+			    <foreach collection="branchCode" open="(" close=")" separator="," item="s">
+			        #{s}
+			    </foreach>
+			</if> 
+		GROUP BY
+			bill.senderbranch
+    </select>
+    <!-- 根据条件查询运单中用户自定义的费用的报表 -->
+    <select id="findBranchSpecialFeeIncomes" resultMap="branchSpecialFeeIncome">
+        SELECT
+			A.tenantid,
+			A.branchcode,
+			A.feeid,
+			A.total,
+			fee.feename
+		FROM
+			(
+				SELECT
+					bill.tenantid,
+					bill.senderbranch as branchcode,
+					billfee.feeid,
+					SUM(billfee.amount) total
+				FROM
+					wb_waybill bill
+				LEFT JOIN wb_waybillfee billfee ON billfee.waybillno = bill.waybillno
+				and billfee.tenantid = bill.tenantid
+				WHERE
+					bill.tenantid = #{tenantId}
+				   <if test="startQueryTime!=null">
+						AND bill.createtime >= #{startQueryTime}    
+				   </if>
+				   <if test="endQueryTime!=null">
+						<![CDATA[ AND bill.createtime <= #{endQueryTime} ]]>  
+				   </if>
+				   <if test="branchCode != null and branchCode.size > 0">
+					    AND bill.senderbranch IN
+					    <foreach collection="branchCode" open="(" close=")" separator="," item="s">
+					        #{s}
+					    </foreach>
+					</if> 
+				GROUP BY
+					bill.senderbranch,
+					billfee.feeid
+			) A
+		LEFT JOIN pub_fee fee ON fee.feeid = A.feeid and fee.tenantid = A.tenantid
+		WHERE
+			fee.isenabled = 1
+		AND fee.stage = 3
+		AND fee.tenantid = #{tenantId} 
+    </select>
+    
+     <!-- 运单明细里面固定的收入费用类型 -->
+    <resultMap id="branchSpecialFeeIncomeDetail" type="com.chenlai.cloud.tms.financialcenter.branchincome.BranchSpecialFeeIncome" >
+        <result column="waybillno" property="waybillNo" />
+        <result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="feeid" property="feeId" />
+		<result column="total" property="total" />
+		<result column="feename" property="feeName" />
+    </resultMap>
+    
+    <!-- 用户自定义的其他网点运单收入类型 -->
+    <resultMap id="branchCommonFeeIncomeDetail" type="com.chenlai.cloud.tms.financialcenter.branchincome.BranchCommonFeeIncome" >
+        <result column="waybillno" property="waybillNo" />
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="freight" property="freight" />
+		<result column="insurance" property="insurance" />
+		<result column="transferfee" property="transferFee" />
+		<result column="deliveryfee" property="deliveryFee" />
+    </resultMap>
+
+
+    <!-- 根据条件查询运单通用类型费用的报表明细 -->
+    <select id="findDetailBranchCommonFeeIncomes" resultMap="branchCommonFeeIncomeDetail">
+      	SELECT
+			bill.waybillno,
+			bill.tenantid,
+			bill.senderbranch branchcode,
+			SUM(wbg.freight) freight,
+			SUM(wbg.deliveryfee) deliveryfee,
+			SUM(wbg.insurance) insurance,
+			SUM(wbg.transferfee) transferfee
+		FROM
+			wb_waybill bill
+		LEFT JOIN wb_waybillgoods wbg ON wbg.waybillno = bill.waybillno and wbg.tenantid = bill.tenantid
+		WHERE
+			1 = 1 
+			<if test="startQueryTime!=null">
+				AND bill.createtime >= #{startQueryTime}    
+			</if>
+			<if test="endQueryTime!=null">
+				<![CDATA[ AND bill.createtime <= #{endQueryTime} ]]>  
+			</if>
+			AND bill.tenantid = #{tenantId} 
+			 AND bill.senderbranch = #{branchCode}
+		GROUP BY
+			bill.tenantid,
+			bill.waybillno
+    </select>
+    
+    
+    <!-- 根据条件查询运单中用户自定义的费用的报表明细 -->
+    <select id="findDetailBranchSpecialFeeIncomes" resultMap="branchSpecialFeeIncomeDetail">
+        SELECT
+			A.waybillno,
+			A.tenantid,
+			A.branchcode,
+			A.feeid,
+			A.total,
+			fee.feename
+		FROM
+			(
+				SELECT
+					bill.waybillno,
+					bill.tenantid,
+					bill.senderbranch  as branchcode,
+					billfee.feeid,
+					SUM(billfee.amount) total
+				FROM
+					wb_waybill bill
+				LEFT JOIN wb_waybillfee billfee ON billfee.waybillno = bill.waybillno
+				and billfee.tenantid = bill.tenantid
+				WHERE
+					1 =1 
+				   <if test="startQueryTime!=null">
+						AND bill.createtime >= #{startQueryTime}    
+				   </if>
+				   <if test="endQueryTime!=null">
+						<![CDATA[ AND bill.createtime <= #{endQueryTime} ]]>  
+				   </if>
+					and bill.tenantid=#{tenantId}
+					AND bill.senderbranch IN (select branchcode from cl_paas.pub_branch 
+					where branchcode = #{branchCode} and tenantid=#{tenantId})
+				GROUP BY
+					bill.waybillno,
+					billfee.feeid
+			) A
+		LEFT JOIN pub_fee fee ON fee.feeid = A.feeid and fee.tenantid = A.tenantid
+		WHERE
+			fee.isenabled = 1
+		AND fee.stage = 3
+		AND fee.tenantid = #{tenantId} 
+    </select>
+</mapper>

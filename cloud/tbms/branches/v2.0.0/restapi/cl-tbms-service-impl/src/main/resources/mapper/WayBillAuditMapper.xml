@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.waybill.IWayBillAuditDao">
+	<!-- 运单信息map -->
+	<resultMap id="WayBillMap" type="com.chenlai.cloud.tms.waybill.WayBill">
+	    <result column="tenantid"  property="tenantId" />
+		<result column="waybillno"  property="wayBillNo" />
+		<result column="orderno"  property="orderNo" />
+		<result column="senderbranch"  property="senderBranch" />
+		<result column="sendercustomerid"  property="senderCustomerId" />
+		<result column="sendercustomer"  property="senderCustomer" />
+		<result column="sender"  property="sender" />
+		<result column="sendertel"  property="senderTel" />
+		<result column="senderprovince"  property="senderProvince" />
+		<result column="sendercity"  property="senderCity" />
+		<result column="pickupstate"  property="pickupState" />
+		<result column="pickupaddress"  property="pickupAddress" />
+		<result column="pickupuserid"  property="pickupUserId" />
+		<result column="receiverbranch"  property="receiverBranch" />
+		<result column="receivercustomerid"  property="receiverCustomerId" />
+		<result column="receivercustomer"  property="receiverCustomer" />
+		<result column="receiver"  property="receiver" />
+		<result column="receivertel"  property="receiverTel" />
+		<result column="receiverprovince"  property="receiverProvince" />
+		<result column="receivercity"  property="receiverCity" />
+		<result column="receiveraddress"  property="receiverAddress" />
+		<result column="prepaidamount"  property="prepaidAmount" />	
+		<result column="prepaidpaymethod"  property="prepaidPaymethod" />
+		<result column="collectamount"  property="collectAmount" />	
+		<result column="backpaidamount"  property="backpaidAmount" />
+		<result column="totalamount"  property="totalAmount" />
+		<result column="transporttypeid"  property="transportTypeId" />
+		<result column="shippingmethodid"  property="shippingMethodId" />
+		<result column="pickupmethodid"  property="pickupMethodId" />
+		<result column="goodspayment"  property="goodsPayment" />
+		<result column="releasecondition"  property="releasEcondItion" />
+		<result column="smsmobileno"  property="smsmobileNo" />
+		<result column="deliverypwd"  property="deliveryPwd" />
+		<result column="backbillno"  property="backBillNo" />
+		<result column="backbillremark"  property="backBillRemark" />
+		<result column="totalquantity"  property="totalQuantity" />
+		<result column="totalweight"  property="totalWeight" />
+		<result column="totalvolume"  property="totalVolume" />
+		<result column="totalgoodsvalue"  property="totalGoodsValue" />
+		<result column="totalfreight"  property="totalFreight" />
+		<result column="otherfee"  property="otherFee" />
+		<result column="remark"  property="remark" />
+		<result column="branchcode"  property="branchCode" />
+		<result column="creator"  property="creator" />
+		<result column="createtime"  property="createTime" />
+		<result column="state"  property="state" />
+		<result column="auditstate"  property="auditState" />
+		<result column="receiverdestination"  property="receiverDestination" />
+		<result column="childbillno"  property="childBillNo" />
+		<result column="goodsname"  property="goodsName" />
+	</resultMap>
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="WayBillColumns">
+	    <![CDATA[
+			wb.tenantid,wb.waybillno,wb.orderno,wb.senderbranch,wb.sendercustomerid,wb.sendercustomer,
+			wb.sender,wb.sendertel,wb.senderprovince,wb.sendercity,wb.pickupaddress,wb.pickupuserid,
+			wb.receiverbranch,wb.receivercustomerid,wb.receivercustomer,wb.receiver,wb.receivertel,
+			wb.receiverprovince,wb.receivercity,wb.receiveraddress,wb.prepaidamount,wb.prepaidpaymethod,
+			wb.collectamount,wb.backpaidamount,wb.totalamount,wb.transporttypeid,
+			wb.shippingmethodid,wb.pickupmethodid,wb.goodspayment,wb.releasecondition,wb.smsmobileno,wb.deliverypwd,
+			wb.backbillno,wb.backbillremark,wb.totalquantity,wb.totalweight,wb.totalvolume,wb.totalgoodsvalue,
+			wb.totalfreight,wb.otherfee,wb.remark,wb.branchcode,wb.creator,wb.createtime,wb.state,wb.auditstate,wb.receiverdestination,
+			wb.pickupstate
+	    ]]>
+	</sql>
+	
+	<!-- 查询条件 -->
+	<sql id="WayBill_Query_Where_Clause">
+		WHERE wb.tenantid = #{tenantId}
+			AND wb.senderbranch IN(
+				SELECT branchcode FROM pub_branch WHERE tenantid= #{tenantId} 
+					   AND innercode LIKE CONCAT((SELECT innercode FROM pub_branch WHERE branchcode = #{branchCode} AND tenantid = #{tenantId}),'%'))
+			<if test="auditState != null">
+				AND wb.auditstate = #{auditState}
+			</if>
+		<choose>
+		    <when test="wayBillNos != null and wayBillNos.size>0">
+		        AND wb.waybillno in 
+		        <foreach collection="wayBillNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <otherwise>
+		        <if test="senderBranch != null and senderBranch != ''">
+					AND wb.senderbranch = #{senderBranch}
+				</if>
+				<if test="receiverBranch != null and receiverBranch != ''">
+					AND wb.receiverbranch = #{receiverBranch}
+				</if>
+				<if test="senderCustomer != null and senderCustomer != ''">
+					AND wb.sendercustomer = #{senderCustomer}
+				</if>
+				<if test="senderTel != null and senderTel != ''">
+					AND wb.sendertel LIKE CONCAT(#{senderTel}, '%')
+				</if>
+				<if test="receiverCustomer != null and receiverCustomer != ''">
+					AND wb.receivercustomer = #{receiverCustomer}
+				</if>
+				<if test="receiverTel != null and receiverTel != ''">
+					AND wb.receivertel LIKE CONCAT(#{receiverTel}, '%')
+				</if>
+				<if test="startTime != null">
+					<![CDATA[ AND wb.createtime >= #{startTime} ]]>
+				</if>
+				<if test="endTime != null">
+					<![CDATA[ AND wb.createtime <= #{endTime} ]]>
+				</if>
+				<if test="state != null">
+					AND wb.state = #{state}
+				</if>
+				<if test="receiverDestination != null and receiverDestination != ''">
+					AND wb.receiverdestination = #{receiverDestination}
+				</if>
+		    </otherwise>
+		</choose>
+	</sql>
+	
+	<!-- 根据条件查询对象列表 -->
+	<select id="findWayBill" resultMap="WayBillMap" parameterType="com.chenlai.cloud.tms.waybill.WayBill">
+		SELECT <include refid="WayBillColumns" />
+		FROM wb_waybill wb
+		<include refid="WayBill_Query_Where_Clause"/>
+		ORDER BY wb.createtime DESC
+	</select>
+	
+	<!-- 根据租户ID、运单编号及审核状态更新 -->
+	<update id="update" parameterType="com.chenlai.cloud.tms.waybill.WayBill">
+	   update wb_waybill set
+		   	auditstate = #{auditState}  
+	   WHERE tenantid = #{tenantId} AND waybillno = #{wayBillNo}
+	</update>
+	
+	<!-- 根据运单号删除记录 -->
+	<delete id="delete">
+		DELETE FROM wb_waybill
+		WHERE tenantid = #{tenantId} AND waybillno = #{wayBillNo}
+	</delete>
+	
+	<!-- 子单号打印查询 -->
+	<select id="findChildBills" resultMap="WayBillMap" parameterType="com.chenlai.cloud.tms.waybill.WayBill">
+		SELECT wb.tenantid,wb.waybillno,cb.childbillno,goods.goodsname, wb.totalquantity,wb.receiverdestination, wb.receiverBranch,wb.receiver,wb.receiverTel,wb.receiverAddress
+		FROM wb_waybill wb
+		LEFT JOIN wb_waybillgoods goods ON wb.tenantid = goods.tenantid AND wb.waybillno = goods.waybillno
+		LEFT JOIN wb_waybillchildbills cb ON wb.tenantid = cb.tenantid AND wb.waybillno = cb.waybillno AND goods.billdetailid = cb.billdetailid
+		WHERE wb.tenantid= #{tenantId}
+		      AND wb.createbranch IN (select branchcode from pub_branch WHERE tenantid= #{tenantId} AND innercode LIKE CONCAT(#{innerCode},'%'))
+		   <if test="isChildBillRequest != null and isChildBillRequest == true">
+		       and cb.childbillno is not null
+		   </if>
+		<choose>
+		    <when test="wayBillNos!=null">
+		        AND wb.waybillno in 
+		        <foreach collection="wayBillNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <when test = "wayBillNos ==null">
+		        		<if test="startTime != null">
+					<![CDATA[ AND wb.createtime >= #{startTime} ]]>
+				</if>
+				<if test="endTime != null">
+					<![CDATA[ AND wb.createtime <= #{endTime} ]]>
+				</if>
+		    </when>
+		</choose>
+		ORDER BY wb.waybillno asc, cb.billdetailid asc, cb.childbillno asc 
+	</select>
+</mapper>

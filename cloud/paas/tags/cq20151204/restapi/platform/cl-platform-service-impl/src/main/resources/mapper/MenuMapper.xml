@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.ui.menu.dao.IMenuDao">
+	<!-- 属性字段映射关系 -->
+	<resultMap id="MenuMap" type="com.chenlai.cloud.paas.ui.menu.entity.Menu">
+		<result column="menuid" jdbcType="INTEGER" property="menuId" />
+		<result column="productcode" property="productCode" />
+		<result column="menucode" jdbcType="VARCHAR" property="menuCode" />
+		<result column="menuname" jdbcType="VARCHAR" property="menuName" />
+		<result column="parentmenuid" jdbcType="INTEGER" property="parentMenuId" />
+		<result column="icon" jdbcType="VARCHAR" property="icon" />
+		<result column="url" jdbcType="VARCHAR" property="url" />
+		<result column="remark" jdbcType="VARCHAR" property="remark" />
+		<result column="bocode" property="boCode" />
+		<result column="actioncode" property="actionCode" />
+		<result column="displayorder" property="displayOrder" />
+		<result column="autoopen" property="autoOpen" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="MenuColumns">
+	    <![CDATA[
+			menuid,productcode,menucode,menuname,parentmenuid,
+			icon,url,remark,bocode,actioncode,
+			displayorder,autoopen
+	    ]]>
+	</sql>
+	
+	<!-- 查询满足条件的列信息 -->
+	<select id="findMenu" resultMap="MenuMap" parameterType="Object">
+		SELECT <include refid="MenuColumns" />
+		FROM ui_menu WHERE visible = 1
+		<if test="productCode != null and productCode !='' ">
+		   AND productcode in ( #{productCode},'PAAS' ) 
+		</if>
+		ORDER BY displayorder ASC
+	</select>
+
+	<!-- 添加菜单 -->
+	<insert id="insertMenu" parameterType="com.chenlai.cloud.paas.ui.menu.entity.Menu">
+	    INSERT INTO ui_menu(productcode,menucode,menuname,parentmenuid,icon,url,remark,bocode,actioncode,displayorder)
+	    VALUES(#{productCode},#{menuCode},#{menuName},#{parentMenuId},#{icon},#{url},#{remark},#{boCode},#{actionCode},#{displayOrder})
+	</insert>
+	
+	<!-- 根据菜单ID删除 -->
+	<delete id="deleteMenu" parameterType="com.chenlai.cloud.paas.ui.menu.entity.Menu">
+		DELETE FROM ui_menu
+		WHERE menuid = #{menuId}
+	</delete>
+	
+	<!-- 根据菜单ID更新 -->
+	<update id="updateMenu" parameterType="com.chenlai.cloud.paas.ui.menu.entity.Menu">
+	   update ui_menu set
+	   productcode = #{productCode},
+	   menucode = #{menuCode},
+	   menuname = #{menuName},
+	   parentmenuid = #{parentMenuId},
+	   icon = #{icon},
+	   url = #{url},
+	   remark = #{remark},
+	   bocode =#{boCode}, 
+	   actioncode = #{actionCode},
+	   displayorder = #{displayOrder}
+	   WHERE menuid = #{menuId}
+	</update>
+	
+	<!-- 查询判断菜单名是否重名 -->
+	<select id="findMenuCount" resultType="int" parameterType="com.chenlai.cloud.paas.ui.menu.entity.Menu">
+		SELECT count(1) FROM ui_menu
+		WHERE menuname = #{menuName} AND visible = 1
+	</select>
+	
+	<!-- 根据产品编码查询顶级菜单-->
+	<select id="findTopByProduct" resultMap="MenuMap">
+		SELECT <include refid="MenuColumns" />
+		FROM ui_menu 
+		WHERE productcode = #{productCode} 
+		AND   parentmenuid is null
+	</select>
+	
+	<!-- 根据产品编码和顶级菜单编码查询三级菜单-->
+	<select id="findByProductMenu" resultMap="MenuMap">
+		SELECT <include refid="MenuColumns" />
+		FROM ui_menu 
+		WHERE parentmenuid IN (
+				SELECT menuid FROM ui_menu WHERE parentmenuid = (
+						SELECT menuid FROM ui_menu WHERE productcode = #{productCode} AND menucode = #{topMenuCode}
+						)
+				)
+	</select>
+</mapper>

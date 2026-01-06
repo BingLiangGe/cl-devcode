@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:tx="http://www.springframework.org/schema/tx" xmlns:p="http://www.springframework.org/schema/p"
+	xmlns:aop="http://www.springframework.org/schema/aop" xmlns:util="http://www.springframework.org/schema/util"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans  http://www.springframework.org/schema/beans/spring-beans.xsd
+	   http://www.springframework.org/schema/context  http://www.springframework.org/schema/context/spring-context.xsd
+	   http://www.springframework.org/schema/tx  http://www.springframework.org/schema/tx/spring-tx.xsd  
+	   http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd 
+	   http://www.springframework.org/schema/aop  http://www.springframework.org/schema/aop/spring-aop.xsd">
+	
+    <bean id="ds-ttms" parent="abstractXADataSource">
+        <property name="uniqueResourceName" value="mysql/ds-ttms" />
+        <property name="xaDataSourceClassName" value="com.mysql.jdbc.jdbc2.optional.MysqlXADataSource" />
+        <property name="xaProperties">
+            <props>
+                <prop key="URL">${jdbc.ttms.url}</prop>
+                <prop key="user">${jdbc.ttms.username}</prop>
+                <prop key="password">${jdbc.ttms.password}</prop>
+            </props>
+        </property>
+    </bean>
+    
+
+    <!-- MyBatis的配置 -->
+	<bean id="sqlSessionFactory-ttms" class="org.mybatis.spring.SqlSessionFactoryBean">
+	    <property name="dataSource" ref="ds-ttms" />
+		<property name="mapperLocations" value="classpath*:mapper/*.xml" />
+	</bean>
+
+	<bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+		<property name="basePackage" value="com.chenlai.cloud.ttms" />
+		<property name="markerInterface" value="com.chenlai.cloud.ttms.ITtmsMarker" />
+		<property name="sqlSessionFactoryBeanName" value="sqlSessionFactory-ttms" />
+	</bean>
+    
+	<!-- JDBC Template 配置 -->
+	<bean id="jdbcTemplate-ttms" class="org.springframework.jdbc.core.JdbcTemplate" p:dataSource-ref="ds-ttms" />
+	
+</beans>

@@ -1,0 +1,10 @@
+{
+    "name": "material",
+    "family": "tms",
+    "description": "物料管理",
+    "author": "wolf.lang",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["materialreceipts.js","materialapplicationaudit.js","materialstockquery.js","materialapplication.js"]
+    }
+}

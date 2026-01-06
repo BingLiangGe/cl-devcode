@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>派件费用报价维护</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+
+<div class="container-fluid">
+
+
+	<div class="col-sm-12">
+		  <!-- 报价基本信息 -->
+	      <div class="col-sm-6">
+	      		<div class="panel panel-default">
+				   <div class="panel-heading"><i class="fa fa-cc"></i> 派件费报价基本参数
+				 		<div class="btn-group btn-group-sm fn-abs-right">
+							<button class="btn btn-sm btn-default" id="btnQuoteAdd">新 增</button>
+							<button class="btn btn-sm btn-default" id="btnQuoteEdit">编 辑</button>
+							<button class="btn btn-sm btn-default" id="btnQuoteCopy">复 制</button>
+							<button class="btn btn-sm btn-default editBtns" id="btnQuoteSave">保 存</button>
+							<button class="btn btn-sm btn-default" id="btnQuoteCancel">清 空</button>
+						</div>
+				  </div>
+				
+				  <div class="panel-body">
+				  		<div class="clui-display">
+			    			<div class="form-horizontal" data-jslet='dataset:"quotePriceDs"' role="form" style="margin:0">
+			    			
+								 <div class="form-group form-group-sm">
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"quoteName"'></label>
+									<div class="col-sm-4">
+										<input type="text" data-jslet='type:"DBText",field:"quoteName"' />
+									</div>
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"branchCode"'></label>
+									<div class="col-sm-4">
+									    <input type="text" data-jslet='type:"DBText",field:"branchCode"' />
+									</div>
+								 </div>
+								
+								<div class="form-group form-group-sm">
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"goodsTypeId"'></label>
+									<div class="col-sm-4">
+										<select data-jslet='type:"DBSelect",field:"goodsTypeId"'></select>
+									</div>
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"calFeeMode"'></label>
+									<div class="col-sm-4">
+									    <select data-jslet='type:"DBSelect",field:"calFeeMode"'></select>
+									</div>
+							   </div>
+							   
+							   <div class="form-group form-group-sm">
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"getValueMode"'></label>
+									<div class="col-sm-4">
+										<select data-jslet='type:"DBSelect",field:"getValueMode"'></select>
+									</div>
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"isPaymentCollect"'></label>
+									<div class="col-sm-1">
+									    <input type="checkbox" data-jslet='type:"DBCheckBox",field:"isPaymentCollect"' />
+									</div>
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"isBackBill"'></label>
+									<div class="col-sm-1">
+									    <input type="checkbox" data-jslet='type:"DBCheckBox",field:"isBackBill"' />
+									</div>
+							   </div>
+							   
+							   <div class="form-group form-group-sm">
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"transportTypeId"'></label>
+									<div class="col-sm-4">
+										<select data-jslet='type:"DBSelect",field:"transportTypeId"'></select>
+									</div>
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"shippingMethodId"'></label>
+									<div class="col-sm-4">
+									    <select data-jslet='type:"DBSelect",field:"shippingMethodId"'></select>
+									</div>
+							   </div>
+							   
+							   <div class="form-group form-group-sm">
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"pickupMethodId"'></label>
+									<div class="col-sm-4">
+										<select data-jslet='type:"DBSelect",field:"pickupMethodId"'></select>
+									</div>
+							   </div>
+							   
+							   <div class="form-group form-group-sm">
+									
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"customerGroup"'></label>
+									<div class="col-sm-4">
+									    <input type="text" data-jslet='type:"DBAutoComplete",field:"customer"' />
+									</div>
+									
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"destinationRegion"'></label>
+									<div class="col-sm-4">
+										<input type="text" data-jslet='type:"DBAutoComplete",field:"region"' />
+									</div>
+									
+							   </div>
+							   
+							   <div class="form-group form-group-sm">
+							   		<label class="col-sm-2"></label>
+									<div class="col-sm-4">
+										<textarea data-jslet="type:'DBTextArea',field:'customerGroup'" style="height:86px"></textarea>
+									</div>
+									
+									<label class="col-sm-2"></label>
+									<div class="col-sm-4">
+										<textarea data-jslet="type:'DBTextArea',field:'destinationRegion'" style="height:86px"></textarea>
+									</div>
+							   </div>
+							   
+							    <div class="form-group form-group-sm">
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"startTime"'></label>
+									<div class="col-sm-4">
+										<div data-jslet='type:"DBDatePicker",field:"startTime"' ></div>
+									</div>
+									<label class="col-sm-2" data-jslet='type:"DBLabel",field:"endTime"'></label>
+									<div class="col-sm-4">
+										<div data-jslet='type:"DBDatePicker",field:"endTime"' ></div>
+									</div>
+							   </div>
+							   
+						   </div>
+						</div>
+				  </div>
+				</div>
+				
+				
+				<div class="clui-display">
+					<div class="form-group-sm" style="height: 260px;!important" data-jslet="quotePriceCfg"></div>
+				</div>
+				
+      	   </div>
+	      
+	      <div class="col-sm-6">
+	      		<div class="panel panel-default" >
+				    <div class="panel-heading"><i class="fa fa-list"></i> 报价计算公式
+				    	<div class="btn-group btn-group-sm fn-abs-right">
+							<button class="btn btn-sm btn-default" id="btnExpAdd">新 增</button>
+							<button class="btn btn-sm btn-default" id="btnExpEdit">编 辑</button>
+							<button class="btn btn-sm btn-default editBtns" id="btnExpSave">保 存</button>
+							<button class="btn btn-sm btn-default" id="btnExpCancel">清 空</button>
+							<button class="btn btn-sm btn-default" id="btnExpCalc">试 算</button>
+						</div>
+				    </div>
+				    <div class="panel-body">
+						<div class="clui-display">
+						<div class="form-horizontal" data-jslet='dataset:"quoteDetailDs"' role="form" style="margin:0">
+							 <div class="form-group form-group-sm ">
+									<label class="col-sm-3 control-label">参数范围符号</label>
+									<div class="col-sm-4">
+										<div class="btn-group btn-group-sm">
+											<button class="btn btn-sm btn-default editBtns" id="btnAppendLessThan">&lt; </button>
+											<button class="btn btn-sm btn-default editBtns" id="btnAppendLessEq">&lt; =</button>
+										</div>
+									</div>
+							   </div>
+							   
+							   <div class="form-group form-group-sm fn-mt10">
+									<label class="col-sm-3 control-label">计算公式符号</label>
+									<div class="col-sm-6">
+										<div class="btn-group btn-group-sm">
+											<button class="btn btn-sm btn-default editBtns" id="btnAppendPlus">+</button>
+											<button class="btn btn-sm btn-default editBtns" id="btnAppendMinus">-</button>
+											<button class="btn btn-sm btn-default editBtns" id="btnAppendMul">*</button>
+											<button class="btn btn-sm btn-default editBtns" id="btnAppendDiv">/</button>
+											<button class="btn btn-sm btn-default editBtns" id="btnAppendLeftBra">(</button>
+											<button class="btn btn-sm btn-default editBtns" id="btnAppendRightBra">)</button>
+										</div>
+									</div>
+							   </div>
+							   
+							   <div class="form-group form-group-sm fn-mt10">
+									<label class="col-sm-3" data-jslet='type:"DBLabel",field:"rowNo"'></label>
+									<div class="col-sm-4">
+									    <input type="text" data-jslet='type:"DBText",field:"rowNo"' />
+									</div>
+							   </div>
+							   
+							   <div class="form-group form-group-sm fn-mt10">
+									<label class="col-sm-3" data-jslet='type:"DBLabel",field:"paraRange"'></label>
+									<div class="col-sm-4">
+									    <input type="text" data-jslet='type:"DBText",field:"paraRange"' id="paraRange"/>
+									</div>
+							   </div>
+							   
+							   <div class="form-group form-group-sm fn-mt10">
+									<label class="col-sm-3" data-jslet='type:"DBLabel",field:"calFormula"'></label>
+									<div class="col-sm-4">
+									    <input type="text" data-jslet='type:"DBText",field:"calFormula"' id="calFormula"/>
+									</div>
+							   </div>
+						   </div>
+						</div>
+					</div>
+		  		</div>	
+		  		
+		  		
+		  		<p>
+		  			<font color="blue" size="2">显示对应左边报价的计算公式</font>
+		  		</p>
+		  		
+		  		<div class="clui-display">
+					<div class="form-group-sm" data-jslet="quoteDetailCfg"></div>
+				</div>
+				
+				<p class="fn-mt10">
+		  			<font color="blue" size="2">提示：根据计费方式不同，而使用相应的参数（W或V或C）重量或体积或件数。
+		  			<br>符号说明：计算公式使用符号：+，-，*，/，() 
+		  			<br>常用公式函数：ceil，trunc，round，mod，&lt;小于号，&lt;=小于等于号</font>
+		  		</p>
+	      </div>
+	      
+	</div>
+
+	<div id="calcDialog" class="fn-hide">
+		<iframe id="calcFrame"  name="calcFrame"  height="100%"  width="100%" ></iframe>
+	</div>
+
+</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("quotepricesendfee");
+	</script>
+</body>
+</html>

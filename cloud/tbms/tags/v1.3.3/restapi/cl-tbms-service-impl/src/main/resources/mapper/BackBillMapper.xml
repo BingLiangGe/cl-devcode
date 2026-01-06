@@ -1,0 +1,1136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.backbill.IBackBillDao">
+    
+    <resultMap type="java.util.HashMap" id="getScanInfoMap">
+        <result column="backbillno" property="backBillNo"/>
+        <result column="waybillno" property="waybillNo"/>
+        <result column="backbillstate" property="backBillState"/>
+        <result column="branchcode" property="branchCode"/>
+        <result column="senderbranch" property="senderBranch"/>
+        <result column="sendercustomer" property="senderCustomer"/>
+        <result column="sendertime" property="senderTime"/>
+        <result column="receiverdestination" property="receiverDestination"/>
+        <result column="receiverbranch" property="receiverBranch"/>
+        <result column="receivercustomer" property="receiver"/>
+        <result column="attachurl" property="attachUrl"/>
+        <result column="attachname" property="attachName"/>
+    </resultMap>
+    
+	<select id="findScanInfo" resultMap="getScanInfoMap">
+		select 
+		    e.backbillno,
+		    e.waybillno,
+		    e.backbillstate,
+		    e.branchcode,
+		    e.senderbranch,
+		    e.sendercustomer,
+		    e.createtime as sendertime,
+		    e.receiverdestination,
+		    e.receiverbranch,
+		    e.receivercustomer,
+		    t.attachurl,
+		    t.attachname
+		from
+		    wb_waybill e
+		        left join
+		    wb_backbillscan t ON e.backbillno = t.backbillno and t.scantype = '1' and e.tenantid = t.tenantid
+		where
+		    e.tenantid = #{tenantId}
+		    and e.backbillno = #{backBillNo}
+				   
+		    <if test="receiverName != null">
+			    and e.receivercustomer = #{receiverName}
+		    </if>
+		     <if test="senderCustomer != null">
+			    and e.sendercustomer = #{senderCustomer}
+		    </if>
+		GROUP BY e.tenantid,e.backbillno,e.waybillno,e.branchcode,t.scantype,t.preornextbranch,t.status,t.attachname,t.attachurl,t.remark 	</select> 
+
+	<select id="findReceiver" resultType="String">
+	    select 
+		    receivercustomer
+		from
+		    wb_waybill e
+		where
+		    e.tenantid = #{tenantId}
+		    and e.backbillno = #{backBillNo}
+	</select>
+	
+	<select id="findSender" resultType="String">
+	    select 
+		    sendercustomer
+		from
+		    wb_waybill e
+		where
+		    e.tenantid = #{tenantId}
+		    and e.backbillno = #{backBillNo}
+	</select>
+	
+	<insert id="saveScanInfo">
+	INSERT INTO wb_backbillscan
+		(tenantid,
+		backbillno,
+		waybillno,
+		branchcode,
+		operator,
+		operatetime,
+		scantype,
+		status,
+		attachurl,
+		preornextbranch,
+		attachname
+		)
+		VALUES
+		<foreach collection="list" item="item" separator=",">
+			(#{item.tenantId},
+			#{item.backBillNo},
+			#{item.waybillNo},
+			#{item.branchCode},
+			#{item.operator},
+			#{item.operateTime},
+			#{item.scanType},
+			#{item.status},
+			#{item.attachUrl},
+			#{item.preOrNextBranch},
+			#{item.attachName}
+			)	 
+		</foreach>   
+	</insert>
+	
+	<!-- 回单map -->
+	<resultMap id="BackbillMap" type="java.util.HashMap">
+		<result column="backbillno" property="backbillNo" />
+		<result column="waybillno" property="waybillNo" />
+		<result column="operator" property="operator" />
+		<result column="operatetime" property="operateTime" />
+		<result column="status" property="status" />
+		<result column="remark" property="remark" />
+		<result column="attachurl" property="attachUrl" />
+		<result column="senderbranch" property="senderBranch" />
+		<result column="branchcode" property="branchCode" />
+		<result column="sendercustomer" property="senderCustomer" />
+		<result column="receiverdestination" property="receiverDestination" />
+		<result column="receiverbranch" property="receiverBranch" />
+		<result column="receivercustomer" property="receiverCustomer" />
+		<result column="createtime" property="sendTime" />
+		<result column="attachname" property="attachName" />		
+	</resultMap>
+	
+	<!-- 根据运单号或者回单号查询对象列表 -->
+    <select id="findBackBillbyNo" resultMap="BackbillMap">
+		SELECT 
+			<include refid="BackBillColumns" />
+		FROM wb_waybill w
+			left join wb_backbillscan b on w.waybillno = b.waybillno and w.tenantid = b.tenantid
+		where
+			w.tenantid = #{tenantId}
+	    AND w.backbillno IS NOT NULL 
+	    AND w.backbillno != ''		
+	    <include refid="BackBill_Query"/>
+	    ORDER BY b.operatetime DESC
+	</select>
+    	
+    <!-- 根据多条件查询对象列表 -->
+	<select id="findBackBill" resultMap="BackbillMap">
+		SELECT IFNULL(b.attachname,'') AS attachname,
+			<include refid="BackBillColumns" />
+		FROM wb_waybill w
+			left join wb_backbillscan b on w.waybillno = b.waybillno and w.tenantid = b.tenantid
+		where 
+			w.tenantid = #{tenantId}
+	    AND w.backbillno IS NOT NULL  
+	    AND w.backbillno != ''	
+		<if test="branchCode != null and queryType == 1 and branchCode.size>0">
+		       And (w.senderbranch in
+		   <foreach collection="branchCode" index="index" item="item" open="(" separator="," close=")">
+		     #{item}
+		   </foreach>		         	     		
+		 </if>
+		 <if test="branchCode != null and queryType == 1 and branchCode.size>0">
+		       OR w.receiverbranch  in
+		   <foreach collection="branchCode" index="index" item="item" open="(" separator="," close=")">
+		     #{item}
+		   </foreach>
+		   )		         	     		
+		 </if>							
+		<include refid="BackBill_Query_Where_Clause"/>
+		ORDER BY w.waybillno DESC ,b.operatetime DESC
+	</select>
+	
+		
+	<sql id="BackBillColumns">
+	    <![CDATA[
+			w.backbillno,w.waybillno,b.branchcode,b.operator,b.operatetime,b.status,b.remark,b.attachurl,b.attachname,
+            w.senderbranch,w.sendercustomer,w.receiverdestination,w.receiverbranch,w.receivercustomer,w.createtime
+	    ]]>
+	</sql>
+	
+	   
+	  <!-- 运单或者查询条件 -->
+	 <sql id="BackBill_Query001">
+		<trim suffixOverrides=",">			
+		    <if test="billNo != null and queryType == 2">
+		      AND w.waybillno = #{billNo}
+		     		       				
+		    </if>		            		
+		     <if test="billNo != null and queryType == 1">
+		        AND w.backbillno = #{billNo} 		       		               	     		
+		    </if>		    		  		    
+		</trim>
+	 </sql>
+	 
+	  <!-- 运单或者查询条件 -->
+	 <sql id="BackBill_Query">
+		<trim suffixOverrides=",">			
+		    <if test="allBillNos != null and queryType == 2">
+		      AND w.waybillno in
+		     <foreach collection="allBillNos" index="index" item="item" open="(" separator="," close=")">
+		         #{item}
+		     </foreach>   				
+		    </if>		            		
+		    <if test="allBillNos != null and queryType == 1 and allBillNos.size>0">
+		        AND w.backbillno in 
+		        <foreach collection="allBillNos" index="index" item="item" open="(" separator="," close=")">
+		         #{item}
+		        </foreach>		         	     		
+		    </if>
+		    <if test="branchCodeList !=null and branchCodeList.size>0">
+		        AND b.branchcode in
+		        <foreach collection="branchCodeList" item="item" open="(" close=")" separator=",">
+		            #{item}
+		        </foreach>
+		    </if>		    		  		    
+		</trim>
+	 </sql>
+	 
+	<!-- 公告查询条件 -->
+	 <sql id="BackBill_Query_Where_Clause">	           					    		        		  					
+		        <if test="senderbranch != null and senderbranch != ''">
+					AND w.senderbranch = #{senderbranch}
+				</if>	
+				<if test="receiverbranch != null and receiverbranch != ''">
+					AND w.receiverbranch = #{receiverbranch}
+				</if>				
+				<if test="sendercustomer != null and sendercustomer != ''">
+					AND w.sendercustomer = #{sendercustomer}
+				</if>				
+				<if test="receivercustomer != null and receivercustomer != ''">
+					AND w.receivercustomer = #{receivercustomer}
+				</if>				
+				<if test="startTime != null">
+					<![CDATA[ AND w.createtime >= #{startTime} ]]>
+				</if>
+				<if test="endTime != null">
+					<![CDATA[ AND w.createtime <= #{endTime} ]]>
+				</if>							
+				<if test="receiverdestination != null and receiverdestination != ''">
+					AND w.receiverdestination = #{receiverdestination}
+				</if>		  				
+	</sql>
+	
+	<resultMap type="java.util.HashMap" id="findBranchAndBackBillNoInfoMap">
+	    <result column="senderbranch" property="senderBranch"/>
+	    <result column="receiverbranch" property="receiverBranch"/>
+	    <result column="backbillno" property="backBillNo"/>
+	</resultMap> 
+	<select id="findBranchAndBackBillNoInfo" resultMap="findBranchAndBackBillNoInfoMap">
+		select 
+		    e.senderbranch, e.receiverbranch, e.backbillno
+		from
+		    wb_waybill e
+		where e.tenantid = #{tenantId}
+	        and e.backbillno is not null
+	        and e.backbillno != ''
+	    <if test="branchCode!=null">
+	        and (e.senderbranch in
+		        <foreach collection="branchCode" open="(" close=")" separator="," item="item">
+		        	#{item}
+		   		</foreach>
+		   		or
+		   		e.receiverbranch in
+		   		    <foreach collection="branchCode" open="(" close=")" separator="," item="item">
+		        	#{item}
+		   		</foreach>)
+	    </if>
+	    <if test="startSenderTime!=null">
+	       and e.createtime >= #{startSenderTime} 
+	    </if>
+	    <if test="endSenderTime!=null">
+	       and <![CDATA[ e.createtime <= #{endSenderTime} ]]>
+	    </if>
+	</select>
+	
+	<resultMap type="java.util.HashMap" id="findScanCountMap">
+	    <result column="backbillno" property="backBillNo"/>
+	    <result column="branchcode" property="branchCode"/>
+	    <result column="scantype" property="scanType"/>
+	</resultMap>
+	<select id="findScanCount" resultMap="findScanCountMap">
+	    select 
+   			e.backbillno,e.branchcode,e.scantype
+		from
+		    wb_backbillscan e
+		where e.tenantid = #{tenantId}
+		<if test="backBillNos!=null and backBillNos.size()>0">
+	        and e.backbillno in
+	        <foreach collection="backBillNos" open="(" close=")" separator="," item="item">
+	        	#{item}
+	   		</foreach>
+	    </if>
+		<if test="branchCode!=null and branchCode.size()>0">
+	        and e.branchcode in
+	        <foreach collection="branchCode" open="(" close=")" separator="," item="item">
+	        	#{item}
+	   		</foreach>
+	    </if> 
+	</select>
+	
+	<resultMap type="java.util.HashMap" id="findMidBranchAndBackBillNoInfoMap">
+		<result column="backbillno" property="backBillNo"/>	    
+		<result column="branchcode" property="branchCode"/>	    
+	</resultMap>
+	<select id="findMidBranchAndBackBillNoInfo" resultMap="findMidBranchAndBackBillNoInfoMap">
+	    SELECT 
+		    e.backbillno,e.branchcode
+		FROM
+		    wb_backbillscan e
+		WHERE
+			e.scanType = '2'
+		AND	e.tenantid = #{tenantId}
+		<if test="branchCode != null">
+		    AND e.preornextbranch in
+		    <foreach collection="branchCode" item="item" open="(" close=")" separator=",">
+		        #{item}
+		    </foreach>
+		</if>
+		<if test="startSenderTime!=null">
+		    AND e.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+		</if>
+		GROUP BY e.tenantid,e.backbillno,e.waybillno,e.branchcode,e.scantype,e.preornextbranch,e.status,e.attachname,e.attachurl,e.remark 
+	</select>
+	
+	<resultMap type="java.util.HashMap" id="findMidScanInfoMap">
+	    <result column="backbillno" property="backBillNo"/>	    
+		<result column="branchcode" property="branchCode"/>
+		<result column="scantype" property="scanType"/>
+		<result column="preornextbranch" property="preOrNextBranch"/>
+	</resultMap>
+	<select id="findMidScanInfo" resultMap="findMidScanInfoMap">
+	    SELECT 
+		    e.backbillno,e.branchcode,e.scantype,e.preornextbranch
+		FROM
+		    wb_backbillscan e
+		WHERE
+			(e.scanType = '2' OR e.scanType = '3')
+		AND	e.tenantid = #{tenantId}
+		<!-- <if test="branchCode != null">
+		    AND e.branchcode IN
+		    <foreach collection="branchCode" item="item" open="(" close=")" separator=",">
+		        #{item}
+		    </foreach>
+		</if> -->
+		<if test="backBillNos != null and backBillNos.size>0">
+		    AND e.backbillno IN
+		    <foreach collection="backBillNos" item="item" open="(" close=")" separator=",">
+		        #{item}
+		    </foreach>
+		</if>
+		GROUP BY e.tenantid,e.backbillno,e.waybillno,e.branchcode,e.scantype,e.preornextbranch,e.status,e.attachname,e.attachurl,e.remark 
+	</select>
+	
+	<select id="validateBackBillNo" resultType="String">
+	    SELECT e.backbillno FROM wb_backbillscan e
+	    WHERE e.tenantid = #{tenantId}
+	    AND e.scantype = #{scanType}
+	    <if test="backBillNos != null and backBillNos.size()>0">
+	        AND e.backbillno in
+	        <foreach collection="backBillNos" open="(" close=")" separator="," item="s">
+				#{s}	            
+	        </foreach>
+	    </if>
+	    GROUP BY e.backbillno
+	</select>
+	
+	<select id="findbranchCode" resultType="String">
+	SELECT p.branchcode FROM cl_paas.pub_branch p 
+	WHERE p.tenantid = #{tenantId}
+	AND p.innercode 
+	LIKE CONCAT((SELECT b.innercode  FROM cl_paas.pub_branch b WHERE b.tenantid = #{tenantId} AND b.branchcode = #{branchCode}),'%');
+	</select>
+	
+	<!-- 查询中转网点的应到总数 -->
+	<select id="findMidBranchTotal" resultType="String">
+	    SELECT e.backbillno 
+	    FROM wb_backbillscan e
+	    LEFT JOIN wb_waybill w ON w.backbillno=e.backbillno  AND w.tenantid = e.tenantid
+			WHERE e.scantype = '2'
+			AND e.tenantid = #{tenantId}
+			AND e.preornextbranch = #{branchCode}
+			AND w.senderbranch != #{branchCode}
+			AND w.receiverbranch != #{branchCode}
+		<if test="startSenderTime!=null">
+		    AND e.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+		</if>
+		GROUP BY e.backbillno	
+	</select>
+	
+	<!-- 查询中转网点的应到总数详情 -->
+	<select id="findMidBranchTotalDetail" resultMap="BackbillMap">
+	    SELECT <include refid="BackBillColumns" />
+	    FROM wb_backbillscan b
+	    LEFT JOIN wb_waybill w ON b.backbillno=w.backbillno  AND w.tenantid = b.tenantid
+			WHERE b.scantype = '2'
+			AND b.tenantid = #{tenantId}
+			AND b.preornextbranch = #{branchCode}
+			AND w.senderbranch != #{branchCode}
+			AND w.receiverbranch != #{branchCode}
+		<if test="startSenderTime!=null">
+		    AND b.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  b.operatetime <= #{endSenderTime}]]>
+		</if>
+		GROUP BY b.backbillno
+	</select>
+	
+	<!-- 查询中转网点的已到未发总数 -->
+	<select id="findMidBranchArrival" resultType="String">
+	    SELECT e.backbillno 
+	    FROM wb_backbillscan e
+	    LEFT JOIN wb_waybill w ON e.backbillno=w.backbillno  AND e.tenantid = w.tenantid
+			WHERE e.scantype = '3'
+			AND e.backbillno NOT IN(
+				SELECT t.backbillno 
+	    		FROM wb_backbillscan t
+	    		LEFT JOIN wb_waybill wb ON t.backbillno=wb.backbillno  AND t.tenantid = wb.tenantid
+	    		WHERE t.scantype = '2'
+	    		AND t.tenantid = #{tenantId}
+				AND t.branchcode = #{branchCode}
+				AND wb.senderbranch != #{branchCode}
+				AND wb.receiverbranch != #{branchCode}
+				<if test="startSenderTime!=null">
+				    AND t.operatetime >= #{startSenderTime}
+				</if>	
+				<if test="endSenderTime!=null">
+				    AND <![CDATA[  t.operatetime <= #{endSenderTime}]]>
+				</if>
+			)
+			AND e.tenantid = #{tenantId}
+			AND e.branchcode = #{branchCode}
+			AND w.senderbranch != #{branchCode}
+			AND w.receiverbranch != #{branchCode}
+		<if test="startSenderTime!=null">
+		    AND e.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+		</if>
+		<choose>
+		    <when test="backBillNos !=null and backBillNos.size()>0">
+		        AND e.backbillno IN
+		        <foreach collection="backBillNos" open="(" close=")" separator="," item="s">
+		            #{s}
+		        </foreach>
+		    </when>
+		    <otherwise>
+				AND e.backbillno is null        
+		    </otherwise>
+		</choose>		
+		GROUP BY e.backbillno	
+	</select>
+	
+	<!-- 查询中转网点的已到未发详情 -->
+	<select id="findMidBranchArrivalDetail" resultMap="BackbillMap">
+	    SELECT <include refid="BackBillColumns" />
+	    FROM wb_backbillscan b
+    	LEFT JOIN wb_waybill w ON b.backbillno=w.backbillno AND w.tenantid = b.tenantid
+			WHERE b.scantype = '3'
+			AND b.backbillno NOT IN(
+				SELECT t.backbillno 
+	    		FROM wb_backbillscan t
+	    		LEFT JOIN wb_waybill wb ON t.backbillno=wb.backbillno AND t.tenantid = wb.tenantid
+	    		WHERE t.scantype = '2'
+	    		AND t.tenantid = #{tenantId}
+				AND t.branchcode = #{branchCode}
+				AND wb.senderbranch != #{branchCode}
+				AND wb.receiverbranch != #{branchCode}
+				<if test="startSenderTime!=null">
+				    AND t.operatetime >= #{startSenderTime}
+				</if>	
+				<if test="endSenderTime!=null">
+				    AND <![CDATA[  t.operatetime <= #{endSenderTime}]]>
+				</if>
+			)
+			AND b.tenantid = #{tenantId}
+			AND b.branchcode = #{branchCode}
+			AND w.senderbranch != #{branchCode}
+			AND w.receiverbranch != #{branchCode}
+		<if test="startSenderTime!=null">
+		    AND b.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  b.operatetime <= #{endSenderTime}]]>
+		</if>
+		AND b.backbillno IN(
+			 SELECT e.backbillno 
+			    FROM wb_backbillscan e
+			    LEFT JOIN wb_waybill wb1 ON e.backbillno=wb1.backbillno AND e.tenantid = wb1.tenantid
+					WHERE e.scantype = '2'
+					AND e.tenantid = #{tenantId}
+					AND e.preornextbranch = #{branchCode}
+					AND wb1.senderbranch != #{branchCode}
+					AND wb1.receiverbranch != #{branchCode}
+				<if test="startSenderTime!=null">
+				    AND e.operatetime >= #{startSenderTime}
+				</if>	
+				<if test="endSenderTime!=null">
+				    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+				</if>
+				GROUP BY e.backbillno
+		)
+		GROUP BY b.backbillno	
+	</select>
+		
+	<!-- 查询中转网点的已发总数 -->
+	<select id="findMidBranchSender" resultType="String">
+	    SELECT e.backbillno 
+	    FROM wb_backbillscan e
+	    LEFT JOIN wb_waybill wb ON e.backbillno=wb.backbillno AND e.tenantid = wb.tenantid
+			WHERE e.scantype = '2'
+			AND e.tenantid = #{tenantId}
+			AND e.branchcode = #{branchCode}
+			AND wb.senderbranch != #{branchCode}
+			AND wb.receiverbranch != #{branchCode}
+		<if test="startSenderTime!=null">
+		    AND e.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+		</if>
+		<choose>
+		    <when test="backBillNos !=null and backBillNos.size()>0">
+		        AND e.backbillno IN
+		        <foreach collection="backBillNos" open="(" close=")" separator="," item="s">
+		            #{s}
+		        </foreach>
+		    </when>
+		    <otherwise>
+				AND e.backbillno is null        
+		    </otherwise>
+		</choose>
+		GROUP BY e.backbillno	
+	</select>
+	
+	<!-- 查询中转网点的已发总数 -->
+	<select id="findMidBranchSenderDetail" resultMap="BackbillMap">
+	    SELECT <include refid="BackBillColumns" /> 
+	    FROM wb_backbillscan b
+	    LEFT JOIN wb_waybill w ON b.backbillno=w.backbillno AND w.tenantid = b.tenantid
+			WHERE b.scantype = '2'
+			AND b.tenantid = #{tenantId}
+			AND b.branchcode = #{branchCode}
+			AND w.senderbranch != #{branchCode}
+			AND w.receiverbranch != #{branchCode}
+		<if test="startSenderTime!=null">
+		    AND b.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  b.operatetime <= #{endSenderTime}]]>
+		</if>
+        AND b.backbillno IN(
+			 SELECT e.backbillno 
+			    FROM wb_backbillscan e
+			    LEFT JOIN wb_waybill wb ON e.backbillno=wb.backbillno AND wb.tenantid = e.tenantid
+					WHERE e.scantype = '2'
+					AND e.tenantid = #{tenantId}
+					AND e.preornextbranch = #{branchCode}
+					AND wb.senderbranch != #{branchCode}
+					AND wb.receiverbranch != #{branchCode}
+				<if test="startSenderTime!=null">
+				    AND e.operatetime >= #{startSenderTime}
+				</if>	
+				<if test="endSenderTime!=null">
+				    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+				</if>
+				GROUP BY e.backbillno
+		)
+		GROUP BY b.backbillno
+	</select>
+	
+	<!-- 查询中转网点未发详情 -->
+	<select id="findMidBranchNotArrivalDetail" resultMap="BackbillMap">
+	    SELECT <include refid="BackBillColumns" />
+	    FROM wb_backbillscan b
+	    LEFT JOIN wb_waybill w ON b.backbillno=w.backbillno AND w.tenantid = b.tenantid
+			WHERE b.scantype = '2'
+			AND b.tenantid = #{tenantId}
+			AND b.preornextbranch = #{branchCode}
+			AND w.senderbranch != #{branchCode}
+			AND w.receiverbranch != #{branchCode}
+		<if test="startSenderTime!=null">
+		    AND b.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  b.operatetime <= #{endSenderTime}]]>
+		</if>
+			AND b.backbillno NOT IN(
+				SELECT e.backbillno 
+			    FROM wb_backbillscan e
+			    LEFT JOIN wb_waybill wb ON e.backbillno=wb.backbillno AND wb.tenantid = e.tenantid
+					WHERE e.scantype = '3'
+					AND e.backbillno NOT IN(
+						SELECT t.backbillno 
+			    		FROM wb_backbillscan t
+			    		LEFT JOIN wb_waybill wb1 ON t.backbillno=wb1.backbillno AND wb1.tenantid = t.tenantid
+			    		WHERE t.scantype = '2'
+			    		AND t.tenantid = #{tenantId}
+						AND t.branchcode = #{branchCode}
+						AND wb1.senderbranch != #{branchCode}
+						AND wb1.receiverbranch != #{branchCode}
+						<if test="startSenderTime!=null">
+						    AND t.operatetime >= #{startSenderTime}
+						</if>	
+						<if test="endSenderTime!=null">
+						    AND <![CDATA[  t.operatetime <= #{endSenderTime}]]>
+						</if>
+					)
+					AND e.tenantid = #{tenantId}
+					AND e.branchcode = #{branchCode}
+					AND wb.senderbranch != #{branchCode}
+					AND wb.receiverbranch != #{branchCode}
+				<if test="startSenderTime!=null">
+				    AND e.operatetime >= #{startSenderTime}
+				</if>	
+				<if test="endSenderTime!=null">
+				    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+				</if>
+				GROUP BY e.backbillno
+			)
+			AND b.backbillno NOT IN(
+				SELECT e.backbillno 
+			    FROM wb_backbillscan e
+			    LEFT JOIN wb_waybill wb2 ON e.backbillno=wb2.backbillno AND wb2.tenantid = e.tenantid
+					WHERE e.scantype = '2'
+					AND e.tenantid = #{tenantId}
+					AND e.branchcode = #{branchCode}
+					AND wb2.senderbranch != #{branchCode}
+					AND wb2.receiverbranch != #{branchCode}
+				<if test="startSenderTime!=null">
+				    AND e.operatetime >= #{startSenderTime}
+				</if>	
+				<if test="endSenderTime!=null">
+				    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+				</if>
+				GROUP BY e.backbillno
+			)
+		GROUP BY b.backbillno
+	</select>
+	
+	<!-- 查询寄件网点回单总数 -->
+	<select id="findSenderTotalCount" resultType="String">
+	    SELECT 
+		    e.backbillno
+		FROM
+		    wb_waybill e
+		WHERE e.tenantid = #{tenantId}
+	        AND e.backbillno IS NOT NULL
+	        AND e.backbillno != ''
+	    <if test="branchCode != null and branchCode != ''">
+	        AND e.senderbranch = #{branchCode}
+	    </if>
+	    <if test="startSenderTime!=null">
+	       AND e.createtime >= #{startSenderTime} 
+	    </if>
+	    <if test="endSenderTime!=null">
+	       AND <![CDATA[ e.createtime <= #{endSenderTime} ]]>
+	    </if>
+	</select>
+	
+	<!-- 查询寄件网点回单总数详情 -->
+	<select id="findSenderTotalDetail" resultMap="BackbillMap">
+       SELECT 
+		   w.backbillno,w.waybillno,w.senderbranch,w.sendercustomer,w.receiverdestination,w.receiverbranch,w.receivercustomer,w.createtime
+		FROM
+		    wb_waybill w
+		WHERE w.tenantid = #{tenantId}
+	        AND w.backbillno IS NOT NULL
+	        AND w.backbillno != ''
+	    <if test="branchCode != null and branchCode != ''">
+	        AND w.senderbranch = #{branchCode}
+	    </if>
+	    <if test="startSenderTime!=null">
+	       AND w.createtime >= #{startSenderTime} 
+	    </if>
+	    <if test="endSenderTime!=null">
+	       AND <![CDATA[ w.createtime <= #{endSenderTime} ]]>
+	    </if>     
+	</select>
+	
+	<!-- 查询寄件网点已到未返数 -->
+	<select id="findSenderArrialCount" resultType="String">
+	    SELECT e.backbillno 
+	    FROM wb_backbillscan e
+			WHERE e.scantype = '3'
+			AND e.backbillno NOT IN(
+				SELECT t.backbillno 
+	    		FROM wb_backbillscan t
+	    		WHERE t.scantype = '4'
+	    		AND t.tenantid = #{tenantId}
+				AND t.branchcode = #{branchCode}
+				<if test="startSenderTime!=null">
+				    AND t.operatetime >= #{startSenderTime}
+				</if>	
+				<if test="endSenderTime!=null">
+				    AND <![CDATA[  t.operatetime <= #{endSenderTime}]]>
+				</if>
+			)
+			AND e.tenantid = #{tenantId}
+			AND e.branchcode = #{branchCode}
+		<if test="startSenderTime!=null">
+		    AND e.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+		</if>
+		<choose>
+		    <when test="backBillNos !=null and backBillNos.size()>0">
+		        AND e.backbillno IN
+		        <foreach collection="backBillNos" open="(" close=")" separator="," item="s">
+		            #{s}
+		        </foreach>
+		    </when>
+		    <otherwise>
+				AND e.backbillno is null        
+		    </otherwise>
+		</choose>		
+		GROUP BY e.backbillno
+	</select>
+	
+	<!-- 查询寄件网点已到未返详情 -->
+	<select id="findSenderArrialDetail" resultMap="BackbillMap">
+	    SELECT <include refid="BackBillColumns" />
+	    FROM wb_backbillscan b
+	    LEFT JOIN wb_waybill w ON b.backbillno=w.backbillno AND w.tenantid = b.tenantid
+			WHERE b.scantype = '3'
+			AND b.backbillno NOT IN(
+				SELECT t.backbillno 
+	    		FROM wb_backbillscan t
+	    		WHERE t.scantype = '4'
+	    		AND t.tenantid = #{tenantId}
+				AND t.branchcode = #{branchCode}
+				<if test="startSenderTime!=null">
+				    AND t.operatetime >= #{startSenderTime}
+				</if>	
+				<if test="endSenderTime!=null">
+				    AND <![CDATA[  t.operatetime <= #{endSenderTime}]]>
+				</if>
+			)
+			AND b.tenantid = #{tenantId}
+			AND b.branchcode = #{branchCode}
+		<if test="startSenderTime!=null">
+		    AND b.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  b.operatetime <= #{endSenderTime}]]>
+		</if>
+        AND b.backbillno IN(
+        	 SELECT 
+			    e.backbillno
+			FROM
+			    wb_waybill e
+			WHERE e.tenantid = #{tenantId}
+		        AND e.backbillno IS NOT NULL
+		        AND e.backbillno != ''
+		    <if test="branchCode != null and branchCode != ''">
+		        AND e.senderbranch = #{branchCode}
+		    </if>
+		    <if test="startSenderTime!=null">
+		       AND e.createtime >= #{startSenderTime} 
+		    </if>
+		    <if test="endSenderTime!=null">
+		       AND <![CDATA[ e.createtime <= #{endSenderTime} ]]>
+		    </if>
+        )
+		GROUP BY b.backbillno
+	</select>
+	
+	<!-- 查询寄件网点已返数 -->
+	<select id="findSenderBackCount" resultType="String">
+	    SELECT e.backbillno 
+	    FROM wb_backbillscan e
+			WHERE e.scantype = '4'
+			AND e.tenantid = #{tenantId}
+			AND e.branchcode = #{branchCode}
+		<if test="startSenderTime!=null">
+		    AND e.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+		</if>
+		<choose>
+		    <when test="backBillNos !=null and backBillNos.size()>0">
+		        AND e.backbillno IN
+		        <foreach collection="backBillNos" open="(" close=")" separator="," item="s">
+		            #{s}
+		        </foreach>
+		    </when>
+		    <otherwise>
+				AND e.backbillno is null        
+		    </otherwise>
+		</choose>		
+		GROUP BY e.backbillno
+	</select>
+	
+	<!-- 查询寄件网点已返数 -->
+	<select id="findSenderBackDetail" resultMap="BackbillMap">
+	    SELECT <include refid="BackBillColumns" />
+	    FROM wb_backbillscan b
+	    LEFT JOIN wb_waybill w ON b.backbillno=w.backbillno	AND w.tenantid = b.tenantid
+			WHERE b.scantype = '4'
+			AND b.tenantid = #{tenantId}
+			AND b.branchcode = #{branchCode}
+		<if test="startSenderTime!=null">
+		    AND b.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  b.operatetime <= #{endSenderTime}]]>
+		</if>
+	    AND b.backbillno IN(
+	  		SELECT 
+			    e.backbillno
+			FROM
+			    wb_waybill e
+			WHERE e.tenantid = #{tenantId}
+		        AND e.backbillno IS NOT NULL
+		        AND e.backbillno != ''
+		    <if test="branchCode != null and branchCode != ''">
+		        AND e.senderbranch = #{branchCode}
+		    </if>
+		    <if test="startSenderTime!=null">
+		       AND e.createtime >= #{startSenderTime} 
+		    </if>
+		    <if test="endSenderTime!=null">
+		       AND <![CDATA[ e.createtime <= #{endSenderTime} ]]>
+		    </if>
+	    )
+		GROUP BY b.backbillno
+	</select>
+	
+	<!-- 查询寄件网点未到详情 -->
+	<select id="findSenderNotArrialDetail" resultMap="BackbillMap">
+	    SELECT 
+		   w.backbillno,w.waybillno,w.senderbranch,w.sendercustomer,w.receiverdestination,w.receiverbranch,w.receivercustomer,w.createtime
+		FROM
+		    wb_waybill w
+		WHERE w.tenantid = #{tenantId}
+	        AND w.backbillno IS NOT NULL
+	        AND w.backbillno != ''
+	        AND w.backbillno NOT IN(
+	        	SELECT e.backbillno 
+	    FROM wb_backbillscan e
+			WHERE e.scantype = '3'
+			AND e.backbillno NOT IN(
+				SELECT t.backbillno 
+	    		FROM wb_backbillscan t
+	    		WHERE t.scantype = '4'
+	    		AND t.tenantid = #{tenantId}
+				AND t.branchcode = #{branchCode}
+				<if test="startSenderTime!=null">
+				    AND t.operatetime >= #{startSenderTime}
+				</if>	
+				<if test="endSenderTime!=null">
+				    AND <![CDATA[  t.operatetime <= #{endSenderTime}]]>
+				</if>
+					)
+					AND e.tenantid = #{tenantId}
+					AND e.branchcode = #{branchCode}
+				<if test="startSenderTime!=null">
+				    AND e.operatetime >= #{startSenderTime}
+				</if>	
+				<if test="endSenderTime!=null">
+				    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+				</if>
+				GROUP BY e.backbillno
+	        )
+	        AND w.backbillno NOT IN(
+		        SELECT e.backbillno 
+			    FROM wb_backbillscan e
+					WHERE e.scantype = '4'
+					AND e.tenantid = #{tenantId}
+					AND e.branchcode = #{branchCode}
+				<if test="startSenderTime!=null">
+				    AND e.operatetime >= #{startSenderTime}
+				</if>	
+				<if test="endSenderTime!=null">
+				    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+				</if>
+				GROUP BY e.backbillno
+	        )
+	    <if test="branchCode != null and branchCode != ''">
+	        AND w.senderbranch = #{branchCode}
+	    </if>
+	    <if test="startSenderTime!=null">
+	       AND w.createtime >= #{startSenderTime} 
+	    </if>
+	    <if test="endSenderTime!=null">
+	       AND <![CDATA[ w.createtime <= #{endSenderTime} ]]>
+	    </if>
+	</select>
+	<!-- 查询派件网点回单总数 -->
+	<select id="findReceiverTotalCount" resultType="String">
+	    SELECT 
+		    e.backbillno
+		FROM
+		    wb_waybill e
+		WHERE e.tenantid = #{tenantId}
+	        AND e.backbillno IS NOT NULL
+	        AND e.backbillno != ''
+	   <if test="branchCode != null and branchCode != ''">
+	        AND	e.receiverbranch = #{branchCode}
+	    </if>
+	    <if test="startSenderTime!=null">
+	       AND e.createtime >= #{startSenderTime} 
+	    </if>
+	    <if test="endSenderTime!=null">
+	       AND <![CDATA[ e.createtime <= #{endSenderTime} ]]>
+	    </if>
+	</select>
+	
+	<!-- 查询派件网点回单总数详情 -->
+	<select id="findReceiverTotalDetail" resultMap="BackbillMap">
+       SELECT 
+		   w.backbillno,w.waybillno,w.senderbranch,w.sendercustomer,w.receiverdestination,w.receiverbranch,w.receivercustomer,w.createtime
+		FROM
+		    wb_waybill w
+		WHERE w.tenantid = #{tenantId}
+	        AND w.backbillno IS NOT NULL
+	        AND w.backbillno != ''
+	    <if test="branchCode != null and branchCode != ''">
+	        AND	w.receiverbranch = #{branchCode}
+	    </if>
+	    <if test="startSenderTime!=null">
+	       AND w.createtime >= #{startSenderTime} 
+	    </if>
+	    <if test="endSenderTime!=null">
+	       AND <![CDATA[ w.createtime <= #{endSenderTime} ]]>
+	    </if>     
+	</select>
+	
+	<!-- 查询派件网点已收总数 -->
+	<select id="findReceiverPickUpCount" resultType="String">
+	    SELECT e.backbillno 
+	    FROM wb_backbillscan e
+			WHERE e.scantype = '1'
+			AND e.backbillno NOT IN(
+				SELECT t.backbillno 
+	    		FROM wb_backbillscan t
+	    		WHERE t.scantype = '2'
+	    		AND t.tenantid = #{tenantId}
+				AND t.branchcode = #{branchCode}
+				<if test="startSenderTime!=null">
+				    AND t.operatetime >= #{startSenderTime}
+				</if>	
+				<if test="endSenderTime!=null">
+				    AND <![CDATA[  t.operatetime <= #{endSenderTime}]]>
+				</if>
+			)
+			AND e.tenantid = #{tenantId}
+			AND e.branchcode = #{branchCode}
+		<if test="startSenderTime!=null">
+		    AND e.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+		</if>
+		<choose>
+		    <when test="backBillNos !=null and backBillNos.size()>0">
+		        AND e.backbillno IN
+		        <foreach collection="backBillNos" open="(" close=")" separator="," item="s">
+		            #{s}
+		        </foreach>
+		    </when>
+		    <otherwise>
+				AND e.backbillno is null        
+		    </otherwise>
+		</choose>		
+		GROUP BY e.backbillno
+	</select>
+	
+	<!-- 查询派件网点已收详情 -->
+	<select id="findReceiverPickUpDetail" resultMap="BackbillMap">
+	    SELECT <include refid="BackBillColumns" />
+	    FROM wb_backbillscan b
+	    LEFT JOIN wb_waybill w ON b.backbillno=w.backbillno  AND w.tenantid = b.tenantid
+			WHERE b.scantype = '1'
+			AND b.backbillno NOT IN(
+				SELECT t.backbillno 
+	    		FROM wb_backbillscan t
+	    		WHERE t.scantype = '2'
+	    		AND t.tenantid = #{tenantId}
+				AND t.branchcode = #{branchCode}
+				<if test="startSenderTime!=null">
+				    AND t.operatetime >= #{startSenderTime}
+				</if>	
+				<if test="endSenderTime!=null">
+				    AND <![CDATA[  t.operatetime <= #{endSenderTime}]]>
+				</if>
+			)
+			AND b.tenantid = #{tenantId}
+			AND b.branchcode = #{branchCode}
+		<if test="startSenderTime!=null">
+		    AND b.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  b.operatetime <= #{endSenderTime}]]>
+		</if>
+        	AND b.backbillno IN(
+	        	SELECT 
+				    e.backbillno
+				FROM
+				    wb_waybill e
+				WHERE e.tenantid = #{tenantId}
+			        AND e.backbillno IS NOT NULL
+			        AND e.backbillno != ''
+			   <if test="branchCode != null and branchCode != ''">
+			        AND	e.receiverbranch = #{branchCode}
+			    </if>
+			    <if test="startSenderTime!=null">
+			       AND e.createtime >= #{startSenderTime} 
+			    </if>
+			    <if test="endSenderTime!=null">
+			       AND <![CDATA[ e.createtime <= #{endSenderTime} ]]>
+			    </if>
+        	)
+		GROUP BY b.backbillno
+	</select>
+	
+	<!-- 查询派件网点已发总数 -->
+	<select id="findReceiverSenderCount" resultType="String">
+	    SELECT e.backbillno 
+	    FROM wb_backbillscan e
+			WHERE e.scantype = '2'
+			AND e.tenantid = #{tenantId}
+			AND e.branchcode = #{branchCode}
+		<if test="startSenderTime!=null">
+		    AND e.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+		</if>
+		<choose>
+		    <when test="backBillNos !=null and backBillNos.size()>0">
+		        AND e.backbillno IN
+		        <foreach collection="backBillNos" open="(" close=")" separator="," item="s">
+		            #{s}
+		        </foreach>
+		    </when>
+		    <otherwise>
+				AND e.backbillno is null        
+		    </otherwise>
+		</choose>		
+		GROUP BY e.backbillno
+	</select>
+	
+	<!-- 查询派件网点已发详情 -->
+	<select id="findReceiverSenderDetail" resultMap="BackbillMap">
+	    SELECT <include refid="BackBillColumns" />
+	    FROM wb_backbillscan b
+	    LEFT JOIN wb_waybill w ON b.backbillno=w.backbillno  AND w.tenantid = b.tenantid
+			WHERE b.scantype = '2'
+			AND b.tenantid = #{tenantId}
+			AND b.branchcode = #{branchCode}
+		<if test="startSenderTime!=null">
+		    AND b.operatetime >= #{startSenderTime}
+		</if>	
+		<if test="endSenderTime!=null">
+		    AND <![CDATA[  b.operatetime <= #{endSenderTime}]]>
+		</if>
+		 AND b.backbillno IN(
+	 		SELECT 
+			    e.backbillno
+			FROM
+			    wb_waybill e
+			WHERE e.tenantid = #{tenantId}
+		        AND e.backbillno IS NOT NULL
+		        AND e.backbillno != ''
+		   <if test="branchCode != null and branchCode != ''">
+		        AND	e.receiverbranch = #{branchCode}
+		    </if>
+		    <if test="startSenderTime!=null">
+		       AND e.createtime >= #{startSenderTime} 
+		    </if>
+		    <if test="endSenderTime!=null">
+		       AND <![CDATA[ e.createtime <= #{endSenderTime} ]]>
+		    </if>
+		 )
+		GROUP BY b.backbillno
+	</select>
+	
+	<!-- 查询派件网点未到详情 -->
+	<select id="findReceiverNotPickUpDetail" resultMap="BackbillMap">
+       SELECT 
+		   w.backbillno,w.waybillno,w.senderbranch,w.sendercustomer,w.receiverdestination,w.receiverbranch,w.receivercustomer,w.createtime
+		FROM
+		    wb_waybill w
+		WHERE w.tenantid = #{tenantId}
+	        AND w.backbillno IS NOT NULL
+	        AND w.backbillno != ''
+	        AND w.backbillno NOT IN(
+	        	SELECT e.backbillno 
+			    FROM wb_backbillscan e
+					WHERE e.scantype = '2'
+					AND e.tenantid = #{tenantId}
+					AND e.branchcode = #{branchCode}
+				<if test="startSenderTime!=null">
+				    AND e.operatetime >= #{startSenderTime}
+				</if>	
+				<if test="endSenderTime!=null">
+				    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+				</if>
+				GROUP BY e.backbillno
+	        )
+	        AND w.backbillno NOT IN(
+	       		SELECT e.backbillno 
+			    FROM wb_backbillscan e
+					WHERE e.scantype = '1'
+					AND e.backbillno NOT IN(
+						SELECT t.backbillno 
+			    		FROM wb_backbillscan t
+			    		WHERE t.scantype = '2'
+			    		AND t.tenantid = #{tenantId}
+						AND t.branchcode = #{branchCode}
+						<if test="startSenderTime!=null">
+						    AND t.operatetime >= #{startSenderTime}
+						</if>	
+						<if test="endSenderTime!=null">
+						    AND <![CDATA[  t.operatetime <= #{endSenderTime}]]>
+						</if>
+					)
+					AND e.tenantid = #{tenantId}
+					AND e.branchcode = #{branchCode}
+				<if test="startSenderTime!=null">
+				    AND e.operatetime >= #{startSenderTime}
+				</if>	
+				<if test="endSenderTime!=null">
+				    AND <![CDATA[  e.operatetime <= #{endSenderTime}]]>
+				</if>
+				GROUP BY e.backbillno
+	        )
+	    <if test="branchCode != null and branchCode != ''">
+	        AND	w.receiverbranch = #{branchCode}
+	    </if>
+	    <if test="startSenderTime!=null">
+	       AND w.createtime >= #{startSenderTime} 
+	    </if>
+	    <if test="endSenderTime!=null">
+	       AND <![CDATA[ w.createtime <= #{endSenderTime} ]]>
+	    </if>     
+	</select>
+</mapper>

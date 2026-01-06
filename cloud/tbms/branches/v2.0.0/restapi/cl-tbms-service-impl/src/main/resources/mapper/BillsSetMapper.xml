@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.billsset.IBillsSetDao">
+    
+    <resultMap type="java.util.HashMap" id="fieldsMap">
+        <result column="fieldcode" property="fieldCode"/>
+        <result column="defaultvalue" property="defaultValue"/>
+    </resultMap>
+    
+    <select id="findFields" resultMap="fieldsMap">
+        SELECT fieldcode,defaultvalue
+		FROM bo_bizfieldmeta  
+		WHERE 
+			tenantid = #{tenantId}
+		<if test="fieldNames != null and fieldNames.size()>0">
+			AND fieldname IN
+			<foreach collection="fieldNames" open="(" close=")" item="s" separator=",">
+		    	#{s}
+			</foreach>		    
+		</if>	
+    </select>
+    
+    <update id="update">
+        UPDATE bo_bizfieldmeta
+       	SET	defaultvalue=#{defaultValue}
+		WHERE
+		tenantid=#{tenantId}
+		AND fieldcode=#{fieldCode}
+		AND (bocode='wb_waybill' OR bocode='wb_waybillgoods') 
+		AND fieldname IN('包装类型','货物类型','计费方式','支付方式','运输类型','送货方式','收货方式','结算类型')
+    </update>
+</mapper>

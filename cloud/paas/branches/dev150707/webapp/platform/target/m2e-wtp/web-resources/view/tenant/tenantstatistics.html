@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>租户统计</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<!--[if lt IE 8]>
+<p class="chromeframe">Jslet framework only supports IE 8+. <a href="http://browsehappy.com/">Upgrade your browser today</a> or <a href="http://www.google.com/chromeframe/?redirect=true">install Google Chrome Frame</a> to better experience this site.</p>
+<![endif]-->
+
+	<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa"></i> 搜索条件
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="button btn-default" id="btnQueryTenant"><i class="fa fa-search"></i> 查询</button>
+					<button class="button btn-default" id="btnClearCriteria" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+				</div>
+			</div>
+			<div class="panel-body form-horizontal">
+				<div class="form-group fn-mt5">
+					<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:4,onlySpecifiedFields: true,
+							  fields: [{field: 'statisticalType'},{field: 'tenantState'}]">
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="panel panel-default">
+		  	<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+		  	</div>
+ 		</div>
+		<div id="echarts" style="width:75%;height:600px;float:left;"></div>
+		<div id="rank" style="width:20%;height:auto;text-align:center;margin-left:5%;float:left;"></div>
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/paas/sea-config.js"></script>
+	<script>seajs.use("tenantstatistics");</script>
+</body>
+</html>

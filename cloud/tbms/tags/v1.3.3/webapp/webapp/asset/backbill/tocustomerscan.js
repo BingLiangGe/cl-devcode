@@ -1,0 +1,161 @@
+/**
+ * Title: 回单返件扫描
+ * Author: 
+ * Date: 2015-03-18
+ * */
+define(function(require){
+
+	// 引入所需要的第三方包
+	var $ = require("$"),
+		jslet = require("jslet-ui"),
+		Utils = require("common").utils,
+		Clui = require("clui"),
+		DataSet = require("./tocustomerscan-ds");
+	
+	// 定义查询地址
+	var selectUrl = "/cl-restapi/dynamicentity/query.do";
+	
+	//取得数据集
+	var dsField = DataSet.dsField,
+	    dsToCustomerScan = DataSet.dsToCustomerScan;
+	
+	//克隆一个数据集用于查询数据
+	// 查询条件
+	dsQuery = dsToCustomerScan.clone('dsQuery', ['backBillNo','waybillNo','status','scanType','branchCode','operator','operateTime',
+	                                      'senderBranch','senderCustomer','senderTime','receiverDestination'
+	                       	           		,'receiverBranch','receiver'
+	                       	           		,'attachNameShow'
+	                       	           		]);
+	dsQuery.queryUrl('/cl-restapi/backbillscan/findscaninfo.do');
+	
+	// 初始化控件
+	dsToCustomerScan.dataList(null);
+	dsToCustomerScan.submitUrl('/cl-restapi/backbillscan/save.do');
+	
+	/**
+	 * 事件组
+	 */
+	var events = {
+			save : function(){
+				dsToCustomerScan.submit({"validate":"4"}).done(function(data){
+					if(!data) { 
+				        return;
+				    }
+					if(data.extraInfo.backBillNos){
+						Clui.alert("回单号: " + data.extraInfo.backBillNos + " 已进行过返件扫描",null,"warning");
+						return;
+					}
+					
+					if(data.extraInfo.msg="success"){
+						Clui.show("保存成功");
+						dsToCustomerScan.dataList(null);
+						//光标
+						dsField.focusEditControl("backBillNo");
+					}else{
+						Clui.show("保存失败");
+					}
+				});
+			}
+		};
+	
+	var actions =  [
+		{selector: '#btnSave', evt:'click', func:events.save, actionCode: 'backbill_edit'}
+	];
+	Utils.createAction('tocustomerscan_menu', actions);
+	var flag = 1; //结束回车循环标示
+	var keyMap = {
+			//绑定回车键的时间
+	    	'13': function(){
+	    		window.setTimeout(function(){
+	    			if(flag == 0){
+	    				flag = 1;
+	    				return;
+	    			}
+				var backBillNo = dsField.getFieldValue('backBillNo');
+				var senderCustomer = dsField.getFieldValue('senderCustomer');
+				if(!backBillNo){
+					Clui.alert("请输入回单号",function(){
+						dsField.focusEditControl("backBillNo");
+						flag =0;
+					},"warning");
+					return;
+				}
+				var data={"backBillNo":backBillNo,"senderCustomer":senderCustomer,"scanType":"4","validate":"4"};
+				if(dsQuery.confirm()) {
+		    		dsQuery.query(data).done(function(data){
+		    			if(data.extraInfo){
+		    				var backBillNos = data.extraInfo.backBillNos;
+			    			if(data.extraInfo.backBillNos){
+			    				Clui.alert("回单："+backBillNos + " 已做过返件扫描！",null,"warnning");
+			    				dsField.cancel();//清空输入栏，方便下一次扫描
+			    				dsField.focusEditControl("backBillNo");
+			    				return;
+			    			}
+		    			}
+		    			if(data.main[0].error == "1"){
+		    				Clui.alert("输入的回单号或者寄件客户无对应的运单信息，请重新输入",function() {
+		    					//光标
+		    					dsField.focusEditControl("backBillNo");
+		    					flag = 0;
+		    				},"warning");
+		    			}else{
+		    				dsToCustomerScan.batchAppendRecords(data.main);
+		    				$("#pickfiles").attr("disabled",false);
+		    				$("#uploadfiles").attr("disabled",false);
+		    				dsField.cancel();//清空输入栏，方便下一次扫描
+		    				dsField.focusEditControl("backBillNo");
+		    			}
+		    		});
+				}
+	    		}, 50);
+	    	}
+	 };
+	
+	//当回单号发生改变时，ajax到后台去查询对应的收件客户
+	dsField.onFieldChange(fieldChange);
+	
+	//当用户发生改变时，ajax到后台去进行查询模版
+	function fieldChange(fieldName, fldValue) {
+		if(fieldName == "backBillNo") {
+			var senderCustomer = dsField.getFieldValue('senderCustomer');
+			if(!senderCustomer){	//收件客户为空才进行查询
+				Utils.ajax({
+					 url : "/cl-restapi/backbillscan/findsender.do",
+		   			 data : {"backBillNo":dsField.getFieldValue('backBillNo')},
+					successHandler : function(data){
+						 dsField.setFieldValue('senderCustomer',data);
+					},
+				});
+			}
+		}
+	};
+	
+	//删除记录
+	DataSet.deleteRecord = function(){
+		Clui.confirm('您确认删除吗?',function(){
+			dsToCustomerScan.deleteRecord();
+			Clui.show("删除成功");
+		});
+	};
+	
+	Utils.fireKeyEvent(keyMap);
+	
+	window.previewImage = function(obj){
+		var url = obj.getAttribute('data-href');
+		
+		var extension = ['jpg','gif','png','bmp','BMP','JPG','JPEG','PNG','GIF'];
+        var ext = Utils.parseURL(url).file.split('.')[1];
+        if($.inArray(ext,extension) !== -1){
+			Clui.previewImage(url);
+		}else{
+			obj.setAttribute('href',url);
+			obj.setAttribute('download','download');
+		}
+	}
+	
+	Utils.autoPageSize(60);
+	// 展示jslet控件效果
+	jslet.ui.install(null,parent.globalModule.pageDone);
+	//光标
+	dsField.focusEditControl("backBillNo");
+});

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 群发消息Mapper  -->
+<mapper namespace="com.chenlai.cloud.boss.onlinemessage.dao.IBulkMessagingDao">
+    <!-- BaseResultMap -->
+    <resultMap id="BaseResultMap" type="com.chenlai.cloud.boss.onlinemessage.entity.InfoMsgpublish" >
+    <id column="msgid" property="msgId" jdbcType="INTEGER" />
+    <result column="tenantid" property="tenantId" jdbcType="INTEGER" />
+    <result column="msgtype" property="msgType" jdbcType="TINYINT" />
+    <result column="msgtitle" property="msgTitle" jdbcType="VARCHAR" />
+    <result column="msgcontent" property="msgContent" jdbcType="VARCHAR" />
+    <result column="publisher" property="publisher" jdbcType="INTEGER" />
+    <result column="publishtime" property="publishTime" jdbcType="TIMESTAMP" />
+  </resultMap>
+  
+    <!-- 消息明细Map -->
+   <resultMap id="BulkMessagDetailtMap" type="com.chenlai.cloud.boss.onlinemessage.entity.CustomInfoMsgpublishAndReceiver" extends="BaseResultMap" >
+    <id column="msgdetailid" property="msgDetailId" jdbcType="INTEGER" />
+    <result column="msgid" property="msgId" jdbcType="INTEGER" />
+    <result column="receivertype" property="receiverType" jdbcType="TINYINT" />
+    <result column="receiverid" property="receiverId" jdbcType="INTEGER" />
+    <result column="sendtime" property="sendTime" jdbcType="TIMESTAMP" />
+   </resultMap>
+  
+  
+	<!--新增群发消息 -->
+	<insert id="insertBulkMessaging" parameterType="Object"  useGeneratedKeys="true" keyProperty="msgId">
+	  INSERT INTO info_msgpublish (msgid, tenantid, msgtype, msgtitle, msgcontent, publisher, publishtime)
+       VALUES 
+      (#{msgId,jdbcType=INTEGER}, #{tenantId,jdbcType=INTEGER}, #{msgType,jdbcType=INTEGER}, 
+      #{msgTitle,jdbcType=VARCHAR}, #{msgContent,jdbcType=VARCHAR}, #{publisher,jdbcType=INTEGER}, 
+      #{publishTime,jdbcType=TIMESTAMP})
+      <!-- 返回消息主键ID -->
+      <selectKey resultType="java.lang.Integer" order="AFTER" keyProperty="msgId">  
+          SELECT LAST_INSERT_ID() AS msgid    
+     </selectKey>  
+	</insert>
+	
+	<!-- 保存群发明细明细消息 -->
+	<insert id="insertBulkMessagingDetail" parameterType="Object">
+	    INSERT INTO info_msgpublishreceiver (msgdetailid, msgid, receivertype,receiverid, sendtime,username)
+   		 VALUES (#{msgDetailId,jdbcType=INTEGER}, #{msgId,jdbcType=INTEGER}, #{receiverType,jdbcType=INTEGER}, 
+        #{receiverId,jdbcType=INTEGER}, #{sendTime,jdbcType=TIMESTAMP}, #{userName,jdbcType=VARCHAR})
+	</insert>
+	
+	<!-- 查询已发布的消息 -->
+  <select id="getMsgPublishInfo"  resultMap="BaseResultMap">
+		 SELECT
+		    msgid,
+			tenantid,
+			msgtype,
+			msgtitle,
+			msgcontent,
+			publisher,
+			publishtime
+		FROM
+		    info_msgpublish 
+		    where 1=1
+		<if test="startetd!=null">
+			<![CDATA[ AND publishtime >= #{startetd} ]]>  
+		</if>
+		<if test="endetd!=null">
+			<![CDATA[ AND publishtime <= #{endetd} ]]>  
+		</if>   
+		<if test="msgTitle !=null and msgTitle !=''">
+		    AND	msgtitle LIKE CONCAT('%',#{msgTitle},'%')
+		</if>
+	 </select>
+  
+  <!-- 查询已发布的消息明细 -->
+	<select id="getBulkMessagingDetail" resultMap="BulkMessagDetailtMap">
+	SELECT
+		s.msgcontent,
+		s.msgid,
+		s.msgtitle,
+		s.msgtype,
+		s.publisher,
+		s.publishtime,
+		s.tenantid,
+		r.msgdetailid,
+		r.msgid,
+		r.receiverid,
+		r.receivertype,
+		r.username,
+		r.sendtime
+	FROM
+		info_msgpublish s
+	INNER JOIN info_msgpublishreceiver r ON s.msgid = r.msgid
+    <if test="msgId != null">
+        AND s.msgid = #{msgId}
+    </if>
+	</select>
+</mapper>

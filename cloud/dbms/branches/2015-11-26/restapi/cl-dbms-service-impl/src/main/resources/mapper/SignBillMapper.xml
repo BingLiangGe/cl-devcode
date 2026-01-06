@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 签收件mapper -->
+<mapper namespace="com.chenlai.cloud.dms.signbill.dao.ISignBillDao">
+	<!-- map对象 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.dms.signbill.entity.SignBill">
+	    <result column="signbillid" property="signBillId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="orderno" property="orderNo" />
+		<result column="signname" property="signName" />
+		<result column="sitecode" property="siteCode" />
+		<result column="staffcode" property="staffCode" />
+		<result column="createdate" property="createDate" />
+		<result column="deviceno" property="deviceNo" />
+		<result column="photograph" property="photograph" />
+		<result column="status" property="status" />
+		<result column="reason" property="reason" />
+		<result column="comments" property="comments" />
+		<result column="signexplanationid" property="signExplanationId" />
+		<result column="signexplanation" property="signExplanation" />
+		<result column="customerid" property="customerId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="operationdate" property="operationDate" />
+	</resultMap>
+	<!-- 签收查询，客户指的是寄件客户 -->
+	<select id="findSignBills" resultMap="BaseResultMap">
+	    SELECT
+			s.signbillid,
+			s.tenantid,
+			s.orderno,
+			s.signname,
+			s.sitecode,
+			s.staffcode,
+			s.createdate,
+			s.deviceno,
+			s.photograph,
+			s.status,
+			s.reason,
+			s.comments,
+			s.signexplanationid,
+			s.signexplanation,
+			o.sendercustomerid AS customerid,
+			s.operationdate
+		FROM
+			scan_signbill s
+		LEFT JOIN odr_order o ON s.orderno = o.orderno AND s.tenantid=o.tenantid
+		WHERE s.tenantid = #{tenantId}
+			<if test="orderNos != null">
+			   	AND s.orderno in 
+			    <foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">
+			        #{item}
+			    </foreach>
+			</if>
+			<if test="senderCustomerId != null and senderCustomerId != 0">
+			    AND o.sendercustomerid = #{senderCustomerId}
+			</if>
+			<if test="siteCode != null and siteCode != ''">
+			    AND s.sitecode = #{siteCode}
+			</if>
+			<if test="signExplanationId !=null">
+			    AND s.signexplanationid = #{signExplanationId}
+			</if>
+			<if test="signStartTime != null">
+			   <![CDATA[ AND s.createdate >= #{signStartTime} ]]>
+			</if>
+			<if test="signEndTime != null">
+			    <![CDATA[ AND s.createdate <= #{signEndTime} ]]>
+			</if>
+			<if test="branchCodes != null and branchCodes.size() > 0">
+			    AND s.sitecode IN
+			    <foreach collection="branchCodes" index="index" item="item" open="(" separator="," close=")">
+			        #{item}
+			    </foreach>
+			</if>
+	</select>
+	
+	<insert id="addSignBills">
+	    INSERT INTO scan_signbill
+	    	(tenantid,orderno,signname,sitecode,staffcode,createdate,deviceno,photograph,status,reason,comments,operationdate) 
+	    	VALUES
+	    	<foreach collection="signBills" item="item" index="index" separator=",">
+	    	    (#{item.tenantId},#{item.orderNo},#{item.signName},#{item.siteCode},#{item.staffCode},#{item.createDate},
+	    	     #{item.deviceNo},#{item.photograph},#{item.status},#{item.reason},#{item.comments},NOW())
+	    	</foreach>
+            ON DUPLICATE KEY UPDATE 
+            tenantid=values(tenantid),orderno=values(orderno)
+	</insert>
+	
+	<update id="updateSignBill">
+	   	UPDATE scan_signbill
+		SET
+			tenantid = #{tenantId},
+			orderno = #{orderNo},
+			signname = #{signName},
+			sitecode = #{siteCode},
+			staffcode = #{staffCode},
+			createdate = #{createDate},
+			deviceno = #{deviceNo},
+			photograph = #{photograph},
+			status = #{status},
+			reason = #{reason},
+			comments = #{comments},
+			signexplanationid = #{signExplanationId},
+			signexplanation = #{signExplanation}
+		WHERE signbillid = #{signBillId}
+	</update>
+	
+	<delete id="deleteSignBill">
+	    DELETE FROM scan_signbill WHERE signbillid = #{signBillId}
+	</delete>
+	
+	<!-- 根据订单编号查询签收网点 -->
+	<select id="findSignBillByOrderNo" resultMap="BaseResultMap">
+	    SELECT
+			s.signbillid,
+			s.tenantid,
+			s.orderno,
+			s.signname,
+			s.sitecode,
+			s.staffcode,
+			s.createdate,
+			s.deviceno,
+			s.photograph
+		FROM
+			scan_signbill s
+		WHERE s.tenantid = #{tenantId} AND s.orderno = #{orderNo}
+	</select>
+	
+	<!-- infi.wang 2015-08-17 添加 -->
+	<!-- 查询订单号列表 -->
+	<select id="findOrderNos" resultType="String">
+	    SELECT DISTINCT
+			orderno
+		FROM
+			scan_signbill
+		WHERE
+			tenantid = #{tenantId}
+			<if test="orderNos != null and orderNos.size() > 0">
+			    AND orderno IN 
+			    <foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">
+			        #{item}
+			    </foreach>
+			</if>
+	</select>
+	<!-- 查询已取消的订单号列表 -->
+	<select id="findOrderNosByCanceled" resultType="String">
+	    SELECT DISTINCT
+			orderno
+		FROM
+			odr_order
+		WHERE
+			tenantid = #{tenantId}
+			<if test="orderNos != null and orderNos.size() > 0">
+			    AND orderno IN 
+			    <foreach collection="orderNos" index="index" item="item" open="(" separator="," close=")">
+			        #{item}
+			    </foreach>
+			</if>
+			AND state = 10
+	</select>
+	
+	<!-- start 批量保存签收数据infi.wang 2015-09-17  -->
+	<insert id="batchSaveSignbill" parameterType="java.util.List">
+		INSERT INTO scan_signbill (tenantid,orderno,signname,sitecode,staffcode,createdate,deviceno,photograph,status,reason,comments,signexplanationid,signexplanation,operationdate) 
+		VALUES 
+		<foreach collection="signBills" item="item" index="index" separator=",">
+    	    (#{item.tenantId},#{item.orderNo},#{item.signName},#{item.siteCode},#{item.staffCode},#{item.signDate},
+    	     #{item.deviceNo},#{item.photograph},#{item.status},#{item.reason},#{item.comments},#{item.signExplanationId},#{item.signExplanation},
+    	     #{item.operationDate})
+    	</foreach>
+	</insert>
+	<!-- end 批量保存签收数据infi.wang 2015-09-17  -->
+	
+</mapper>

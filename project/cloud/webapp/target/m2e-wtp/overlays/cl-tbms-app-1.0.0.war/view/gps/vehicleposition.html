@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>车辆位置信息录入</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<div class="container-fluid">
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 车辆位置信息录入</div>
+		<div id="vehiclePosition" class="clui-display-modify form-horizontal" data-jslet="dataset:'dsVehiclePosition'" role="form">
+			<div class="form-group form-group-sm" >
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"tracker"'></label>
+				<div class="col-sm-3">
+					<input type="text" data-jslet='type:"DBText",field:"tracker"' />
+				</div>
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"trackmode"'></label>
+				<div class="col-sm-3">
+					<select data-jslet='type:"DBSelect",field:"trackmode"'></select>
+				</div>
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"tracktime"'></label>
+				<div class="col-sm-3">
+					<div data-jslet='type:"DBDatePicker",field:"tracktime"'></div>
+				</div>
+			</div>
+			<div class="form-group form-group-sm" >
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"vehicleno"'></label>
+				<div class="col-sm-3">
+					<input type="text" data-jslet='type:"DBText",field:"vehicleno"' />
+				</div>
+				
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"drivingstate"'></label>
+				<div class="col-sm-3">
+					<select data-jslet='type:"DBSelect",field:"drivingstate"'></select>
+				</div>
+				
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"vehiclestate"'></label>
+				<div class="col-sm-3">
+					<select data-jslet='type:"DBSelect",field:"vehiclestate"'></select>
+				</div>
+				
+			</div>
+			<div class="form-group form-group-sm">	
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"location"'></label>
+				<div class="col-sm-3">
+					<textarea style="height: 50px;" data-jslet="type:'DBTextArea',field:'location'"></textarea>
+				</div>
+				
+				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"remark"'></label>
+				<div class="col-sm-3">
+					<textarea style="height: 50px;" data-jslet="type:'DBTextArea',field:'remark'"></textarea>
+				</div>
+			</div>
+			
+			<div class="form-group form-group-sm">	
+				<label class="col-sm-1"></label>
+				<div class="col-sm-3">
+					<div class="btn-toolbar">
+						<div class="btn-group btn-group-sm">
+							<button id="btnSave"  type="button" class="btn btn-default"><i class="fa fa-check"></i> 保存 </button>
+							<button id="btnCancel"  type="button" class="btn btn-default"><i class="fa fa-trash-o"></i>取消</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>
+    seajs.use("vehicleposition");
+</script>
+</body>
+</html>

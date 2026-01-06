@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.pay.payorder.dao.IPayOrderDao"> 
+
+	<!-- Result Map  -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.pay.payorder.entity.PayOrder" >
+		<result column="payno" property="payNo" />
+		<result column="productcode" property="productCode" />
+		<result column="tenantid" property="tenantId" />
+		<result column="businessno" property="businessNo" />
+		<result column="subject" property="subject" />
+		<result column="body" property="body" />
+		<result column="totalfee" property="totalFee" />
+		<result column="extraparm" property="extraParm" />
+		<result column="createtime" property="createTime" />
+		<result column="tradestatus" property="tradeStatus" />
+		<result column="paymentmethod" property="paymentMethod" />
+		<result column="paymenttime" property="paymentTime" />
+		<result column="outtradeno" property="outTradeNo" />
+		<result column="closetime" property="closeTime" />
+		<result column="refundstatus" property="refundStatus" />
+		<result column="refundtime" property="refundtime" />
+		<result column="payeracc" property="payerAcc" />
+		<result column="notifyurl" property="notifyUrl" />
+		<result column="returnurl" property="returnUrl" />
+	</resultMap>
+	
+	<!-- 新增记录 -->
+	<insert id="add" parameterType="Object" >
+		INSERT INTO pay_payorder (payno,productcode,tenantid,businessNo,subject,body,totalfee,extraparm,createtime,tradestatus,paymentmethod,paymenttime,outtradeno,closetime,refundstatus,refundtime,payeracc,notifyurl,returnurl) VALUES 
+		(#{payNo},#{productCode},#{tenantId},#{businessNo},#{subject},#{body},#{totalFee},#{extraParm},#{createTime},#{tradeStatus},#{paymentMethod},#{paymentTime},#{outTradeNo},#{closeTime},#{refundStatus},#{refundtime},#{payerAcc},#{notifyUrl},#{returnUrl})
+	</insert>
+	
+	<!-- 根据支付订单号查询 -->	
+	<select id="queryByPayNo" parameterType="Object" resultMap="BaseResultMap">
+		SELECT payno,productcode,tenantid,businessNo,subject,body,totalfee,extraparm,createtime,tradestatus,paymentmethod,paymenttime,outtradeno,closetime,refundstatus,refundtime,payeracc,notifyurl,returnurl
+		FROM pay_payorder WHERE payno = #{payNo}
+	</select>
+	
+	
+	<!-- 更新支付结果-->	
+	<update id="updatePayResult" parameterType="Object">
+		UPDATE pay_payorder 
+		SET	tradestatus =#{tradeStatus},
+			outtradeno =#{outTradeNo},
+			payeracc =#{payerAcc},
+			paymenttime =#{paymentTime}
+		WHERE payno = #{payNo}
+	</update>
+	
+	<!-- 更新支付结果-->	
+	<update id="updatePaymethod" parameterType="Object">
+		UPDATE pay_payorder 
+		SET	paymentmethod =#{paymentMethod}
+		WHERE payno = #{payNo}
+	</update>
+	
+	<!-- 根据业务编号查询订单信息 -->	
+	<select id="queryByBusinessNo" parameterType="Object" resultMap="BaseResultMap">
+		SELECT payno,productcode,tenantid,businessno,subject,body,totalfee,extraparm,createtime,tradestatus,paymentmethod,paymenttime,outtradeno,closetime,refundstatus,refundtime,payeracc,notifyurl,returnurl
+		FROM pay_payorder WHERE productcode = #{productCode} AND businessno = #{businessNo}
+	</select>
+	
+	<!-- 关闭超时未支付的订单 -->
+	<update id="closeByTimeout" parameterType="Object">
+		<![CDATA[ 
+			UPDATE pay_payorder 
+			SET tradeStatus = #{closeStatus}, closeTime=#{closeTime}
+			WHERE createTime < #{timeout} and  tradeStatus = #{waitStatus} 
+		]]>
+	</update>
+	
+	<!-- 支付成功的订单信息，如果不传入payno，则查询payno为空的数据 -->
+	<select id="getSuccessByPayNos" resultMap="BaseResultMap">
+	    SELECT	productCode,tenantId,businessNo,subject,body,totalFee,extraParm,paymentMethod,paymentTime,refundStatus
+		FROM pay_payorder
+		WHERE tradestatus='TRADE_SUCCESS'
+		<choose>
+		    <when test="payNos !=null and payNos.length>0">
+		        AND payno IN
+		        <foreach collection="payNos" open="(" close=")" item="s" separator=",">
+		            #{s}
+		        </foreach>
+		    </when>
+		    <otherwise>
+		        AND payno IS NULL
+		    </otherwise>
+		</choose>
+	</select>
+	
+</mapper>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>投诉查询</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+<div class="container-fluid" >
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+				<button class="btn btn-sm btn-default" id="btnExports" type="button" ><i class="fa fa-download"></i> 导出</button>
+			</div>
+		  </div>
+		  
+		  <div class="panel-body form-horizontal">
+		     <div class="form-group fn-mt5">
+				<div class="col-sm-4 col-billno-strict" id="billNo" data-jslet="dataset:'dsCriteria'">
+					<label class="col-sm-4" data-jslet='type:"DBLabel",field:"wayBillNo"'></label>
+					<div class="col-sm-8">
+						<textarea data-jslet="type:'DBTextArea',field:'wayBillNo'" style="height:50px;"></textarea>
+					</div>
+				</div>
+				<div class="col-sm-8 col-xs" data-jslet="dataset:'dsCriteria'">
+					<div class="form-group form-group-sm" >
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"complaintBranch"'></label>
+								<div class="col-sm-2">
+									<input type="text" data-jslet='type:"DBAutoComplete",field:"complaintBranch",onGetFilterField:doGetFilterByBranchCode,matchMode:"any"' />
+								</div>
+								
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"complainter"'></label>
+								<div class="col-sm-2">
+								    <input type="text" data-jslet='type:"DBAutoComplete",field:"complainter",onGetFilterField:doGetFilterByUserCode,matchMode:"any"'  />
+								</div>
+								
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"complaintType"'></label>
+								<div class="col-sm-2">
+								    <select data-jslet='type:"DBSelect",field:"complaintType"'></select>
+								</div>
+				   	</div>
+		   			<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"complaintedBranch"'></label>
+								<div class="col-sm-2">
+									<input type="text" data-jslet='type:"DBAutoComplete",field:"complaintedBranch",onGetFilterField:doGetFilterByBranchCode,matchMode:"any"' />
+								</div>
+								
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"complaintedPeople"'></label>
+								<div class="col-sm-2">
+								    <input type="text" data-jslet='type:"DBText",field:"complaintedPeople"' />
+								</div>
+								
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"auditState"'></label>
+								<div class="col-sm-2">
+								    <select data-jslet='type:"DBSelect",field:"auditState"'></select>
+								</div>
+				   	</div>
+			   		<div class="form-group form-group-sm">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"complaintTime"'></label>
+								<div class="col-sm-6">
+								    <div data-jslet='type:"DBBetweenEdit",field:"complaintTime"' ></div>
+								</div>
+								<label class="col-sm-2" >未审批</label>
+								<label class="col-sm-2" >已审批</label>
+				   	</div>
+				</div>
+			</div>
+		  </div>
+		</div>
+ 
+ 	<div class="panel panel-default">
+		 <div class="panel-heading"><i class="fa fa-search"></i> 数据结果
+		 </div>
+		  
+	     <div class="panel-body">
+	     	<div class="clui-display-form" id="complaintsTable" data-jslet="tblCfg"></div> 
+	     </div>
+</div> 
+	
+
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("complaintquery");
+	</script>
+</body>
+</html>

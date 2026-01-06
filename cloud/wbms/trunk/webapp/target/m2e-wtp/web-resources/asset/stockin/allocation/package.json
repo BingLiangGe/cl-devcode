@@ -1,0 +1,10 @@
+{
+    "name": "stockin",
+    "family": "wbms",
+    "description": WBMS入库模块",
+    "author": "abin.ge",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["allocation.js"]
+    }
+}

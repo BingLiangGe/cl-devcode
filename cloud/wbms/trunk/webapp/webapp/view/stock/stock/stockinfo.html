@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>库存查询</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+<style>
+	#orderCode textarea{
+		height:100px!important;
+	}
+	*{margin: 0;padding: 0}
+	.per{
+		height: 10px;
+		/* background-color: red; */
+		overflow: hidden;
+	}
+	.per1{
+		display:inline-block;
+		 width: 0;
+		 height: 10px;
+		background-color: #4cff00;
+	}
+	.per2{
+		display:inline-block;
+		width: 0;
+		height: 10px;
+		background-color: blue;
+	}
+	.per1_title{
+		display:inline-block;
+		 width: 100px;
+		 height: 18px;
+		padding: 0 0 0 10px;
+		background-color: #4cff00;
+	}
+	.per2_title{
+		display:inline-block;
+		width: 100px;
+		height: 18px;
+		padding: 0 0 0 10px;
+		color: #fff;	
+		background-color: blue;
+	}
+	.col-sm-12{
+		padding-right:0!important;
+	}
+
+</style>
+</head>
+<body>
+<!-- <div id="container" style="min-width:400px;height:400px"></div> -->
+	    <div class="clui-tabs">
+	        <ul>
+	            <li class="clui-tab-item"><a href="javascript:void(0)">按库位</a></li>
+	            <li class="clui-tab-item"><a href="javascript:void(0)">按货主</a></li>
+	        </ul>
+	    </div>
+         <!--  展示区域  start -->
+		<div class="clui-panel-content clui-display">
+			<div class="container-fluid" style="height:100%">
+				<div class="panel panel-default">
+					<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+				  		<div class="btn-toolbar fn-abs-right">
+							<div class="btn-group btn-group-sm">
+								<button class="btn btn-sm btn-default" id="btnSearchByGoods"><i class="fa fa-search"></i> 查 询</button>
+								<button class="btn btn-sm btn-default" id="btnCancelByGoods" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+							</div>
+					 	</div>
+					</div>
+					<div class="panel-body">
+					    <div class="fn-mt5">
+							<div class="col-sm-12">
+								<div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteriaDs', columnCount:3"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div id="warehouseDiv" class="panel panel-default" >
+				  	<div class="panel-heading form-horizontal"><i class="fa fa-list"></i> 库存信息
+					</div>
+					<div class="panel-body">
+						<div class="form-group-sm col-sm-12">
+							<!-- 库位树 -->
+							<div class="col-sm-3" style="height:450px!important">
+								<div id="warehouseTree"></div>
+							</div>
+							<div class="form-horizontal col-sm-9" style="height:500px!important">
+								<div id="warehouseHead"></div>
+								<div id="warehousePlane"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+		 	</div>
+		 	<!-- dialog库位商品详情 -->
+		 	
+			<div id="dialogGoods" class="fn-hide">
+				<div class="form-horizontal">
+					<div class="form-group">
+						<div class="col-sm-7">
+							<div class="panel panel-default">
+								<div class="panel-heading"><i class="fa"></i>库位信息
+								  </div>
+								  <div class="panel-body form-horizontal" data-jslet="dataset:'dsDataWarehouse'" style="height:225px;">
+										<div class="form-group form-group-sm fn-mt5">
+											<label class="col-sm-1" data-jslet='type:"DBLabel",field:"warehouseCode"'></label>
+											<div class="col-sm-3">
+												<label class="jl-color-blue" data-jslet='type:"DBDataLabel",field:"warehouseCode"'></label>
+											</div>
+										</div>
+										<div class="form-group form-group-sm fn-mt5">
+											<label class="col-sm-1" data-jslet='type:"DBLabel",field:"warehouseLength"'></label>
+											<div class="col-sm-3">
+												<label data-jslet='type:"DBDataLabel",field:"warehouseLength"'></label>cm
+											</div>
+											<label class="col-sm-1" data-jslet='type:"DBLabel",field:"warehouseWidth"'></label>
+											<div class="col-sm-3">
+												<label data-jslet='type:"DBDataLabel",field:"warehouseWidth"'></label>cm
+											</div>
+											<label class="col-sm-1" data-jslet='type:"DBLabel",field:"warehouseHeight"'></label>
+											<div class="col-sm-3">
+												<label data-jslet='type:"DBDataLabel",field:"warehouseHeight"'></label>cm
+											</div>
+										</div>
+								  </div>
+							</div>
+						</div>
+						<div class="col-sm-5">
+							<div id="goodsChart" style="width: 450px; margin: 0 auto;"></div>
+						</div>
+					</div>
+				</div>
+					
+				<div class="panel panel-default">
+					<div class="panel-heading"><i class="fa fa-list"></i> 货物信息
+					</div>
+					<div class="panel-body">
+						<div id="goodsByWarehouseCodeDiv" data-jslet="goodsByWarehouseCfg"  style="height:260px"></div>
+					</div>
+				</div>
+				<div id="goodsNosDialog" class="fn-hide">
+					<textarea data-jslet="type:'DBTextArea',dataset:'dsGoodsByWarehouse',field:'goodsNos'" style="height: 220px; width: 230px"></textarea>
+				</div>
+			</div>
+		</div>
+		<!--  展示区域  end -->
+		
+        <!--  展示区域  start -->
+		<div class="clui-panel-content clui-display">
+			<div class="panel panel-default">
+				<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+					<div class="btn-group btn-group-sm fn-abs-right">
+						<button class="btn btn-sm btn-default" id="btnQueryStock"><i class="fa fa-search"></i> 查询</button>
+						<button class="btn btn-sm btn-default" id="btnCancleStock" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+					</div>
+				</div>
+				<div class="panel-body form-horizontal" data-jslet="dataset: 'dsCriteriaByCustomer'">
+					<div class="col-sm-4 col-billno-strict" id="billNo">
+						<div class="form-group form-group-sm">
+							<label class="col-sm-3" data-jslet='type:"DBLabel",field:"barCode"'></label>
+							<div class="col-sm-8">
+								<textarea data-jslet='type:"DBTextArea",field:"barCode"' style="height:55px!important"></textarea>
+							</div>
+						</div>
+					</div>
+					<div class="col-sm-8 col-xs">
+						<div class="form-group form-group-sm">
+							<label class="col-sm-2" data-jslet='type:"DBLabel",field:"customerId"'></label>
+							<div class="col-sm-4">
+								<input type="text" tabindex="3" data-jslet='type: "DBAutoComplete", field: "customerId", matchMode: "any", onGetFilterField: doGetCustomerFilterField' />
+							</div>
+							<label class="col-sm-2" data-jslet='type:"DBLabel",field:"goodsCode"'></label>
+							<div class="col-sm-4">
+								<input type="text" tabindex="3" data-jslet='type: "DBAutoComplete", field: "goodsCode", matchMode: "any", onGetFilterField: doGetGoodsFilterField' />
+							</div>
+						</div>
+						<div class="form-group form-group-sm">
+							<label class="col-sm-2" data-jslet='type:"DBLabel",field:"stockinTime"'></label>
+							<div class="col-sm-8">
+								<div data-jslet='type:"DBBetweenEdit",field:"stockinTime"'></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+	
+			<div class="panel panel-default">
+				<div class="panel-heading"> <i class="fa fa-list"></i> 数据结果
+				</div>
+				<div class="panel-body">
+					<!-- <div class="result form-horizontal" data-jslet="type:'DBTable', dataset:'dsStockDetailCount', rowHeight:52"  style="height:250px!important"> -->
+					<div class="result form-horizontal" data-jslet="stockDetailTblCfg"  style="height:250px!important">
+				</div>
+				<!-- <div id="goodsImgDialog" class="fn-hide">'
+					<img alt="" src="" data-jslet="type:'DBImage',dataset:'dsStockDetailCount',field:'imgUrl',altField:'goodsName'"style="height: 250px; width: 270px" />
+				</div> -->
+				<!-- 图片预览 -->
+				<div id="goodsImgDialog" class="fn-hide">
+					<center>
+						<img id="imgPhoto" alt="phote" src="" data-jslet="type:'DBImage',dataset:'dsStockDetailCount',field:'imgUrl',altField:'goodsName'" 
+							style="margin:auto;" />
+					</center>
+				</div>
+			</div>
+		
+		
+			<div class="panel panel-default fn-hide" id="goodsDialog">
+				<div class="panel panel-default">
+					<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+						<div class="btn-group btn-group-sm fn-abs-right">
+						  	<button id="btnExports" type="button" class="btn btn-default btm-sm"><i class="fa fa-download"></i> 导 出</button>
+						  </div>
+					</div>
+					<div class="panel-body form-horizontal">
+						<div id="goodsDetaildiv" data-jslet="goodsDetailCfg"  style="height:300px!important">
+					</div>
+				</div>
+			</div>
+			<div id=warehousesDialog class="fn-hide">
+				<div id="warehouseCodesDiv" style="height: 220px; width: 270px; word-wrap: break-word; word-break: normal; "></div>
+			</div>
+		</div>
+		<!--  展示区域  end -->
+    </div>
+   </div>
+   
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../../sea-config.js"></script>
+	<script>seajs.use("stockinfo");</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.dms.waybill.dao.IWaybillChildbillDao">
+	
+	<resultMap type="com.chenlai.cloud.dms.waybill.entity.WaybillChildbill" id="baseMap">
+	  	<result column="childbilldetailid" property="childBillDetailId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="waybillno" property="waybillNo" />
+		<result column="billdetailid" property="billDetailId" />
+		<result column="childbillno" property="childBillNo" />
+		<result column="branchcode" property="branchCode" />
+	</resultMap>
+	
+
+	
+	<!-- 批量保存子单信息  -->
+	<insert id="saveList" parameterType="java.util.List">
+		INSERT INTO wb_waybillchildbills (tenantid,waybillno,billdetailid,childbillno,branchcode) VALUES 
+		<foreach collection="list" item="item" index="index" separator=",">
+	   		 (#{item.tenantId},#{item.waybillNo},#{item.billDetailId},#{item.childBillNo},#{item.branchCode})
+	    </foreach>
+	</insert>
+	
+	<!-- 批量查询子单号，用于判断是否存在重复。 -->
+	<select id="queryInCodes" parameterType="Object" resultType="String">
+		select childBillNo from   wb_waybillchildbills where tenantId = #{tenantId} and childBillNo  IN 
+		<foreach collection="list" item="item" separator="," open="(" close=")">
+	   		 #{item.childBillNo}
+	    </foreach>
+	</select>
+</mapper>

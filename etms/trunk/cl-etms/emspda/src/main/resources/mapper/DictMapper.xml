@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.dict.IDictDao">
+	<!-- 字典表map -->
+	<resultMap id="DictMap" type="com.chenlai.cloud.ems.dict.Dict">
+	    <result column="DICTID" jdbcType="INTEGER" property="dictId" />
+	    <result column="TENANTID" jdbcType="INTEGER" property="tenantId" />
+		<result column="DICTCODE" jdbcType="VARCHAR" property="dictCode" />
+		<result column="DICTNAME" jdbcType="VARCHAR" property="dictName" />
+		<result column="TENANTNAME" jdbcType="VARCHAR" property="tenantName" />
+		<result column="ITEMCODE" jdbcType="VARCHAR" property="itemCode" />
+		<result column="ITEMVALUE" jdbcType="VARCHAR" property="itemValue" />
+		<result column="REMARK" jdbcType="VARCHAR" property="remark" />
+		<result column="UPDATETIME" jdbcType="DATE" property="updateTime" />
+		<!-- 基础资料需要的字段 -->
+		<result column="SYNTIME" property="synTime" />
+		<result column="DELETEFLAG" property="deleteFlag" />
+	</resultMap>
+	
+	<!-- 查询字典信息 -->
+	<select id="getDictsByWhere" parameterType="Object" resultMap="DictMap">
+		SELECT d.dictid,di.dictcode,d.dictname,di.tenantid,t.tenantname,di.itemcode,di.itemvalue,di.remark,d.updatetime,maintype
+		FROM dicitem di
+		LEFT JOIN dict d ON di.dictcode=d.dictcode
+		LEFT JOIN tenant t ON di.tenantid=t.tenantid
+		    <include refid="DictInfo_JoinJQuery_Where_Clause"/>
+	</select>
+	<!-- 客户信息查询条件 -->
+	<sql id="DictInfo_JoinJQuery_Where_Clause">
+		where 1=1 
+		<trim suffixOverrides=",">
+			<if test="dictName != null and dictName != ''">
+				and  d.dictname like CONCAT('%', #{dictName}, '%')
+			</if>
+			<if test="tenantName != null and tenantName != ''">
+				and t.tenantname like CONCAT('%', #{tenantName}, '%')
+			</if>
+			<if test="tenantId !=null and tenantId!=''"><!-- 权限 -->
+			    and d.tenantId = #{tenantId}
+			</if>
+		</trim>
+		order by d.tenantid,d.dictcode,di.itemcode
+	</sql>
+	
+	<select id="getDictsByTenantId" parameterType="Object" resultMap="DictMap">
+		SELECT * FROM dict WHERE tenantid = #{tenantId}
+	</select>
+	
+	<select id="getDictsItemByTenantId" parameterType="Object" resultMap="DictItemMap">
+		SELECT * FROM dicitem WHERE tenantid = #{tenantId}
+	</select>
+	
+	<!-- 字典明细表map -->
+	<resultMap id="DictItemMap" type="com.chenlai.cloud.ems.dict.DictItem">
+	    <result column="DICITEMID" jdbcType="INTEGER" property="dicitemId" />
+	    <result column="TENANTID" jdbcType="INTEGER" property="tenantId" />
+	    <result column="TENANTNAME" jdbcType="VARCHAR" property="tenantName" />
+		<result column="DICTCODE" jdbcType="VARCHAR" property="dictCode" />
+		<result column="DICTNAME" jdbcType="VARCHAR" property="dictName" />
+		<result column="ITEMCODE" jdbcType="VARCHAR" property="itemCode" />
+		<result column="ITEMVALUE" jdbcType="VARCHAR" property="itemValue" />
+		<result column="REMARK" jdbcType="VARCHAR" property="remark" />
+		<result column="UPDATETIME" jdbcType="DATE" property="updateTime" />
+		<result column="SYNTIME" property="synTime" />
+		<result column="DELETEFLAG" property="deleteFlag" />
+		<result column="MAINTYPE" jdbcType="VARCHAR" property="mainType" />
+	</resultMap>
+	
+	<!-- 查询字典信息 -->
+	<select id="getDictsItemByWhere" parameterType="Object" resultMap="DictItemMap">
+		SELECT di.dicitemid,di.dictcode,d.dictname,di.tenantid,t.tenantname,di.itemcode,di.itemvalue,di.remark,di.updatetime,di.maintype 
+		FROM dicitem di
+		LEFT JOIN dict d ON di.dictcode=d.dictcode
+		LEFT JOIN tenant t ON di.tenantid=t.tenantid
+		    <include refid="DictItemInfo_JoinJQuery_Where_Clause"/>
+	</select>
+	<!-- 客户信息查询条件 -->
+	<sql id="DictItemInfo_JoinJQuery_Where_Clause">
+		where 1=1 
+		<trim suffixOverrides=",">
+			<if test="tenantId != null and tenantId != ''">
+				and  di.tenantid = #{tenantId}
+			</if>
+			<if test="dictCode != null and dictCode != ''">
+				and di.dictcode = #{dictCode}
+			</if>
+		</trim>
+	</sql>
+	<!-- 全表删除数据 -->
+	<delete id="deleteDictAllData">
+	    delete from dict
+	</delete>
+	<delete id="deleteDictItemData">
+	    delete from dicitem
+	</delete>
+	<!-- 添加数据 -->
+	<insert id="addDicts" parameterType="java.util.List">
+	     INSERT INTO 
+	       dict(tenantid,dictcode,dictname,remark,updatetime,syntime,deleteflag)
+	       VALUES
+	       <foreach collection="dicts" item="item" index="index" separator=",">
+	    	    (#{item.tenantId},#{item.dictCode},#{item.dictName},#{item.remark},#{item.updateTime},
+	    	    #{item.synTime},#{item.deleteFlag})
+	       </foreach>
+	       ON DUPLICATE KEY UPDATE dictname=values(dictname),remark=values(remark),updatetime=values(updatetime),syntime=values(syntime),deleteflag=values(deleteflag)
+	</insert>
+	
+   <insert id="addDictItems" parameterType="java.util.List">
+	     INSERT INTO 
+	       dicitem(dicitemid,tenantid,dictcode,itemcode,itemvalue,remark,updatetime,syntime,deleteflag,maintype)
+	       VALUES
+	       <foreach collection="dictItems" item="item" index="index" separator=",">
+	    	    (#{item.dicitemId},#{item.tenantId},#{item.dictCode},#{item.itemCode},#{item.itemValue},#{item.remark},
+	    	    #{item.updateTime},#{item.synTime},#{item.deleteFlag},#{item.mainType})
+	       </foreach>
+	</insert>
+	
+	<sql id="DICT_BASIC_COLUMN_SQL">dictid, tenantid, dictcode, dictname, remark, updatetime, syntime, deleteflag</sql>
+	
+	<sql id="DICTITEM_BASIC_COLUMN_SQL"> 	dicitemid, tenantid, dictcode, itemcode, itemvalue, remark, updatetime, deleteflag, syntime, maintype</sql>
+	
+	<!-- 获取更新的字典数据 -->
+	<select id="getDictUpdateRecords" parameterType="Object" resultMap="DictMap">
+		SELECT 
+			<include refid="DICT_BASIC_COLUMN_SQL"></include> 
+		FROM dict
+		WHERE  1 = 1
+		<if test="tenantId != null">
+			AND tenantid=#{tenantId}  
+		</if>
+		<choose>
+			<!--  时间为空则，则查询所有可用未删除的记录  -->
+			<when test="synTime != null">AND syntime > #{synTime}  </when>
+			<otherwise>AND deleteFlag = 0 </otherwise>
+		</choose>
+		
+	</select>
+	
+	
+	
+		<!-- 获取更新的字典明细数据 -->
+	<select id="getDictItemUpdateRecords" parameterType="Object" resultMap="DictItemMap">
+		SELECT 
+			<include refid="DICTITEM_BASIC_COLUMN_SQL"></include> 
+		FROM dicitem
+		WHERE  1 = 1
+		<if test="tenantId != null">
+			AND tenantid=#{tenantId}
+		</if>
+		<choose>
+			<!--  时间为空则，则查询所有可用未删除的记录  -->
+			<when test="synTime != null">AND syntime > #{synTime}  </when>
+			<otherwise>AND deleteFlag = 0 </otherwise>
+		</choose>
+		
+	</select>
+</mapper>

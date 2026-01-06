@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.financialcenter.ICollectOrderDao">
+	<!-- 中心收款单resultMap -->
+	<resultMap type="com.chenlai.cloud.tms.financialcenter.CollectOrderStaticEntity" id="CollectOrderMap">
+	    <result column="collectorderid" property="collectOrderId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="collectorderno" property="collectOrderNo" />
+		<result column="center" property="center" />
+		<result column="branchcode" property="branchCode" />
+		<result column="collecttype" property="collectType" />
+		<result column="customername" property="customerName" />
+		<result column="billno" property="billNo" />
+		<result column="collectamount" property="collectAmount" />
+		<result column="paymethod" property="payMethod" />
+		<result column="collector" property="collector" />
+		<result column="collecttime" property="collectTime" />
+		<result column="remark" property="remark" />
+	</resultMap>
+	<!-- 查询中心收款单-->
+	<select id="findCollectOrderByCriteria" parameterType="Object" resultMap="CollectOrderMap">
+	    SELECT 
+		    collectorderno,
+		    branchcode,
+		    collectamount,
+		    customername,
+		    billno,
+		    collecttype,
+		    paymethod,
+		    collector,
+		    collecttime,
+		    remark
+		FROM
+		    fin_collectorder
+		    
+		    WHERE tenantid = #{tenantId}
+	    	<if test="includeChildBranch != null and includeChildBranch == 0">
+	            AND branchcode = #{branchCode}
+	        </if>
+	        <if test="includeChildBranch != null and includeChildBranch == 1">
+		    	AND branchcode in(SELECT pb.branchcode from pub_branch pb WHERE pb.innercode LIKE CONCAT((SELECT t.innercode from pub_branch t WHERE t.tenantid = #{tenantId} and t.branchcode = #{branchCode}), '%'))
+	        </if>
+			<choose>
+			    <when test="collectOrderNos != null">
+			        AND collectorderno in 
+			        <foreach collection="collectOrderNos" index="index" item="item" open="(" separator="," close=")">
+	            		#{item}
+	        		</foreach>
+			    </when>
+			    <otherwise>
+			        <if test="collectType != null or collectType != '' or collectType == 0">
+			            AND (collecttype = 1 OR collecttype = 2 OR collecttype = 3)
+			        </if>
+					<if test="collectType != null and collectType != ''">
+			            AND collecttype = #{collectType}
+			        </if>
+			        <if test="payMethod != null and payMethod != ''">
+			            AND paymethod = #{payMethod}
+			        </if>
+					<if test="collectTimeStart != null and collectTimeStart != ''">
+					    <![CDATA[ AND collecttime >= #{collectTimeStart} ]]>
+					</if>    
+					<if test="collectTimeEnd != null and collectTimeEnd != ''">
+					    <![CDATA[ AND collecttime <= #{collectTimeEnd} ]]>
+					</if>
+				</otherwise>
+			</choose>
+	</select>
+	
+	<!-- 根据单号查询-->
+	<select id="findByOrderNo" resultMap="CollectOrderMap">
+	    SELECT 
+		    collectorderno,
+		    branchcode,
+		    collectamount,
+		    customername,
+		    billno,
+		    collecttype,
+		    paymethod,
+		    collector,
+		    collecttime,
+		    remark
+		FROM
+		    fin_collectorder
+		    
+		    WHERE tenantid = #{tenantId}
+		     AND collectorderno = #{collectOrderNo}
+	</select>
+		
+	<!--  月结表和回付表中的客户信息map -->
+	<resultMap id="CustomerMap" type="java.util.HashMap">
+	    <result column="branchcode"  property="branchCode" />
+		<result column="customername"  property="customerName" />
+		<result column="billtype"  property="billType" />
+	</resultMap>
+	<!-- 查询月结表和回付表中的客户信息 -->
+	<select id="findCustomerByMonthlyBillAndBackpaid" resultMap="CustomerMap">
+	    SELECT DISTINCT
+		    branchCode, customername, 'backpaid' AS billtype
+		FROM
+		    fin_backpaidlist
+		WHERE
+		    tenantid = #{tenantId}
+		UNION SELECT DISTINCT
+		    branchCode, customername, 'monthlybill' AS billtype
+		FROM
+		    fin_monthlybill
+		WHERE
+		    tenantid = #{tenantId}
+	</select>
+	
+	
+	<!--  月结明细map -->
+	<resultMap id="MonthlyBill" type="java.util.HashMap">
+	    <result column="monthlybillno"  property="monthlyBillNo" />
+	    <result column="branchcode"  property="branchCode" />
+		<result column="customername"  property="customerName" />
+		<result column="createtime"  property="createTime" />
+		<result column="monthlyamount"  property="monthlyAmount" />
+		<result column="paidamount"  property="paidAmount" />
+		<result column="cashamount"  property="cashAmount" />
+		<result column="receivableamount"  property="receivableAmount" />
+	</resultMap>
+	<!-- 查询月结信息 -->
+	<select id="findMonthlyBill" resultMap="MonthlyBill">
+		SELECT 
+		    fm.monthlybillno,
+		    fm.branchcode,
+		    fm.customername,
+		    fm.createtime,
+		    fm.monthlyamount,
+		    fm.paidamount,
+		    IFNULL(fc.amount, 0) cashamount,
+  			(IFNULL(fm.monthlyamount, 0) - IFNULL(fm.paidamount, 0)) receivableamount
+		FROM
+		    fin_monthlybill fm
+		        LEFT JOIN
+		    (SELECT 
+		        tenantid, billno, SUM(amount) amount
+		    FROM
+		        fin_cashinoutconfirm
+		    WHERE
+		        confirmtype = 4
+		     AND  tenantid = #{tenantId}
+		    GROUP BY tenantid , billno) fc ON fm.monthlybillno = fc.billno
+		        AND fm.tenantid = fc.tenantid
+		WHERE
+		    fm.tenantid = #{tenantId} AND fm.verifystate = 0
+	</select>
+	
+	
+	<!--  回付数据map -->
+	<resultMap id="BackpaidMap" type="java.util.HashMap">
+	    <result column="backpaidlistno"  property="backPaidListNo" />
+	    <result column="branchcode"  property="branchCode" />
+		<result column="customername"  property="customerName" />
+		<result column="createtime"  property="createTime" />
+		<result column="backpaidamount"  property="backPaidAmount" />
+		<result column="paidamount"  property="paidAmount" />
+		<result column="cashamount"  property="cashAmount" />
+		<result column="receivableamount"  property="receivableAmount" />
+	</resultMap>
+	<!-- 查询回付信息 -->
+	<select id="findBackPaid" resultMap="BackpaidMap" parameterType="Object">
+		SELECT 
+		    fb.backpaidlistno,
+		    fb.customername,
+		    fb.createtime,
+		    fb.backpaidamount,
+		    fb.paidamount,
+		    fc.amount cashamount,
+		    (IFNULL(fb.backpaidamount, 0) - IFNULL(fb.paidamount, 0)) receivableamount
+		FROM
+		    fin_backpaidlist fb
+		        LEFT JOIN
+		    (SELECT 
+		        tenantid, billno, SUM(amount) amount
+		    FROM
+		        fin_cashinoutconfirm
+		    WHERE
+		        confirmtype = 3
+		  	 AND  tenantid = #{tenantId}     
+		    GROUP BY tenantid , billno) fc ON fb.backpaidlistno = fc.billno
+		        AND fb.tenantid = fc.tenantid
+		WHERE
+		    fb.tenantid = #{tenantId} AND fb.verifystate = 0
+	</select>
+	
+	
+	<!-- 中心收款统计查询Start -->
+
+	<!--  中心收款单统计map -->
+	<resultMap id="OrderCountMap" type="java.util.HashMap">
+	    <result column="tenantid"  property="tenantId" />
+	    <result column="branchcode"  property="branchCode" />
+		<result column="collectamount"  property="collectAmount" />
+		<result column="collecttype"  property="collectType" />
+	</resultMap>
+	<!-- 查询中心收款单统计数据 -->
+	<select id="findOrderCount" resultMap="OrderCountMap" parameterType="Object">
+		SELECT 
+		    tenantid,
+		    branchcode,
+		    SUM(collectamount) collectamount,
+		    NULL collecttype
+		FROM
+		    fin_collectorder
+		WHERE tenantid = #{tenantId}
+		      AND branchcode in(SELECT pb.branchcode from pub_branch pb WHERE pb.innercode LIKE CONCAT((SELECT t.innercode from pub_branch t WHERE t.tenantid = #{tenantId} and t.branchcode = #{branchCode}), '%'))
+			<if test="collectType == null or collectType == ''">
+			    AND (collecttype = 1 OR collecttype = 2 OR collecttype = 3)
+			</if>
+			<if test="collectType != null and collectType != ''">
+			    AND collecttype = #{collectType}
+			</if>
+			<if test="payMethod != null and payMethod != ''">
+			    AND paymethod = #{payMethod}
+			</if>
+		    <if test="collectTimeStart != null and collectTimeStart != ''">
+	            <![CDATA[ AND collectTime >= #{collectTimeStart} ]]>
+	        </if>
+	        <if test="collectTimeEnd != null and collectTimeEnd != ''">
+	            <![CDATA[ AND collectTime <= #{collectTimeEnd} ]]>
+	        </if>
+		GROUP BY tenantid , branchcode
+	</select>
+	
+	<update id="updateByOrderNo">
+        UPDATE fin_collectorder
+		<trim prefix="set" suffixOverrides=",">
+			<if test="center != null">center=#{center},</if>
+			<if test="branchCode != null">branchcode=#{branchCode},</if>
+			<if test="collectType != null">collecttype=#{collectType},</if>
+			<if test="customerName != null">customername=#{customerName},</if>
+			<if test="billNo != null">billno=#{billNo},</if>
+			<if test="collectAmount != null">collectamount=#{collectAmount},</if>
+			<if test="payMethod != null">paymethod=#{payMethod},</if>
+			<if test="collector != null">collector=#{collector},</if>
+			<if test="collectTime != null">collecttime=#{collectTime},</if>
+			<if test="remark != null">remark=#{remark},</if>
+		</trim>
+		WHERE collectorderno = #{collectOrderNo}
+	</update>
+</mapper>

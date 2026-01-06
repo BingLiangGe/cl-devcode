@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.cashinoutconfirm.ICashInoutConfirmDao">
+	<!--  网点现金收支确认表map -->
+	<resultMap id="CashInoutConfirmMap" type="com.chenlai.cloud.tms.cashinoutconfirm.CashInoutConfirm">
+	    <result column="confirmid"  property="confirmId" />
+		<result column="tenantid"  property="tenantId" />
+		<result column="branchcode"  property="branchCode" />
+		<result column="confirmtype"  property="confirmType" />
+		<result column="billno"  property="billNo" />
+		<result column="costitem"  property="costItem" />
+		<result column="amount"  property="amount" />
+		<result column="remark"  property="remark" />
+		<result column="creator"  property="creator" />
+		<result column="createtime"  property="createTime" />
+		<result column="staffid"  property="staffId" />
+	</resultMap>
+	
+	<resultMap type="java.util.HashMap" id="findExpendDeliveryMap">
+        <result column="departuretime" property="createTime"/>
+        <result column="dispatchno" property="outBillNo"/>       
+        <result column="branchcode" property="branchCode"/>
+        <result column="vehiclesupplier" property="vehicleSupplier"/>
+        <result column="vehicleno" property="vehicleNo"/>
+        <result column="driver" property="driver"/>
+        <result column="amount" property="amount"/>
+        <result column="staffid" property="staffId"/>
+        <result column="billno" property="billNo"/>
+        <result column="settlementcenter" property="settlementCenter"/>
+    </resultMap>
+    
+    <resultMap type="java.util.HashMap" id="findexpendstowageMap">
+        <result column="etd" property="createTime"/>
+        <result column="stowageno" property="outBillNo"/>       
+        <result column="branchcode" property="branchCode"/>
+        <result column="vehiclesupplier" property="vehicleSupplier"/>
+        <result column="vehicleno" property="vehicleNo"/>
+        <result column="driver" property="driver"/>
+        <result column="amount" property="amount"/>
+        <result column="staffid" property="staffId"/>
+    </resultMap>
+    
+     <resultMap type="java.util.HashMap" id="finddeliveryMap">
+        <result column="deliverytime" property="createTime"/>
+        <result column="deliveryno" property="outBillNo"/>       
+        <result column="branchcode" property="branchCode"/>
+        <result column="vehiclesupplier" property="vehicleSupplier"/>
+        <result column="vehicleno" property="vehicleNo"/>
+        <result column="driver" property="driver"/>
+        <result column="amount" property="amount"/>
+        <result column="staffid" property="staffId"/>
+    </resultMap>
+    
+    <resultMap type="java.util.HashMap" id="findfeeMap">
+        <result column="feeid" property="feeId"/>
+        <result column="feename" property="feeName"/>       
+        <result column="amount" property="feeAmount"/>
+       
+    </resultMap>
+    
+    <resultMap type="java.util.HashMap" id="findDeliveryNoMap">
+        <result column="billno" property="deliveryNo"/>     
+    </resultMap>
+    
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="CashInOutConfirmColumns">
+	    <![CDATA[
+			confirmid,tenantid,branchcode,confirmtype,billno,
+			costitem,amount,remark,creator,createtime,staffid
+	    ]]>
+	</sql>
+	
+	<!-- 查询条件 -->
+	<sql id="CashInOutConfirm_Query_Where_Clause">
+		WHERE tenantid = #{tenantId} 
+		<if test="branchCode != null and branchCode != ''">
+		and branchcode = #{branchCode}
+		</if>
+		<trim suffixOverrides=",">
+			<if test="costItem != null and costItem != ''">
+				AND costitem = #{costItem}
+			</if>
+			<if test="staffId != null">
+				AND staffid = #{staffId}
+			</if>
+			<if test="confirmType != null">
+				AND confirmtype = #{confirmType}
+			</if>
+			<if test="startTime != null">
+				<![CDATA[ AND createtime >= #{startTime} ]]>
+			</if>
+			<if test="endTime != null">
+				<![CDATA[ AND createtime <= #{endTime} ]]>
+			</if>
+			<if test="wayBillNos != null and wayBillNos.size > 0">
+				AND billno in 
+				<foreach collection="wayBillNos" index="index" item="wayBillNo" open="(" separator="," close=")">
+	        		#{wayBillNo}
+	        	</foreach> 
+			</if>
+		</trim>
+	</sql>
+	
+	<!-- 新增 -->
+	<insert id="insertCashInOutConfirm" parameterType="com.chenlai.cloud.tms.cashinoutconfirm.CashInoutConfirm">
+		INSERT INTO fin_cashinoutconfirm(tenantid,branchcode,confirmtype,billno,costitem,
+		                                 amount,remark,creator,createtime,staffid)
+		VALUES(#{tenantId},#{branchCode},#{confirmType},#{billNo},#{costItem},
+		       #{amount},#{remark},#{creator},#{createTime},#{staffId})
+	</insert>
+	
+	<!-- 更新 -->
+	<update id="updateCashInOutConfirm" parameterType="com.chenlai.cloud.tms.cashinoutconfirm.CashInoutConfirm">
+		update fin_cashinoutconfirm
+		set branchcode = #{branchCode},
+		confirmtype = #{confirmType},
+		billno = #{billNo},
+		costitem = #{costItem},
+	    amount = #{amount},
+	    remark = #{remark},
+	    creator = #{creator},
+	    staffid = #{staffId}
+	    WHERE tenantid = #{tenantId} and confirmid = #{confirmId}
+	</update>
+	
+	<!-- 网点费用登记查询 -->
+	<select id="findCashInOutConfirm" resultMap="CashInoutConfirmMap" parameterType="com.chenlai.cloud.tms.cashinoutconfirm.CashInoutConfirm">
+		SELECT <include refid="CashInOutConfirmColumns" />
+		FROM fin_cashinoutconfirm
+		<include refid="CashInOutConfirm_Query_Where_Clause"/>
+	</select>
+	
+	<!-- 根据确认类型与单号统计记录数 -->
+	<select id="findCashInoutCount" resultType="int">
+		SELECT count(1) FROM fin_cashinoutconfirm
+		WHERE tenantid = #{tenantId} AND confirmtype = #{confirmType} AND billno = #{billNo}
+	</select>
+	
+	<!-- 根据ID查询网点费用登记记录 -->
+	<select id="findCashInOutConfirmById" resultMap="CashInoutConfirmMap">
+		SELECT <include refid="CashInOutConfirmColumns" />
+		FROM fin_cashinoutconfirm WHERE confirmid = #{value} 
+	</select>
+    
+    
+	
+	<select id="findExpendDelivery"  resultMap="findExpendDeliveryMap">
+	SELECT p.departuretime,p.dispatchno,p.branchcode, p.vehiclesupplier,p.vehicleno,p.driver,f.staffid,
+    (SELECT SUM(c.amount) FROM wb_pickupdispatchfee c WHERE
+            c.dispatchno = p.dispatchno AND c.tenantid = #{tenantId}) AS amount
+    FROM wb_pickupdispatch p LEFT JOIN fin_cashinoutconfirm f ON p.dispatchno = f.billno
+     and p.tenantid = f.tenantid 
+    WHERE 
+    p.tenantid = #{tenantId}
+	AND p.branchcode = #{branchCode}   
+      <if test="startReceiveTime != null">
+			<![CDATA[ AND p.departuretime >= #{startReceiveTime} ]]>
+	  </if>
+	  <if test="endReceiveerTime != null">
+			<![CDATA[ AND p.departuretime <= #{endReceiveerTime} ]]>
+	  </if>	
+	</select>
+	
+	<select id="findExpendDeliverySure" resultMap="findExpendDeliveryMap">
+	SELECT f.billno
+	FROM fin_cashinoutconfirm f
+	WHERE f.confirmtype = #{confirmType}
+	AND f.tenantid = #{tenantId}
+	AND f.branchcode = #{branchCode}	
+	</select>
+	
+	<select id="findsettlementcenter" resultMap="findExpendDeliveryMap">
+	SELECT b.settlementcenter
+	FROM cl_paas.pub_branch b
+	WHERE b.tenantid = #{tenantId}
+	AND b.branchcode = #{branchCode}	
+	</select>
+	
+	
+	<!-- 查找配载支出 -->
+	<select id="findexpendstowage" resultMap="findexpendstowageMap">
+	SELECT s.stowageno,s.vehiclesupplier,s.vehicleno,s.driver,s.etd,s.branchcode,f.staffid,
+     (SELECT SUM(c.amount) FROM sw_stowagefee c WHERE c.stowageno = s.stowageno and c.tenantid = #{tenantId}) AS amount 
+     FROM sw_stowage s LEFT JOIN fin_cashinoutconfirm f ON s.stowageno = f.billno and s.tenantid = f.tenantid
+     WHERE
+     s.tenantid = #{tenantId} 
+     AND s.branchcode = #{branchCode}
+     <if test="startReceiveTime != null">
+			<![CDATA[ AND s.etd >= #{startReceiveTime} ]]>
+	  </if>
+	  <if test="endReceiveerTime != null">
+			<![CDATA[ AND s.etd <= #{endReceiveerTime} ]]>
+	  </if>	
+	</select>
+	<select id="finddelivery" resultMap="finddeliveryMap">
+	 SELECT s.deliveryno,s.vehiclesupplier,s.vehicleno,s.driver,s.deliverytime,s.branchcode,f.staffid,
+     (SELECT SUM(c.amount) FROM st_deliveryfee c WHERE c.deliveryno = s.deliveryno and c.tenantid = #{tenantId}) AS amount 
+     FROM st_delivery s LEFT JOIN fin_cashinoutconfirm f ON s.deliveryno = f.billno  and s.tenantid = f.tenantid
+     WHERE 
+     s.tenantid = #{tenantId} 
+     AND s.branchcode = #{branchCode}
+     <if test="startReceiveTime != null">
+			<![CDATA[ AND s.deliverytime >= #{startReceiveTime} ]]>
+	  </if>
+	  <if test="endReceiveerTime != null">
+			<![CDATA[ AND s.deliverytime <= #{endReceiveerTime} ]]>
+	  </if>	
+	</select>
+	
+	
+	<!-- 查找接货费用明细 -->
+	<select id="finddispatchfee" resultMap="findfeeMap">
+	SELECT d.feeid,f.feename,d.amount FROM 
+    wb_pickupdispatchfee d LEFT JOIN pub_fee f ON d.feeid = f.feeid  and d.tenantid = f.tenantid
+    WHERE 
+    d.tenantid = #{tenantId} 
+    AND d.dispatchno = #{outBillNo}
+	</select>
+	
+	
+	<!-- 查找配载费用明细 -->
+	<select id="findstowagefee" resultMap="findfeeMap">
+	SELECT d.feeid,f.feename,d.amount FROM 
+    sw_stowagefee d LEFT JOIN pub_fee f ON d.feeid = f.feeid  and d.tenantid = f.tenantid
+    WHERE 
+    d.tenantid = #{tenantId} 
+    AND d.stowageno = #{outBillNo}
+	</select>
+	
+	
+	<!-- 查找送货费用明细 -->
+	<select id="finddeliveryfee" resultMap="findfeeMap">
+	SELECT d.feeid,f.feename,d.amount FROM 
+    st_deliveryfee d LEFT JOIN pub_fee f ON d.feeid = f.feeid  and d.tenantid = f.tenantid
+    WHERE 
+    d.tenantid = #{tenantId} 
+    AND d.deliveryno = #{outBillNo}
+	</select>
+	
+		<!-- 查找已确认的编号 -->
+	<select id="findDeliveryNo" resultMap="findDeliveryNoMap">
+    SELECT c.billno FROM fin_cashinoutconfirm c 
+    WHERE c.confirmtype = #{confirmType}
+    AND c.billno = #{deliveryNo}
+    AND c.tenantid = #{tenantId} 
+	</select>
+	 
+</mapper>

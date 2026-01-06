@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<project
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
+	xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>com.chenlai.etms</groupId>
+		<artifactId>cl-etms</artifactId>
+		<version>1.0.0-SNAPSHOT</version>
+	</parent>
+	<artifactId>cl-emsweb</artifactId>
+	<packaging>war</packaging>
+	<name>EMS Maven Webapp</name>
+	<url>http://maven.apache.org</url>
+	  <build>
+	    <finalName>cl-emsweb</finalName>
+		<plugins>  
+		    <plugin>  
+		        <groupId>org.apache.maven.plugins</groupId>  
+		        <artifactId>maven-compiler-plugin</artifactId>  
+		        <version>2.3.2</version>  
+		        <configuration>  
+		            <source>1.7</source>  
+		            <target>1.7</target>  
+		        </configuration>  
+	   			</plugin>  
+		</plugins>    
+	  </build>
+	<dependencies>
+
+
+    <!-- Javamail API -->
+    <dependency>
+      <groupId>javax.mail</groupId>
+      <artifactId>mail</artifactId>
+      <version>1.4.4</version>
+    </dependency>
+
+		<!-- 项目性能监控start -->
+		<dependency>
+			<groupId>net.bull.javamelody</groupId>
+			<artifactId>javamelody-core</artifactId>
+			<version>1.55.0</version>
+		</dependency>
+
+		<!-- <dependency> <groupId>org.jrobin</groupId> <artifactId>jrobin</artifactId> 
+			<version>1.5.9</version> </dependency> -->
+		<!-- 项目性能监控end -->
+
+		<dependency>
+			<groupId>commons-httpclient</groupId>
+			<artifactId>commons-httpclient</artifactId>
+			<version>3.1</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.baidu.yun</groupId>
+			<artifactId>bccs-api-lib</artifactId>
+			<version>1.1.2</version>
+		</dependency>
+
+		<dependency>
+		  <groupId>com.chenlai.etms</groupId>
+		  <artifactId>cl-emscommon</artifactId>
+		  <version>1.0.0-SNAPSHOT</version>
+		</dependency>
+	</dependencies>
+
+</project>

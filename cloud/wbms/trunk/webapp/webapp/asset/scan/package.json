@@ -1,0 +1,10 @@
+{
+    "name": "scanquery",
+    "family": "wms",
+    "description": "扫描查询",
+    "author": "lance.lin",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["author.js"]
+    }
+}

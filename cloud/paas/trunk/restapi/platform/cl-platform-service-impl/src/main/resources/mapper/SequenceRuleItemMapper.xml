@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.paas.sequencerule.dao.ISequenceRuleItemDao">
+    
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.paas.sequencerule.entity.SequenceRuleItem">
+	    <result column="ruleitemid" property="ruleItemId" />
+	    <result column="tenantid" 	property="tenantId" />
+		<result column="ruleid" 	property="ruleId" />
+		<result column="ruleitem" 	property="ruleItem" />
+		<result column="itemarg" 	property="itemArg" />
+		<result column="itemorder" 	property="itemOrder" />
+		
+		<result column="bocode" 	property="boCode" />
+		<result column="fieldcode" 	property="fieldCode" />
+		<result column="productcode" property="productCode" />
+	</resultMap>
+	
+	
+	<delete id="deleteRuleItem">
+		delete from bo_sequenceruleitem where tenantid = #{tenantId} AND ruleitemid = #{ruleItemId}
+	</delete>
+	
+	<!-- 新增对象 -->
+	<insert id="addSequenceRuleItem" parameterType="com.chenlai.cloud.paas.sequencerule.entity.SequenceRuleItem">
+	    INSERT INTO bo_sequenceruleitem(tenantid,ruleid,ruleitem,itemarg,itemorder)
+	    VALUES
+	    (#{tenantId},#{ruleId},#{ruleItem},#{itemArg},#{itemOrder})
+	</insert>
+	
+	<select id="find" resultMap="BaseResultMap">
+	    SELECT b.ruleitem,b.itemarg,b.itemorder, t.bocode, t.fieldcode, t.productcode, t.tenantid
+	    	FROM bo_sequencerule t INNER JOIN bo_sequenceruleitem b ON t.ruleid=b.ruleid
+		WHERE t.bocode=#{boCode} AND t.fieldcode = #{fieldCode} AND t.tenantid = #{tenantId} 
+		<if test="productCodes != null and productCodes.size > 0">
+		   AND t.productcode IN 
+		   <foreach collection="productCodes" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>		         	     		
+		</if>
+		ORDER BY b.itemorder
+	</select>
+	
+	<select id="findCheckCodeExp" resultMap="BaseResultMap">
+	    SELECT b.ruleitem,b.itemarg,b.itemorder
+	    	FROM bo_sequencerule t LEFT JOIN  bo_sequenceruleitem b ON t.ruleid=b.ruleid
+		WHERE t.bocode=#{boCode} AND t.fieldcode = #{fieldCode}
+		      AND t.tenantid = #{tenantId} AND b.ruleitem = 'C'
+		<if test="productCodes != null and productCodes.size > 0">
+		   AND t.productcode IN 
+		   <foreach collection="productCodes" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>		         	     		
+		</if>
+	</select>
+	
+	<!-- 查询所有的单号规则 -->
+	<select id="findAll" resultMap="BaseResultMap">
+	    SELECT s.tenantid,s.ruleitemid,s.ruleid,s.itemorder,s.ruleitem,
+	           s.itemarg,m.bocode,m.fieldcode,m.productcode
+			FROM bo_sequenceruleitem s LEFT JOIN bo_sequencerule m ON s.ruleid = m.ruleid AND s.tenantid = m.tenantid
+		WHERE s.tenantid = #{tenantId}
+		<if test="productCodes != null and productCodes.size > 0">
+		   AND m.productcode IN 
+		   <foreach collection="productCodes" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>		         	     		
+		</if>
+		ORDER BY s.ruleid,s.itemorder ASC 
+	</select>
+	
+</mapper>

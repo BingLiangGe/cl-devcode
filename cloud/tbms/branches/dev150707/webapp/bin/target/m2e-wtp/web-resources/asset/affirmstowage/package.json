@@ -1,0 +1,10 @@
+{
+    "name": "affirmstowage",
+    "family": "tms",
+    "description": "预配载确认",
+    "author": "infi",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["affirmstowage.js","affirmstowage.css"]
+    }
+}

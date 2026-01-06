@@ -1,0 +1,10 @@
+{
+    "name": "sequencerule",
+    "family": "tms",
+    "description": "单号规则模块",
+    "author": "jerry",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["sequencerule.js"]
+    }
+}

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockout.pickup.dao.IPickListDetailDao">
+    
+    <resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stockout.pickup.entity.PickListDetail" >
+		<result column="picklistid" property="pickListId" />
+		<result column="picklistcode" property="pickListCode"/>
+		<result column="tenantid" property="tenantId" />
+		<result column="orderid" property="orderId" />
+		<result column="goodsid" property="goodsId" />
+		<result column="warehousecode" property="wareHouseCode" />
+		<result column="quantity" property="quantity" />
+		<result column="stockdetailid" property="stockDetailId" />
+		<result column="goodsno" property="goodsNo" />
+		<result column="ngmark" property="ngMark" />
+		<result column="pickseqno" property="pickSeqno" />
+    </resultMap>
+    
+    
+     <resultMap id="ExtResultMap" extends="baseResultMap" type="com.chenlai.cloud.wms.stockout.pickup.entity.PickListDetail" >
+		<result column="operatetime" property="operatetime" />
+    </resultMap>
+    
+    
+    <insert id="insertList"  parameterType="java.util.List">
+		INSERT INTO out_picklistdetail 
+			(picklistid, tenantid, orderid, goodsid, warehousecode,  quantity,stockdetailid,goodsno,ngmark,pickseqno)
+		VALUES
+		<foreach collection="list" item="item" index="index" separator=",">
+	   		(#{item.pickListId},#{item.tenantId},	#{item.orderId},#{item.goodsId},#{item.wareHouseCode},#{item.quantity},#{item.stockDetailId},#{item.goodsNo},#{item.ngMark},#{item.pickSeqno})
+	    </foreach>
+    </insert>
+    
+     <resultMap id="pickUpSumMap" type="com.chenlai.cloud.wms.stockout.pickup.entity.PickUpSum" >
+		<result column="picklistid" property="pickUpListId" />
+		<result column="picklistcode" property="pickListCode"/>
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="goodsid" property="goodsId" />
+		<result column="customerid" property="customerId" />
+		<result column="quantity" property="quantity" />
+    </resultMap>
+    
+    <!-- 查询入库订单详细信息 -->
+    <select id="getDetailsById" resultMap="baseResultMap" parameterType="Object">
+		SELECT 	picklistid, tenantid, orderid,goodsid,warehousecode,quantity,stockdetailid,pickseqno,goodsno
+		FROM out_picklistdetail 
+		WHERE picklistid = #{pickUpListId}  
+		 AND tenantid = #{tenantId}  
+	</select>	   
+     
+    <!-- 查询入库订单概要信息 -->
+    <select id="getPickUpSummary" resultMap="pickUpSumMap">
+		SELECT 	pld.picklistid, pl.picklistcode, pld.tenantid, pl.branchcode, pl.pickupdate, (select customerid from out_stockoutorder soo where soo.orderid=pld.orderid) customerid, count(pld.quantity) quantity
+		FROM out_picklist pl,out_picklistdetail pld 
+		WHERE pl.picklistid = pld.picklistid and  
+		pl.tenantid =#{tenantId} AND pl.branchcode = #{branchCode}
+		<if test="pickListCode!=null and pickListCode!=''">
+		   and pl.picklistcode = #{pickListCode} 
+		</if>
+		<if test="pickUpDate!='' and pickListCode==''">
+		    and date_format(pl.pickupdate,'%Y%m%d')=#{pickUpDate}
+		</if>
+		GROUP BY pl.picklistcode
+	</select>	
+	
+	
+	<!-- 根据出库id查询拣货清单详细信息-->
+    <select id="getDetailsByOrderId" resultMap="baseResultMap">
+		SELECT 	pd.picklistid, pd.tenantid, pd.orderid,pd.goodsid,pd.warehousecode,pd.quantity,pd.stockdetailid,pl.picklistcode,pl.operatetime, pd.goodsno
+		FROM out_picklistdetail pd LEFT JOIN out_picklist pl ON (pd.picklistid = pl.picklistid and pd.tenantid = pl.tenantid)
+		WHERE  pd.tenantid = #{tenantId} and pd.orderid =  #{orderId} ORDER BY pd.warehousecode, pd.pickseqno ASC
+	</select>	 
+	
+	
+	<!-- 根据出库单删除及拣货清单数据-->
+    <delete id="deleteByOrderId"  parameterType="Object">
+		DELETE FROM out_picklistdetail  WHERE orderid = #{orderId}  AND tenantid = #{tenantId} 
+    </delete>
+     
+     
+</mapper>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="renderer" content="webkit">
+<title>转同行运单查询</title>
+<link rel="stylesheet"
+	href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+	<div class="container-fluid">
+		 <div class="panel panel-default">
+		    <div class="panel-heading"><i class="fa fa-search"></i> 转同行运单信息搜索
+		    </div>
+		    
+		    <div class="panel-body">
+			<div class="fn-mt5">
+				<div class="col-sm-10">
+					 <div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsDataCriteria', columnCount:2"></div>
+				</div> 
+				</div>
+				<div class="col-sm-2 fn-tc">
+					<div class="btn-group btn-group-sm">
+						<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+						<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+					</div>
+				</div>
+			</div>
+		    </div>
+		  </div>
+		  
+	 <div class="panel panel-default">
+	      <div class="panel-heading"><i class="fa fa-list"></i> 转同行运单信息列表
+			  	<div class="fn-abs-right">
+				</div>
+		    </div>
+		  <div class="panel-body">
+		  		<div class="clui-display-form" id="tblField" data-jslet="tblCfg"></div>
+		  </div>   
+	 
+	 </div>
+
+	<!-- dialog dom -->
+	<div id="dialogTopeerorderdetail" class="fn-hide">
+	
+		<div class="container-fluid">
+	
+		 <div class="panel panel-default">
+			 <div class="panel-heading"><i class="fa fa-list"></i> 转同行运单详情展示
+					  	<div class="fn-abs-right">
+						</div>
+		    </div>
+		    <div class="panel-body">
+		      
+		      	<div class="clui-display-modify form-horizontal" data-jslet='dataset:"dsTopeerOrder",readOnly:true' role="form">
+					<div class="form-group form-group-sm">
+							<label class="col-sm-2"
+								data-jslet='type:"DBLabel",field:"peerBranchCode"'></label>
+							<div class="col-sm-4">
+								<input id="peerorderCombox" type="text"
+									data-jslet='type:"DBText",field:"peerBranchCode"' />
+							</div>
+							<label class="col-sm-2"
+								data-jslet='type:"DBLabel",field:"contactor"'></label>
+							<div class="col-sm-4">
+								<input type="text" data-jslet='type:"DBText",field:"contactor"'></input>
+							</div>
+							
+					</div>
+					
+					<div class="form-group form-group-sm">
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"etd"'></label>
+								<div class="col-sm-4">
+									<input type="text" data-jslet='type:"DBText",field:"etd"'></input>
+								</div>
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"eta"'></label>
+							<div class="col-sm-4">
+								<input type="text" data-jslet='type:"DBText",field:"eta"'></input>
+							</div>
+					
+					</div>
+			
+					<div class="form-group form-group-sm">
+							<label class="col-sm-2"
+								data-jslet='type:"DBLabel",field:"vehicleSupplier"'></label>
+							<div class="col-sm-4">
+								<input id="supplierCombox" type="text"
+									data-jslet='type:"DBText",field:"vehicleSupplier"' />
+							</div>
+							<label class="col-sm-2" data-jslet='type:"DBLabel",field:"tel"'></label>
+							<div class="col-sm-4">
+								<input type="text" data-jslet='type:"DBText",field:"tel"'></input>
+							</div>
+							
+					</div>
+			
+					<div class="form-group form-group-sm">
+							<label class="col-sm-2"
+								data-jslet='type:"DBLabel",field:"vehicleNo"'></label>
+							<div class="col-sm-4">
+								<input id="vehicleCombox" type="text"
+									data-jslet='type:"DBText",field:"vehicleNo"' />
+							</div>
+			
+							<label class="col-sm-2"
+								data-jslet='type:"DBLabel",field:"totalFreight"'></label>
+							<div class="col-sm-4">
+								<input type="text" data-jslet='type:"DBText",field:"totalFreight"'></input>
+							</div>
+					</div>
+				</div>
+				
+		      <div class="clui-display-form" data-jslet="type:'DBTable', dataset:'dsTopeerOrderDetail',readOnly:true,fixedCols:0" ></div>
+		    </div>
+		  </div>
+	  </div>
+    </div>
+
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("topeerorderquery");
+	</script>
+</body>
+</html>

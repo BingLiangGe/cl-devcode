@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:p="http://www.springframework.org/schema/p" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:mvc="http://www.springframework.org/schema/mvc"
+	xsi:schemaLocation="
+    http://www.springframework.org/schema/beans
+    http://www.springframework.org/schema/beans/spring-beans-3.2.xsd
+    http://www.springframework.org/schema/context
+    http://www.springframework.org/schema/context/spring-context-3.2.xsd
+    http://www.springframework.org/schema/mvc
+    http://www.springframework.org/schema/mvc/spring-mvc-3.2.xsd">
+	<!-- 扫描controller（controller层注入）,过滤service -->
+	<context:component-scan  base-package="com.*" use-default-filters="false">
+		 <context:include-filter type="annotation" expression="org.springframework.stereotype.Controller" />
+		 <context:exclude-filter type="annotation" expression="org.springframework.stereotype.Service"/> 
+	</context:component-scan>
+	<bean class="org.springframework.web.servlet.view.ContentNegotiatingViewResolver">
+       <property name="order" value="1" />  
+	   <!-- 扩展名至mimeType的映射,即 /getUser.json => application/json -->
+       <property name="contentNegotiationManager">  
+	      <bean class="org.springframework.web.accept.ContentNegotiationManager">  
+                <constructor-arg>  
+                    <bean class="org.springframework.web.accept.PathExtensionContentNegotiationStrategy">  
+                        <constructor-arg>  
+                            <map>  
+                                <entry key="json" value="application/json"/>  
+                                <entry key="xml" value="application/xml"/>  
+                            </map>  
+                        </constructor-arg>  
+                    </bean>  
+                </constructor-arg>  
+            </bean>  
+	   </property>
+	   <property name="defaultViews">  
+	        <bean class="com.chenlai.util.FilePathJsonView" />  
+	   </property>
+	</bean>
+	
+	<bean
+		class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+		<property name="viewClass"
+			value="org.springframework.web.servlet.view.JstlView" />
+		<property name="prefix" value="/WEB-INF/jsp/" />
+		<property name="suffix" value=".jsp"></property>
+	</bean>
+	<!-- 文件上传下载 -->
+	<bean id="multipartResolver"
+		class="org.springframework.web.multipart.commons.CommonsMultipartResolver"
+		p:defaultEncoding="UTF-8">
+		</bean>
+</beans>

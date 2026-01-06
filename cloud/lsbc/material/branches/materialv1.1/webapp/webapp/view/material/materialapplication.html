@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>物料申购</title>
+	<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+	<meta name="renderer" content="webkit">
+</head>
+<body>
+<div class="container-fluid">
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		</div>
+		<div class="panel-body form-horizontal">		  
+			<div class="form-group fn-mt5">
+				<div class="clui-search-panel" data-jslet="dataset:'dsCriteria'">
+					 <div class="form-group form-group-sm">
+						<div class="col-sm-3">
+							<input type="text" data-jslet='type:"DBAutoComplete",field:"materialCode"' placeholder="物料编号"/>
+						</div>
+						<div class="col-sm-3">
+							<input type="text" data-jslet='type:"DBAutoComplete",field:"materialName"' placeholder="物料名称"/>
+						</div>
+					</div>
+				</div>				
+			</div>
+		</div>
+	</div>
+	<!-- 列表开始 -->
+    <div>   
+        <ul class="btn-tabs" id="materialType">
+        	<li>物料种类：</li>
+        </ul>
+    </div>
+	  
+	<!-- 列表结束 -->	
+	 <div class="clui-panels" style="margin-top: -20px;">
+	 	<button class="btn  btn-sm btn-default fn-abs-right" style="margin-top: 75px;margin-right:10px;" id="btnSubmit"><i class="fa fa-check"></i>提交</button>
+	 	<div class="panel-body">
+		 	<div class="result form-group-sm" data-jslet='type:"DBTable",dataset:"dsMaterialApplication",readOnly:false,fixedCols:0, hasSelectCol:true, hasSeqCol:true' role="form"></div>
+		</div>
+		<div class="panel panel-default fn-mt5">
+			<div class="panel-heading"><i class="fa fa-calculator"></i> 勾选合计</div>
+			<div class="panel-body">
+				<label class="col-sm-1"></label>
+				<label class="col-sm-1 control-label">申购总数 :</label>
+				<label class="col-sm-1"><font id="applyTotal" style="color: blue;">0</font></label>
+				<label class="col-sm-1 control-label">总应付款 :</label>
+				<label class="col-sm-1"><font id="shouldTotal" style="color: blue;">0</font></label>
+			</div>
+	   	</div>	
+	 </div>
+		
+	<div id="materialApplicationDialog" class="panel panel-default fn-hide">
+		<div class="panel-heading">
+			<div class="fn-abs-right">
+		   		<div class="btn-group btn-group-sm">
+					<button class="btn btn-default" id="btnConfirm"><i class="fa fa-check"></i>确认</button>
+					<button class="btn btn-default" id="btnBackPage"><i class="fa fa-check"></i>返回上一页</button>
+					<button class="btn btn-default" id="btnAlertCancel"><i class="fa fa-check"></i>取消</button>
+		 		</div>
+		 	</div>
+	 	</div>
+		<div class="panel-body form-horizontal">		  
+			<div class="form-group fn-mt5">
+				<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsAlertQuery',columnCount:4"></div>				
+			</div>
+		</div>	
+		<div class="panel-body fn-mt5">
+		 	<div style="height: 280px;" class="form-group-sm" data-jslet='type:"DBTable",dataset:"dsMaterialApplicationAlert",readOnly:false,fixedCols:0, hasSelectCol:true, hasSeqCol:true' role="form"></div>
+		</div>
+	</div>	
+	
+	<div id="successDialog" class="fn-hide">
+		<div class="col-xs-12" style="margin-top: 10px">
+			<div class="col-xs-12 fn-tc fn-mt50" style="margin-top: 47px;"><label class="control-label" style="font-size: 20px"><strong>申购成功，申购单号为：<font color="blue" id="applicationNo"></font></strong></label></div>
+			<div id="successContent" style="padding-top: 20px;"></div>
+			<div class="col-xs-12 fn-tc">
+				<div class="btn-group btn-group-sm fn-mt25">
+					<button class="btn btn-default" style="margin-top: 39px;margin-left: 266px;" id="btnSuccessConfirm"><i class="fa fa-check"></i>确认</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/dbms/sea-config.js"></script>
+	<script>seajs.use("materialapplication");</script>
+</body>
+</html>

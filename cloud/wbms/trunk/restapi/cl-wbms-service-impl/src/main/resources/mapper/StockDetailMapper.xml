@@ -1,0 +1,843 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stock.stock.dao.IStockDetailDao">
+    
+    <resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stock.stock.entity.StockDetail" >
+		<result column="stockdetailid" property="stockDetailId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="orderid" property="orderId" />
+		<result column="goodsid" property="goodsId" />
+		<result column="warehousecode" property="warehouseCode" />
+		<result column="seqno" property="seqNo" />
+		<result column="stocktype" property="stockType" />
+		<result column="prefixcode" property="prefixCode" />
+		<result column="rowno" property="rowNo" />
+		<result column="quantity" property="quantity" />
+		
+		<result column="rowno" property="rowNo" />
+		<result column="columnno" property="columnNo" />
+		<result column="layerno" property="layerNo" />
+		<result column="stockintime" property="stockinTime" />
+		<result column="goodsno" property="goodsNo" />
+		<result column="ngmark" property="ngMark" />
+		<result column="state" property="state" />
+    </resultMap>
+    
+
+    
+    <!-- 货物的库位信息及每个库位的数量 Map -->
+   	<resultMap id="WarehouseInfoResultHashMap" type="java.util.HashMap">
+       	<result column="warehousecode" property="warehouseCode" javaType="String" />
+ 		<result column="quantity" property="quantity" javaType="int" />
+	</resultMap>	
+	
+     <!--库存查询，根据类型，库位号或者货物编号查询-->
+    <select id="getStockDetail" resultMap="baseResultMap" parameterType="Object">
+		SELECT 	 stockdetailid,tenantid, branchcode, orderid, goodsid, warehousecode, seqno, stocktype,goodsno
+		FROM st_stockdetail sd
+		WHERE tenantid = #{tenantId}
+		<if test="warehouseCode != null and warehouseCode != ''">
+	     and warehousecode = #{warehouseCode}
+	 	</if>
+	 	<if test="branchCode != null and branchCode !=''">
+	       and branchcode = #{branchCode}
+	 	</if> 
+	 	<if test="goodsNo!=null and goodsNo!=''">
+	 	   and goodsno=#{goodsNo}
+	 	</if>
+	 	AND (
+			sd.state = 1
+			OR sd.state = 2
+			OR sd.state = 3
+			OR sd.state = 4
+		)
+    </select>
+    
+    <select id="findByWarehouseCodeAndGoodsNo" resultType="com.chenlai.cloud.wms.stock.stock.entity.StockDetail">
+        SELECT 	 stockdetailid,tenantid, branchcode, orderid, goodsid, warehousecode, seqno, stocktype,goodsno
+		FROM st_stockdetail sd
+		WHERE tenantid = #{tenantId} AND goodsno=#{goodsNo} AND warehousecode = #{warehouseCode}
+		AND (
+			sd.state = 1
+			OR sd.state = 2
+			OR sd.state = 3
+			OR sd.state = 4
+		)
+    </select>
+    
+    <!-- 查询商品所存放的库位前缀编号（精确到巷道）、库位号（精确到层） 返回对象-->
+    <resultMap id="warehouseCodeResultMap" type="java.util.HashMap" >
+		<result column="warehousecode" property="warehouseCode" />
+		<result column="prefixcode" property="prefixCode" />
+    </resultMap>
+    <!-- 查询商品所存放的库位前缀编号（精确到巷道）、库位号（精确到层） -->
+    <select id="findPrefixCodeByGoodsCriteria" resultMap="warehouseCodeResultMap">
+        SELECT 
+		    st.warehousecode,
+    		st.prefixcode
+		FROM
+		    st_stockdetail st
+		        LEFT JOIN
+		    pub_goods g ON st.goodsid = g.goodsid
+		    <where>
+		        <if test="tenantId != null and tenantId !=''">
+		            AND st.tenantid = #{tenantId}
+		        </if>
+		        <if test="warehouseCode != null and warehouseCode !=''">
+		            AND st.warehousecode = #{warehouseCode}
+		        </if>
+		        <if test="orderId != null and orderId !=0">
+		            AND st.orderid = #{orderId}
+		        </if>
+		        <if test="goodsId != null and goodsId !=0">
+		            AND st.goodsid = #{goodsId}
+		        </if>
+		        <if test="customerId != null and customerId !=0">
+		            AND g.customerid = #{customerId}
+		        </if>
+		        <if test="lotNo != null and lotNo !=''">
+		           	AND g.lotno = #{lotNo}
+		        </if>
+		        <if test="startOperateTime != null and startOperateTime !=''">
+		            <![CDATA[AND st.stockintime >= #{startOperateTime}]]>
+		        </if>
+		        <if test="endOperateTime != null and endOperateTime !=''">
+		            <![CDATA[AND st.stockintime <= #{endOperateTime}]]>
+		        </if>
+		        AND (
+					st.state = 1
+					OR st.state = 2
+					OR st.state = 3
+					OR st.state = 4
+				)
+		    </where>
+    </select>
+    
+    <!-- 新增库存明细表数据 -->
+    <insert id="addStockDetail" parameterType="java.util.List">
+ 		INSERT INTO st_stockdetail(tenantid,branchcode,orderid,goodsid,warehousecode,seqno,quantity,stocktype,prefixcode,rowno,columnno,layerno,stockintime,goodsno,ngmark,state,packagetypeid) 
+ 		VALUES
+ 		<foreach collection="list" item="item" index="index" separator=",">
+ 		    (#{item.tenantId},#{item.branchCode},#{item.orderId},#{item.goodsId},#{item.warehouseCode},#{item.seqNo},#{item.quantity},#{item.stockType},#{item.prefixCode},#{item.rowNo},#{item.columnNo},#{item.layerNo},
+ 		    #{item.stockinTime},#{item.goodsNo},#{item.ngMark},#{item.state},#{item.packageTypeId})
+ 		</foreach>
+ 		ON DUPLICATE KEY UPDATE branchcode=values(branchcode),orderid=values(orderid),goodsid=values(goodsid),
+ 		                        warehousecode=values(warehousecode),prefixcode=values(prefixcode),rowno=values(rowno),columnno=values(columnno),layerno=(layerno)
+ 	</insert>
+ 	
+    <!-- 新增库存主表数据 -->
+    <insert id="addStock" parameterType="java.util.List">
+        INSERT INTO st_stock(stockid,tenantid,branchcode,customerid,goodsid,prestockinqty,quantity,stockoutqty) 
+ 		VALUES
+ 		<foreach collection="list" item="item" index="index" separator=",">
+ 		   (#{stockId},#{tenantId},#{branchCode},#{customerId},#{goodsId},#{preStockinQty},#{quantity},#{stockoutQty})
+ 		</foreach>
+ 	</insert>
+
+    <!-- 修改入库订单状态 -->
+	<update id="updateStockDetailState">
+	    UPDATE st_stockdetail
+			SET state = #{state}
+		WHERE  tenantid = #{tenantId} 
+		AND branchcode = #{branchCode}
+	    <if test="criteriaState != null and criteriaState != ''">
+	        AND state = #{criteriaState}
+	    </if>
+	    <if test="orderIds != null">
+	        AND orderid in 
+	        <foreach collection="orderIds" index="index" item="item" open="(" separator="," close=")">
+	            #{item}
+	        </foreach>
+	    </if>
+		<if test="ngMark != null">
+		    and ngmark = #{ngMark}
+		</if>
+	</update>
+
+ 	
+ 	<!-- 拣货策略相关的查询方法  swing。luo add by 2015-6-10 15:43:31  -->
+ 	
+ 	<!-- 获取货物存放的的库位号以及每个库位存放的数量  -->
+	<select id="getWarehouseInfoByGoodsId" parameterType="Object" resultMap="WarehouseInfoResultHashMap">
+		SELECT warehousecode,COUNT(1) quantity FROM st_stockdetail WHERE  tenantid =#{tenantId} AND goodsid = #{goodsId} 
+		<if test="state != null">
+			AND state = #{state}
+		</if>
+		GROUP BY warehousecode 
+	</select>
+
+
+	<!-- 根据货物id和库位号查询库存详细列表 -->
+	<select id="getDetailListByGoodsIdAndWarehouseCodes" parameterType="Object" resultMap="baseResultMap">
+		SELECT 	tenantid, 
+				stockdetailid, 
+				orderid, 
+				goodsid, 
+				warehousecode, 
+				seqno, 
+				quantity, 
+				goodsno, 
+				ngmark 
+		FROM 	st_stockdetail sd 
+		WHERE	sd.warehousecode IN  
+				 <foreach item="item" index="index" collection="warehouseCodes" open="(" separator="," close=")">  
+				  #{item}  
+				 </foreach>  
+		<if test="state != null">
+			AND state = #{state}
+		</if>
+		AND 	sd.goodsid= #{goodsId}
+		AND		sd.tenantid = #{tenantId}
+	</select>
+	
+	<!-- 根据库位详情id批量修改状态  -->
+	<update id="upadteState" parameterType="Object">
+	    UPDATE st_stockdetail SET  state = #{state}
+	    WHERE tenantid = #{tenantId} 
+	    AND stockdetailid IN
+	     <foreach item="item" index="index" collection="stockDetailIds" open="(" separator="," close=")">  
+		  #{item}  
+		 </foreach>
+	</update>
+	<!-- 批量修改库存 -->
+	<update id="batchUpdateStockDetail">
+	      <foreach collection="stockDetails" item="item" index="index" open="" close="" separator=";">  
+                UPDATE st_stockdetail 
+                 SET  warehousecode = #{item.warehouseCode},prefixcode=#{item.prefixCode},rowno=#{item.rowNo},
+                      columnno=#{item.columnNo},layerno=#{item.layerNo}
+                where goodsno = #{item.goodsNo}  
+         </foreach>  
+	</update>
+	<!-- 拣货策略相关的查询方法   swing.luo add by 2015-6-10 15:51:07  -->
+
+    <!-- 根据货物id、所属仓库查询库存明细 -->
+    <select id="findStockDetailByGoodsId" resultMap="baseResultMap">
+        SELECT tenantid, 
+				stockdetailid, 
+				orderid, 
+				goodsid, 
+				warehousecode, 
+				seqno, 
+				quantity, 
+				goodsno, 
+				ngmark 
+		FROM st_stockdetail 
+		WHERE tenantid=#{tenantId} AND branchcode=#{branchCode} 
+		      AND goodsid=#{goodsId} AND ngmark=1
+		      <if test="state!=null">
+		          AND state=#{state}
+		      </if>
+    </select>
+    <!-- 根据货物条码查询数据 -->
+    <select id="findByGoodsNo" resultType="com.chenlai.cloud.wms.stock.stock.entity.StockDetail">
+         SELECT stockdetailid,tenantid, branchcode, orderid, goodsid, warehousecode, seqno, stocktype,goodsno,state
+		 FROM st_stockdetail 
+		WHERE tenantid = #{tenantId} AND goodsno=#{goodsNo} 
+    </select>
+    <!-- 库存货物信息resultMap -->
+    <resultMap id="orderGoodsResultMap"  type="com.chenlai.cloud.wms.goods.entity.OrderGoods">
+		<result column="goodscode" property="goodsCode" />
+		<result column="goodsname" property="goodsName" />
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="goodstypename" property="goodsTypeName" />
+		<result column="packagetypeid" property="packageTypeId" />
+		<result column="packagetypename" property="packageTypeName" />
+		<result column="warehousecodes" property="warehouseCodes" />
+		<result column="suppliername" property="supplierName" />
+		<result column="customerid" property="customerId" />
+		<result column="ext1" property="ext1" />
+		<result column="ext2" property="ext2" />
+		<result column="ext3" property="ext3" />
+		<result column="ext4" property="ext4" />
+		<result column="ext5" property="ext5" />
+		<result column="ext6" property="ext6" />
+		<result column="ext7" property="ext7" />
+		<result column="ext8" property="ext8" />
+		<result column="ext9" property="ext9" />
+		<result column="ext10" property="ext10" />
+		<result column="brand" property="brand" />
+		<result column="barcode" property="barCode" />
+		<result column="imgurl" property="imgUrl" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="arrivequantity" property="arriveQuantity" />
+		<result column="availablequantity" property="availableQuantity" />
+		<result column="unqualifiedquantity" property="unQualifiedQuantity" />
+		<result column="waitdownquantity" property="waitDownquantity" />
+		<result column="waitoutquantity" property="waitOutQuantity" />
+    </resultMap>
+    
+	<!-- infi.wang，二期库存查询，按货主查询 -->
+	<!-- 查询库存货物明细的统计数据，根据库存状态来统计 -->
+	<select id="findStockDetailCountByState" resultMap="orderGoodsResultMap">
+	    SELECT
+			g.imgurl,
+			g.customerid,
+			g.goodsname,
+			g.barcode,
+			SUM(
+				CASE
+				WHEN (
+					sd.state = 1
+					OR sd.state = 3
+					OR sd.state = 4
+					OR sd.state = 5
+				) THEN
+					sd.quantity
+				ELSE
+					0
+				END
+			) totalquantity,
+			SUM(
+		
+				IF (sd.state = 1, sd.quantity, 0)
+			) arrivequantity,
+			SUM(
+		
+				IF (sd.state = 3, sd.quantity, 0)
+			) availablequantity,
+			SUM(
+		
+				IF (sd.ngmark = 2, sd.quantity, 0)
+			) unqualifiedquantity,
+			SUM(
+		
+				IF (sd.state = 4, sd.quantity, 0)
+			) waitdownquantity,
+			SUM(
+		
+				IF (sd.state = 5, sd.quantity, 0)
+			) waitoutquantity
+		FROM
+			st_stockdetail sd
+		LEFT JOIN pub_goods g ON sd.tenantid = g.tenantid
+		AND sd.goodsid = g.goodsid
+		WHERE
+			g.barcode IS NOT NULL
+			AND sd.tenantid = #{tenantId}
+			<choose>
+			    <when test="barCodes != null and barCodes != ''">
+			        AND g.barcode in 
+			        <foreach collection="barCodes" index="index" item="item" open="(" separator="," close=")">
+	            		#{item}
+	        		</foreach>
+			    </when>
+			    <otherwise>
+			        <if test="customerId != null and customerId != 0">
+					    AND g.customerid = #{customerId}
+					</if>
+					<if test="goodsName != null and goodsName != ''">
+					    AND g.goodsname = #{goodsName}
+					</if>
+					<if test="stockinTimeStart != null and stockinTimeStart !=''">
+					    <![CDATA[AND sd.stockintime >= #{stockinTimeStart}]]>
+					</if>
+					<if test="stockinTimeEnd != null and stockinTimeEnd !=''">
+					    <![CDATA[AND sd.stockintime <= #{stockinTimeEnd}]]>
+					</if>
+			    </otherwise>
+			</choose>
+		GROUP BY
+			g.imgurl,
+			g.customerid,
+			g.goodsname,
+			g.barcode
+		ORDER BY g.barcode
+	</select>
+	
+	<!-- 查询货物明细数据，根据库存状态 -->
+	<select id="findGoodsDetailByState"  resultMap="orderGoodsResultMap">
+	    SELECT
+			g.goodstypeid,
+			g.goodscode,
+			g.goodsname,
+			SUM(sd.quantity) totalquantity,
+			g.ext1,
+			g.ext2,
+			g.ext3,
+			g.ext4,
+			g.ext5,
+			g.ext6,
+			g.ext7,
+			g.ext8,
+			g.ext9,
+			g.ext10,
+			g.brand,
+			g.suppliername,
+			p.packagetypeid,
+			p.packagetypename,
+			GROUP_CONCAT(
+				(
+					CASE
+					WHEN sd.warehousecode = '0' THEN
+						NULL
+					ELSE
+						sd.warehousecode
+					END
+				)
+			) warehousecodes
+		FROM
+			st_stockdetail sd
+			LEFT JOIN pub_goods g ON sd.tenantid = g.tenantid
+				AND sd.goodsid = g.goodsid
+			LEFT JOIN pub_packagetype p ON sd.tenantid = p.tenantid
+				AND sd.packagetypeid = p.packagetypeid
+			WHERE sd.tenantid = #{tenantId}
+				<if test="barCode != null and barCode != ''">
+				    AND g.barcode = #{barCode}
+				</if>
+				<if test="state != null">
+				    AND sd.state = #{state}
+				</if>
+				<if test="states">
+				    AND sd.state in 
+					<foreach collection="states" index="index" item="item" open="(" separator="," close=")">
+			            #{item}
+			        </foreach>
+				</if>
+				<if test="customerId != null and customerId != 0">
+				    AND g.customerid = #{customerId}
+				</if>
+				<if test="ngMark != null">
+				    AND sd.ngmark = #{ngMark}
+				</if>
+				<if test="stockinTimeStart != null and stockinTimeStart !=''">
+				    <![CDATA[AND sd.stockintime >= #{stockinTimeStart}]]>
+				</if>
+				<if test="stockinTimeEnd != null and stockinTimeEnd !=''">
+				    <![CDATA[AND sd.stockintime <= #{stockinTimeEnd}]]>
+				</if>
+				AND (
+					sd.state = 1
+					OR sd.state = 3
+					OR sd.state = 4
+					OR sd.state = 5
+				)
+		GROUP BY
+			g.goodstypeid,
+			g.goodscode,
+			g.goodsname,
+			g.ext1,
+			g.ext2,
+			g.ext3,
+			g.ext4,
+			g.ext5,
+			g.ext6,
+			g.ext7,
+			g.ext8,
+			g.ext9,
+			g.ext10,
+			g.brand,
+			g.suppliername,
+			p.packagetypeid,
+			p.packagetypename
+		ORDER BY g.goodscode
+	</select>
+	
+	
+	<!-- 库位号信息resultMap -->
+	<resultMap id="WarehouseResultHashMap" type="com.chenlai.cloud.wms.stock.stock.entity.StockDetailExtensional">
+	    <result column="warehousecode" property="warehouseCode" />
+	    <result column="warehouselength" property="warehouseLength" />
+		<result column="warehousewidth" property="warehouseWidth" />
+		<result column="warehouseheight" property="warehouseHeight" />
+		<result column="occupancyrate" property="occupancyRate" />
+		<result column="inoccupancyrate" property="inOccupancyRate" />
+	</resultMap>
+	<!-- 根据库位号查询库位情况  infi.wang 2015-06-26根据二期需求来修改 -->
+	<select id="findWarehouseByWarehouseCode" resultMap="WarehouseResultHashMap">
+		SELECT
+			sd.warehousecode,
+			w.length warehouseLength,
+			w.width warehousewidth,
+			w.height warehouseheight,
+			ROUND(
+				(
+					100 * (
+						SUM(
+							pack.length * pack.width * pack.height
+						) / (w.length * w.width * w.height)
+					)
+				),
+				1
+			) occupancyrate,
+			(
+				100 - ROUND(
+					(
+						100 * (
+							SUM(
+								pack.length * pack.width * pack.height
+							) / (w.length * w.width * w.height)
+						)
+					),
+					1
+				)
+			) inoccupancyrate
+		FROM
+			st_stockdetail sd
+		LEFT JOIN pub_warehouse w ON sd.tenantid = w.tenantid
+			AND sd.prefixcode = w.wholecode
+		LEFT JOIN pub_packagetype pack ON sd.tenantid = pack.tenantid
+			AND sd.packagetypeid = pack.packagetypeid
+		WHERE
+			sd.tenantid = #{tenantId}
+			AND sd.warehousecode = #{warehouseCode}
+			AND (
+				sd.state = 1
+				OR sd.state = 2
+				OR sd.state = 3
+				OR sd.state = 4
+			)
+		GROUP BY
+			sd.warehousecode
+	</select>
+	
+	
+	<!-- 库位下商品详情hashmap -->
+   	<resultMap id="GoodsInWarehouseResultHashMap"  type="java.util.HashMap">
+   	    <result column="goodstypeid" property="goodsTypeId" />
+   	    <result column="goodsid" property="goodsId" />
+		<result column="goodscode" property="goodsCode" />
+		<result column="goodsname" property="goodsName" />
+		<result column="barcode" property="barCode" />
+		<result column="customerid" property="customerId" />
+		<result column="brand" property="brand" />
+		<result column="suppliername" property="supplierName" />
+		<result column="packagetypename" property="packageTypeName" />
+		<result column="ext1" property="ext1" />
+		<result column="ext2" property="ext2" />
+		<result column="ext3" property="ext3" />
+		<result column="ext4" property="ext4" />
+		<result column="ext5" property="ext5" />
+		<result column="ext6" property="ext6" />
+		<result column="ext7" property="ext7" />
+		<result column="ext8" property="ext8" />
+		<result column="ext9" property="ext9" />
+		<result column="ext10" property="ext10" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="goodsnos" property="goodsNos" />
+	</resultMap>
+	
+   	<!-- 根据库位号查询商品情况  infi.wang 2015-06-26根据二期需求来修改  -->
+	<select id="findGoodsByWarehouseCode" resultMap="GoodsInWarehouseResultHashMap">
+		SELECT
+			gt.goodstypeid,
+			g.goodsid,
+			g.goodscode,
+			g.goodsname,
+			g.barcode,
+			g.customerid,
+			g.brand,
+			g.suppliername,
+			pack.packagetypename,
+			g.ext1,
+			g.ext2,
+			g.ext3,
+			g.ext4,
+			g.ext5,
+			g.ext6,
+			g.ext7,
+			g.ext8,
+			g.ext9,
+			g.ext10,
+			SUM(sd.quantity) totalquantity,
+			GROUP_CONCAT(sd.goodsno) goodsnos
+		FROM
+			st_stockdetail sd
+		LEFT JOIN pub_goods g ON sd.tenantid = g.tenantid
+			AND sd.goodsid = g.goodsid
+		LEFT JOIN pub_goodstype gt ON g.tenantid = gt.tenantid
+			AND g.goodstypeid = gt.goodstypeid
+		LEFT JOIN pub_packagetype pack ON g.tenantid = pack.tenantid
+			AND g.packagetypeid = pack.packagetypeid
+		WHERE
+			sd.tenantid = #{tenantId}
+			AND sd.warehousecode = #{warehouseCode}
+			AND (
+				sd.state = 1
+				OR sd.state = 2
+				OR sd.state = 3
+				OR sd.state = 4
+			)
+		GROUP BY
+			gt.goodstypeid,
+			g.goodsid,
+			g.goodscode,
+			g.goodsname,
+			g.barcode,
+			g.customerid,
+			g.brand,
+			g.suppliername,
+			pack.packagetypename,
+			g.ext1,
+			g.ext2,
+			g.ext3,
+			g.ext4,
+			g.ext5,
+			g.ext6,
+			g.ext7,
+			g.ext8,
+			g.ext9,
+			g.ext10
+	</select>
+	<!-- 根据goodsNo删除数据 -->
+	<delete id="deleteStockByGoodsNos">
+	   DELETE FROM st_stockdetail 
+	   WHERE tenantid = #{tenantId} AND branchcode=#{branchCode}
+	   <if test="goodsId != null">
+	       AND goodsid=#{goodsId}
+	   </if>
+	   <if test="goodsNos != null">
+	  	      AND goodsno IN 
+	         <foreach collection="goodsNos" index="index" item="item" open="("
+				separator="," close=")">
+				#{item,jdbcType=VARCHAR}
+			</foreach>
+	   </if>
+	</delete>
+	<update id="updateStateByGoodsNo">
+	    UPDATE st_stockdetail set state=#{newState}
+	    WHERE tenantid = #{tenantId} AND goodsno=#{goodsNo}
+	</update>
+	
+	
+	<!-- 库存查询头部信息resultMap -->
+    <resultMap id="GoodsByWarehouseHeadMap"  type="com.chenlai.cloud.wms.goods.entity.OrderGoods">
+        <result column="warehousecode" property="warehouseCode" />
+		<result column="barcode" property="barCode" />
+		<result column="goodsname" property="goodsName" />
+		<result column="customerid" property="customerId" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="totalvolume" property="totalVolume" />
+    </resultMap>
+	<!-- 库存查询，页面头部货物信息 -->
+	<select id="findGoodsByWarehouseHead" resultMap="GoodsByWarehouseHeadMap">
+	    SELECT
+	    	UPPER(sd.warehousecode) warehousecode,
+			g.barcode,
+			g.goodsname,
+			g.customerid,
+			SUM(sd.quantity) totalquantity,
+			ROUND(
+				SUM(
+					ROUND(
+						p.length * p.width * p.height * sd.quantity,
+						2
+					)
+				) / 1000000,
+				2
+			) totalvolume
+		FROM
+			st_stockdetail sd
+		LEFT JOIN pub_goods g ON sd.tenantid = g.tenantid
+			AND sd.goodsid = g.goodsid
+		LEFT JOIN pub_goodstype gt ON g.tenantid = gt.tenantid
+			AND g.goodstypeid = gt.goodstypeid
+		LEFT JOIN pub_packagetype p ON sd.tenantid = p.tenantid
+			AND sd.packagetypeid = p.packagetypeid
+		WHERE
+			sd.warehousecode = #{warehouseCode}
+			AND (
+				sd.state = 1
+				OR sd.state = 2
+				OR sd.state = 3
+				OR sd.state = 4
+			)
+		GROUP BY
+			sd.warehousecode,
+			g.barcode,
+			g.goodsname,
+			g.customerid
+	</select>
+	
+	
+	<!-- 根据货物条码修改不合格标识 -->
+	<update id="updateByGoodsNo">
+	    UPDATE st_stockdetail set ngmark = #{ngMark}
+	    WHERE tenantid = #{tenantId} AND branchcode=#{branchCode} AND goodsno=#{goodsNo}
+	</update>
+	<!-- 根据货物条码修改不合格标识,支持修改多条 -->
+	<update id="updateByGoodsNos">
+	    UPDATE st_stockdetail set ngmark = #{ngMark}
+	    WHERE tenantid = #{tenantId} AND branchcode=#{branchCode} 
+	     <if test="goodsNos != null">
+	  	      AND goodsno IN 
+	         <foreach collection="goodsNos" index="index" item="item" open="("
+				separator="," close=")">
+				#{item,jdbcType=VARCHAR}
+			</foreach>
+	   </if>
+	</update> 
+	<!-- 根据货物条码修改状态,支持修改多条 -->
+	<update id="updateStateByGoodsNos">
+	    UPDATE st_stockdetail set state = #{state}
+	    WHERE tenantid = #{tenantId} AND branchcode=#{branchCode} 
+	     <if test="goodsNos != null">
+	  	      AND goodsno IN 
+	         <foreach collection="goodsNos" index="index" item="item" open="("
+				separator="," close=")">
+				#{item,jdbcType=VARCHAR}
+			</foreach>
+	   </if>
+	</update>
+	 <!-- 根据货物条码修改库存状态 -->
+	<update id="updateStockDetailByGoodsNo">
+	    UPDATE st_stockdetail
+			SET state = #{state}
+		WHERE  tenantid = #{tenantId} AND branchcode = #{branchCode} AND goodsno = #{goodsNo}
+	</update>
+	<!-- 根据warehousecode查询库存信息 -->
+		<select id="findStockByWholeCode" resultMap="baseResultMap">
+	        SELECT
+	    		stockdetailid,tenantid, branchcode, orderid, goodsid, warehousecode,  seqno, stocktype 
+	       FROM	 st_stockdetail
+	      WHERE tenantid = #{tenantId} AND warehousecode LIKE #{wholeCode}"%"
+	</select>
+	
+		
+	
+	<!-- 库存查询头部信息resultMap -->
+    <resultMap id="StockDetailByGoodsName"  type="com.chenlai.cloud.wms.goods.entity.OrderGoods">
+		<result column="goodsname" property="goodsName" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="packagetypeid" property="packageTypeId" />
+		<result column="unitweight" property="unitWeight" />
+		
+		<result column="length" property="length" />
+		<result column="width" property="width" />
+		<result column="height" property="height" />
+		<result column="suppliername" property="supplierName" />
+		<result column="properties" property="properties" />
+    </resultMap>
+	<!-- 根据货物名称查询库存信息 -->
+	<select id="findStockDetailByGoodsName" resultMap="StockDetailByGoodsName">
+	    SELECT
+			g.goodsname,
+			SUM(IFNULL(sd.quantity, 0)) totalquantity,
+			g.goodstypeid,
+			p.packagetypeid,
+			IFNULL(g.unitweight, 0) unitweight,
+			IFNULL(p.length, 0) length,
+			IFNULL(p.width, 0) width,
+			IFNULL(p.height, 0) height,
+			g.suppliername,
+			CONCAT(
+				(
+					CASE
+					WHEN g.ext1 IS NOT NULL THEN
+						g.ext1
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext2 IS NOT NULL THEN
+						CONCAT(',', g.ext2)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext3 IS NOT NULL THEN
+						CONCAT(',', g.ext3)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext4 IS NOT NULL THEN
+						CONCAT(',', g.ext4)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext5 IS NOT NULL THEN
+						CONCAT(',', g.ext5)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext6 IS NOT NULL THEN
+						CONCAT(',', g.ext6)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext7 IS NOT NULL THEN
+						CONCAT(',', g.ext7)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext8 IS NOT NULL THEN
+						CONCAT(',', g.ext8)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext9 IS NOT NULL THEN
+						CONCAT(',', g.ext9)
+					ELSE
+						''
+					END
+				),
+				(
+					CASE
+					WHEN g.ext10 IS NOT NULL THEN
+						CONCAT(',', g.ext10)
+					ELSE
+						''
+					END
+				)
+			) properties
+		FROM
+			st_stockdetail sd
+		LEFT JOIN pub_goods g ON sd.tenantid = g.tenantid
+			AND sd.goodsid = g.goodsid
+		LEFT JOIN pub_packagetype p ON g.tenantid = p.tenantid
+			AND g.packagetypeid = p.packagetypeid
+		WHERE sd.tenantid = #{tenantId} 
+			<if test="goodsName != null and goodsName != ''">
+			    AND g.goodsname like #{goodsName}"%"
+			</if>
+			AND (
+				sd.state = 1
+				OR sd.state = 2
+				OR sd.state = 3
+				OR sd.state = 4
+			)
+		GROUP BY
+			g.goodsname,
+			g.goodstypeid,
+			p.packagetypeid,
+			g.unitweight,
+			p.length,
+			p.width,
+			p.height,
+			g.suppliername
+	</select>
+	<!-- 根据货物ID查询货物多个状态的库存明细 -->
+	<select id="findStockDetailByNotStates" resultType="java.lang.Integer">
+	     SELECT count(goodsno)
+		FROM st_stockdetail 
+		WHERE tenantid=#{tenantId} AND goodsid=#{goodsId} AND state IN
+		    <foreach collection="states" index="index" item="item" open="("
+				separator="," close=")">
+			      #{item}
+			</foreach>
+	</select>
+</mapper>

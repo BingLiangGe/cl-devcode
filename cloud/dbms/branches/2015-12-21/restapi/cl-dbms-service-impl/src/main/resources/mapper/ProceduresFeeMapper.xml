@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 手续费mapper -->
+<mapper namespace="com.chenlai.cloud.dms.proceduresfee.dao.IProceduresFeeDao">
+	<resultMap type="java.util.HashMap" id="serviceFeeMap">
+	    <result column="feeid" property="feeId"/>
+	    <result column="tenantid" property="tenantId"/>
+	    <result column="branchcode" property="branchCode"/>
+	    <result column="feecode" property="feeCode"/>
+	    <result column="feename" property="feeName"/>
+	    <result column="rate" property="rate"/>
+	    <result column="remark" property="remark"/>
+	</resultMap>
+	<!-- 手续费计算根据费用编号查询：保费；到付手续费；货款手续费 -->
+	<select id="findFeeByFeeCode" resultMap="serviceFeeMap">
+		SELECT
+			s.feeid,
+			s.tenantid,
+			s.branchcode,
+			s.feecode,
+			s.feename,
+			s.rate,
+			s.remark
+		FROM pub_servicefee s
+		WHERE s.tenantid=#{tenantId} AND s.feecode=#{feeCode} 
+		<if test="branchCode != null">
+			AND s.branchcode=#{branchCode} 
+		</if>
+	</select>
+</mapper>

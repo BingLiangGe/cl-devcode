@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta http-equiv="pragram" content="no-cache"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Demeostrate how to use UI widget: SplitPanel">
+    <link rel="shortcut icon" href="../img/favicon.ico">
+    <title>ETMS快递终端管理系统</title>
+    <script type="text/javascript" src="../loader/jslet.loader.js"></script>
+    <script type="text/javascript">
+        jslet.require("jslet", function() {
+			//Globel variable
+			tabCfg = {type: "TabControl", newable:false,
+				items: [
+					{header: "欢迎页面", useIFrame: true, url: "Hello.html", height:648}
+				],
+				onRemoveTabItem: doRemoveTabItem};		
+			//禁用回退按钮事件
+			$(document).keydown(function(e,code){
+				if(e.keyCode === 8){
+					if($(e.target).is("input")){
+						return true;	
+					}else{
+						return false;	
+					}
+						
+				}
+			});
+		});
+        
+        //转向登录页面
+        var toLoginPage = function(){
+        	window.EMSUI.Message.Alert("用户登录超时，请重新登录.","error", true,true, function(){
+        		window.top.location.replace("../login.html");	
+        	},true);
+        }
+    </script>
+
+</head>
+<body onunload="jslet.ui.uninstall()">
+
+    <div class="box-bg">
+    <div class="page">
+        <div class="page-headers">
+            <img src="../img/title_txt.png" alt=""/>
+            <img src="../img/logo_chenlai.png" alt="" style="float: right"/>
+        </div>
+        <div class="page-headers-content">
+			<span>您好！<span id="index-userName" title=""></span>欢迎登录本系统</span>
+        	<ul>
+        		<li><a id="loginOut"><i class="fa fa-sign-out"></i> 退出</a></li>
+        		<li><a id="btnHelp"><i class="fa fa-question-circle"></i> 帮助</a></li>
+        	</ul>
+	    </div>
+        <div class="page-body row show-grid bs-docs-grid">
+            <div class="page-body-left">
+                <ul class="clui-accordion" id="clui-accordion"></ul>
+            </div>
+            <div class="page-body-right">
+                <div id="mainTab" style="width: 100%; padding: 0px"></div>
+            </div>
+        </div>
+    </div>
+    </div>
+    <p class="box-footer">Copyright © 2014-2015 深圳市辰来信息科技有限公司</p>
+
+    <script>
+    (function(gloabl){
+    	gloabl.openMenu = function(mnuName){
+    		var menus = gloabl.tabMenus;
+            var itemCfg = menus[mnuName];
+            if(itemCfg.selectedIndex !== undefined) {
+                jslet('#mainTab').selectedIndex(itemCfg.selectedIndex);
+            } else {
+
+                var maxindex=0;//最大的selectindex索引
+                for(var mnuItem in menus){
+                    if(menus[mnuItem].selectedIndex>maxindex){
+                        maxindex=menus[mnuItem].selectedIndex;
+                    }
+                }
+                
+                //添加随机数，避免iframe缓存
+                if(itemCfg.url.indexOf("randomnumber")>-1){
+                	itemCfg.url = itemCfg.url.substring(0,itemCfg.url.indexOf("?")) + "?randomnumber=" + Math.floor(Math.random()*100000);
+                }else{
+                    itemCfg.url += "?randomnumber=" + Math.floor(Math.random()*100000);
+                }
+                
+                jslet('#mainTab').addTabItem(itemCfg);
+                //itemCfg.selectedIndex = jslet('#mainTab').selectedIndex();
+                itemCfg.selectedIndex =maxindex+1;//给新增的tab赋最大索引号
+                jslet('#mainTab').selectedIndex(maxindex+1);//打开最大索引的tab
+            }
+            //调整iframe大小
+            var $bp = $(".page-body");
+    		$bp.find("iframe").height($bp.height()-49);
+        }
+
+        /**
+         * 关闭tabitem时，需要更新菜单的状态，以便再次打开。
+         **/
+        gloabl.doRemoveTabItem = function(tabIndex, selected) {
+        	var menus = gloabl.tabMenus;
+            //先删除指定的item
+            var remIndex;//记住被删除的tab的索引号码
+            for(var mnuItem in menus){
+                var index = menus[mnuItem].selectedIndex;
+                if(index == tabIndex) {
+                    menus[mnuItem].selectedIndex = undefined;
+                    remIndex=tabIndex;
+                }
+            }
+
+            //然后对索引进行修改，如：删除了2，就把大于2的索引都减去1，形成连续的索引值
+            for(var mnuItem in menus){
+                if(remIndex!=undefined&&menus[mnuItem].selectedIndex>remIndex){
+                    menus[mnuItem].selectedIndex -= 1;
+                }
+            }
+            return true;
+        }
+
+    })(window);
+    </script>
+    <script src="../js/emsui.js"></script>
+    <script src="../js/resize.js"></script>
+    <link rel="stylesheet" href="../css/index.css"/>
+</body>
+</html>

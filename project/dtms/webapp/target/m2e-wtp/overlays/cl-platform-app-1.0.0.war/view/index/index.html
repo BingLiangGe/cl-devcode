@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>深圳市辰来信息科技有限公司</title>
+    <meta name="renderer" content="webkit">
+    <meta name="description" content="辰来科技,汇聚了众多来自快递、仓储、物流领域资深专业人士、结合成熟的主流移动互联网技术，整合业内标杆企业的最佳实践,
+        为各类规模物流企业提供软件解决方案、硬件设备、系统运维的一站式解决方案"/>
+    <meta name="keywords" content="深圳市辰来信息科技有限公司，重庆市辰来信息科技有限公司，辰来科技"/>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/index.css"/>
+    <style type="text/css">
+    	.filelist {
+    		color :red; 
+    	}
+    </style>
+</head>
+<body class="body">
+<div class="clui-page">
+    <div class="clui-page-header">
+        <div id="headerLogo"></div>
+        <div class="header-right">
+	        <div class="header-userinfo">
+	        	<i class="fa fa-user"></i>
+	            <span class="lblUserName"></span>
+	            <div id="settingDrop" class="setting-drop">
+		          	<div class="userdata">
+		           		<h4 class="lblUserName"></h4>
+		                <span class="email">您好！</span>
+		                <ul>
+		               	<li><a href=""><i class="fa fa-gears"></i> 设置</a></li>
+		                   <li><a id="btnRefresh"><i class="fa fa-refresh"></i> 刷新缓存</a></li>
+		                   <li><a id="btnSwitch"><i class="fa fa-retweet"></i>  切换产品</a></li>
+		                   <li><a id="btnEditPwd"><i class="fa fa-retweet"></i> 修改密码</a></li>
+		                   <li><a id="btnHelp"><i class="fa fa-question-circle"></i> 帮助</a></li>
+		                   <li><a id="btnLogout"><i class="fa fa-sign-out"></i> 退出</a></li>
+		                </ul>
+		                <div class="changetheme">
+		               	   <a class="default"></a>
+		                   <a class="black"></a>
+		                   <a class="blue"></a>
+		                   <a class="contrast"></a>
+		                   <a class="custombg"></a>
+		                </div>
+		          	</div>
+	       		</div>
+	       		
+	       		<div id="productDrop" class="setting-drop product-drop">
+		          	<div class="userdata">
+		          		 <ul id="productList"></ul>
+		          	</div>
+		          	</div>
+	       		
+	        </div>
+        </div>
+    </div>
+    <div class="clui-page-wrapper">
+        <div class="clui-page-wrapper-nav">
+        	<div class="wrapper-nav-header">
+        		<span id="productCode">cl™</span>
+        		<a class="toggle-nav" id="navToggle" href="#"><i class="fa fa-exchange"></i></a>
+        	</div>
+            <div id="cluiAccordion"></div>
+        </div>
+        <div class="clui-page-wrapper-content">
+            <div id="tabNav"></div>
+        </div>
+    </div>
+    <div class="clui-page-footer"></div>
+</div>
+<p class="clui-box-footer">Copyright © 2014-2015 深圳市辰来信息科技有限公司. All rights reserved</p>
+
+
+<script id="tplAccordion" type="text/x-handlebars-template">
+<ul class="clui-accordion">
+{{#each menus}}
+<li class="clui-accordion-tab">
+	<a href="javascript:void(0);"><i class="cat cat-{{@index}}"></i><span>{{menuName}}</span><i class="clui-accordion-arrow fa fa-chevron-right"></i></a>
+	<span class="clui-accordion-box"></span>
+	<div class="clui-accordion-content fn-hide">
+		<ul class="clui-accordion-content-ul">
+		{{#each children}}
+		{{#if children}}
+		<li class="sub-content">
+		<ul class="clui-accordion-content-ul">
+		{{#each children}}
+		<li class="sub-li">
+			<a data-menuid="{{menuId}}" data-url="{{url}}" data-name="{{menuName}}" href="javascript:void(0);">{{menuName}}</a>
+		</li>
+		{{/each}}
+		</ul>
+		</li>
+		{{/if}}
+		{{/each}}
+		</ul>
+	</div>
+</li>
+{{/each}}
+</ul>
+</script>
+
+	<!-- 用户密码修改对话框 -->
+	<div id="dialogEditPwd" class="fn-hide">
+		<div class="clui-display-modify form-horizontal" data-jslet='dataset:"dsUser"' role="form">
+			<div class="form-group form-group-sm">
+				<label class="col-sm-2"></label>
+				<label class="col-sm-2" data-jslet='type:"DBLabel",field:"userCode"'></label>
+				<div class="col-sm-6">
+					<label data-jslet='type:"DBDataLabel",field:"userCode"' ></label>
+					<div class="filelist"></div>
+				</div>
+			</div>
+			
+			<div class="form-group form-group-sm">
+				<label class="col-sm-2"></label>
+				<label class="col-sm-2" data-jslet='type:"DBLabel",field:"oldPassword"'></label>
+				<div class="col-sm-6">
+					<input type="password" placeholder="请输入原密码" data-jslet='type:"DBPassword",field:"oldPassword"' />
+					<div class="filelist" id="warmOldPwdId"></div>
+				</div>
+			</div>
+
+			<div class="form-group form-group-sm">
+				<label class="col-sm-2"></label>
+				<label class="col-sm-2" data-jslet='type:"DBLabel",field:"password"'></label>
+				<div class="col-sm-6">
+					<input type="password" placeholder="请输入新密码"  data-jslet='type:"DBPassword",field:"password"' />
+					<div class="filelist" id="warmNewPwdId"></div>
+				</div>
+			</div>
+
+			<div class="form-group form-group-sm">
+				<label class="col-sm-2"></label>
+				<label class="col-sm-2" data-jslet='type:"DBLabel",field:"confirmPassword"'></label>
+				<div class="col-sm-6">
+					<input type="password" placeholder="请输入确认密码"  data-jslet='type:"DBPassword",field:"confirmPassword"' />
+					<div class="filelist" id="warmConPwdId"></div>
+				</div>
+			</div>
+		</div>
+	
+		<div class="btn-toolbar" style="margin-top: 10px;text-align:center;">
+			<div class="btn-group btn-group-sm" style="float: center;">
+				<button class="btn btn-sm btn-default" id="btnEditPwdSave"><i class="fa fa-check"></i> 确定</button>
+				<button class="btn btn-sm btn-default" id="btnEditPwdCancle" title="清空表单值"><i class="fa fa-trash-o"></i> 取消</button>
+			</div>
+		</div>
+	</div>
+
+<script src="/jslib/seajs/sea.js"></script>
+<script src="/paas/sea-config.js"></script>
+<script>seajs.use('index');</script>
+</body>
+</html>

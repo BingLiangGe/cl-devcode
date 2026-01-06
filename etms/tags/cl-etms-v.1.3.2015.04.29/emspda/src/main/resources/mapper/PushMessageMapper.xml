@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.push.IPushMessageDao">
+	<!-- 百度推送map -->
+	<resultMap id="PushMessageMap" type="com.chenlai.cloud.ems.push.PushMessage">
+	    <result column="messageid"  property="messageId" />
+		<result column="targetcode"  property="targetCode" />
+		<result column="messagecontent"  property="messageContent" />
+		<result column="isread"  property="isRead" />
+		<result column="sendtime"  property="sendTime" />
+		<result column="messagetype"  property="messageType" />
+		<result column="sourcecode"  property="sourceCode" />
+		<result column="sitecode"  property="siteCode" />
+		<result column="sitename"  property="siteName" />
+		<result column="issuccess"  property="isSuccess" />
+		<result column="targetname"  property="targetName" />
+		<result column="sourcename"  property="sourceName" />
+	</resultMap>
+	
+	<select id="queryAllPushMessage" parameterType="com.chenlai.cloud.ems.push.PushMessage" resultMap="PushMessageMap">
+	    SELECT m.*,u.sitecode,s.sitename FROM message m  LEFT JOIN user u ON m.targetcode = u.usercode LEFT JOIN site s on u.sitecode = s.sitecode WHERE 1=1
+	    <if test="siteCode != null and siteCode != ''">
+	        AND u.sitecode = #{siteCode}
+	    </if>
+	    <if test="targetCode != null and targetCode != ''">
+	        AND m.targetcode = #{targetCode}
+	    </if>
+	    <if test="isRead != null">
+	        AND m.isread = #{isRead}
+	    </if>
+	    <if test="startTime !=null">
+	        AND m.sendtime &gt;= #{startTime}
+	    </if>
+	    <if test="endTime !=null">
+	        AND m.sendtime &lt;= #{endTime}
+	    </if>
+	    <if test="messageType != null">
+	        AND m.messagetype = #{messageType}
+	    </if>
+	    <if test="sourceCode !=null and sourceCode != ''">
+	        AND m.sourcecode = #{sourceCode}
+	    </if>
+	</select>
+	
+	<insert id="insertPushMessage" parameterType="com.chenlai.cloud.ems.push.PushMessage" useGeneratedKeys="true" keyProperty="messageId">
+	    INSERT INTO message(targetcode,messagecontent,isread,sendtime,messagetype,sourcecode,issuccess,sourcename,targetname) 
+	    VALUES(#{targetCode},#{messageContent},#{isRead},#{sendTime},#{messageType},#{sourceCode},#{isSuccess},#{sourceName},#{targetName})
+	</insert>
+	
+	<update id="updateReadMark">
+	    UPDATE message SET isread = #{isRead} WHERE messageid = #{messageId}
+	</update>
+</mapper>

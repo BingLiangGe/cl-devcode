@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 订单监控mapper -->
+<mapper namespace="com.chenlai.cloud.dms.monitor.order.dao.IMonitorOrderDao">
+	<!-- map对象 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.dms.monitor.order.entity.MonitorOrder">
+	    <result column="sendercustomerid" property="senderCustomerId" />
+		<result column="sendercustomer" property="senderCustomer" />
+		<result column="countnum" property="countNum" />
+		<result column="placeorderquantity" property="placeOrderQuantity" />
+		<result column="placereceivquantity" property="placeReceivQuantity" />
+		<result column="placearrivequantity" property="placeArriveQuantity" />
+		<result column="distributionquantity" property="distributionQuantity" />
+		<result column="problemquantity" property="problemQuantity" />
+		<result column="placesignquantity" property="placeSignQuantity" />
+		<result column="bouncequantity" property="bounceQuantity" />
+		<result column="sortedquantity" property="sortedQuantity" />
+		<result column="deliveringquantity" property="deliveringQuantity" />
+		<result column="inwarehousequantity" property="inwarehouseQuantity" />
+		<result column="canceledquantity" property="canceledQuantity" />
+	</resultMap>
+
+	<select id="findOrderCount" resultMap="BaseResultMap">
+		SELECT
+			otab.sendercustomerid,
+			otab.sendercustomer,
+			COUNT(1) countnum,
+			COUNT( CASE WHEN (otab.state = 1 and otab.signorderno is NULL) THEN 1 ELSE NULL END ) AS placeorderquantity,
+			COUNT( CASE WHEN (otab.state = 2 and otab.signorderno is NULL) THEN 1 ELSE NULL END ) AS sortedquantity,
+			COUNT( CASE WHEN (otab.state = 3 and otab.signorderno is NULL) THEN 1 ELSE NULL END ) AS placereceivquantity,
+			COUNT( CASE WHEN (otab.state = 4 and otab.signorderno is NULL) THEN 1 ELSE NULL END ) AS placearrivequantity,
+			COUNT( CASE WHEN (otab.state = 5 and otab.signorderno is NULL) THEN 1 ELSE NULL END ) AS distributionquantity,
+			COUNT( CASE WHEN (otab.state = 6 and otab.signorderno is NULL) THEN 1 ELSE NULL END ) AS deliveringquantity,
+			COUNT( CASE WHEN (otab.state = 7 and otab.signorderno is NULL) THEN 1 ELSE NULL END ) AS problemquantity,
+			COUNT( CASE WHEN (otab.state = 8 and otab.signorderno is NULL) THEN 1 ELSE NULL END ) AS inwarehousequantity,
+		    COUNT( CASE WHEN otab.signorderno IS NOT NULL THEN 1 ELSE NULL END ) AS placesignquantity,
+			COUNT( CASE WHEN (otab.state = 10 and otab.signorderno is NULL) THEN 1 ELSE NULL END ) AS canceledquantity,
+			COUNT( CASE WHEN (otab.state = 11 and otab.signorderno is NULL) THEN 1 ELSE NULL END ) AS bouncequantity
+		FROM
+			(
+				SELECT DISTINCT
+					o.sendercustomerid,
+					o.sendercustomer,
+					o.orderno,
+					s.orderno signorderno,
+					o.state
+				FROM
+					odr_order o
+				LEFT JOIN scan_signbill s ON o.orderno = s.orderno
+				AND o.tenantid = s.tenantid
+				WHERE o.tenantid = #{tenantId}
+					<if test="senderCustomerId != null and senderCustomerId != 0">
+						AND o.sendercustomerid = #{senderCustomerId}
+					</if>
+					<if test="orderStartTime != null">
+						<![CDATA[ AND o.ordertime >= #{orderStartTime} ]]>
+					</if>
+					<if test="orderEndTime != null">
+					    <![CDATA[ AND o.ordertime <= #{orderEndTime} ]]>
+					</if>
+			) otab
+		GROUP BY
+			otab.sendercustomerid
+	</select>
+</mapper>

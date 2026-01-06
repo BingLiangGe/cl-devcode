@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.biz.IBizObjectMetaDao">
+	
+	<resultMap id="BizObjectMetaMap" type="com.chenlai.cloud.ems.biz.BizObjectMeta">
+		<result column="tenantid" jdbcType="INTEGER" property="tenantId" />
+		<result column="boid" jdbcType="INTEGER" property="boId" />
+		<result column="bocode" jdbcType="VARCHAR" property="boCode" />
+		<result column="boname" jdbcType="VARCHAR" property="boName" />
+		<result column="moduleid" jdbcType="INTEGER" property="moduleId" />
+		<result column="keyfield" jdbcType="VARCHAR" property="keyField" />
+		<result column="dbtable" jdbcType="VARCHAR" property="dbtable" />
+		<result column="dbindentifycolumn" jdbcType="VARCHAR" property="dbIndentifyColumn" />
+		<result column="remark" jdbcType="VARCHAR" property="remark" />
+	</resultMap>
+	
+	<select id="findBizObjectMetaByQueryModel" resultMap="BizObjectMetaMap" parameterType="com.chenlai.cloud.ems.biz.BizObjectMeta">
+		SELECT
+		tenantid,boid,bocode,boname,moduleid,keyfield,dbtable,dbidentifycolumn,remark
+		FROM
+		bo_bizobjectmeta
+		WHERE 1=1
+		<trim suffixOverrides=",">
+			<if test="tenantId != null">
+				AND tenantid = #{tenantId}
+			</if>
+			<if test="boId != null">
+				AND boid = #{boId}
+			</if>
+			<if test="boCode != null and boCode != ''">
+				AND bocode = #{boCode}
+			</if>
+			<if test="moduleId != null">
+				AND moduleid = #{moduleId}
+			</if>
+		</trim>
+	</select>
+	
+	<select id="findBizObjectMetaByTenantIdAndBoId" resultMap="BizObjectMetaMap">
+		SELECT
+		tenantid,boid,bocode,boname,moduleid,keyfield,dbtable,dbidentifycolumn,remark
+		FROM
+		bo_bizobjectmeta
+		WHERE 1=1
+		<trim suffixOverrides=",">
+			<if test="tenantId != null">
+				AND tenantid = #{tenantId}
+			</if>
+			<if test="boId != null">
+				AND boid = #{boId}
+			</if>
+			<if test="tableName != null">
+				AND dbtable = #{tableName}
+			</if>
+		</trim>
+	</select>
+	
+	
+	<insert id="addBizObjectMeta" parameterType="com.chenlai.cloud.ems.biz.BizObjectMeta">
+		INSERT INTO
+		bo_bizobjectmeta(tenantid,bocode,boname,moduleid,keyfield,dbtable,dbidentifycolumn,remark)
+		VALUES(#{tenantId},#{boCode},#{boName},#{moduleId},#{keyField},#{dbtable},#{dbIndentifyColumn},#{remark})
+	</insert>
+</mapper>

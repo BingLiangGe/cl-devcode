@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.tms.financialcenter.IFinRoutePayableConfirmDao">
+    
+    
+    <!-- 干线费用应付确认 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.tms.financialcenter.FinRoutePayableConfirm">
+			<result column="confirmid" property="confirmId" />
+			<result column="tenantid" property="tenantId" />
+			<result column="payablebranch" property="payableBranch" />
+			<result column="receivebranch" property="receiveBranch" />
+			<result column="needpaytotal" property="needPayTotal" />
+			<result column="creator" property="creator" />
+			<result column="createtime" property="createTime" />
+			<result column="confirmstate" property="confirmState" />
+	</resultMap>
+	
+	
+	
+	
+	
+	<!--新增   （干线费应付确认统计数据）-->
+	<insert id="insertFinRoutePayment" parameterType="Object">
+		INSERT INTO fin_routepayableconfirm(tenantid,payablebranch,receivebranch,needpaytotal,creator,createtime,confirmstate)
+		VALUES(#{tenantId},#{payableBranch},#{receiveBranch},#{needPayTotal},#{creator},#{createTime},#{confirmState})
+		
+		<selectKey resultType="java.lang.Integer" order="AFTER" keyProperty="confirmId">  
+          SELECT LAST_INSERT_ID() AS confirmid    
+    	</selectKey>  
+	</insert>
+	 
+ 	
+ 	<!-- 干线费应付确认查询的修正 -->
+ 	<select id="findFinRoutePayment" resultMap="BaseResultMap">
+ 	    SELECT A.tenantid, A.payablebranch, A.receivebranch,A.needpaytotal,A.confirmstate from (
+		SELECT NULL confirmid,
+            sw.tenantid,
+            sw.depaturebranch 	payablebranch,
+            via.branchcode 		receivebranch,
+            SUM(via.needpay) 	needpaytotal,
+            NULL 				creator,
+            NULL 				createtime,
+            0 					confirmstate
+		FROM sw_stowage sw
+		LEFT JOIN sw_stowageviaroutes via ON sw.stowageno=via.stowageno AND sw.tenantid=via.tenantid
+		WHERE 
+			sw.tenantid = #{tenantId} 
+			AND ( 
+			sw.stowageno NOT IN
+			    ( 
+			    SELECT findeail.stowageno
+			     FROM fin_routepayabledetail findeail
+			     WHERE findeail.tenantid = #{tenantId} 
+			     )
+		     OR 
+		     via.branchcode NOT IN 
+		     	(  
+				SELECT finconfirm.receivebranch 
+				FROM fin_routepayabledetail f
+				LEFT JOIN fin_routepayableconfirm finconfirm 
+				ON finconfirm.confirmid = f.confirmid AND finconfirm.tenantid = f.tenantid
+				WHERE f.tenantid = #{tenantId}   AND f.stowageno = sw.stowageno
+				)
+		     )
+		  AND sw.jobtype = 1
+		 
+		  AND via.branchcode != sw.depaturebranch
+		  AND sw.depaturebranch = #{depatureBranch}
+		  <if test="startQueryTime!=null">
+				AND sw.createtime >= #{startQueryTime}    
+		  </if>
+		  <if test="endQueryTime!=null">
+		  		<![CDATA[ AND sw.createtime <= #{endQueryTime} ]]>  
+		  </if>
+		GROUP BY via.branchcode,
+		         sw.depaturebranch,
+		         sw.tenantid
+		         
+		UNION
+		
+		SELECT NULL confirmid,
+		    sw.tenantid,
+		    sw.depaturebranch 	payablebranch,
+		    via.branchcode 		receivebranch,
+		    SUM(via.needpay) 	needpaytotal,
+		    NULL 				creator,
+		    NULL 				createtime,
+		    1 					confirmstate
+		FROM sw_stowage sw
+		LEFT JOIN sw_stowageviaroutes via ON sw.stowageno=via.stowageno AND sw.tenantid=via.tenantid
+		WHERE 
+			sw.tenantid = #{tenantId} 
+			AND sw.stowageno IN
+		    ( 
+		    SELECT findeail.stowageno
+		     FROM fin_routepayabledetail findeail
+		     WHERE findeail.tenantid = #{tenantId} 
+		     )
+		     AND via.branchcode IN 
+		     (  
+				SELECT finconfirm.receivebranch 
+				FROM fin_routepayabledetail f
+				LEFT JOIN fin_routepayableconfirm finconfirm 
+				ON finconfirm.confirmid = f.confirmid AND finconfirm.tenantid = f.tenantid
+		        WHERE f.tenantid = #{tenantId}   AND f.stowageno = sw.stowageno
+               ) 
+               
+               
+		  AND sw.jobtype = 1
+		
+		  AND via.branchcode != sw.depaturebranch
+		  AND sw.depaturebranch = #{depatureBranch}
+		  <if test="startQueryTime!=null">
+				AND sw.createtime >= #{startQueryTime}    
+		  </if>
+		  <if test="endQueryTime!=null">
+		  		<![CDATA[ AND sw.createtime <= #{endQueryTime} ]]>  
+		  </if>
+		GROUP BY via.branchcode,
+		         sw.depaturebranch,
+		         sw.tenantid
+		) A WHERE 1=1 
+		AND A.tenantid = #{tenantId} 
+		<if test="branchCode != null">
+				AND  A.receivebranch = #{branchCode}   
+		</if>
+		<if test="confirmState != null and confirmState == 0">
+				AND A.confirmstate = 0    
+		</if>
+		<if test="confirmState != null and confirmState == 1">
+				AND A.confirmstate = 1    
+		</if>
+		<if test="confirmState != null and confirmState == 2">
+				AND (A.confirmstate = 0
+			       OR A.confirmstate = 1)   
+		</if>
+	</select>
+ 	
+</mapper>

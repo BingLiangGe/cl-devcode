@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.monthlybillmanage.IMonthlyBillDao">
+
+	<resultMap id="monthlyBillResultMap" type="com.chenlai.cloud.tms.monthlybillmanage.MonthlyBill">
+	    <result column="tenantid" property="tenantId" />
+		<result column="monthlybillid" property="monthlyBillId" />
+		<result column="monthlybillno" property="monthlyBillNo" />
+		<result column="customername" property="customerName" />
+		<result column="monthlyamount" property="monthlyAmount" />
+		<result column="branchcode" property="branchCode" />
+		<result column="creator" property="creator" />
+		<result column="createtime" property="createTime" />
+		<result column="paidamount" property="paidAmount" />
+		<result column="verifier" property="verifier" />
+		<result column="verifytime" property="verifyTime" />
+		<result column="remark" property="remark" />
+		<result column="verifystate" property="verifyState" />
+		<result column="starttime" property="startTime" />
+		<result column="endtime" property="endTime" />
+		<result column="cancelstarttime" property="cancelStartTime" />
+		<result column="cancelendtime" property="cancelEndTime" />
+		<result column="collector" property="collector" />
+		<result column="collecttime" property="collectTime" />
+		<result column="differencestatus" property="differenceStatus" />
+	</resultMap>
+
+	<!-- 新增 -->
+	<insert id="insert" parameterType="Object" >
+		INSERT INTO fin_monthlybill(tenantid,monthlybillno,customername,monthlyamount,branchcode,creator,
+		createtime,paidamount,verifier,verifytime,remark,verifystate,differencestatus) 
+		VALUES(#{tenantId},#{monthlyBillNo},#{customerName},#{monthlyAmount},#{branchCode},#{creator},#{createTime},
+		#{paidAmount},#{verifier},#{verifyTime},#{remark},#{verifyState},#{differenceStatus})
+	</insert>
+
+	<!-- 修改 -->
+	<update id="update" parameterType="Object">
+		UPDATE fin_monthlybill set 
+		customername=#{customerName},monthlyamount=#{monthlyAmount},branchcode=#{branchCode},creator=#{creator},createtime=#{createTime},
+		paidamount=#{paidAmount},verifier=#{verifier},verifytime=#{verifyTime},remark=#{remark},verifystate=#{verifyState},differencestatus=#{differenceStatus}
+		where 
+		tenantid = #{tenantId}
+		AND
+		monthlybillid = #{monthlyBillId}
+	</update>
+	
+	<!-- 修改月结单实收金额 -->
+	<update id="updatePaidAmount" parameterType="Object">
+	    update fin_monthlybill set
+	    paidamount=#{paidAmount}
+	    where 
+		tenantid = #{tenantId}
+		AND
+		monthlybillid = #{monthlyBillId}
+	</update>
+	
+	<delete id="delete" parameterType="Object">
+	    delete from fin_monthlybill
+	    where monthlybillno=#{monthlyBillNo}
+	    and tenantid = #{tenantId}
+	</delete>
+	
+ 	<!-- 根据客户名称查询 -->
+	<select id="findEntityByCustomerName" parameterType="Object" resultMap="monthlyBillResultMap">
+		select monthlybillid,tenantid,monthlybillno,customername,monthlyamount,branchcode,creator,
+		createtime,paidamount,verifier,verifytime,remark,verifystate
+		from fin_monthlybill 
+		where
+		tenantid = #{tenantId}
+		<include refid="monthlyBill_Query1_Where_Clause" /> 
+	</select>
+
+	 <sql id="monthlyBill_Query1_Where_Clause">
+		<trim suffixOverrides=",">
+			<if test="customerName!=null and customerName!=''">
+			 and customername = #{customerName}
+			</if>
+		</trim>
+	</sql>  
+	
+	 
+ 	<!-- 查询 -->
+	<select id="findMonthlyBill" parameterType="Object" resultMap="monthlyBillResultMap">
+		select monthlybillid,tenantid,monthlybillno,customername,monthlyamount,branchcode,creator,
+		createtime,paidamount,verifier,verifytime,remark,verifystate,differencestatus
+		from fin_monthlybill 
+		where
+		tenantid = #{tenantId}
+		and branchcode = #{branchCode}
+		and verifystate != 1
+		and differencestatus !=1
+		<include refid="monthlyBill_Query2_Where_Clause" /> 
+	</select>
+	
+	<!-- 查询月单信息 -->
+	<select id="findMonthlyBillInfo" parameterType="Object" resultMap="monthlyBillResultMap">
+		select monthlybillid,tenantid,monthlybillno,customername,monthlyamount,branchcode,creator,
+		createtime,paidamount,verifier,verifytime,remark,verifystate,differencestatus
+		from fin_monthlybill fm
+		where
+		fm.tenantid = #{tenantId}
+		<if test="branchCode!=null and branchCode!=''">
+			 	and fm.branchcode = #{branchCode}
+		</if>
+		<include refid="monthlyBill_Query3_Where_Clause" /> 
+	</select>
+
+	 <sql id="monthlyBill_Query2_Where_Clause">
+		<trim suffixOverrides=",">
+			<if test="monthlyBillNo!=null and monthlyBillNo!=''">
+			 and monthlybillno = #{monthlyBillNo}
+			</if>
+			<if test="customerName!=null and customerName!=''">
+			 and customername = #{customerName}
+			</if>
+			<if test="startTime != null">
+				<![CDATA[ AND createtime >= #{startTime} ]]>
+			</if>
+			<if test="endTime != null">
+				<![CDATA[ AND createtime <= #{endTime} ]]>
+			</if>
+		</trim>
+	</sql> 
+	
+	<!-- 核销查询条件查询 -->
+	<select id="findVerifyCancelMonthlyBill" parameterType="Object" resultMap="monthlyBillResultMap">
+		select fm.monthlybillid,fm.tenantid,fm.monthlybillno,
+		fm.customername,fm.monthlyamount,fm.branchcode,fm.creator,
+		fm.createtime,fm.paidamount,fm.verifier,fm.verifytime,fm.remark,fm.verifystate,fm.differencestatus
+		from fin_monthlybill fm
+		where
+		fm.tenantid = #{tenantId}
+		and fm.branchcode = #{branchCode}
+		and fm.monthlyamount > 0
+		<include refid="monthlyBill_Query3_Where_Clause" /> 
+	</select>
+
+	 <sql id="monthlyBill_Query3_Where_Clause">
+		<trim suffixOverrides=",">
+			<if test="customerName!=null and customerName!=''">
+			 and fm.customername = #{customerName}
+			</if>
+			<if test="monthlyBillNo!=null and monthlyBillNo!=''">
+			 	and fm.monthlybillno = #{monthlyBillNo}
+			</if>
+			<if test="verifyState == 1">
+			 and fm.verifystate = 1
+			</if>
+			<if test="verifyState == 0">
+			 and fm.verifystate = 0
+			</if>
+			<if test="verifyState != null">
+			 and fm.verifystate = #{verifyState}
+			</if>
+			<if test="startTime != null">
+				<![CDATA[ AND fm.createtime >= #{startTime} ]]>
+			</if>
+			<if test="endTime != null">
+				<![CDATA[ AND fm.createtime <= #{endTime} ]]>
+			</if>
+			<if test="cancelStartTime != null">
+				<![CDATA[ AND fm.verifytime >= #{cancelStartTime} ]]>
+			</if>
+			<if test="cancelEndTime != null">
+				<![CDATA[ AND fm.verifytime <= #{cancelEndTime} ]]>
+			</if>
+		</trim>
+	</sql> 
+	
+	 <resultMap type="java.util.HashMap" id="findCollectOrderMap">
+        <result column="collectorderno" property="collectOrderNo"/>
+        <result column="collectamount" property="collectAmount"/>
+        <result column="collector" property="collector"/>
+        <result column="collecttime" property="collectTime"/>
+    </resultMap>
+    <select id="findCollectorOrderByMonthlyBillNo" resultMap="findCollectOrderMap">
+        SELECT fc.collectorderno,fc.collectamount,fc.collector,fc.collecttime
+		FROM fin_collectorder fc
+		left join fin_monthlybill fmm on fmm.monthlybillid = #{monthlyBillId}
+		left join fin_monthlybill fm  on fm.monthlybillid = (select MAX(monthlybillid) from fin_monthlybill f where f.monthlybillno = 
+		#{monthlyBillNo} and <![CDATA[ f.monthlybillid < #{monthlyBillId}]]>) 
+		WHERE (fc.collecttype = 2 or fc.collecttype = 4)
+		AND fc.tenantid = #{tenantId}
+		AND fc.billno = #{monthlyBillNo}
+		AND (CASE WHEN fmm.verifytime IS NULL THEN TRUE ELSE <![CDATA[ fc.collecttime < fmm.verifytime]]> END)
+        AND  (CASE WHEN fm.verifytime IS NULL THEN TRUE ELSE  fc.collecttime > fm.verifytime END)
+    </select>
+        
+     <!-- 月结现金收入确认（动态）Map -->
+	<resultMap type="java.util.HashMap" id="findMonthlyBillResultMap">
+	    <result column="tenantid" property="tenantId" />
+		<result column="monthlybillid" property="monthlyBillId" />
+		<result column="monthlybillno" property="monthlyBillNo" />
+		<result column="customername" property="customerName" />
+		<result column="monthlyamount" property="monthlyAmount" />
+		<result column="branchcode" property="branchCode" />
+		<result column="creator" property="creator" />
+		<result column="createtime" property="createTime" />
+		<result column="paidamount" property="paidAmount" />
+		<result column="verifier" property="verifier" />
+		<result column="verifytime" property="verifyTime" />
+		<result column="remark" property="remark" />
+		<result column="verifystate" property="verifyState" />
+	</resultMap>
+    
+    <!-- 月结现金收入确认查询 -->
+    <select id="findMonthlyBillCash" resultMap="findMonthlyBillResultMap">
+       SELECT 
+	       	monthlybillid,tenantid,monthlybillno,customername,monthlyamount,branchcode,creator,
+			createtime,paidamount, paidamount collectAmount, verifier,verifytime,remark,verifystate, monthlyamount - ifnull(paidamount, 0) uncollectedAmount
+		FROM
+		    fin_monthlybill
+		WHERE tenantid = #{tenantId} AND branchcode = #{branchCode} AND <![CDATA[ monthlyamount > 0 ]]>
+		<if test="customerName != null and customerName !=''">
+		    AND customername=#{customerName}
+		</if>
+		<if test="monthlyBillNo != null and monthlyBillNo !=''">
+		    AND monthlybillno=#{monthlyBillNo}
+		</if>
+		<if test="verifyState != null and verifyState !=''">
+		    AND verifystate=#{verifyState}
+		</if>
+		<if test="startTime != null">
+			<![CDATA[ AND createtime >= #{startTime} ]]>
+		</if>
+		<if test="endTime != null">
+			<![CDATA[ AND createtime <= #{endTime} ]]>
+		</if>
+	 </select>
+	 
+     <!-- 运单的map -->
+    <resultMap id="WayBillMap" type="com.chenlai.cloud.tms.waybill.WayBill">
+	    <result column="tenantid"  property="tenantId" />
+		<result column="waybillno"  property="wayBillNo" />
+		<result column="orderno"  property="orderNo" />
+		<result column="senderbranch"  property="senderBranch" />
+		<result column="sendercustomerid"  property="senderCustomerId" />
+		<result column="sendercustomer"  property="senderCustomer" />
+		<result column="sender"  property="sender" />
+		<result column="sendertel"  property="senderTel" />
+		<result column="senderprovince"  property="senderProvince" />
+		<result column="sendercity"  property="senderCity" />
+		<result column="pickupaddress"  property="pickupAddress" />
+		<result column="pickupuserid"  property="pickupUserId" />
+		<result column="receiverbranch"  property="receiverBranch" />
+		<result column="receivercustomerid"  property="receiverCustomerId" />
+		<result column="receivercustomer"  property="receiverCustomer" />
+		<result column="receiver"  property="receiver" />
+		<result column="receivertel"  property="receiverTel" />
+		<result column="receiverprovince"  property="receiverProvince" />
+		<result column="receivercity"  property="receiverCity" />
+		<result column="receiveraddress"  property="receiverAddress" />
+		<result column="prepaidamount"  property="prepaidAmount" />
+		<result column="prepaidpaymethod"  property="prepaidPaymethod" />
+		<result column="collectamount"  property="collectAmount" />
+		<result column="backpaidamount"  property="backpaidAmount" />
+		<result column="totalamount"  property="totalAmount" />
+		<result column="transporttypeid"  property="transportTypeId" />
+		<result column="shippingmethodid"  property="shippingMethodId" />
+		<result column="pickupmethodid"  property="pickupMethodId" />
+		<result column="goodspayment"  property="goodsPayment" />
+		<result column="releasecondition"  property="releasEcondItion" />
+		<result column="smsmobileno"  property="smsmobileNo" />
+		<result column="deliverypwd"  property="deliveryPwd" />
+		<result column="backbillno"  property="backBillNo" />
+		<result column="backbillremark"  property="backBillRemark" />
+		<result column="totalquantity"  property="totalQuantity" />
+		<result column="totalweight"  property="totalWeight" />
+		<result column="totalvolume"  property="totalVolume" />
+		<result column="totalgoodsvalue"  property="totalGoodsValue" />
+		<result column="totalfreight"  property="totalFreight" />
+		<result column="otherfee"  property="otherFee" />
+		<result column="remark"  property="remark" />
+		<result column="branchcode"  property="branchCode" />
+		<result column="creator"  property="creator" />
+		<result column="createtime"  property="createTime" />
+		<result column="state"  property="state" />
+		<result column="auditstate"  property="auditState" />
+		<result column="receiverdestination"  property="receiverDestination" />
+		<result column="pickupstate"  property="pickupState" />
+		<result column="transporttypename"  property="transportTypeName" />
+		<result column="releasecondition"  property="releaseCondition" />
+		<result column="prepaidauditstate" property="prepaidAuditState" />
+		<result column="collectauditstate" property="collectAuditState" />
+	</resultMap>
+	
+    <!-- 用于select查询公用抽取的列 -->
+	<sql id="WayBillColumns">
+	    <![CDATA[
+			wb.tenantid,wb.waybillno,wb.orderno,wb.senderbranch,wb.sendercustomerid,wb.sendercustomer,
+			wb.sender,wb.sendertel,wb.senderprovince,wb.sendercity,wb.pickupaddress,wb.pickupuserid,
+			wb.receiverbranch,wb.receivercustomerid,wb.receivercustomer,wb.receiver,receivertel,
+			wb.receiverprovince,wb.receivercity,wb.receiveraddress,wb.prepaidamount,wb.prepaidpaymethod,
+			wb.collectamount,wb.backpaidamount,wb.totalamount,wb.transporttypeid,
+			wb.shippingmethodid,wb.pickupmethodid,wb.goodspayment,wb.releasecondition,wb.smsmobileno,wb.deliverypwd,
+			wb.backbillno,wb.backbillremark,wb.totalquantity,wb.totalweight,wb.totalvolume,wb.totalgoodsvalue,
+			wb.totalfreight,wb.otherfee,wb.remark,wb.branchcode,wb.creator,wb.createtime,wb.state,wb.auditstate,wb.receiverdestination,
+			wb.pickupstate,wb.releaseCondition,wb.prepaidauditstate,wb.collectauditstate
+	    ]]>
+	</sql>
+	
+	<!-- 查询未生成月结单的月结运单 -->
+	<select id="findWaybills" resultMap="WayBillMap" parameterType="com.chenlai.cloud.tms.waybill.WayBill">
+	    SELECT 
+			<include refid="WayBillColumns"/>
+ 		FROM wb_waybill wb
+		LEFT JOIN pub_branch pb ON wb.senderbranch = pb.branchcode AND wb.tenantid = pb.tenantid	
+		WHERE wb.tenantid = #{tenantId}
+		AND  pb.innercode LIKE CONCAT(#{innerCode}, '%') 
+		AND wb.waybillno not in (
+			select e.waybillno from fin_monthlybilldetail e where e.tenantid = #{tenantId}
+		)
+		and wb.prepaidamount > 0
+		<if test="prepaidPaymethod != null and prepaidPaymethod != ''">
+				AND wb.prepaidpaymethod = #{prepaidPaymethod}
+		</if>
+		<if test="senderCustomer != null and senderCustomer != ''">
+			AND wb.sendercustomer = #{senderCustomer}
+		</if>
+		<if test="startTime != null">
+			<![CDATA[ AND wb.createtime >= #{startTime} ]]>
+		</if>
+		<if test="endTime != null">
+			<![CDATA[ AND wb.createtime <= #{endTime} ]]>
+		</if>
+	    ORDER BY wb.sendercustomer
+	</select>
+	
+		<!-- 修改 -->
+	<update id="updateMonthlyAmount" parameterType="Object">
+		UPDATE fin_monthlybill set 
+		monthlyamount=#{monthlyAmount}
+		where 
+		tenantid = #{tenantId}
+		AND branchcode = #{branchCode}
+		AND monthlybillno = #{monthlyBillNo}
+	</update>
+	
+	<!-- 修改未核销月结单金额 -->
+	<update id="calculateUnVerifyPaidAmount" parameterType="Object">
+		UPDATE fin_monthlybill set 
+		paidamount=ifnull(paidamount, 0)+#{paidAmount}
+		where 
+		tenantid = #{tenantId}
+		<if test="branchCode!=null and branchCode!=''">
+			 	AND branchcode = #{branchCode}
+		</if>
+		AND monthlybillno = #{monthlyBillNo}
+		AND verifystate = 0
+	</update>
+	
+</mapper>

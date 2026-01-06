@@ -1,0 +1,10 @@
+{
+    "name": "tenantsetting",
+    "family": "tms",
+    "description": "租户参数设置",
+    "author": "jerry",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["tenantsetting.js"]
+    }
+}

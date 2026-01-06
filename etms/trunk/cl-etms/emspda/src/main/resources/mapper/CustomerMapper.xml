@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.customer.ICustomerDao">
+	<!-- 客户表map -->
+	<resultMap id="CustomerMap" type="com.chenlai.cloud.ems.customer.Customer">
+	    <result column="CUSTOMERID" jdbcType="INTEGER" property="customerId" />
+		<result column="CUSTOMERCODE" jdbcType="VARCHAR" property="customerCode" />
+		<result column="TENANTID" jdbcType="INTEGER" property="tenantId" />
+		<result column="SITEID" jdbcType="INTEGER" property="siteId" />
+		<result column="SITENAME" jdbcType="VARCHAR" property="siteName" />
+		<result column="UPDATETIME" jdbcType="DATE" property="updateTime" />
+		<result column="STATUS" jdbcType="VARCHAR" property="status" />
+		<!-- 基础资料需要的字段 -->
+		<result column="syntime" property="synTime" />
+		<result column="deleteflag" property="deleteFlag" />
+		<result column="allname"  property="allName" />
+	</resultMap>
+	
+	<!-- 客户表map -->
+	<resultMap id="ExtCustomerMap" type="com.chenlai.cloud.ems.customer.Customer">
+	   	<result column="CUSTOMERNAME" jdbcType="VARCHAR" property="customerName" />
+	   	<result column="TENANTNAME" jdbcType="VARCHAR" property="tenantName" />
+	</resultMap>
+	
+	<sql id="BASIC_COLUMN_SQL">	customerid, tenantid, customercode, customername, status, sitecode, updatetime, syntime, deleteflag, allname</sql>
+	
+	
+	<!-- 查询客户信息 -->
+	<select id="getCustomersByWhere" parameterType="Object" resultMap="ExtCustomerMap">
+		SELECT c.customercode,c.customername, c.tenantid,t.tenantname,c.siteid,s.sitename,s.updatetime
+		FROM customer c
+		LEFT JOIN tenant t ON c.tenantid=t.tenantid
+		LEFT JOIN site s ON c.siteid=s.siteid
+		    <include refid="CustomerInfo_JoinJQuery_Where_Clause"/>
+	</select>
+	<!-- 客户信息查询条件 -->
+	<sql id="CustomerInfo_JoinJQuery_Where_Clause">
+		where 1=1 
+		<trim suffixOverrides=",">
+			<if test="customerCode != null and customerCode != ''">
+				and ( c.customercode like CONCAT('%', #{customerCode}, '%')
+				or c.customername like CONCAT('%', #{customerCode}, '%')
+				)
+			</if>
+			<if test="tenantName != null and tenantName != ''">
+				and t.tenantName like CONCAT('%', #{tenantName}, '%')
+				<!-- and te.tenantName = #{tenantName} -->
+			</if>
+			<if test="tenantId !=null and tenantId!=''"><!-- 权限 -->
+			    and t.tenantId = #{tenantId}
+			</if>
+		</trim>
+	</sql>
+	
+	<select id="getCustomersByTenantId" resultMap="CustomerMap">
+	    SELECT <include refid="BASIC_COLUMN_SQL"/> FROM customer c WHERE tenantid = #{tenantId}
+	</select>
+	<!-- 查询表中是否有数据 -->
+	<select id="queryByCustomercode" resultType="java.lang.Integer">
+	    select count(customercode) from customer
+	</select>
+	<!-- 根据codes删除客户数据 -->
+	<delete id="deleteCustomerByCodes" parameterType="java.util.List">
+	    delete from customer where customercode in 
+	     <foreach collection="codes" index="index" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+	</delete>
+	<!-- 添加或修改数据 -->
+    <insert id="saveOrUpdateCustomer">
+      INSERT INTO customer
+         (tenantid,customercode,customername,status,sitecode,updatetime,syntime,deleteflag,allname)
+         VALUES
+          <foreach collection="customers" item="item" index="index" separator=",">
+	    	  (#{item.tenantId},#{item.customerCode},#{item.customerName},#{item.status},#{item.siteCode},#{item.updateTime},#{item.synTime},#{item.deleteFlag},#{item.allName})
+	      </foreach>
+	      ON DUPLICATE KEY UPDATE customercode=values(customercode),customername=values(customername),status=values(status),sitecode=values(updatetime),
+	                              syntime=values(syntime),deleteflag=values(deleteflag),allname=values(allname)
+    </insert>
+    
+    	 <!-- 获取最后同步时间 -->
+	<select id="getCustLastSynTime" resultType="java.lang.String">
+	    SELECT MAX(syntime) AS syntime FROM customer
+	</select>
+	
+	<!-- 获取更新的客户数据 -->
+	<select id="getCustomerUpdateRecords" parameterType="Object" resultMap="CustomerMap">
+		SELECT 
+			<include refid="BASIC_COLUMN_SQL"></include> 
+		FROM customer
+		WHERE  1 = 1
+		<if test="tenantId != null">
+			AND tenantid=#{tenantId}  
+		</if>
+		<if test="siteCode != null and siteCode != ''">
+			AND sitecode = #{siteCode}  
+		</if>
+		<choose>
+			<!--  时间为空则，则查询所有可用未删除的记录  -->
+			<when test="synTime != null">AND syntime > #{synTime}  </when>
+			<otherwise>AND deleteFlag = 0 </otherwise>
+		</choose>
+	</select>
+</mapper>

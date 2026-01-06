@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.transit.goodstrack.IGoodsTrackDao">
+	<resultMap type="java.util.HashMap" id="findGoodsTrackMap">
+	    <result property="goodstrackingid" column="goodstrackingid"/>
+	    <result property="tenantid" column="tenantid"/>
+	    <result property="vehicleno" column="vehicleno"/>
+	    <result property="tracktime" column="tracktime"/>
+	    <result property="trackmode" column="trackmode"/>
+	    <result property="tracker" column="tracker"/>
+	    <result property="drivingstate" column="drivingstate"/>
+	    <result property="vehiclestate" column="vehiclestate"/>
+	    <result property="location" column="location"/>
+	    <result property="remark" column="remark"/>
+	    <result property="creator" column="creator"/>
+	    <result property="createtime" column="createtime"/>
+	</resultMap>
+	
+	<resultMap type="java.util.HashMap" id="findvehiclenoMap">        
+        <result column="vehicleno" property="vehicleNo"/>
+    </resultMap>
+    
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="GoodsTrack_Columns">
+	    <![CDATA[
+			goodstrackingid,
+		    tenantid,
+		    vehicleno,
+		    tracktime,
+		    trackmode,
+		    tracker,
+		    drivingstate,
+		    vehiclestate,
+		    location,
+		    remark,
+		    creator,
+		    createtime
+	    ]]>
+	</sql>
+	
+	<!-- 查询货物跟踪信息 -->
+	<sql id="GoodsTrack_Query_Where_Clause">
+		<trim suffixOverrides=",">
+			<if test="vehicleNo!=null and vehicleNo!=''">
+				and vehicleno like CONCAT('%',#{vehicleNo},'%')
+			</if>
+			<if test="startTrackTime!=null and startTrackTime!=''">
+				<![CDATA[and tracktime >= #{startTrackTime}]]>
+			</if>
+			<if test="endTrackTime!=null and endTrackTime!=''">
+				<![CDATA[ and tracktime <= #{endTrackTime}]]>
+			</if>
+		</trim>
+	</sql>
+	
+	<!-- 查询货物跟踪信息 -->
+    <select id="findGoodsTrack" resultMap="findGoodsTrackMap">
+		SELECT 
+		    <include refid="GoodsTrack_Columns"/>
+		FROM
+		    st_goodstracking
+	    WHERE  tenantid=#{tenantId}
+	    	<include refid="GoodsTrack_Query_Where_Clause"/>   
+	    ORDER BY createtime DESC	
+    </select>
+    
+    <!-- 更新跟踪货物信息 -->
+    <update id="updateGoodsTrack">
+        UPDATE st_goodstracking
+			SET
+			goodstrackingid = #{goodstrackingid},			
+			vehicleno = #{vehicleno},
+			tracktime = #{tracktime},
+			trackmode = #{trackmode},
+			tracker = #{tracker},
+			drivingstate = #{drivingstate},
+			vehiclestate = #{vehiclestate},
+			location = #{location},
+			remark = #{remark},
+			creator = #{creator},
+			createtime = #{createtime}
+		WHERE goodstrackingid = #{goodstrackingid} and tenantid = #{tenantid}
+    </update>
+    
+    <!-- 查询车牌号，从配载表中查询出发车网点是当前登录人的网点，且该车在车辆到达表中的arrivalState为空或0，表示车辆是在途的 -->
+    <select id="findVehicleno" resultType="String">
+        SELECT 
+		    stg.vehicleno
+		FROM
+		    sw_stowage stg
+			LEFT JOIN
+		    st_vehiclearrival va ON stg.stowageNo = va.stowageNo
+			AND stg.tenantId = va.tenantId
+		WHERE
+			va.arrivalstate != 1
+		AND stg.tenantId = #{tenantId}
+		AND stg.depaturebranch = #{branchCode}
+		GROUP BY stg.vehicleno
+    </select>
+    
+    <!-- 查询配载信息 -->
+	<resultMap type="java.util.HashMap" id="findStowageInfoMap">
+	    <result column="stowageno" property="stowageno"/>
+	    <result column="waybillno" property="waybillno"/>
+	    <result column="etd" property="etd"/>
+	    <result column="branchname" property="branchname"/>
+	    <result column="vehicleno" property="vehicleno"/>
+	    <result column="createtime" property="createtime"/>
+	    <result column="targetbranchname" property="targetbranchname"/>
+	     <result column="pdatime" property="pdatime"/>
+	</resultMap>
+	 <select id="findStowageInfo" resultMap="findStowageInfoMap">
+        select 
+		    st.stowageno,
+		    std.waybillno,
+		    st.etd,
+		    st.depaturebranch,
+		    st.vehicleno,
+		    st.createtime,
+		    st.targetbranch,
+		    st.eta,
+		    tb.operatetimeconvert as pdatime
+		FROM
+		    sw_stowage st
+		        left join
+		    sw_stowagedetail std ON st.stowageno = std.stowageno and st.tenantid = std.tenantid
+				LEFT JOIN 
+			pda_transitbill tb ON  std.waybillno = tb.orderno AND st.tenantid = tb.tenantid
+		where std.waybillno is not null
+		and st.tenantid=#{tenantId}		
+		<if test="waybillno != null">
+			and std.waybillno=#{waybillno}
+		</if>
+		group by std.stowageno
+		order by st.createtime asc
+    </select>
+    <!-- <select id="findStowageInfo" resultMap="findStowageInfoMap">
+        select 
+		    st.stowageno,
+		    std.waybillno,
+		    st.etd,
+		    pb.branchname,
+		    st.vehicleno,
+		    st.createtime,
+		    pb1.branchname as targetbranchname,
+		    st.eta,
+		    tb.operatetimeconvert as pdatime
+		FROM
+		    sw_stowage st
+		        left join
+		    sw_stowagedetail std ON st.stowageno = std.stowageno and st.tenantid = std.tenantid
+				left join
+			cl_paas.pub_branch pb on st.depaturebranch = pb.branchcode and st.tenantid = pb.tenantid
+				left join
+			cl_paas.pub_branch pb1 on st.targetbranch = pb1.branchcode and st.tenantid = pb1.tenantid
+				LEFT JOIN 
+			pda_transitbill tb ON  std.waybillno = tb.orderno AND st.tenantid = tb.tenantid
+		where std.waybillno is not null
+		and st.tenantid=#{tenantId}		
+		<if test="waybillno != null">
+			and std.waybillno=#{waybillno}
+		</if>
+		group by std.stowageno
+		order by st.createtime asc
+    </select> -->
+    
+    <!-- 查询签收状态 -->
+    <resultMap type="java.util.HashMap" id="findSignedStateMap">
+        <result column="signedpeople" property="signedpeople"/>
+        <result column="signdate" property="signdate"/>
+        <result column="waybillno" property="waybillno"/>
+        <result column="pdatime" property="pdatime"/>
+    </resultMap>
+    <select id="findSignedState" resultMap="findSignedStateMap">
+        SELECT sf.signedpeople,sf.signdate,sf.waybillno,sf.createtime,tb.operatetimeconvert as pdatime FROM st_signfor sf
+		LEFT JOIN pda_transitbill tb ON  sf.waybillno = tb.orderno AND sf.tenantid = tb.tenantid
+		WHERE sf.tenantid=#{tenantId}
+		<if test="waybillno != null">
+			AND sf.waybillno=#{waybillno}
+		</if>
+    </select>
+    
+    <!-- 查询货物到达状态 -->
+    <resultMap type="java.util.HashMap" id="findGoodsArrivalStateMap">
+        <result column="branchname" property="branchname"/>
+        <result column="operatetime" property="operatetime"/>
+        <result column="waybillno" property="waybillno"/>
+        <result column="pdatime" property="pdatime"/>
+    </resultMap>
+    <select id="findGoodsArrivalState" resultMap="findGoodsArrivalStateMap">
+       SELECT 
+		    stg.branchcode, stg.operatetime,stg.waybillno,stg.createtime,tb.operatetimeconvert as pdatime
+		FROM
+		    st_goodsarrival stg
+		    LEFT JOIN pda_transitbill tb ON  stg.waybillno = tb.orderno AND stg.tenantid = tb.tenantid
+		WHERE stg.tenantid=#{tenantId}
+		<if test="waybillno != null">
+			AND stg.waybillno=#{waybillno}
+		</if>
+		GROUP BY stg.branchcode
+		ORDER BY stg.createtime desc
+    </select>
+    <!-- <select id="findGoodsArrivalState" resultMap="findGoodsArrivalStateMap">
+       SELECT 
+		    pb.branchname, stg.operatetime,stg.waybillno,stg.createtime,tb.operatetimeconvert as pdatime
+		FROM
+		    st_goodsarrival stg
+		        left join 
+		    cl_paas.pub_branch pb ON stg.branchcode = pb.branchcode and stg.tenantid = pb.tenantid
+		    LEFT JOIN pda_transitbill tb ON  stg.waybillno = tb.orderno AND stg.tenantid = tb.tenantid
+		WHERE stg.tenantid=#{tenantId}
+		AND pb.tenantid=#{tenantId}
+		<if test="waybillno != null">
+			AND stg.waybillno=#{waybillno}
+		</if>
+		GROUP BY stg.branchcode
+		ORDER BY stg.createtime desc
+    </select> -->
+    
+    <!-- 查询送货（派送状态） -->
+        <resultMap type="java.util.HashMap" id="findDeliveryStateMap">
+        <result column="deliverytime" property="deliverytime"/>
+        <result column="branchname" property="branchname"/>
+        <result column="driver" property="driver"/>
+        <result column="drivertel" property="drivertel"/>
+        <result column="waybillno" property="waybillno"/>
+         <result column="pdatime" property="pdatime"/>
+    </resultMap>
+    <select id="findDeliveryState" resultMap="findDeliveryStateMap">
+        SELECT 
+		    e.deliverytime, e.branchcode, e.driver, e.drivertel,e.createtime,t.waybillno,tb.operatetimeconvert as pdatime
+		FROM
+		    st_delivery e
+		        LEFT JOIN
+		    st_deliverydetail t ON e.deliveryno = t.deliveryno and e.tenantid = t.tenantid
+		    LEFT JOIN pda_transitbill tb ON  t.waybillno = tb.orderno AND e.tenantid = tb.tenantid
+		WHERE e.tenantid=#{tenantId}
+		<if test="waybillno != null">
+			AND t.waybillno=#{waybillno}
+		</if>
+    </select>
+ <!--    <select id="findDeliveryState" resultMap="findDeliveryStateMap">
+        SELECT 
+		    e.deliverytime, pb.branchname, e.driver, e.drivertel,e.createtime,t.waybillno,tb.operatetimeconvert as pdatime
+		FROM
+		    st_delivery e
+		        LEFT JOIN
+		    st_deliverydetail t ON e.deliveryno = t.deliveryno and e.tenantid = t.tenantid
+		        LEFT JOIN
+		    cl_paas.pub_branch pb ON e.branchcode = pb.branchcode and e.tenantid = pb.tenantid
+		        AND e.tenantid = pb.tenantid
+		    LEFT JOIN pda_transitbill tb ON  t.waybillno = tb.orderno AND e.tenantid = tb.tenantid
+		WHERE e.tenantid=#{tenantId}
+		<if test="waybillno != null">
+			AND t.waybillno=#{waybillno}
+		</if>
+    </select> -->
+ 
+    <select id="findvehicleno" resultMap="findvehiclenoMap">
+      SELECT distinct s.vehicleno 
+      FROM sw_stowage s inner join st_vehiclearrival v on s.stowageno = v.stowageno and s.tenantid = v.tenantid
+      WHERE 
+      v.arrivalstate = #{arrivalState}
+      AND s.depaturebranch = #{branchCode}
+      AND s.tenantid = #{tenantId}             
+    </select>
+    
+    <resultMap type="java.util.HashMap" id="findStowagenoMap">        
+        <result column="tenantid" property="tenantid"/>
+        <result column="stowageno" property="stowageno"/>
+    </resultMap>
+    
+    <select id="findStowageno" resultMap="findStowagenoMap">
+        SELECT tenantid,stowageno FROM sw_stowagedetail 
+        WHERE 
+        waybillno = #{wayBillNo}
+        AND tenantid = #{tenantId}      
+    </select>
+    
+</mapper>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.tms.financialcenter.IFinRoutePayableDetailDao">
+    
+    <!-- 干线费用应付确认明细 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.tms.financialcenter.FinRoutePayableDetail">
+		<result column="detailid" property="detailId" />
+		<result column="confirmid" property="confirmId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="stowageno" property="stowageNo" />
+		<result column="needpayamount" property="needPayAmount" />
+		<result column="createtime" property="createTime" />
+	</resultMap>
+	
+	
+	<!--干线费应付明细新增   -->
+	<insert id="insertFinRoutePaymentDetail" parameterType="Object">
+		INSERT INTO fin_routepayabledetail(detailid,confirmid,tenantid,stowageno,needpayamount) VALUES(#{detailId},#{confirmId},#{tenantId},#{stowageNo},#{needPayAmount})
+	</insert>
+	 
+	<select id="findFinRoutePaymentDetail" resultMap="BaseResultMap">
+		SELECT sw.stowageno,
+	       sw.tenantid,
+	       via.needpay 	needpayamount,
+	       sw.createtime createtime
+		FROM sw_stowage sw
+		LEFT JOIN sw_stowageviaroutes via ON sw.stowageno=via.stowageno AND sw.tenantid=via.tenantid
+	<!-- 	WHERE sw.stowageno 
+					<if test="confirmState!=null and confirmState == 0">
+							NOT IN    
+					</if>
+					<if test="confirmState!=null and confirmState == 1">
+							IN    
+					</if>
+		    ( SELECT findeail.stowageno
+		     FROM fin_routepayabledetail findeail
+		     WHERE findeail.tenantid = #{tenantId} )
+		     
+     -->
+     	WHERE 
+     		sw.tenantid = #{tenantId}
+			<if test="confirmState!=null and confirmState == 0">
+				AND (
+					sw.stowageno   NOT IN  
+					(
+					 SELECT findeail.stowageno 
+					FROM fin_routepayabledetail findeail 
+					WHERE findeail.tenantid = #{tenantId} 
+					)  
+						OR
+					via.branchcode NOT IN 
+				 	(  
+				 	SELECT finconfirm.receivebranch 
+				 	FROM fin_routepayabledetail f 
+				 	LEFT JOIN fin_routepayableconfirm finconfirm ON finconfirm.confirmid = f.confirmid AND finconfirm.tenantid = f.tenantid
+		    		WHERE f.tenantid =  #{tenantId}   AND f.stowageno = sw.stowageno 
+		    		)
+		    	 ) 
+			</if>
+			<if test="confirmState!=null and confirmState == 1">
+				AND sw.stowageno IN 
+				( 
+				SELECT findeail.stowageno 
+				FROM fin_routepayabledetail findeail 
+				WHERE findeail.tenantid = #{tenantId} 
+				)   
+			</if>
+		  AND sw.jobtype = 1
+		  AND via.branchcode != sw.depaturebranch
+		  AND sw.depaturebranch = #{depatureBranch}
+		  AND via.branchcode = #{receiveBranch}
+	</select>
+</mapper>

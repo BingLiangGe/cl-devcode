@@ -1,0 +1,662 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.collectionfee.IGoodsPayMentCollectDao">
+    
+    <resultMap type="java.util.HashMap" id="getwaybillInfoMap">
+        <result column="waybillno" property="waybillNo"/>
+        <result column="goodspayment" property="goodsPayment"/>
+        <result column="senderbranch" property="senderBranch"/>
+        <result column="receiverBranch" property="receiverBranch"/>
+    </resultMap>
+    
+    <resultMap type="java.util.HashMap" id="getgoodsInfoMap">
+        <result column="goodsname" property="goodsName"/>
+        <result column="weight" property="weight"/>
+        <result column="volume" property="volume"/>
+        <result column="quantity" property="quantity"/>
+        <result column="packagetypename" property="packagetypename"/>
+    </resultMap>
+    
+     <resultMap type="java.util.HashMap" id="getwayBillInfoMap">
+        <result column="waybillno" property="waybillNo"/>
+        <result column="sendercustomer" property="senderCustomer"/>
+        <result column="sendertel" property="senderTel"/>
+        <result column="pickupaddress" property="pickupAddress"/>
+        <result column="createtime" property="createTime"/>       
+        <result column="receivercustomer" property="receiverCustomer"/>
+        <result column="receivertel" property="receiverTel"/>
+        <result column="receiveraddress" property="receiverAddress"/>
+        <result column="goodspayment" property="goodsPayment"/>
+        <result column="totalamount" property="totalAmount"/>        
+        <result column="deliveryno" property="deliveryNo"/>
+        <result column="vehiclesupplier" property="vehicleSupplier"/>
+        <result column="vehicleno" property="vehicleNo"/>
+        <result column="deliverytime" property="deliveryTime"/>
+        <result column="branchcode" property="branchCode"/>
+         <result column="backbilltime" property="backBillTime"/>
+        <result column="driver" property="driver"/>
+        <result column="drivertel" property="driverTel"/>                        
+    </resultMap>
+    
+    <resultMap type="java.util.HashMap" id="getsendGoodsPayInfoMap">
+        <result column="num" property="num"/>
+        <result column="collectid" property="collectId"/>
+        <result column="waybillno" property="waybillNo"/>
+        <result column="collectamount" property="collectAmount"/>
+        <result column="collectdifference" property="collectDifference"/>
+        <result column="collectstate" property="paymentState"/>
+        <result column="paymethod" property="payMethod"/>
+        <result column="senderbranch" property="senderBranch"/>
+        <result column="sendercustomer" property="senderCustomer"/>
+        <result column="receiverbranch" property="receiverBranch"/>
+        <result column="collector" property="collector"/>
+        <result column="collectdate" property="collectDate"/>
+        <result column="createtime" property="createTime"/>
+        <result column="goodspayment" property="goodsPayment"/>
+        <result column="targetcollectstate" property="targetCollectState"/>       
+    </resultMap>
+
+    <resultMap type="java.util.HashMap" id="getwaybillNoMap">   
+        <result column="waybillno" property="waybillNo"/>
+        <result column="sendsettlementcenter" property="sendsettlementcenter"/>
+        <result column="receiversettlementcenter" property="receiversettlementcenter"/>        
+        <result column="receivercustomer" property="receiverCustomer"/>
+        <result column="senderbranch" property="senderBranch"/>
+        <result column="sendercustomer" property="senderCustomer"/>
+        <result column="receiverbranch" property="receiverBranch"/>
+        <result column="createtime" property="createTime"/>
+        <result column="goodspayment" property="goodsPayment"/>  
+        
+    </resultMap>
+  
+    <resultMap type="java.util.HashMap" id="getPaymentMonitorMap">     
+        <result column="waybillno" property="waybillNo"/>
+        <result column="branchcode" property="nowBranchCode"/>
+        <result column="locationbranch" property="locationBranch"/>
+        <result column="status" property="status"/>        
+        <result column="realamount" property="realAmount"/>
+        <result column="paytime" property="paytime"/>
+        <result column="collectdifference" property="collectDifference"/>
+        <result column="businessman" property="businessMan"/>  
+    </resultMap>
+    
+    <resultMap type="java.util.HashMap" id="getPaymentMap">      
+        <result column="waybillno" property="waybillNo"/>
+        <result column="payamount" property="payAmount"/> 
+        <result column="goodspayment" property="goodsPayment"/>             
+    </resultMap>
+   
+    <select id="findWayBillDetail" resultMap="getwaybillInfoMap">   
+        select w.waybillno, w.goodspayment ,w.senderbranch,w.receiverbranch
+        from wb_waybill w 
+        where w.waybillno = #{waybillNo}
+        and w.tenantId = #{tenantId} 
+    </select>
+    
+    <select id="findWayBillGoods" resultMap="getgoodsInfoMap">
+        SELECT g.goodsname ,g.weight ,g.volume ,g.quantity , p.packagetypename 
+        FROM wb_waybillgoods g LEFT JOIN pub_packagetype p ON g.packagetypeid = p.packagetypeid AND g.tenantid = p.tenantid	
+        WHERE g.waybillno = #{waybillNo}
+        AND g.tenantId = #{tenantId} 
+    </select>
+        
+    <select id="findWayBill" resultMap="getwayBillInfoMap">
+        SELECT 
+        w.waybillno,w.sendercustomer,w.sendertel,w.pickupaddress,w.createtime,w.receivercustomer,w.receivertel,w.receiveraddress,w.goodspayment,w.totalamount,d.deliveryno,d.vehiclesupplier,
+        d.vehicleno,d.deliverytime,d.branchcode,d.backbilltime,d.driver,d.drivertel 
+        FROM st_deliverydetail s
+        
+        LEFT JOIN st_delivery d ON s.deliveryno = d.deliveryno AND s.tenantid = d.tenantid		
+        LEFT JOIN wb_waybill w ON s.waybillno = w.waybillno AND s.tenantid = w.tenantid
+        
+        WHERE 
+        w.waybillno = #{waybillNo} 
+        AND s.tenantId = #{tenantId} 
+        
+    </select>
+    
+      <select id="findWayBillbyNo" resultMap="getwayBillInfoMap">
+        SELECT 
+        w.waybillno,w.sendercustomer,w.sendertel,w.pickupaddress,w.createtime,w.receivercustomer,w.receivertel,w.receiveraddress,w.goodspayment,w.totalamount
+        FROM wb_waybill w                          
+        WHERE 
+        w.waybillno = #{waybillNo} 
+        AND w.tenantId = #{tenantId}         
+    </select>
+    
+    <select id="findSendGoodsPayid"  resultMap="getsendGoodsPayInfoMap">
+        SELECT g.collectid FROM fin_goodspaymentcollect g 
+        WHERE g.waybillno = #{waybillNo}
+        AND g.tenantId = #{tenantId}
+    </select>
+    
+    <insert id="saveGoodsPayMentAccount">
+        insert into fin_goodspaymentaccount 
+        (tenantid,
+        branchcode,
+        waybillno,
+        payamount,
+        paymethod,
+        targetcollectstate,
+        paytarget,
+        collectdifference
+        )
+         value 
+         (#{tenantId},
+         #{branchCode},
+         #{waybillNo},
+         #{payAmount},
+         #{payMethod},
+         #{targetCollectState},
+         #{payTarget},
+         #{collectDifference}
+         )
+    </insert>
+    
+    <select id="findSendGoodsPay" resultMap="getsendGoodsPayInfoMap">
+        SELECT g.collectid,g.waybillno,g.collectamount,g.collectdifference,g.collectstate,g.paymethod,w.senderbranch,w.sendercustomer,w.receiverbranch,w.goodspayment
+        FROM fin_goodspaymentcollect g 
+        LEFT JOIN wb_waybill w ON g.waybillno = w.waybillno and g.tenantid = w.tenantid
+        WHERE w.senderbranch = #{senderBranch}
+        AND g.collectstate = #{collectState}
+        AND g.tenantid = #{tenantId}
+        <if test="startTime != null">
+			<![CDATA[ AND w.createtime >= #{startTime} ]]>
+		</if>
+		<if test="endTime != null">
+			<![CDATA[ AND w.createtime <= #{endTime} ]]>
+		</if>	      
+    </select>
+    
+     <update id="confirmsendgoodspay">
+        UPDATE fin_goodspaymentcollect SET
+        collectstate = #{paymentState},
+        senderconfirm = #{senderConfirm},
+        updatetime = #{updateTime},
+        updateuser = #{updateUser}
+        WHERE 
+		collectid = #{collectId} 
+	    AND tenantid = #{tenantId}                          
+    </update>
+  
+      
+    <insert id="saveSendPiecesFee">
+        INSERT INTO fin_goodspaymentcollect
+        (
+        tenantid,
+        branchcode,
+        waybillno,
+        collectamount,
+        paymethod,
+        collectdate,
+        collector,
+        collectdifference,
+        collectstate,
+        updatetime,
+        updateuser
+        ) 
+        VALUES          
+			(							
+			#{tenantId},
+			#{branchCode},
+			#{waybillNo},
+			#{collectAmount},
+			#{payMethod},
+			#{collectDate},
+			#{collector},
+			#{collectDifference},
+			#{paymentState},
+			#{updateTime},
+			#{updateUser}			
+			)	 
+    </insert>
+    
+    <select id="findsendGoodsPayInfo"  resultMap="getsendGoodsPayInfoMap">
+     SELECT g.collectid,g.waybillno,g.collectamount,g.collectdifference,g.collectstate,g.paymethod,g.collector,g.collectdate,w.createtime,w.senderbranch,w.receiverbranch,w.goodspayment
+     FROM wb_waybill w 
+     LEFT JOIN  fin_goodspaymentcollect g ON g.waybillno = w.waybillno AND w.tenantid = g.tenantid
+     LEFT JOIN pub_branch rb ON w.receiverbranch = rb.branchcode AND w.tenantid =rb.tenantid     
+     WHERE  g.waybillno IS NOT NULL   
+     AND w.tenantid = #{tenantId}          
+     <choose>		
+	    <when test="waybillNos != null and waybillNos.size > 0">
+		      AND w.waybillno in
+		     <foreach collection="waybillNos" index="index" item="item" open="(" separator="," close=")">
+		         #{item}
+		     </foreach>       		       				
+	    </when>		            			    		    		  		    
+        <otherwise>         
+	         <if test="senderBranch != null and senderBranch != ''">
+					AND w.senderbranch = #{senderBranch}
+			 </if>
+			 <if test="receiverBranch != null and receiverBranch != ''">
+					AND w.receiverbranch = #{receiverBranch}
+			 </if>
+			 <if test="innerCode != null and innerCode != ''">
+			     AND rb.innercode LIKE CONCAT(#{innerCode}, '%')
+			 </if>
+			 <if test="collectState != null and collectState != ''">
+					AND g.collectstate = #{collectState}
+			 </if>
+			 <if test="stateType == 1">
+					AND w.state = #{state}
+			 </if>
+			 <if test="stateType == 2">
+					AND w.state != #{state}
+			 </if>				
+			 <if test="startTime != null">
+			   <![CDATA[ AND w.createtime >= #{startTime} ]]>
+		     </if>
+		     <if test="endTime != null">
+			   <![CDATA[ AND w.createtime <= #{endTime} ]]>
+		     </if>			 	           
+        </otherwise> 
+    </choose>  
+    </select>
+    
+    <update id="modifygoodspaymentcollect">
+        UPDATE fin_goodspaymentcollect SET
+        paymethod = #{payMethod},
+        collectamount = #{collectAmount},
+        collectdifference = #{collectDifference},
+        updatetime = #{updateTime},
+        updateuser = #{updateUser}
+        WHERE 
+		collectid = #{collectId} 
+	    AND tenantid = #{tenantId}                          
+     </update>
+    
+     <select id="findCount" resultMap="getsendGoodsPayInfoMap">
+     SELECT count(*) as num
+     FROM fin_goodspaymentaccount f
+     where f.tenantid = #{tenantId}
+     and f.waybillno = #{waybillNo}
+     AND f.targetcollectstate != '0'        
+     </select>
+    
+     <delete id="deleteGoodsPaymentaCcount">
+       DELETE FROM fin_goodspaymentaccount 
+       where waybillno = #{waybillNo}      
+       AND tenantid = #{tenantId}           
+     </delete>
+     
+     <delete id="deleteGoodPaymentCollect">
+       DELETE FROM fin_goodspaymentcollect 
+       where waybillno = #{waybillNo}
+       AND tenantid = #{tenantId}           
+     </delete>
+    
+     <select id="findPaymentMonitor" resultMap="getPaymentMonitorMap">
+         SELECT dbs.waybillno,dbs.branchcode,dbs.locationbranch,dbs.status,dbs.realamount,dbs.paytime,dbs.collectdifference,dbs.businessman
+         FROM
+         (
+         SELECT a.waybillno,a.branchcode,a.branchcode AS locationbranch,'派件已收' AS STATUS,a.collectamount AS realamount,a.collectdate AS paytime,a.collectdifference,a.updateuser AS businessman 
+         FROM fin_goodspaymentcollect a 
+         WHERE a.tenantid= #{tenantId}
+         AND a.collectstate=1
+           
+         UNION
+         SELECT b.waybillno,CASE b.targetcollectstate WHEN 0 THEN b.branchcode WHEN 1 THEN b.branchcode WHEN 2 THEN b.branchcode END AS branchcode, 
+         CASE b.targetcollectstate WHEN 0 THEN b.branchcode WHEN 1 THEN b.branchcode WHEN 2 THEN b.paytarget END AS locationbranch,
+         CASE b.targetcollectstate WHEN 0 THEN '未付' WHEN 1 THEN '已付' WHEN 2 THEN '已收' END AS STATUS, b.payamount AS realamount,b.paytime,b.collectdifference,
+         CASE b.targetcollectstate WHEN 0 THEN b.targetCollector WHEN 1 THEN b.payer WHEN 2 THEN b.targetCollector END AS businessman
+         
+         FROM fin_goodspaymentaccount b 
+         WHERE b.tenantid = #{tenantId}
+         
+         ) dbs
+         WHERE 1=1          
+         AND dbs.waybillno = #{waybillNo}		 
+        ORDER BY dbs.waybillno,dbs.paytime DESC LIMIT 1
+     </select>
+      
+     <select id="findWaybillNo" resultMap="getwaybillNoMap">
+        SELECT g.waybillno,sb.settlementcenter as sendsettlementcenter,rb.settlementcenter as receiversettlementcenter,w.createtime,
+               w.sendercustomer,w.receivercustomer,w.goodspayment,w.senderbranch,w.receiverbranch
+        FROM wb_waybill w 
+        LEFT JOIN  fin_goodspaymentcollect g ON g.waybillno = w.waybillno AND w.tenantid = g.tenantid
+        LEFT JOIN pub_branch sb ON w.senderbranch = sb.branchcode AND w.tenantid =sb.tenantid
+        LEFT JOIN pub_branch rb ON w.receiverbranch = rb.branchcode AND w.tenantid =rb.tenantid        
+        WHERE  g.waybillno IS NOT NULL        
+        AND w.tenantid = #{tenantId}          
+       <choose>		
+	    <when test="waybillNos!=null and waybillNos.size>0">
+		      AND g.waybillno in
+		     <foreach collection="waybillNos" index="index" item="item" open="(" separator="," close=")">
+		         #{item}
+		     </foreach>       		       				
+	    </when>		            			    		    		  		    
+        <otherwise>         
+	         <if test="senderBranch != null and senderBranch != ''">
+					AND w.senderbranch = #{senderBranch}
+			 </if>
+			 <if test="receiverBranch != null and receiverBranch != ''">
+					AND w.receiverbranch = #{receiverBranch}
+			 </if>
+			 
+			 <if test="senderCustomer != null and senderCustomer != ''">
+					AND w.sendercustomer = #{senderCustomer}
+			 </if>
+			 <if test="receiverCustomer != null and receiverCustomer != ''">
+					AND w.receivercustomer = #{receiverCustomer}
+			 </if>
+			 
+			 <if test="innerCode != null and innerCode != ''">
+			     AND rb.innercode LIKE CONCAT(#{innerCode}, '%')
+			 </if>						 
+			 <if test="startTime != null">
+			   <![CDATA[ AND w.createtime >= #{startTime} ]]>
+		     </if>
+		     <if test="endTime != null">
+			   <![CDATA[ AND w.createtime <= #{endTime} ]]>
+		     </if>			 	           
+        </otherwise>        
+    </choose>
+   </select>
+   
+   <select id="findWaybillNotpay"  resultMap="getwaybillNoMap">
+     select a.waybillno,w.createtime,w.sendercustomer,w.receivercustomer,w.goodspayment,w.senderbranch,w.receiverbranch 
+     from st_signfor a
+	 inner join wb_waybill w on a.waybillno=w.waybillno and a.tenantid=w.tenantid
+	 left join fin_goodspaymentcollect c on a.waybillno=c.waybillno AND a.tenantid=c.tenantid
+	 where a.tenantid = #{tenantId} 
+	 and c.waybillno is null
+	 and w.goodspayment is not null
+	    and (w.senderbranch IN (
+		      		         SELECT branchcode FROM pub_branch 
+		      		         WHERE innercode LIKE CONCAT((SELECT innercode FROM pub_branch WHERE branchcode = #{branchCode} 
+		      		         AND tenantid = #{tenantId}),'%'))
+	    or w.receiverbranch in (
+		      		         select branchcode from pub_branch 
+		      		         where innercode like concat((select innercode from pub_branch where branchcode = #{branchCode} 
+		      		         and tenantid = #{tenantId}),'%')))    
+   <choose>		
+	    <when test="waybillNos!=null and waybillNos.size>0">
+		      AND a.waybillno in
+		     <foreach collection="waybillNos" index="index" item="item" open="(" separator="," close=")">
+		         #{item}
+		     </foreach>       		       				
+	    </when>		            			    		    		  		    
+        <otherwise>         
+	         <if test="senderBranch != null and senderBranch != ''">
+					AND w.senderbranch = #{senderBranch}
+			 </if>
+			 <if test="receiverBranch != null and receiverBranch != ''">
+					AND w.receiverbranch = #{receiverBranch}
+			 </if>		
+			 <if test="senderCustomer != null and senderCustomer != ''">
+					AND w.sendercustomer = #{senderCustomer}
+			 </if>
+			 <if test="receiverCustomer != null and receiverCustomer != ''">
+					AND w.receivercustomer = #{receiverCustomer}
+			 </if>			 								 
+			 <if test="startTime != null">
+			   <![CDATA[ AND w.createtime >= #{startTime} ]]>
+		     </if>
+		     <if test="endTime != null">
+			   <![CDATA[ AND w.createtime <= #{endTime} ]]>
+		     </if>			 	           
+        </otherwise>        
+    </choose>     
+   </select>
+     
+  <!--   <select id="findWaybillNotpay"  resultMap="getwaybillNoMap">
+  SELECT s.waybillno,w.createtime,
+               w.sendercustomer,w.receivercustomer,w.goodspayment,w.senderbranch,w.receiverbranch
+   FROM cl_tms.st_signfor s
+   LEFT JOIN fin_goodspaymentcollect g ON s.waybillno = g.waybillno AND s.tenantid=g.tenantid
+   LEFT JOIN wb_waybill w ON s.waybillno = w.waybillno AND s.tenantid=w.tenantid       
+   WHERE 1=1 
+   AND s.tenantid = #{tenantId}
+   AND g.waybillno IS NULL
+   <if test="branchCode != null and queryType == 1 and branchCode.size>0">
+		       And s.branchcode in
+		   <foreach collection="branchCode" index="index" item="item" open="(" separator="," close=")">
+		     #{item}
+		   </foreach>		         	     		
+	</if>
+   <choose>		
+	    <when test="waybillNos!=null and waybillNos.size>0">
+		      AND s.waybillno in
+		     <foreach collection="waybillNos" index="index" item="item" open="(" separator="," close=")">
+		         #{item}
+		     </foreach>       		       				
+	    </when>		            			    		    		  		    
+        <otherwise>         
+	         <if test="senderBranch != null and senderBranch != ''">
+					AND w.senderbranch = #{senderBranch}
+			 </if>			
+			 <if test="senderCustomer != null and senderCustomer != ''">
+					AND w.sendercustomer = #{senderCustomer}
+			 </if>
+			 <if test="receiverCustomer != null and receiverCustomer != ''">
+					AND w.receivercustomer = #{receiverCustomer}
+			 </if>			 								 
+			 <if test="startTime != null">
+			   <![CDATA[ AND w.createtime >= #{startTime} ]]>
+		     </if>
+		     <if test="endTime != null">
+			   <![CDATA[ AND w.createtime <= #{endTime} ]]>
+		     </if>			 	           
+        </otherwise>        
+    </choose>     
+   </select>-->
+   
+   <select id="findWaybillNotpaysettlementcenter"  resultMap="getwaybillNoMap">
+        SELECT w.waybillno,sb.settlementcenter as sendsettlementcenter,rb.settlementcenter as receiversettlementcenter
+        FROM wb_waybill w        
+        LEFT JOIN pub_branch sb ON w.senderbranch = sb.branchcode AND w.tenantid =sb.tenantid
+        LEFT JOIN pub_branch rb ON w.receiverbranch = rb.branchcode AND w.tenantid =rb.tenantid        
+        WHERE    
+        w.tenantid = #{tenantId}
+        AND w.waybillno = #{waybillNo}
+   </select>
+  
+   <select id="findUncollectedBillNo"  resultMap="getPaymentMap">
+        SELECT a.waybillno,'派件已收' AS STATUS,(w.goodspayment-a.collectamount) AS payamount     
+        FROM fin_goodspaymentcollect a 
+        LEFT JOIN  wb_waybill w ON a.waybillno = w.waybillno and a.tenantid = w.tenantid
+        WHERE a.tenantid= #{tenantId}
+        and a.branchcode = #{branchCode}
+        AND a.collectstate=1                    		     
+	  <choose>  
+       <when test="waybillNos != null and waybillNos.size > 0">
+             AND a.waybillno in
+		     <foreach collection="waybillNos" index="index" item="item" open="(" separator="," close=")">
+		         #{item}
+		     </foreach>  
+       </when>
+        <otherwise>
+        	 <if test="senderBranch != null and senderBranch != ''">
+					AND w.senderbranch = #{senderBranch}
+			 </if>
+			 <if test="receiverBranch != null and receiverBranch != ''">
+					AND w.receiverbranch = #{receiverBranch}
+			 </if>		
+			 <if test="startTime != null">
+			   <![CDATA[ AND w.createtime >= #{startTime} ]]>
+		     </if>
+		     <if test="endTime != null">
+			   <![CDATA[ AND w.createtime <= #{endTime} ]]>
+		     </if>                  
+        </otherwise>         
+       </choose>	     		           
+   </select>
+   
+   <select id="findUncollectedBillNotwo"  resultMap="getPaymentMap">
+     select a.waybillno,w.goodspayment
+     from st_signfor a
+	 inner join wb_waybill w on a.waybillno=w.waybillno and a.tenantid=w.tenantid
+	 left join fin_goodspaymentcollect c on a.waybillno=c.waybillno AND a.tenantid=c.tenantid
+	 where a.tenantid = #{tenantId} 
+	 and c.waybillno is null
+	 and w.goodspayment is not null
+	 and a.branchcode = #{branchCode}
+   <choose>		
+	    <when test="waybillNos!=null and waybillNos.size>0">
+		      AND a.waybillno in
+		     <foreach collection="waybillNos" index="index" item="item" open="(" separator="," close=")">
+		         #{item}
+		     </foreach>       		       				
+	    </when>		            			    		    		  		    
+        <otherwise>         
+	         <if test="senderBranch != null and senderBranch != ''">
+					AND w.senderbranch = #{senderBranch}
+			 </if>
+			 <if test="receiverBranch != null and receiverBranch != ''">
+					AND w.receiverbranch = #{receiverBranch}
+			 </if>		
+			 <if test="senderCustomer != null and senderCustomer != ''">
+					AND w.sendercustomer = #{senderCustomer}
+			 </if>
+			 <if test="receiverCustomer != null and receiverCustomer != ''">
+					AND w.receivercustomer = #{receiverCustomer}
+			 </if>			 								 
+			 <if test="startTime != null">
+			   <![CDATA[ AND w.createtime >= #{startTime} ]]>
+		     </if>
+		     <if test="endTime != null">
+			   <![CDATA[ AND w.createtime <= #{endTime} ]]>
+		     </if>			 	           
+        </otherwise>        
+    </choose>         		           
+   </select>
+  
+   
+   <select id="findcollectedUnGivenBillNo"  resultMap="getPaymentMap">
+       SELECT s.waybillno,s.payamount FROM 
+       (
+       SELECT c.waybillno ,c.collectamount AS payamount FROM fin_goodspaymentcollect c 
+       LEFT JOIN fin_goodspaymentaccount a ON c.tenantid=a.tenantid AND c.branchcode=a.branchcode AND c.waybillno=a.waybillno
+       LEFT JOIN wb_waybill w ON c.waybillno = w.waybillno AND c.tenantid =w.tenantid
+       WHERE c.collectstate=2 
+       AND a.targetcollectstate = 0
+       AND c.branchcode=#{branchCode}
+       AND c.tenantid = #{tenantId}
+       <choose>  
+       <when test="waybillNos != null and waybillNos.size > 0">
+             AND c.waybillno in
+		     <foreach collection="waybillNos" index="index" item="item" open="(" separator="," close=")">
+		         #{item}
+		     </foreach>  
+       </when>
+        <otherwise>
+        	 <if test="senderBranch != null and senderBranch != ''">
+					AND w.senderbranch = #{senderBranch}
+			 </if>
+			 <if test="receiverBranch != null and receiverBranch != ''">
+					AND w.receiverbranch = #{receiverBranch}
+			 </if>		
+			 <if test="startTime != null">
+			   <![CDATA[ AND w.createtime >= #{startTime} ]]>
+		     </if>
+		     <if test="endTime != null">
+			   <![CDATA[ AND w.createtime <= #{endTime} ]]>
+		     </if>                  
+        </otherwise>         
+      </choose>	 
+             
+       UNION
+       SELECT a1.waybillno,a1.payamount FROM fin_goodspaymentaccount a1
+       INNER JOIN fin_goodspaymentaccount a2 ON a1.tenantid=a2.tenantid AND a1.paytarget=a2.branchcode AND a1.waybillno=a2.waybillno
+       LEFT JOIN wb_waybill w ON a1.waybillno = w.waybillno AND a1.tenantid =w.tenantid
+       WHERE a1.targetcollectstate=2 AND a2.targetcollectstate=0
+       AND a1.paytarget=#{branchCode}
+       AND a1.tenantid = #{tenantId}
+       <choose>  
+       <when test="waybillNos != null and waybillNos.size > 0">
+             AND a1.waybillno in
+		     <foreach collection="waybillNos" index="index" item="item" open="(" separator="," close=")">
+		         #{item}
+		     </foreach>  
+       </when>
+        <otherwise>
+        	 <if test="senderBranch != null and senderBranch != ''">
+					AND w.senderbranch = #{senderBranch}
+			 </if>
+			 <if test="receiverBranch != null and receiverBranch != ''">
+					AND w.receiverbranch = #{receiverBranch}
+			 </if>		
+			 <if test="startTime != null">
+			   <![CDATA[ AND w.createtime >= #{startTime} ]]>
+		     </if>
+		     <if test="endTime != null">
+			   <![CDATA[ AND w.createtime <= #{endTime} ]]>
+		     </if>                  
+        </otherwise>         
+      </choose>	 
+             
+       ) s
+       WHERE 1=1                       
+   </select>
+     
+    
+   <select id="findcollectedGivenBillNo"  resultMap="getPaymentMap">
+      SELECT s.waybillno,s.payamount FROM 
+      (
+      SELECT c.waybillno , c.branchcode ,c.collectamount AS payamount FROM fin_goodspaymentcollect c 
+      INNER JOIN fin_goodspaymentaccount a ON c.tenantid=a.tenantid AND c.branchcode=a.branchcode AND c.waybillno=a.waybillno
+      LEFT JOIN wb_waybill w ON c.waybillno = w.waybillno AND c.tenantid = w.tenantid
+      WHERE c.collectstate = '2' 
+      AND a.targetcollectstate>0
+      AND c.branchcode = #{branchCode}
+      AND c.tenantid = #{tenantId} 
+      <choose>  
+       <when test="waybillNos != null and waybillNos.size > 0">
+             AND c.waybillno in
+		     <foreach collection="waybillNos" index="index" item="item" open="(" separator="," close=")">
+		         #{item}
+		     </foreach>  
+       </when>
+        <otherwise>
+        	 <if test="senderBranch != null and senderBranch != ''">
+					AND w.senderbranch = #{senderBranch}
+			 </if>
+			 <if test="receiverBranch != null and receiverBranch != ''">
+					AND w.receiverbranch = #{receiverBranch}
+			 </if>		
+			 <if test="startTime != null">
+			   <![CDATA[ AND w.createtime >= #{startTime} ]]>
+		     </if>
+		     <if test="endTime != null">
+			   <![CDATA[ AND w.createtime <= #{endTime} ]]>
+		     </if>                  
+        </otherwise>         
+       </choose>
+               
+      UNION
+      SELECT a1.waybillno,a1.paytarget AS branchcode,a1.payamount FROM fin_goodspaymentaccount a1
+      INNER JOIN fin_goodspaymentaccount a2 ON a1.tenantid=a2.tenantid AND a1.paytarget=a2.branchcode AND a1.waybillno=a2.waybillno
+      LEFT JOIN wb_waybill w ON a1.waybillno = w.waybillno AND a1.tenantid = w.tenantid
+      WHERE a1.targetcollectstate = '2' 
+      AND a2.targetcollectstate>0
+      AND a1.paytarget = #{branchCode}
+      AND a1.tenantid = #{tenantId}
+      <choose>  
+       <when test="waybillNos != null and waybillNos.size > 0">
+             AND a1.waybillno in
+		     <foreach collection="waybillNos" index="index" item="item" open="(" separator="," close=")">
+		         #{item}
+		     </foreach>  
+       </when>
+        <otherwise>
+        	 <if test="senderBranch != null and senderBranch != ''">
+					AND w.senderbranch = #{senderBranch}
+			 </if>
+			 <if test="receiverBranch != null and receiverBranch != ''">
+					AND w.receiverbranch = #{receiverBranch}
+			 </if>		
+			 <if test="startTime != null">
+			   <![CDATA[ AND w.createtime >= #{startTime} ]]>
+		     </if>
+		     <if test="endTime != null">
+			   <![CDATA[ AND w.createtime <= #{endTime} ]]>
+		     </if>                  
+        </otherwise>         
+       </choose>
+           
+      ) s
+      WHERE 1=1            
+   </select>
+     	
+</mapper>

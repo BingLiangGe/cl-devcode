@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockout.order.dao.IStockOutOrderGoodsDao">
+    <resultMap id="baseResultMap" type="com.chenlai.cloud.wms.stockout.order.entity.StockOutOrderGoods" >
+       	<result column="tenantid" property="tenantId" />
+		<result column="orderid" property="orderId" />
+		<result column="goodsid" property="goodsId" />
+		<result column="lotno" property="lotNo" />
+		<result column="quantity" property="quantity" />
+    </resultMap>
+    
+     <resultMap id="orderGoodsResultMap"  extends="baseResultMap" type="com.chenlai.cloud.wms.goods.entity.OrderGoods">
+		<result column="goodscode" property="goodsCode" />
+		<result column="goodsname" property="goodsName" />
+		<result column="branchcode" property="branchCode" />
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="goodstypename" property="goodsTypeName" />
+		<result column="packagetypeid" property="packageTypeId" />
+		<result column="packagetypename" property="packageTypeName" />
+		<result column="unitweight" property="unitWeight" />
+		<result column="unitvolume" property="unitVolume" />
+		<result column="remark" property="remark" />
+		<result column="length" property="length" />
+		<result column="width" property="width" />
+		<result column="height" property="height" />
+		<result column="warehousecodes" property="warehouseCodes" />
+		<result column="suppliername" property="supplierName" />
+		<result column="customerid" property="customerId" />
+		<result column="ext1" property="ext1" />
+		<result column="ext2" property="ext2" />
+		<result column="ext3" property="ext3" />
+		<result column="ext4" property="ext4" />
+		<result column="ext5" property="ext5" />
+		<result column="ext6" property="ext6" />
+		<result column="ext7" property="ext7" />
+		<result column="ext8" property="ext8" />
+		<result column="ext9" property="ext9" />
+		<result column="ext10" property="ext10" />
+		<result column="imgurl" property="imgUrl" />
+		<result column="packlength" property="packLength" />
+		<result column="packwidth" property="packWidth" />
+		<result column="packheight" property="packHeight" />
+		<result column="totalpackagevolume" property="totalPackageVolume" />
+		<result column="quantityin" property="quantityIn" />
+		<result column="volumein" property="volumeIn" />
+		<result column="packagevolumestr" property="packageVolumeStr" />
+		<result column="goodsnos" property="goodsNos" />
+		<result column="brand" property="brand" />
+		<result column="barcode" property="barCode" />
+    </resultMap>
+    
+	<!-- 新增 出货商品明细  -->
+	<insert id="insertList" parameterType="java.util.List">
+	    INSERT INTO out_stockoutordergoods(tenantid,orderid,goodsid,lotno,quantity,packagetypeid) VALUES
+	    <foreach collection="list" item="item" index="index" separator=",">
+	   		(#{item.tenantId},#{item.orderId},#{item.goodsId},#{item.lotNo},#{item.quantity},#{item.packageTypeId})
+	    </foreach>
+	</insert>
+	
+	<!-- 根据订单id查询详情 -->
+	<select id="getByOrderId" resultMap="baseResultMap">
+	    SELECT 	o.tenantid, o.orderid, o.goodsid, o.lotno, o.quantity
+	    FROM 	out_stockoutordergoods o  
+	    WHERE	o.orderid = #{orderId}
+	    AND	o.tenantid = #{tenantId}
+	</select>
+	
+	<!-- 根据订单id查询详情+商品信息 -->
+	<select id="findByOrderId"  resultMap="orderGoodsResultMap">
+	    SELECT 	o.tenantid, o.orderid, o.goodsid, o.lotno, o.quantity,
+	      		g.goodscode,g.branchcode, g.goodsname, g.goodstypeid, g.packagetypeid, g.customerid, g.unitweight, g.length, g.width,  g.height,g.unitvolume, g.suppliername, g.remark, g.ext1,g.ext2, g.ext3, g.ext4, g.ext5,g.ext6,g.ext7, g.ext8, g.ext9, g.ext10
+	    FROM 	out_stockoutordergoods o  
+	    LEFT JOIN 	pub_goods g  ON o.goodsid = g.goodsid
+	    WHERE	o.orderid = #{orderId}
+	    AND		o.tenantid = #{tenantId}
+	</select>
+	
+	<!-- 根据订单ID与租户ID出库订单明细删除  -->
+	<delete id="deleteByOrderId">
+	    delete from out_stockoutordergoods
+	    where tenantid = #{tenantId} AND orderId=#{orderId}
+	</delete>
+
+	
+	<!-- 出库订单明细查询，author:arvin.yang -->
+	 <resultMap id="orderDetailsResultMap" type="java.util.HashMap">
+		<result column="goodscode" property="goodsCode" />
+		<result column="goodsname" property="goodsName" />
+		<result column="branchcode" property="branchCode" />
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="packagetypeid" property="packageTypeId" />
+		<result column="unitweight" property="unitWeight" />
+		<result column="unitvolume" property="unitVolume" />
+		<result column="remark" property="remark" />
+		<result column="length" property="length" />
+		<result column="width" property="width" />
+		<result column="height" property="height" />
+		<result column="suppliername" property="supplierName" />
+		<result column="lotno" property="lotNo" />
+		<result column="color" property="color" />
+		<result column="size" property="size" />
+		<result column="customerid" property="customerId" />
+		<result column="ext1" property="ext1" />
+		<result column="ext2" property="ext2" />
+		<result column="ext3" property="ext3" />
+		<result column="ext4" property="ext4" />
+		<result column="ext5" property="ext5" />
+		<result column="ext6" property="ext6" />
+		<result column="ext7" property="ext7" />
+		<result column="ext8" property="ext8" />
+		<result column="ext9" property="ext9" />
+		<result column="ext10" property="ext10" />
+		<result column="imgurl" property="imgUrl" />
+		<result column="barcode" property="barCode" />
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="goodstypecode" property="goodsTypeCode" />
+		<result column="goodstypename" property="goodsTypeName" />
+    </resultMap>
+	<select id="queryOrderDetail" resultMap="orderDetailsResultMap">
+	    SELECT
+			o.tenantid,
+			o.orderid,
+			o.goodsid,
+			o.quantity,
+			x.*
+		FROM
+			out_stockoutordergoods o
+		LEFT JOIN (
+			SELECT
+				t.goodstypecode,
+				t.goodstypename,
+				t.extprop1,
+				t.extprop2,
+				t.extprop3,
+				t.extprop4,
+				t.extprop5,
+				t.extprop6,
+				t.extprop7,
+				t.extprop8,
+				t.extprop9,
+				t.extprop10,
+				g.*
+			FROM
+				pub_goods g
+			LEFT JOIN pub_goodstype t ON g.goodstypeid = t.goodstypeid
+			WHERE
+				g.customerid = #{customerId}
+			AND g.tenantid = #{tenantId}
+			AND g.branchcode = #{branchCode}
+		) x ON o.goodsid = x.goodsid
+		WHERE
+			o.orderid = #{orderId}
+			AND o.tenantid = #{tenantId}
+	</select>
+
+	
+	<!-- 货物类型resultMap -->
+	<resultMap id="goodsTypeResultMap" type="com.chenlai.cloud.wms.goods.entity.GoodsType">
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="goodstypecode" property="goodsTypeCode" />
+		<result column="goodstypename" property="goodsTypeName" />
+		<result column="extprop1" property="extprop1" />
+		<result column="extprop2" property="extprop2" />
+		<result column="extprop3" property="extprop3" />
+		<result column="extprop4" property="extprop4" />
+		<result column="extprop5" property="extprop5" />
+		<result column="extprop6" property="extprop6" />
+		<result column="extprop7" property="extprop7" />
+		<result column="extprop8" property="extprop8" />
+		<result column="extprop9" property="extprop9" />
+		<result column="extprop10" property="extprop10" />
+		<result column="remark" property="remark" />
+	</resultMap>
+	
+	<!-- 货物类型扩展实体 -->
+	<resultMap id="goodsTypeExtendResultMap" extends="goodsTypeResultMap" type="com.chenlai.cloud.wms.goods.entity.GoodsTypeExtend">
+	    <result column="ext1" property="ext1" />
+		<result column="ext2" property="ext2" />
+		<result column="ext3" property="ext3" />
+		<result column="ext4" property="ext4" />
+		<result column="ext5" property="ext5" />
+		<result column="ext6" property="ext6" />
+		<result column="ext7" property="ext7" />
+		<result column="ext8" property="ext8" />
+		<result column="ext9" property="ext9" />
+		<result column="ext10" property="ext10" />
+	</resultMap>
+	<!-- 查询货物的扩展属性 -->
+	<select id="findGoodsTypeExtprop" resultMap="goodsTypeExtendResultMap">
+			SELECT  
+				gt.goodstypeid,
+				gt.goodstypename,
+				gt.extprop1 ext1,
+				gt.extprop2 ext2,
+				gt.extprop3 ext3,
+				gt.extprop4 ext4,
+				gt.extprop5 ext5,
+				gt.extprop6 ext6,
+				gt.extprop7 ext7,
+				gt.extprop8 ext8,
+				gt.extprop9 ext9,
+				gt.extprop10 ext10
+			 FROM pub_goodstype gt
+			WHERE gt.tenantId = #{tenantId}
+			<if test="orderId != null and orderId != 0">
+				AND EXISTS (
+					SELECT 1 FROM out_stockoutordergoods sog , pub_goods g  WHERE sog.goodsid = g.goodsid AND sog.tenantid = gt.tenantid
+					AND  g.goodstypeid  =  gt.goodstypeid AND  sog.orderid = #{orderId}  AND gt.tenantid =  #{tenantId}
+				)
+			</if>
+	</select>
+	
+	<!-- 商品明细数据 -->
+	<select id="findGoodsFromStockOutOrder" resultMap="orderGoodsResultMap">
+	    SELECT
+	    	gt.goodstypeid,
+			g.goodsid,
+			g.goodscode,
+			g.goodsname,
+			g.barcode,
+			sog.quantity,
+			g.brand,
+			g.suppliername,
+			pack.packagetypeid,
+			pack.packagetypename,
+			g.unitweight,
+			CONCAT(
+				pack.length,
+				'*',
+				pack.width,
+				'*',
+				pack.height
+			) packagevolumestr,
+			GROUP_CONCAT(pd.goodsno) goodsnos,
+			g.ext1,
+			g.ext2,
+			g.ext3,
+			g.ext4,
+			g.ext5,
+			g.ext6,
+			g.ext7,
+			g.ext8,
+			g.ext9,
+			g.ext10,
+			g.imgurl
+		FROM 
+			out_stockoutordergoods sog
+			LEFT JOIN pub_goods g ON sog.tenantid = g.tenantid
+				AND sog.goodsid = g.goodsid
+			LEFT JOIN pub_goodstype gt ON g.tenantid = gt.tenantid
+				AND g.goodstypeid = gt.goodstypeid
+			LEFT JOIN pub_packagetype pack ON pack.tenantid = g.tenantid
+				AND pack.packagetypeid = g.packagetypeid
+			LEFT JOIN out_picklistdetail pd ON sog.tenantid = pd.tenantid
+				AND pd.orderid = sog.orderid
+				AND pd.goodsid = sog.goodsid
+		<where>
+		    <if test="tenantId != null and tenantId != 0">
+			    AND g.tenantId = #{tenantId}
+			</if>
+		    <if test="orderId != null and orderId != 0">
+		        AND sog.orderid = #{orderId}
+		    </if>
+		</where>
+		GROUP BY
+			sog.orderid,
+			g.goodsid,
+			g.goodscode,
+			g.goodsname,
+			g.barcode,
+			sog.quantity,
+			g.brand,
+			g.suppliername,
+			g.unitweight,
+			pack.packagetypeid,
+			pack.packagetypename,
+			pack.length,
+			pack.width,
+			pack.height
+	</select>
+	
+	<select id="findByGoodsId" resultMap="baseResultMap">
+	    SELECT 	o.tenantid, o.orderid, o.goodsid, o.lotno, o.quantity
+		FROM out_stockoutordergoods o
+		WHERE tenantId = #{tenantId} AND goodsid=#{goodsId}    
+	</select>
+	
+	<select id="getQuantityByOrderStateAndGoodsId" resultType="java.lang.Integer">
+	   SELECT SUM(ostg.quantity) 
+	   FROM out_stockoutordergoods ostg LEFT JOIN out_stockoutorder ost ON ostg.orderid=ost.orderid
+	   WHERE ostg.goodsid=#{goodsId} AND ostg.tenantid=#{tenantId} AND ost.state=#{state}
+	</select>
+</mapper>

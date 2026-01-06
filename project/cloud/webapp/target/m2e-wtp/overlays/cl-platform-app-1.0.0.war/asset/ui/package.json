@@ -1,0 +1,10 @@
+{
+    "name": "menu",
+    "family": "tms",
+    "description": "菜单模块",
+    "author": "lance",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["menu.js"]
+    }
+}

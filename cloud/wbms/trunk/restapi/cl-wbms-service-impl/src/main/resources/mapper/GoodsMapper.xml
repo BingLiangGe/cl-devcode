@@ -1,0 +1,718 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.goods.dao.IGoodsDao">
+	<resultMap id="baseResultMap" type="com.chenlai.cloud.wms.goods.entity.Goods">
+			<result column="tenantid" property="tenantId" />
+			<result column="goodsid" property="goodsId" />
+			<result column="goodscode" property="goodsCode" />
+			<result column="goodsname" property="goodsName" />
+			<result column="branchcode" property="branchCode" />
+			<result column="goodstypeid" property="goodsTypeId" />	
+			<result column="packagetypeid" property="packageTypeId" />	
+			<result column="unitweight" property="unitWeight" />
+			<result column="unitvolume" property="unitVolume" />
+			<result column="length" property="length" />
+			<result column="width" property="width" />
+			<result column="height" property="height" />
+			<result column="suppliername" property="supplierName" />
+			<result column="customerid" property="customerId" />
+			<result column="ext1" property="ext1" />
+			<result column="ext2" property="ext2" />
+			<result column="ext3" property="ext3" />
+			<result column="ext4" property="ext4" />
+			<result column="ext5" property="ext5" />
+			<result column="ext6" property="ext6" />
+			<result column="ext7" property="ext7" />
+			<result column="ext8" property="ext8" />
+			<result column="ext9" property="ext9" />
+			<result column="ext10" property="ext10" />
+			<result column="barcode" property="barCode" />
+			<result column="brand" property="brand" />
+			<result column="imgurl" property="imgUrl" />
+			<result column="remark" property="remark" />
+	</resultMap>
+	
+	<resultMap  id="extResultMap" extends="baseResultMap" type="com.chenlai.cloud.wms.goods.entity.Goods">
+		<result column="goodstypename" property="goodsTypeName" /> 
+		<result column="packagetypename" property="packageTypeName" /> 
+	 	<result column="properties" property="properties" />
+	</resultMap>
+	
+	<sql id="BASE_COLUMN_SQL">
+	    tenantid, branchcode, goodsid, goodscode, goodsname, 
+	    goodstypeid,(select goodstypename from pub_goodstype where goodstypeid=g.goodstypeid)  goodstypename, 
+	    packagetypeid,(select packagetypename from pub_packagetype where packagetypeid = g.packagetypeid) packagetypename, 
+	    customerid, unitweight, length, width, height, unitvolume, suppliername, remark, 
+	    ext1, ext2, ext3, ext4, ext5,ext6, ext7, ext8, ext9, ext10, 
+		barcode, brand, imgurl,
+		CONCAT(
+			(CASE WHEN g.ext1 IS NOT NULL THEN g.ext1 ELSE '' END),
+			(CASE WHEN g.ext2 IS NOT NULL THEN CONCAT(',',g.ext2) ELSE '' END),
+			(CASE WHEN g.ext3 IS NOT NULL THEN CONCAT(',',g.ext3) ELSE '' END),
+			(CASE WHEN g.ext4 IS NOT NULL THEN CONCAT(',',g.ext4) ELSE '' END),
+			(CASE WHEN g.ext5 IS NOT NULL THEN CONCAT(',',g.ext5) ELSE '' END),
+			(CASE WHEN g.ext6 IS NOT NULL THEN CONCAT(',',g.ext6) ELSE '' END),
+			(CASE WHEN g.ext7 IS NOT NULL THEN CONCAT(',',g.ext7) ELSE '' END),
+			(CASE WHEN g.ext8 IS NOT NULL THEN CONCAT(',',g.ext8) ELSE '' END),
+			(CASE WHEN g.ext9 IS NOT NULL THEN CONCAT(',',g.ext9) ELSE '' END),
+			(CASE WHEN g.ext10 IS NOT NULL THEN CONCAT(',',g.ext10) ELSE '' END)
+		) properties
+	</sql>
+	
+	<!-- 根据条件查询商品信息 -->
+	<select id="findList" parameterType="Object" resultMap="extResultMap">
+		SELECT 	<include refid="BASE_COLUMN_SQL" /> 
+		FROM  	pub_goods g
+		WHERE 	tenantid = #{tenantId}
+		<if test="barCode != null and barCode != ''">
+		   and  barCode like  CONCAT('%', #{barCode}, '%')
+		</if>
+		<if test="goodsName != null and goodsName != ''">
+		   and  goodsname like  CONCAT('%', #{goodsName}, '%')
+		</if>
+		<if test="customerId != null">
+		   and  customerid = #{customerId}
+		</if>
+		
+		<if test="customerId != null">
+		   and  customerid = #{customerId}
+		</if>
+		
+		<if test="packageTypeId != null">
+		   and  packagetypeid = #{packageTypeId}
+		</if>
+		<if test="supplierName != null and supplierName != ''">
+		   and  suppliername like  CONCAT('%', #{supplierName}, '%')
+		</if>
+		<if test="brand != null and brand != ''">
+		   and  brand like  CONCAT('%', #{brand}, '%')
+		</if>
+	</select>
+	
+	
+	
+	<select id="findByIds" parameterType="Object" resultMap="extResultMap">
+		SELECT 	<include refid="BASE_COLUMN_SQL" /> 
+		FROM  	pub_goods g
+		WHERE 	tenantid = #{tenantId} 	
+		AND 	goodsid in
+		 <foreach item="item" index="index" collection="ids" open="(" separator="," close=")">  
+		  #{item}  
+		 </foreach>  
+		 	AND		tenantid = #{tenantId}
+	</select>
+	
+	<select id="findById" parameterType="Object" resultMap="extResultMap">
+		SELECT 	<include refid="BASE_COLUMN_SQL" /> 
+		FROM  	pub_goods g
+		WHERE 	tenantid = #{tenantId}     
+		AND		goodsid = #{goodsId}
+	</select>	
+	
+	<select id="findByCode" parameterType="Object" resultMap="extResultMap">
+		SELECT 	<include refid="BASE_COLUMN_SQL" /> 
+		FROM  	pub_goods g
+		WHERE 	tenantid = #{tenantId}
+		AND		goodscode = #{goodCode}
+	</select>
+	
+	<!-- 入库操作 数据字段定义 -->
+	<resultMap id="goodsListResultMap" type="java.util.HashMap">
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="goodsid" property="goodsId" />
+		<result column="goodscode" property="goodsCode" />
+		<result column="goodsname" property="goodsName" />
+		<result column="goodstypeid" property="goodsTypeId" />
+		<result column="packagetypeid" property="packageTypeId" />
+		<result column="customerid" property="customerId" />
+		<result column="unitweight" property="unitWeight" />
+		<result column="length" property="length" />
+		<result column="width" property="width" />
+		<result column="height" property="height" />
+		<result column="unitvolume" property="unitVolume" />
+		<result column="suppliername" property="supplierName" />
+		<result column="ext1" property="ext1" />
+		<result column="ext2" property="ext2" />
+		<result column="ext3" property="ext3" />
+		<result column="ext4" property="ext4" />
+		<result column="ext5" property="ext5" />
+		<result column="ext6" property="ext6" />
+		<result column="ext7" property="ext7" />
+		<result column="ext8" property="ext8" />
+		<result column="ext9" property="ext9" />
+		<result column="ext10" property="ext10" />
+		<result column="barcode" property="barCode" />
+		<result column="brand" property="brand" />
+		<result column="imgurl" property="imgUrl" />
+		<result column="remark" property="remark" />
+		<result column="stockquantity" property="stockQuantity"/>
+		<result column="totalquantity" property="totalQuantity"/>
+		<result column="quantity" property="quantity"/>
+		<result column="goodstypename" property="goodsTypeName"/>
+		<result column="imgurl" property="imgUrl"/>
+		
+	</resultMap>
+	<!-- 根据货主查询货物信息    入库订单模块-->
+	<select id="findGoodsList" resultMap="goodsListResultMap">
+	    SELECT DISTINCT 
+	    	g.tenantid,
+	    	g.branchcode, 
+	    	g.goodsname, 
+	    	g.goodstypeid, 
+	    	g.packagetypeid, 
+	    	g.suppliername,
+	    	g.brand, 
+	    	g.customerid, 
+	    	g.barcode,	
+	    	type.goodstypename, 
+	    	g.imgurl 
+	    FROM pub_goods g LEFT JOIN pub_goodstype type ON type.goodstypeid = g.goodstypeid AND g.tenantid = type.tenantid AND g.branchcode = type.branchcode
+	    where g.customerid = #{customerId} AND g.tenantid = #{tenantId} AND g.branchcode = #{branchCode}
+	</select>
+	<!-- 根据货号barCode查询货物明细信息    入库订单模块-->
+	<select id="findGoodsDetailList" resultMap="goodsListResultMap">
+	    SELECT 
+	    	g.customerid,
+			g.tenantid,
+			g.branchcode,
+			g.goodsId,
+			g.goodsCode,
+			g.barcode,
+			g.goodsname,
+			g.packagetypeid,
+			g.brand,
+			g.suppliername,
+			g.imgurl,
+			g.ext1,
+			g.ext2,
+			g.ext3,
+			g.ext4,
+			g.ext5,
+			g.ext6,
+			g.ext7,
+			g.ext8,
+			g.ext9,
+			g.ext10,
+			gt.goodstypeid,
+			gt.goodstypecode,
+			gt.goodstypename,
+			gt.extprop1,
+			gt.extprop2,
+			gt.extprop3,
+			gt.extprop4,
+			gt.extprop5,
+			gt.extprop6,
+			gt.extprop7,
+			gt.extprop8,
+			gt.extprop9,
+			gt.extprop10
+		from pub_goods g LEFT JOIN pub_goodstype gt ON g.goodstypeid = gt.goodstypeid
+	    where g.customerid = #{customerId} AND g.barcode = #{barCode}  AND g.tenantid = #{tenantId} AND g.branchcode = #{branchCode}
+	</select>
+	<!-- 根据货主查询货物信息    出库订单模块（需要库存数量）-->
+	 <select id="findStockGoodsList" resultMap="goodsListResultMap">
+		SELECT
+			g.branchcode,
+			g.goodsname,
+			g.goodstypeid,
+			g.imgurl,
+			g.barcode,
+			g.customerid,
+			g.packagetypeid,
+			g.brand,
+			g.suppliername,
+			SUM(
+				IFNULL(stq.quantity, 0) - IFNULL(ogs.quantity, 0)
+			) stockQuantity
+		FROM
+			pub_goods g
+		LEFT JOIN (
+			SELECT
+				st.goodsid,
+				IFNULL(SUM(st.quantity), 0) quantity
+			FROM
+				st_stockdetail st
+			WHERE
+				st.state = 3
+			GROUP BY
+				st.goodsid
+		) stq ON (stq.goodsid = g.goodsid)
+		LEFT JOIN (
+			SELECT
+				og.goodsid,
+				IFNULL(SUM(og.quantity), 0) quantity
+			FROM
+				out_stockoutordergoods og,
+				out_stockoutorder os
+			WHERE
+				og.orderid = os.orderid
+			AND os.state = 1
+			GROUP BY
+				og.goodsid
+		) ogs ON ogs.goodsid = g.goodsid
+		WHERE
+			g.customerid = #{customerId}
+			AND g.tenantid = #{tenantId}
+			AND g.branchcode =#{branchCode}
+		GROUP BY
+			g.branchcode,
+			g.goodsname,
+			g.goodstypeid,
+			g.imgurl,
+			g.barcode,
+			g.customerid,
+			g.packagetypeid,
+			g.brand,
+			g.suppliername
+	</select>
+	
+	<!-- 根据货主查询货物信息    出库订单模块（需要库存数量）-->
+	<select id="findStockGoodsDetailList" resultMap="goodsListResultMap">
+	    SELECT
+			g.goodsId,
+			g.goodsCode,
+			g.barcode,
+			g.goodsname,
+			g.packagetypeid,
+			g.brand,
+			g.suppliername,
+			g.imgurl,
+			g.ext1,
+			g.ext2,
+			g.ext3,
+			g.ext4,
+			g.ext5,
+			g.ext6,
+			g.ext7,
+			g.ext8,
+			g.ext9,
+			g.ext10,
+			gt.goodstypeid,
+			gt.goodstypename,
+			gt.extprop1,
+			gt.extprop2,
+			gt.extprop3,
+			gt.extprop4,
+			gt.extprop5,
+			gt.extprop6,
+			gt.extprop7,
+			gt.extprop8,
+			gt.extprop9,
+			gt.extprop10,
+			SUM(
+				IFNULL(stq.quantity, 0) - IFNULL(ogs.quantity, 0)
+			) stockquantity
+		FROM
+			pub_goods g
+		LEFT JOIN (
+			SELECT
+				st.goodsid,
+				IFNULL(SUM(st.quantity), 0) quantity
+			FROM
+				st_stockdetail st
+			WHERE
+				st.state = 3
+			GROUP BY
+				st.goodsid
+		) stq ON (stq.goodsid = g.goodsid)
+		LEFT JOIN (
+			SELECT
+				og.goodsid,
+				IFNULL(SUM(og.quantity), 0) quantity
+			FROM
+				out_stockoutordergoods og,
+				out_stockoutorder os
+			WHERE
+				og.orderid = os.orderid
+			AND os.state = 1
+			GROUP BY
+				og.goodsid
+		) ogs ON ogs.goodsid = g.goodsid
+		LEFT JOIN pub_goodstype gt ON g.tenantid = gt.tenantid
+		AND g.goodstypeid = gt.goodstypeid
+		WHERE
+			g.customerid = #{customerId}
+		    AND g.barcode = #{barCode}
+		    AND g.tenantid = #{tenantId}
+		    AND g.branchcode =#{branchCode}
+		GROUP BY
+		g.goodsId,
+			g.goodsCode,
+			g.barcode,
+			g.goodsname,
+			g.packagetypeid,
+			g.brand,
+			g.suppliername,
+			g.imgurl,
+			g.ext1,
+			g.ext2,
+			g.ext3,
+			g.ext4,
+			g.ext5,
+			g.ext6,
+			g.ext7,
+			g.ext8,
+			g.ext9,
+			g.ext10,
+			gt.goodstypeid,
+			gt.goodstypename,
+			gt.extprop1,
+			gt.extprop2,
+			gt.extprop3,
+			gt.extprop4,
+			gt.extprop5,
+			gt.extprop6,
+			gt.extprop7,
+			gt.extprop8,
+			gt.extprop9,
+			gt.extprop10
+	</select>
+	 
+	<!-- 入库订单修改功能模块，查询货物信息 -->
+	<select id="findGoodsListByOrderId" resultMap="goodsListResultMap">
+	    SELECT DISTINCT 
+	    	g.tenantid,
+	    	g.branchcode, 
+	    	g.goodsname, 
+	    	g.goodstypeid, 
+	    	g.packagetypeid, 
+	    	g.suppliername,
+	    	g.brand, 
+	    	g.customerid, 
+	    	g.barcode , 
+	    	g.imgurl, 
+	    	B.quantity totalquantity 
+	    FROM pub_goods g 
+			LEFT JOIN 
+			(
+					SELECT goods.barcode, SUM(A.quantity) quantity FROM pub_goods goods LEFT JOIN (
+							SELECT inorder.goodsid,inorder.quantity from in_stockinordergoods inorder where inorder.orderid = #{orderId} AND inorder.tenantid = #{tenantId}
+					) A ON goods.goodsid = A.goodsid GROUP BY goods.barcode
+			)  B ON B.barcode = g.barcode
+	    where g.customerid = #{customerId} AND g.tenantid = #{tenantId} AND g.branchcode = #{branchCode}
+	    GROUP BY g.barcode
+	</select>
+	<!-- 入库订单修改功能模块，查询货物明细信息 -->
+	<select id="findGoodsDetailListByOrderId" resultMap="goodsListResultMap">
+	    SELECT 
+	    	g.customerid,
+			g.tenantid,
+			g.branchcode,
+			g.goodsId,
+			g.goodsCode,
+			g.barcode,
+			g.goodsname,
+			g.packagetypeid,
+			g.brand,
+			g.suppliername,
+			g.imgurl, 
+			g.ext1,
+			g.ext2,
+			g.ext3,
+			g.ext4,
+			g.ext5,
+			g.ext6,
+			g.ext7,
+			g.ext8,
+			g.ext9,
+			g.ext10,
+			gt.goodstypeid,
+			gt.goodstypecode,
+			gt.goodstypename,
+			gt.extprop1,
+			gt.extprop2,
+			gt.extprop3,
+			gt.extprop4,
+			gt.extprop5,
+			gt.extprop6,
+			gt.extprop7,
+			gt.extprop8,
+			gt.extprop9,
+			gt.extprop10,
+			B.quantity
+		FROM pub_goods g LEFT JOIN pub_goodstype gt ON g.goodstypeid = gt.goodstypeid
+		LEFT JOIN 
+		(
+			SELECT inorder.goodsid , inorder.quantity from  in_stockinordergoods inorder where inorder.orderid = #{orderId} AND inorder.tenantid = #{tenantId}
+		) B ON B.goodsid = g.goodsid
+		WHERE g.customerid =#{customerId}  AND g.barcode = #{barCode}  AND g.tenantid = #{tenantId} AND g.branchcode = #{branchCode}
+	</select>
+	<!-- 出库订单修改功能模块，查询货物信息 -->
+	<select id="findStockGoodsListByOrderId" resultMap="goodsListResultMap">
+		  SELECT
+			g.branchcode,
+			g.goodsname,
+			g.goodstypeid,
+			g.imgurl,
+			g.barcode,
+			g.customerid,
+			g.packagetypeid,
+			g.brand,
+			g.suppliername,
+			SUM(
+				IFNULL(stq.quantity, 0) - IFNULL(ogs.quantity, 0)
+			) stockQuantity,
+			SUM(IFNULL(ostockgs.oldquantity, 0))  totalquantity
+		FROM
+			pub_goods g
+		LEFT JOIN (
+			SELECT
+				st.goodsid,
+				IFNULL(SUM(st.quantity), 0) quantity
+			FROM
+				st_stockdetail st
+			WHERE
+				st.state = 3
+			GROUP BY
+				st.goodsid
+		) stq ON (stq.goodsid = g.goodsid)
+		LEFT JOIN (
+			SELECT
+				og.goodsid,
+				IFNULL(SUM(og.quantity), 0) quantity
+			FROM
+				out_stockoutordergoods og,
+				out_stockoutorder os
+			WHERE
+				og.orderid = os.orderid
+			AND os.state = 1  AND os.orderid != #{orderId}
+			GROUP BY
+				og.goodsid
+		) ogs ON ogs.goodsid = g.goodsid
+
+		LEFT JOIN (
+			SELECT
+				ostockg.goodsid,
+				IFNULL(SUM(ostockg.quantity), 0) oldquantity
+			FROM
+				out_stockoutordergoods ostockg,
+				out_stockoutorder ostock
+			WHERE
+				ostock.orderid = ostockg.orderid
+			AND ostock.state = 1  AND ostock.orderid = #{orderId}
+			GROUP BY
+				ostockg.goodsid
+		) ostockgs ON ostockgs.goodsid = g.goodsid
+		
+		WHERE
+			g.customerid = #{customerId}
+			AND g.tenantid = #{tenantId}
+			AND g.branchcode =#{branchCode}
+		GROUP BY
+			g.branchcode,
+			g.goodsname,
+			g.goodstypeid,
+			g.imgurl,
+			g.barcode,
+			g.customerid,
+			g.packagetypeid,
+			g.brand,
+			g.suppliername
+	</select>
+	<!-- 出库订单修改功能模块，查询货物明细信息 -->
+	<select id="findStockGoodsDetailListByOrderId" resultMap="goodsListResultMap">
+		  SELECT
+			g.goodsId,
+			g.goodsCode,
+			g.barcode,
+			g.goodsname,
+			g.packagetypeid,
+			g.brand,
+			g.suppliername,
+			g.imgurl,
+			g.ext1,
+			g.ext2,
+			g.ext3,
+			g.ext4,
+			g.ext5,
+			g.ext6,
+			g.ext7,
+			g.ext8,
+			g.ext9,
+			g.ext10,
+			gt.goodstypeid,
+			gt.goodstypename,
+			gt.extprop1,
+			gt.extprop2,
+			gt.extprop3,
+			gt.extprop4,
+			gt.extprop5,
+			gt.extprop6,
+			gt.extprop7,
+			gt.extprop8,
+			gt.extprop9,
+			gt.extprop10,
+			SUM(
+				IFNULL(stq.quantity, 0) - IFNULL(ogs.quantity, 0)
+			) stockquantity,
+			SUM(
+				IFNULL(ostockgs.oldquantity, 0)
+			) quantity
+		FROM
+			pub_goods g
+		LEFT JOIN (
+			SELECT
+				st.goodsid,
+				IFNULL(SUM(st.quantity), 0) quantity
+			FROM
+				st_stockdetail st
+			WHERE
+				st.state = 3
+			GROUP BY
+				st.goodsid
+		) stq ON (stq.goodsid = g.goodsid)
+		LEFT JOIN (
+			SELECT
+				og.goodsid,
+				IFNULL(SUM(og.quantity), 0) quantity
+			FROM
+				out_stockoutordergoods og,
+				out_stockoutorder os
+			WHERE
+				og.orderid = os.orderid
+			AND os.state = 1 AND os.orderid != #{orderId}
+			GROUP BY
+				og.goodsid
+		) ogs ON ogs.goodsid = g.goodsid
+
+		LEFT JOIN (
+			SELECT
+				ostockg.goodsid,
+				IFNULL(SUM(ostockg.quantity), 0) oldquantity
+			FROM
+				out_stockoutordergoods ostockg,
+				out_stockoutorder ostock
+			WHERE
+				ostock.orderid = ostockg.orderid
+			AND ostock.state = 1  AND ostock.orderid = #{orderId}
+			GROUP BY
+				ostockg.goodsid
+			) ostockgs ON ostockgs.goodsid = g.goodsid
+
+		LEFT JOIN pub_goodstype gt ON g.tenantid = gt.tenantid
+		AND g.goodstypeid = gt.goodstypeid
+		WHERE
+			g.customerid = #{customerId}
+		    AND g.barcode = #{barCode}
+		    AND g.tenantid = #{tenantId}
+		    AND g.branchcode =#{branchCode}
+		GROUP BY
+		g.goodsId,
+			g.goodsCode,
+			g.barcode,
+			g.goodsname,
+			g.packagetypeid,
+			g.brand,
+			g.suppliername,
+			g.imgurl,
+			g.ext1,
+			g.ext2,
+			g.ext3,
+			g.ext4,
+			g.ext5,
+			g.ext6,
+			g.ext7,
+			g.ext8,
+			g.ext9,
+			g.ext10,
+			gt.goodstypeid,
+			gt.goodstypename,
+			gt.extprop1,
+			gt.extprop2,
+			gt.extprop3,
+			gt.extprop4,
+			gt.extprop5,
+			gt.extprop6,
+			gt.extprop7,
+			gt.extprop8,
+			gt.extprop9,
+			gt.extprop10
+	</select>
+	
+	<!-- 根据货号查询货物信息 -->
+	<select id="findByBarCode" resultMap="baseResultMap">
+	    SELECT g.goodsid,g.tenantid,g.branchcode,g.goodscode, g.goodsname, g.goodstypeid, 
+	           g.suppliername,g.brand, g.customerid, g.barcode,g.ext1,g.ext2,g.ext3,g.ext4,g.ext5,g.ext6,g.ext7,g.ext8,g.ext9,g.ext10 
+	    FROM pub_goods g 
+	    where g.tenantid = #{tenantId} AND g.branchcode = #{branchCode} AND g.barcode=#{barCode} AND g.customerid=#{customerId}
+	</select>
+	<!-- 根据货物类型主键id查找数据 -->
+	<select id="findGoodsTypeById" resultType="com.chenlai.cloud.wms.goods.entity.GoodsType">
+		select 
+		   goodstypeid,tenantid,branchcode,goodstypecode,goodstypename,extprop1,
+		   extprop2,extprop3,extprop4,extprop5,extprop6,extprop7,extprop8,extprop9,
+		   extprop10
+		from pub_goodstype
+		where tenantid=#{tenantId} and goodstypeid=#{goodstypeId}
+	</select>
+	<!-- 新增货物 -->
+	<insert id="insert" parameterType="Object" useGeneratedKeys="true" keyProperty="goodsId">
+		INSERT INTO pub_goods 
+			(goodsid, tenantid, branchcode, goodscode, goodsname, goodstypeid, packagetypeid, customerid, unitweight, length, width, height, unitvolume, suppliername, ext1, ext2, ext3, ext4, ext5, ext6, ext7,	ext8, ext9, ext10, barcode, brand, imgurl, remark)
+		VALUES
+			(#{goodsId},#{tenantId},#{branchCode},#{goodsCode},#{goodsName},#{goodsTypeId},#{packageTypeId},#{customerId},#{unitWeight},#{length},#{width},#{height},#{unitVolume},
+			#{supplierName},#{ext1},#{ext2},#{ext3},#{ext4},#{ext5},#{ext6},#{ext7},#{ext8},#{ext9},#{ext10},#{barCode},#{brand},#{imgUrl},#{remark})
+	</insert>
+	
+	<!-- 修改货物信息 -->
+	<update id="update" parameterType="Object">
+		UPDATE pub_goods SET goodsid = #{goodsId},tenantid = #{tenantId},branchcode = #{branchCode},goodscode = #{goodsCode},goodsname = #{goodsName},goodstypeid = #{goodsTypeId},packagetypeid = #{packageTypeId},customerid = #{customerId},unitweight = #{unitWeight},length = #{length},width = #{width},height = #{height},unitvolume = #{unitVolume},suppliername = #{supplierName},ext1 = #{ext1},ext2 = #{ext2},ext3 = #{ext3},ext4 = #{ext4},ext5 = #{ext5},ext6 = #{ext6},ext7 = #{ext7},ext8 = #{ext8},ext9 = #{ext9},ext10 = #{ext10},barcode = #{barCode},brand = #{brand},imgurl = #{imgUrl},remark = #{remark} 
+		WHERE tenantid = #{tenantId} AND goodsid = #{goodsId} 
+	</update>
+	
+	
+		<!-- 修改货物信息 -->
+	<delete id="delete" parameterType="Object">
+		DELETE FROM pub_goods WHERE tenantid = #{tenantId} AND goodsid = #{goodsId}
+	</delete>
+	<!-- 根据客户ID查询货物信息 -->
+	<select id="findByCustomerId" resultMap="extResultMap">
+	   	SELECT 	<include refid="BASE_COLUMN_SQL" /> 
+		FROM  	pub_goods g
+		WHERE 	tenantid = #{tenantId} AND customerid=#{customerId} AND branchcode = #{branchCode}
+	</select>
+	
+	<!-- 根据客户ID与货号统计记录条数 -->
+	<select id="findByBarCodeCount" resultType="int">
+	   	SELECT 	count(1) 
+		FROM  	pub_goods
+		WHERE 	tenantid = #{tenantId} AND customerid=#{customerId} AND branchcode = #{branchCode} AND barcode = #{barCode}
+	</select>
+	
+	<!-- 根据客户ID与货物名称统计记录条数 -->
+	<select id="findByGoodsNameCount" resultType="int">
+	   	SELECT 	count(1) 
+		FROM  	pub_goods
+		WHERE 	tenantid = #{tenantId} AND customerid=#{customerId} AND branchcode = #{branchCode} AND goodsname = #{goodsName}
+	</select>
+	
+	<!-- 根据货号与货物ID统计记录条数（修改时所用） -->
+	<select id="findByBarCodeAndGoodsId" resultType="int">
+	   	SELECT 	count(1) 
+		FROM  	pub_goods
+		WHERE 	tenantid = #{tenantId} AND customerid=#{customerId} AND branchcode = #{branchCode} AND barcode = #{barCode}
+		AND goodsid not in
+        <foreach collection="goodsIds" index="index" item="item" open="(" separator="," close=")">
+           #{item}
+      	</foreach>
+	</select>
+	
+	<!-- 根据货物名称与货物ID统计记录条数（修改时所用） -->
+	<select id="findByGoodsNameAndGoodsId" resultType="int">
+	   	SELECT 	count(1) 
+		FROM  	pub_goods
+		WHERE 	tenantid = #{tenantId} AND customerid=#{customerId} AND branchcode = #{branchCode} AND goodsname = #{goodsName}
+		AND goodsid not in
+        <foreach collection="goodsIds" index="index" item="item" open="(" separator="," close=")">
+           #{item}
+      	</foreach>
+	</select>
+	
+	<!-- 根据货物货物ID统计记录条数（作用：被使用的货物不可做修改） -->
+	<select id="findByGoodsIdCount" resultType="int">
+	   	SELECT 	count(1) 
+		FROM  	in_stockinordergoods
+		WHERE 	tenantid = #{tenantId} AND goodsid = #{goodsId}
+	</select>
+</mapper>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.tms.stock.IStockChangeDao">
+
+	<!-- 库存map -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.tms.stock.StockChange">
+	    <result column="changeid" property="changeId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="waybillno" property="waybillNo" />
+		<result column="billdetailid" property="billDetailId" />
+		<result column="orderno" property="orderNo" />
+		<result column="changetype" property="changeType" />
+		<result column="quantity" property="quantity" />
+		<result column="updatetime" property="updateTime" />
+	</resultMap>
+
+
+	<insert id="save">
+	    INSERT INTO st_stockchange(tenantid,branchcode,waybillno,billdetailid,orderno,changetype,quantity,updatetime) 
+	    VALUES (#{tenantId},#{branchCode},#{waybillNo},#{billDetailId},#{orderNo},#{changeType},#{quantity},#{updateTime})
+	</insert>
+	
+</mapper>

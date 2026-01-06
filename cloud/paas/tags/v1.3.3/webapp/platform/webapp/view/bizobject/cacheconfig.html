@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>缓存配置页面</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<!--[if lt IE 8]>
+<p class="chromeframe">Jslet framework only supports IE 8+. <a href="http://browsehappy.com/">Upgrade your browser today</a> or <a href="http://www.google.com/chromeframe/?redirect=true">install Google Chrome Frame</a> to better experience this site.</p>
+<![endif]-->
+
+	<div class="container-fluid">
+		<div class="panel panel-default">
+		  	<div class="panel-heading"><i class="fa"></i>
+			  	<div class="btn-toolbar fn-abs-right">
+					<div class="btn-group btn-group-sm">
+						<button class="btn btn-default" id="btnQueryCacheConfig"><i class="fa fa-search"></i> 查询</button>
+						<button class="btn btn-default" id="btnInsertCacheConfig"><i class="fa fa-plus"></i> 新增</button>
+						<button class="btn btn-default" id="btnDeleteCacheConfig"><i class="fa fa-trash-o"></i> 删除</button>
+						<button class="btn btn-default" id="btnApplyCacheConfig"><i class="fa fa-check"></i> 提交</button>
+					</div>
+			 	</div>
+		  	</div>
+		  	<div class="panel-body">
+  				<div class="clui-display-form" data-jslet="{type:'DBTable', dataset: 'cacheConfig', readOnly: true}"></div>
+				<div class="clui-display-modify form-horizontal" role="form">
+					<div data-jslet="{type: 'DBEditPanel', dataset: 'cacheConfig', columnCount: 4}"></div>
+				</div>
+  			</div>
+	 	</div>
+	 </div>
+
+    <script src="/jslib/seajs/sea.js"></script>
+	<script src="/paas/sea-config.js"></script>
+    <script type="text/javascript">
+        seajs.use("cacheconfig");
+    </script>
+</body>
+</html>

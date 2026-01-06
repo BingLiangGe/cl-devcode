@@ -1,0 +1,35 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>com.chenlai.cloud</groupId>
+		<artifactId>cl-dbms</artifactId>
+		<version>2.0.0</version>
+	</parent>
+	<artifactId>cl-dbms-service-impl</artifactId>
+	<dependencies>
+		<dependency>
+			<groupId>com.chenlai.cloud</groupId>
+			<artifactId>cl-dbms-service</artifactId>
+			<version>2.0.0</version>
+		</dependency>
+		
+		<dependency>
+			<groupId>com.chenlai.cloud</groupId>
+			<artifactId>cl-platform-service</artifactId>
+			<version>${cl-paas.version}</version>
+		</dependency>
+		
+		<dependency>
+			<groupId>com.chenlai.cloud</groupId>
+			<artifactId>cl-platform-service-impl</artifactId>
+			<version>${cl-paas.version}</version>
+		</dependency>
+		
+		<dependency>
+			<groupId>com.chenlai.cloud</groupId>
+			<artifactId>cl-resource</artifactId>
+			<version>${cl-paas.version}</version>
+		</dependency>
+	</dependencies>
+</project>

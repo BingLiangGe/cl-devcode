@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.customer.ICustomerDao">
+	<!-- 客户表map -->
+	<resultMap id="CustomerMap" type="com.chenlai.cloud.ems.customer.Customer">
+	    <result column="CUSTOMERID" jdbcType="INTEGER" property="customerId" />
+		<result column="CUSTOMERCODE" jdbcType="VARCHAR" property="customerCode" />
+		<result column="CUSTOMERNAME" jdbcType="VARCHAR" property="customerName" />
+		<result column="TENANTID" jdbcType="INTEGER" property="tenantId" />
+		<result column="TENANTNAME" jdbcType="VARCHAR" property="tenantName" />
+		<result column="SITEID" jdbcType="INTEGER" property="siteId" />
+		<result column="SITENAME" jdbcType="VARCHAR" property="siteName" />
+		<result column="UPDATETIME" jdbcType="DATE" property="updateTime" />
+		<result column="STATUS" jdbcType="VARCHAR" property="status" />
+	</resultMap>
+	
+	<!-- 查询客户信息 -->
+	<select id="getCustomersByWhere" parameterType="Object" resultMap="CustomerMap">
+		SELECT c.customercode,c.customername, c.tenantid,t.tenantname,c.siteid,s.sitename,s.updatetime
+		FROM customer c
+		LEFT JOIN tenant t ON c.tenantid=t.tenantid
+		LEFT JOIN site s ON c.siteid=s.siteid
+		    <include refid="CustomerInfo_JoinJQuery_Where_Clause"/>
+	</select>
+	<!-- 客户信息查询条件 -->
+	<sql id="CustomerInfo_JoinJQuery_Where_Clause">
+		where 1=1 
+		<trim suffixOverrides=",">
+			<if test="customerCode != null and customerCode != ''">
+				and ( c.customercode like CONCAT('%', #{customerCode}, '%')
+				or c.customername like CONCAT('%', #{customerCode}, '%')
+				)
+			</if>
+			<if test="tenantName != null and tenantName != ''">
+				and t.tenantName like CONCAT('%', #{tenantName}, '%')
+				<!-- and te.tenantName = #{tenantName} -->
+			</if>
+			<if test="tenantId !=null and tenantId!=''"><!-- 权限 -->
+			    and t.tenantId = #{tenantId}
+			</if>
+		</trim>
+	</sql>
+	
+	<select id="getCustomersByTenantId" resultMap="CustomerMap">
+	    SELECT * FROM customer WHERE tenantid = #{tenantId}
+	</select>
+	
+
+</mapper>

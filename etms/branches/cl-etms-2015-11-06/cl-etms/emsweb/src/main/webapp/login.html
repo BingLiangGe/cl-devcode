@@ -1,0 +1,173 @@
+﻿<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+<meta charset="UTF-8">
+
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<link rel="shortcut icon" href="./img/favicon.ico">
+<title>用户登录 - ETMS快递终端管理系统</title>
+<script type="text/javascript" src="./loader/jslet.loader.js"></script>
+<script type="text/javascript">
+	var Z = function(){
+		var URL = {
+			verifycode : "./verifycode.jepg",	
+			login : "./doLogin.do"
+		};
+		
+		/**
+		 * 所有方法
+		 */
+		var M = {
+			//初始化验证码
+			initCode : function(){
+				$("#tt-verifycode").val("");
+				$(".verifyCode").attr("src",URL['verifycode']+"?d"+new Date());
+			},
+			initButton:function(){
+				$("#btn-login").on("click",M.login);
+				$("#btn-changecode").on("click",M.initCode);
+			},
+			//禁用按钮
+			enableButton : function(){
+				$("#btn-login").removeAttr("disabled")
+			},
+			//启用登录按钮
+			disbleButton : function(){
+				$("#btn-login").attr("disabled",true)
+			},
+			//显示错误信息
+			showErrMsg : function(info){
+				$("#message")
+					.addClass("messageErr")
+					.removeClass("messageSuc")
+					.show(200)
+					.children(".message-info").text(info);
+			},
+			//显示成功信息
+			showSucMsg : function(info){
+				$("#message")
+					.addClass("messageSuc")
+					.removeClass("messageErr")
+					.show(200)
+					.children(".message-info").text(info);
+			},
+			//隐藏错误信息
+			hideMsg : function(){
+				$("#message").hide(200);
+			},
+			//登录请求
+			login : function(){
+				//隐藏错误提示框
+				M.hideMsg();
+				//禁用按钮
+				M.disbleButton();
+				// ajax 请求
+				var _param = $("#login-form").serialize();
+				$.ajax(URL['login'],{
+					dataType: "json",
+					type	: "post",
+					data	: _param,
+					timeout : 10000,
+					success : function(data){
+						if(data.status == 1){
+							location.replace("web/index.html");
+						}else{
+							//显示错误消息
+							M.showErrMsg(data.message);
+							//刷新验证码
+							M.initCode();
+						}
+					},
+					error	: function( XMLHttpRequest, textStatus ){
+						if("timeout" === textStatus){
+							M.showErrMsg( "请求超时，请刷新页面后重新提交。");
+						}else{
+							M.showErrMsg( "对不起，服务异常。请联系管理员。");
+						}
+					},
+					complete:function(){
+						M.enableButton();
+					}
+				})
+			}
+		};
+		
+	  /**
+		* 初始化方法。
+		*/
+		this.init = function(){
+			M.initButton();
+			M.initCode();
+		}
+		return this;
+	}();
+	
+</script>
+<script type="text/javascript">
+	//判断是否顶级窗口
+	if(window.top != window.self){
+		window.top.location.href = window.self.location.href;
+	}
+   	//初始化
+     jslet.require("jslet", function(){
+    	 Z.init();
+     });
+</script>
+
+<!-- 页面样式 start -->
+<style type="text/css">
+	body{background:#e3f3f2;}
+	.block-center{text-align:center;}
+	.pd5{padding:6px 25px!important;}
+	.ui-login-box-bg{width:608px;height:424px;margin:auto;padding:20px;border:1px solid #677985;box-shadow: 0 0 20px #677985;background: url("img/box_bg_px.jpg") repeat;position:absolute;top:0;right:0;bottom:0;left:0;}
+	.ui-login-box{width:100%;height:100%;border:1px solid #BCC6CD;background: url("img/login_bg.jpg") no-repeat;}
+	.ui-login-box form{width:45%;margin:0 auto;margin-top: 115px;}
+	.ui-box-footer{width:100%;text-align:center;color: #907F90;margin-top:40px;}
+	.form-group {margin-bottom: 10px;}
+	.message{position:absolute;padding: 6px;font-size: small;color: black;background: rgb(255, 121, 121); display: none; width: 254px;}
+	.message span{margin: 0 5px;}
+	.messageErr{background: rgb(255, 121, 121);}
+	.messageSuc{background: rgb(51, 190, 12);}
+	#btn-changecode{text-align: right;cursor: pointer;}
+</style>
+<!-- 页面样式 end -->
+</head>
+<body onunload="jslet.ui.uninstall()">
+<div class="ui-login-box-bg">
+	<div class="ui-login-box">
+	<form role="form" id="login-form" onsubmit="return false">
+   		<div class="form-group">
+	    	 <div class="input-group">
+			  <span class="input-group-addon "><span class="glyphicon glyphicon-th-large"></span></span>
+			  <input type="text" class="form-control" name="tenant" placeholder="请输入租户名称" maxlength="20">
+			</div>
+	  	</div>
+	  	<div class="form-group">
+		    <div class="input-group">
+			  <span class="input-group-addon "><span class="glyphicon glyphicon-user "></span></span>
+			  <input type="text" class="form-control" name="userName" placeholder="请输入用户名" maxlength="16">
+			</div>
+	  	</div>
+	  	<div class="form-group">
+		    <div class="input-group">
+			  <span class="input-group-addon "><span class="glyphicon glyphicon-lock "></span></span>
+			  <input type="password" class="form-control" name="password"  placeholder="请输入密码" maxlength="16">
+			</div>
+	  	</div>
+	  	<div class="form-group">
+		  <div class="row">
+			  <div class="col-xs-6" style="padding-right:0"><input type="text" class="form-control" id="tt-verifycode" name="verifycode" placeholder="验证码" maxlength="4"></div>
+			  <div class="col-xs-6" id="btn-changecode"  title="点击刷新"><img class="verifyCode"></div>
+			</div>
+	  	</div> 
+	  	<div class="form-group block-center">
+	  		<button id="btn-login" class="btn btn-default pd5">登&nbsp;&nbsp;&nbsp;录</button>
+	  		<a href="javascript:;" onclick="location.href = 'regedit.html'" style="font-size:12px;margin-left:12px;">忘记密码？</a>
+	  	</div> 
+	  	<p id="message" class="message messageErr"><span class="glyphicon glyphicon-info-sign"></span><span class="message-info"></span></p>
+	</form>
+	</div>
+	<p class="ui-box-footer">Copyright © 2014-2015 深圳市辰来信息科技有限公司</p>
+</div>
+</body>
+</html>

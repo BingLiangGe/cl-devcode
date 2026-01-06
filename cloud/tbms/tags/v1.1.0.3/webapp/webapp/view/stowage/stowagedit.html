@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="renderer" content="webkit"/>
+	<title>运输作业单修改</title>
+	<link rel="stylesheet"
+		href="/jslib/asset/common/1.0.0/base.css" />
+<style>
+#billNo textarea{
+	height:100px!important;
+}
+</style>		
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+	  		<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnStowageSearch" ><i class="fa fa-search"></i> 查 询</button>
+					<button class="btn btn-sm btn-default" id="btnStowageCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+				</div>
+		  	</div>
+  			<div class="panel-body form-horizontal">
+  				<div class="form-horizontal fn-mt5">
+	  				<div class="col-sm-4 col-billno" id="billNo" data-jslet="dataset:'stowageCriteria'">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'stowageCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [{field: 'stowageNo'}]">
+						</div>
+					</div>
+					<div class="col-sm-8 col-xs" data-jslet="dataset:'stowageCriteria'">
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"depatureBranch"'></label>
+							<div class="col-sm-3">
+								<input type="text" data-jslet='type:"DBAutoComplete",field:"depatureBranch",onGetFilterField:doGetFilterByDepature,matchMode:"any"'></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"targetBranchCode"'></label>
+							<div class="col-sm-3">
+								<input type="text" data-jslet='type:"DBAutoComplete",field:"targetBranchCode",lookupField:"targetBranch",onGetFilterField:doGetFilterByBranch,matchMode:"any"'></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"viaBranchCode"'></label>
+							<div class="col-sm-3">
+								<input type="text" data-jslet='type:"DBAutoComplete",field:"viaBranchCode",lookupField:"viaBranch",onGetFilterField:doGetFilterByBranch,matchMode:"any"'></input>
+							</div>
+						</div>
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"vehicleSupplier"'></label>
+							<div class="col-sm-3">
+								<input type="text" data-jslet='type:"DBAutoComplete",lookupField: "vehicleSupplierId",field:"vehicleSupplier",onGetFilterField:doGetFilterFieldBySupplier,matchMode:"any"'></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"vehicleNo"'></label>
+							<div class="col-sm-3">
+								<input type="text" data-jslet='type:"DBAutoComplete",lookupField: "vehicleId",field:"vehicleNo"' ></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"driver"'></label>
+							<div class="col-sm-3">
+								<input type="text" data-jslet='type:"DBText",field:"driver"'></input>
+							</div>
+						</div>
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"contactor"'></label>
+							<div class="col-sm-3">
+								<input type="text" data-jslet='type:"DBText",field:"contactor"'></input>
+							</div>
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"tel"'></label>
+							<div class="col-sm-3">
+								<input type="text" data-jslet='type:"DBText",field:"tel"'></input>
+							</div>
+						</div>
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"etd"'></label>
+							<div class="col-sm-8">
+								<div data-jslet='type:"DBBetweenEdit",field:"etd"'></div>
+							</div>
+						</div>
+					</div>
+			</div>
+  		</div>
+	</div>
+		
+		<div class="panel panel-default">
+		  <div class="panel-heading"><i class="fa fa-list"></i> 运输作业单
+			  <div class="btn-group btn-group-sm fn-abs-right">
+			  	<button id="btnExports" type="button" class="btn btn-default btm-sm"><i class="fa fa-download"></i> 导 出</button>
+			  </div>
+		  </div>
+		  <div class="panel-body">
+		  	<div id="device_fix" class="result form-horizontal" data-jslet='childFldCfg' role="form"></div>
+		  </div>
+		</div>	
+		
+		<!-- 配载主数据 -->
+		<div id="dialogStowage" class="fn-hide">
+			<div class="form-horizontal" data-jslet='dataset:"stowageDs"' role="form">
+				<div class="col-sm-7">
+				  <div class="panel panel-default">
+				  <div class="panel-body">
+					<div class="form-group form-group-sm">
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"stowageNo"'></label>
+						<div class="col-sm-4">
+							<input type="text" data-jslet='type:"DBText",field:"stowageNo"'></input>
+						</div>
+					</div>
+					
+			        <div class="form-group form-group-sm">	
+		        	  	<label class="col-sm-2" data-jslet='type:"DBLabel",field:"depatureBranch"'></label>
+						<div class="col-sm-4">
+							<input type="text" data-jslet='type:"DBAutoComplete",field:"depatureBranch",onGetFilterField:doGetFilterByDepature,matchMode:"any"' />
+						</div>
+			        
+			        	<label class="col-sm-2" data-jslet='type:"DBLabel",field:"jobType"'></label>
+						<div class="col-sm-4">
+						    <input type="text" data-jslet='type:"DBAutoComplete",field:"jobType",onGetFilterField:doGetFilterByJobType,matchMode:"any"' />
+						</div>
+					</div>
+					
+					<div class="form-group form-group-sm">
+					    <label class="col-sm-2" data-jslet='type:"DBLabel",field:"viaBranch"'></label>
+						<div class="col-sm-4">
+							<div id="dlgDepartment" data-jslet='type:"DBComboSelect",field:"viaBranch"'></div>
+						</div>
+			  
+	     	     	    <label class="col-sm-2" data-jslet='type:"DBLabel",field:"etd"'></label>
+						<div class="col-sm-4">
+							<div data-jslet='type:"DBDatePicker",field:"etd"'></div>
+						</div>
+					</div>
+					<div class="form-group form-group-sm">	
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"targetBranch"'></label>
+						<div class="col-sm-4">
+							<input type="text" data-jslet='type:"DBAutoComplete",field:"targetBranch",onGetFilterField:doGetFilterByTarget,matchMode:"any"' />
+						</div>
+						
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"eta"'></label>
+						<div class="col-sm-4">
+							<div data-jslet='type:"DBDatePicker",field:"eta"'></div>
+						</div>
+					</div>
+				</div>
+				</div>
+				
+				 <div class="panel panel-default">
+				 <div class="panel-body">
+					<div class="form-group form-group-sm">
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"vehicleNo"'></label>
+						<div class="col-sm-4">
+							<input type="text" data-jslet='type:"DBAutoComplete",lookupField: "vehicleId",field:"vehicleNo"' ></input>
+						</div>	
+						
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"driver"'></label>
+						<div class="col-sm-4">
+							<input type="text" data-jslet='type:"DBText",field:"driver"'></input>
+						</div>
+					</div>
+					
+					<div class="form-group form-group-sm">	
+					  	<label class="col-sm-2" data-jslet='type:"DBLabel",field:"vehicleSupplier"'></label>
+						<div class="col-sm-4">
+							<input type="text" data-jslet='type:"DBAutoComplete",lookupField: "vehicleSupplierId",field:"vehicleSupplier"' ></input>
+						</div>
+						
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"drivingLicense"'></label>
+						<div class="col-sm-4">
+							<div class="input-group">
+								<input type="text" data-jslet='type:"DBText",field:"drivingLicense"'></input>
+								<div class="jl-comb-btn-group" id="container1">
+									<button id="pickfiles1" type="button" class="btn btn-default" title="上传驾照附件"><i class="fa fa-upload"></i></button>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="form-group form-group-sm">
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"contactor"'></label>
+						<div class="col-sm-4">
+							<input type="text" data-jslet='type:"DBText",field:"contactor"'></input>
+						</div>	
+						
+						<label class="col-sm-2"></label>
+						<div class="col-sm-4">
+							<div class="filelist" id="filelist1"></div>
+						</div>
+					</div>
+					
+					<div class="form-group form-group-sm">
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"tel"'></label>
+						<div class="col-sm-4">
+							<input type="text" data-jslet='type:"DBText",field:"tel"'></input>
+						</div>
+						
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"vehicleLicense"'></label>
+						<div class="col-sm-4">
+							<div class="input-group">
+								<input type="text" data-jslet='type:"DBText",field:"vehicleLicense"'></input>
+								<div class="jl-comb-btn-group" id="container2">
+									<button id="pickfiles2" type="button" class="btn btn-default" title="上传行驶证附件"><i class="fa fa-upload"></i></button>
+								</div>
+							</div>
+							<div class="filelist" id="filelist2"></div>
+						</div>
+					</div>
+					
+					<div class="form-group form-group-sm">
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"remark"'></label>
+						<div class="col-sm-10">
+						    <textarea data-jslet="type:'DBTextArea',field:'remark'" style="height: 23px "></textarea>
+						</div>
+					</div>
+					<div class="form-group form-group-sm">	
+						<label class="col-sm-2" data-jslet='type:"DBLabel",field:"loadingMapAttach"'></label>
+						<div class="col-sm-3">
+							<div id="container3" class="btn-group btn-group-sm">
+								<button id="pickfiles3" type="button" class="btn btn-default"><i class="fa fa-upload"></i> 装车图片</button>
+							</div>
+						</div>
+						<div class="col-sm-7">
+							<div class="filelist" id="filelist3" style="height:35px"></div>
+						</div>
+					</div>
+				</div>
+				</div>
+					<div class="fn-mt5 fn-tc">
+				<div class="btn-group btn-group-sm">
+					<button class="btn btn-default" id="btnStowagePrint"><i class="fa fa-print"></i> 打 印</button>
+					<button class="btn btn-default" id="btnStowageSave"><i class="fa fa-check"></i> 确 定</button>
+				</div>
+			</div>	
+				</div>
+				
+				<div class="col-sm-5">
+			   		<div class="form-group form-group-sm">
+						<div class="panel panel-default">
+				  			<div class="panel-heading"><i class="fa fa-rmb"></i> 配载费用信息
+				  			    <div class="btn-toolbar fn-abs-right">
+									<div class="btn-group btn-group-sm">
+										<button id="btnNew" type="button" class="btn btn-default"><i class="fa fa-plus"></i> 新 增</button>
+									</div>
+	  							</div>
+				  			</div>
+				  			<div class="panel-body">
+					  			<div id="feeDiv">
+					    			<div id="stowageFeeTable" class="clui-display-form" data-jslet="type:'DBTable',dataset:'stowageFeeDs',readOnly:false,fixedCols:0" style="height:120px!important"></div>
+					    		</div>
+				  			</div>
+				  		</div>
+				  	</div>
+				  	
+				    <div class="form-group form-group-sm">	
+				    	<div class="panel panel-default">
+				  			<div class="panel-heading"><i class="fa fa-openid"></i> 配送线路
+				  			</div>
+				  			<div class="panel-body">
+					  			<div id="feeDiv">
+					    			<div id="stowageRouteTable" class="clui-display-form" data-jslet="type:'DBTable',dataset:'routeDs',readOnly:false,fixedCols:0" style="height:120px!important" ></div>
+					    		</div>
+				  			</div>
+				  		</div>
+			   		</div>
+		   		</div>
+			</div>
+		</div>
+		
+		<!-- 货物明细 -->
+		<div id="dialogStowageSub" class="fn-hide">
+			<div class="form-group-sm" data-jslet="type:'DBTable',dataset:'stowageSubDetailForBillDs',readOnly:false,hasSelectCol:true,fixedCols:0"  style="height:280px!important"></div>
+			<div class="panel panel-default">
+				<div class="panel-heading"><i class="fa fa-calculator"></i> 配载合计</div>
+				<div class="panel-body">
+					<label class="col-sm-1"></label>
+					<label class="col-sm-1 control-label">运单合计 :</label>
+					<label class="col-sm-1" id="wayNoCountLab">0</label>
+					<label class="col-sm-1 control-label">件数合计 :</label>
+					<label class="col-sm-1" id="quantitySumLab">0</label>
+					<label class="col-sm-1 control-label">体积合计 :</label>
+					<label class="col-sm-1" id="volumeSumLab">0</label>
+					<label class="col-sm-1 control-label">重量合计 :</label>
+					<label class="col-sm-1" id="weightSumLab">0</label>
+				</div>
+		   	</div>
+			<div class="fn-mt5 fn-tc">
+				<div class="btn-group btn-group-sm">
+					<button class="btn btn-default" id="btnStowageSubAdd"><i class="fa fa-plus"></i> 添 加</button>
+					<button class="btn btn-default" id="btnStowageSubDelete"><i class="fa fa-minus"></i> 移 除</button>
+					<button class="btn btn-default" id="btnStowageSubSave"><i class="fa fa-check"></i> 确 认</button>
+					<button class="btn btn-default" id="btnStowageSubCancel"><i class="fa fa-close"></i> 关 闭</button>
+				</div>
+			</div>
+		</div>
+		
+		<!-- 运单明细 -->
+		<div id="dialogBillSub" class="fn-hide">
+			<div class="panel panel-default">
+			  	<div class="panel-heading form-horizontal">
+					<div class="form-group form-group-sm fn-pl15">
+						<label class="col-sm-1 control-label" >寄件网点</label>
+						<div class="col-sm-2">
+							<div id="dlgDepartment" data-jslet='type:"DBComboSelect",dataset:"billCriteriaDs",field:"senderBranch"'></div>
+						</div>
+						<label class="col-sm-1 control-label">目的地</label>
+						<div class="col-sm-2">
+							<div id="dlgDepartment" data-jslet='type:"DBComboSelect",dataset:"billCriteriaDs",field:"receiverDestination"'></div>
+						</div>
+						<label class="col-sm-1 control-label">目的网点</label>
+						<div class="col-sm-2">
+							<div id="dlgDepartment" data-jslet='type:"DBComboSelect",dataset:"billCriteriaDs",field:"receiverBranch"'></div>
+						</div>
+						<div class="col-sm-3 fn-tc">
+							<div class="btn-group btn-group-sm">
+								<button class="btn btn-sm btn-default" id="btnBillQuer"><i class="fa fa-search"></i> 查 询</button>
+								<button class="btn btn-sm btn-default" id="btnBillClear" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="panel-body">
+				<!-- <div>
+					<label class="col-sm-1" >运单定位</label>
+					<input type="text" value="">
+				</div> -->
+					<div class="form-group-sm" data-jslet="type:'DBTable',dataset:'billDetailQueryDs',hasSelectCol:true,readOnly:false,fixedCols:0"  style="height:300px!important"></div>
+					<div class="fn-mt5 fn-tc">
+						<div class="btn-group btn-group-sm">
+							<button class="btn btn-default" id="btnBillSubSave"><i class="fa fa-check"></i> 确 定</button>
+							<button class="btn btn-default" id="btnBillSubCancel"><i class="fa fa-trash-o"></i> 取 消</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("stowagedit");
+	</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "dist",
+  "description": "系统主界面模块",
+  "author": "honger.zheng",
+  "version": "1.0.1",
+  "spm": {
+    "output": [
+      "common.js",
+      "filter.js"
+    ],  
+    "buildArgs": "--idleading cl-commonjs/{{name}}/{{version}} --ignore $",
+  }
+}

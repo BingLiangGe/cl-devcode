@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.pdascan.ITtPdaSignScanDao">
+	<resultMap id="TtPdaBillScanMap" type="com.chenlai.cloud.tms.pdascan.TtPdaSignScan">
+		<result column="signbillid" property="signBillId" />
+		<result column="staffcode" property="staffCode" />
+		<result column="branchcode" property="branchCode" />
+		<result column="operatetime" property="operateTime" />
+		<result column="orderno" property="orderNo" />
+		<result column="signedpeople" property="signedPeople" />
+		<result column="realcollectamount" property="realCollectAmount" />
+		<result column="realgoodspayment" property="realGoodsPayment" />
+		<result column="collectdifference" property="collectDifference" />
+		<result column="paymentdifference" property="paymentDifference" />
+		<result column="uploadtime" property="uploadTime" />
+		<result column="deviceno" property="deviceNo" />
+		<result column="status" property="status" />
+		<result column="photograph" property="photoGraph" />
+		<result column="tenantid" property="tenantId" />
+		<result column="comments" property="comments" />
+		<result column="troubletypename" property="troubleTypeName" />
+		<result column="operatetimeconvert" property="operateTimeConvert" />
+	</resultMap>
+	
+	<insert id="insertPdaSignScan" parameterType="Object" >
+	   INSERT INTO pda_signbill
+	   (signbillid,staffcode,branchcode,operatetime,orderno,signedpeople,realcollectamount,
+	   realgoodspayment,collectdifference,paymentdifference,uploadtime,deviceno,status,photograph,tenantid,comments,troubletypename,operatetimeconvert)
+       VALUES
+	   (#{signBillId},#{staffCode},#{branchCode},#{operateTime},#{orderNo},#{signedPeople},#{realCollectAmount}, #{realGoodsPayment},
+	   #{collectDifference},#{paymentDifference},#{uploadTime},#{deviceNo},#{status},#{photoGraph},#{tenantId},#{comments},#{troubleTypeName},
+	   #{operateTimeConvert})
+	</insert>
+	
+	<insert id="saveSignBills" parameterType="Object">
+	   INSERT INTO pda_signbill(staffcode,branchcode,operatetime,orderno,signedpeople,realcollectamount,
+	   realgoodspayment,collectdifference,paymentdifference,uploadtime,deviceno,status,photograph,tenantid,comments,troubletypename,operatetimeconvert) 
+	   VALUES
+	   <foreach collection="list" item="item" index="index" separator=",">
+	   	 (#{item.staffCode},#{item.branchCode},#{item.operateTime},#{item.orderNo},#{item.signedPeople},#{item.realCollectAmount},
+	   	 #{item.realGoodsPayment},#{item.collectDifference},#{item.paymentDifference},#{item.uploadTime},#{item.deviceNo},
+	   	 #{item.status},#{item.photoGraph},#{item.tenantId},#{item.comments},#{item.troubleTypeName},#{item.operateTimeConvert})
+	   </foreach>
+	</insert>
+	
+	
+</mapper>

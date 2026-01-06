@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.transitbill.ITransitBillDao">
+
+    <!-- 扫描map -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.ems.transitbill.TransitBill">
+	    <result column="transitbillid"  	property="transitBillId" />
+		<result column="tenantid"  			property="tenantId" />
+		<result column="operationdate"  	property="operationDate" />
+		<result column="sitecode"  			property="siteCode" />
+		<result column="siteoperator"  		property="siteOperator" />
+		<result column="scandate" 			property="scanDate" />
+		<result column="deviceno"  			property="deviceNo" />
+		<result column="scantype" 			property="scanType" />
+		<result column="preornextstation"  	property="preOrNextStation" />
+		<result column="billcode"  			property="billCode" />
+		<result column="transitmode"  		property="transitMode" />
+		<result column="classtype"  		property="classType" />
+		<result column="destinationcode"  	property="destinationCode" />
+		<result column="weight"  			property="weight" />
+		<result column="quantity"  			property="quantity" />
+		<result column="goodstype"  		property="goodsType" />
+		<result column="emstype"  			property="emsType" />
+		<result column="agencyfund"  		property="agencyFund" />
+		<result column="orderreceipt"  		property="orderReceipt" />
+		<result column="comments"  			property="comments" />
+		<result column="photograph"  		property="photograph" />
+		<result column="status"  			property="status" />
+		<result column="seqId"  			property="seqId" />
+		<result column="sendMan"  			property="sendMan" />
+		<result column="enterTime"  		property="enterTime" />
+		<result column="enterUser"  		property="enterUser" />
+		<result column="isElect"  			property="isElect" />
+		<result column="centerId"  			property="centerId" />
+		<result column="eWeight"  			property="eWeight" />
+		<result column="lcType"  			property="lcType" />
+	</resultMap>
+	
+	<resultMap type="com.chenlai.cloud.ems.transitbill.TransitBill" id="extMap" extends="BaseResultMap">
+	    <result column="sitename"  	property="siteName" />
+	    <result column="username"  	property="userName" />
+	</resultMap>
+	
+	<!-- 新增签收记录-->	
+	<insert id="saveTransitBill" parameterType="com.chenlai.cloud.ems.transitbill.TransitBill">
+		INSERT INTO transitbill
+			(tenantid,operationdate,sitecode,siteoperator,
+			scandate,deviceno,scantype,preornextstation,billcode,
+			transitmode,classtype,destinationcode,weight,quantity,
+			goodstype,emstype,agencyfund,orderreceipt,comments,
+			photograph,status,seqid,sendman, entertime, enteruser, iselect, centerid, eweight, lctype
+			
+			)
+		VALUES
+			(#{tenantId},#{operationDate},#{siteCode},#{siteOperator},
+			#{scanDate},#{deviceNo},#{scanType},#{preOrNextStation},#{billCode},
+			#{transitMode},#{classType},#{destinationCode},#{weight},#{quantity},
+			#{goodsType},#{emsType},#{agencyFund},#{orderReceipt},#{comments},
+			#{photograph},#{status},#{seqId},#{sendMan}, #{enterTime}, #{enterUser}, #{isElect}, #{centerId}, #{eWeight}, #{lcType}
+			)
+	</insert>
+	
+	<!-- 查询扫描记录-->
+	<select id="getTransitBillByStatus" resultMap="extMap">
+	    SELECT
+		t.billcode, s.sitename,u.username,t.deviceno,t.comments,t.scandate 
+		FROM 
+		transitbill t 
+		
+		LEFT JOIN user u ON t.siteoperator = u.usercode AND t.tenantid = u.tenantid 
+		LEFT JOIN site s ON  t.sitecode = s.sitecode AND t.tenantid = s.tenantid
+		
+		WHERE t.status=#{status} and t.tenantid = #{tenantId} LIMIT 10000
+		<!-- 
+	    SELECT
+		billcode, sitecode,siteoperator,deviceno,comments,scandate 
+		FROM 
+		transitbill
+		WHERE status=#{status} and tenantid = #{tenantId}
+		 -->
+	</select>	
+	
+	<!-- 查询重复的扫描记录 -->
+	<select id="getRepeatTransitBill" resultType="com.chenlai.cloud.ems.transitbill.TransitBill">
+	    
+	     SELECT 
+	   	 t.billcode,
+	   	(SELECT sitename FROM site WHERE sitecode = t.sitecode ) sitename,
+	   	(SELECT username FROM user WHERE usercode = t.siteoperator ) username,
+	   	t.scandate,t.deviceno,t.comments,COUNT(t.sitecode) COUNT 
+	    FROM 
+	   	transitbill t WHERE t.tenantid = #{tenantId} AND  (t.status=0 OR t.status=2)
+	    GROUP BY 
+	   	t.tenantid, t.scantype, t.scandate, t.siteoperator, t.billcode 
+	    HAVING COUNT > 1
+	   
+	   <!-- 
+	   select 
+	   	billcode, sitecode,siteoperator,deviceno ,count(sitecode) count 
+	   from 
+	   	transitbill where tenantid = #{tenantid} and  (status=0 or status=2)
+	   group by 
+	   	tenantid, scantype, scandate, siteoperator, billcode 
+	   having count > 1;
+	    -->
+	</select>
+	
+	<!-- 更新扫描导出状态-->
+	<update id="updateTransitBillStatus">
+	    update transitbill set status=#{status},comments=#{comments} where billcode=#{billCode} and tenantid = #{tenantId}
+	</update>
+		
+	
+	<insert id="transitInsertBatch" parameterType="java.util.List">
+		insert into transitbill(tenantid,operationdate,sitecode,siteoperator,
+			scandate,deviceno,scantype,preornextstation,billcode,
+			transitmode,classtype,destinationcode,weight,quantity,
+			goodstype,emstype,agencyfund,orderreceipt,comments,
+			photograph,status,seqid,sendman, entertime, enteruser, iselect, centerid, eweight, lctype)
+		values	
+		<foreach collection="list" item="item" index="index" separator=",">
+				(#{item.tenantId},
+				#{item.operationDate},
+				#{item.siteCode},
+				#{item.siteOperator},
+				#{item.scanDate},
+				#{item.deviceNo},
+				#{item.scanType},
+				#{item.preOrNextStation},
+				#{item.billCode},
+				#{item.transitMode},
+				#{item.classType},
+				#{item.destinationCode},
+				#{item.weight},
+				#{item.quantity},
+				#{item.goodsType},
+				#{item.emsType},
+				#{item.agencyFund},
+				#{item.orderReceipt},
+				#{item.comments},
+				#{item.photograph},
+				#{item.status},
+				#{item.seqId},
+				#{item.sendMan}, 
+				#{item.enterTime}, 
+				#{item.enterUser}, 
+				#{item.isElect}, 
+				#{item.centerId}, 
+				#{item.eWeight}, 
+				#{item.lcType})
+		</foreach>
+	</insert>	
+	
+	<!-- 删除transitbill_history表中数据 -->
+	<delete id="delTransitBillHistory">
+	    DELETE FROM transitbill_history
+	</delete>
+</mapper>	

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.bizobject.dao.IViewBizFieldMetaDao">
+	<!-- 属性字段映射关系 -->
+	<resultMap id="ViewBizFieldMetaMap" type="com.chenlai.cloud.paas.bizobject.entity.ViewBizFieldMeta">
+		<result column="fieldcode" jdbcType="VARCHAR" property="name" />
+		<result column="fieldname" jdbcType="VARCHAR" property="label" />
+		<result column="datatype" jdbcType="VARCHAR" property="type" />
+		<result column="length" jdbcType="INTEGER" property="length" />
+		<result column="scale" jdbcType="INTEGER" property="scale" />
+		<result column="displayorder" jdbcType="INTEGER" property="displayOrder" />
+		<result column="displaywidth" jdbcType="INTEGER" property="displayWidth" />
+		<result column="displaytip" jdbcType="VARCHAR" property="tip" />
+		<result column="uniqued" jdbcType="TINYINT" property="unique" />
+		<result column="required" jdbcType="TINYINT" property="required" />
+		<result column="readonly" jdbcType="TINYINT" property="readOnly" />
+		<result column="disabled" jdbcType="TINYINT" property="disabled" />
+		<result column="visible" jdbcType="TINYINT" property="visible" />
+		<result column="displayformat" jdbcType="VARCHAR" property="diaplayFormat" />
+		<result column="editmask" jdbcType="VARCHAR" property="editMask" />
+		<result column="defaultexpr" jdbcType="VARCHAR" property="defaultExpr" />
+		<result column="defaultvalue" jdbcType="VARCHAR" property="defaultValue" />
+		<result column="valuestyle" jdbcType="INTEGER" property="valueStyle" />
+		<result column="valuecountlimit" jdbcType="INTEGER" property="valueCountLimit" />
+		<result column="nulltext" jdbcType="VARCHAR" property="nullText" />
+		<result column="editcontrol" jdbcType="VARCHAR" property="editControl" />
+		<result column="formula" jdbcType="VARCHAR" property="formula" />
+		<result column="urlexpr" jdbcType="VARCHAR" property="urlExpr" />
+		<result column="urltarget" jdbcType="VARCHAR" property="urlTarget" />
+		<result column="lookupsource" jdbcType="VARCHAR" property="lookupSource" />
+		<result column="realsource" jdbcType="VARCHAR" property="realSource" />
+		<result column="lookupparam" jdbcType="VARCHAR" property="lookupParam" />
+		<result column="datarange" jdbcType="VARCHAR" property="dataRange" />
+		<result column="customvalidator" jdbcType="VARCHAR" property="customValidator" />
+		<result column="regularexpr" jdbcType="VARCHAR" property="regularExpr" />
+		<result column="detailbocode" jdbcType="VARCHAR" property="subDataset" />
+		<result column="mergesame" jdbcType="INTEGER" property="mergeSame" />
+		<result column="mergesameby" jdbcType="VARCHAR" property="mergeSameBy" />
+		<result column="aggraded" jdbcType="INTEGER" property="aggraded" />
+		<result column="aggradedby" jdbcType="VARCHAR" property="aggradedBy" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="ViewBizFieldMetaColumns">
+	    <![CDATA[
+			fieldcode,IFNULL(displayname,fieldname) as displayname, datatype,length,scale,
+			displayorder,displaywidth,displaytip,uniqued,required,
+			readonly,disabled,visible,displayformat,editmask,
+			defaultexpr,defaultvalue,valuestyle,valuecountlimit,nulltext,
+			editcontrol,formula,urlexpr,urltarget,lookupsource,
+			realsource,lookupparam,datarange,customvalidator,regularexpr,
+			detailbocode,mergesame,mergesameby,aggraded,aggradedby
+	    ]]>
+	</sql>
+	
+	<!-- 查询条件 -->
+	<sql id="ViewBizFieldMeta_Query_Where_Clause">
+		WHERE tenantid = #{tenantId} AND bocode = #{boCode}
+	</sql>
+	
+	<!-- 查询满足条件的列信息 -->
+	<select id="findViewBizFieldMeta" resultMap="ViewBizFieldMetaMap" parameterType="java.util.Map">
+		SELECT <include refid="ViewBizFieldMetaColumns" />
+		FROM bo_bizfieldmeta
+		<include refid="ViewBizFieldMeta_Query_Where_Clause"/>
+		ORDER BY displayorder ASC
+	</select>
+</mapper>

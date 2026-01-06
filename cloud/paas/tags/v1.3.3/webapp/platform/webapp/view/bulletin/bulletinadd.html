@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="renderer" content="webkit">
+<title>新增公告</title>
+<link rel="stylesheet"
+	href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+<div class="container-fluid">
+		<div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa fa-search"></i> 公告录入
+			  	<div class="fn-abs-right">
+			    <div class="btn-group btn-group-sm">
+					<button class="btn btn-default" id="btnCancel"><i class="fa fa-trash-o"></i> 取消</button>
+					<button class="btn btn-default" id="btnSave"><i class="fa fa-check"></i> 保存</button>
+				</div>
+			    </div>
+			  </div>
+			  <div class="panel-body">
+				    <div class="form-horizontal" data-jslet='dataset:"dsBulletin"' role="form">
+				   
+				            <div class="form-group form-group-sm">
+			           	   	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"receiveBranchCode"' ></label>
+					            <div class="col-sm-4">
+					                <div id="dlgDepartment" data-jslet='type:"DBComboSelect",field:"receiveBranchCode"'></div>
+					            </div>
+				            </div>
+				            
+				     		<div class="form-group form-group-sm">
+			    		 	    <label class="col-sm-1" data-jslet='type:"DBLabel",field:"bulletinName"'></label>
+								<div class="col-sm-4">
+									<input type="text" data-jslet='type:"DBText",field:"bulletinName"'></input>
+								</div>
+				    	   </div>
+				    
+						   <div class="form-group form-group-sm">
+						   		<label class="col-sm-1"></label>
+								<div class="col-sm-2 btn-group btn-group-sm" id="container">
+									<button id="pickfiles" type="button" class="button button-default"><i class="fa fa-upload"></i> 上传附件</button>
+								</div>
+								<div class="col-sm-7 filelist" id="filelist"></div>
+						   </div>
+				           <div class="form-group form-group-sm">
+	            				<label class="col-sm-1" data-jslet='type:"DBLabel",field:"bulletinContent"'></label>
+								<div class="col-sm-9">
+									<textarea id="editor" name="content" data-jslet="type:'DBTextArea',field:'bulletinContent'" style="height: 250px "></textarea>
+								</div>
+				           </div>
+				    </div>
+			  </div>
+	    </div>
+</div>
+
+<script src="/jslib/seajs/sea.js"></script>
+	<script src="/paas/sea-config.js"></script>
+	<script>
+		seajs.use("bulletinadd");
+	</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>签收监控</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+
+<style>
+#goodsClassId {
+	margin-top: 15px;
+	margin-left: 15px；
+}
+.panel-heading h2 {
+	margin-top: 7px!important;
+}
+</style>
+</head>
+<body>
+	<div class="clui-tabs">
+       <ul>
+           <li class="clui-tab-item"><a href="javascript:void(0)">扫描监控签收</a></li>
+           <li class="clui-tab-item"><a href="javascript:void(0)">账单监控签收</a></li>
+       </ul>
+	</div>
+	   <!--  展示区域  start -->
+	<div class="clui-panel-content clui-display">
+		<div class="container-fluid">
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<i class="fa fa-list">签收监控</i>
+					<div class="btn-group btn-group-sm fn-abs-right">
+						<button class="btn btn-default" id="btnQuery"  ><i class="fa fa-search"></i> 查询</button>
+						<button class="btn btn-default" id="btnCancel"  ><i class="fa fa-trash-o"></i> 清空</button>
+						<button class="btn btn-default" id="btnExportExcel"  ><i class="fa fa-download"></i> 导出</button>
+					</div>
+				</div>
+				<div class="panel-body">
+					<div class="form-horizontal fn-abs-left" id="inorderId">
+						<div data-jslet="dataset:'dsCriteria'">
+							<div class="form-group form-group-sm fn-mt12 fn-abs-left">
+								<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsSignCriteria',columnCount:1,onlySpecifiedFields: true,
+									  fields: [{field: 'scanDate'}]">
+								</div>
+							</div>
+						</div> 
+					</div>
+				</div>
+			</div>
+	
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<i class="fa fa-list">数据列表</i>
+				</div>
+				<div class="panel-body form-group-sm">
+					<div data-jslet="signCountTableCfg" style='height: 650px !important'></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!--  展示区域  start -->
+	<div class="clui-panel-content clui-display">
+		<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<i class="fa fa-list">账单监控签收</i>
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="button button-default" id="btnAccountQurey"  ><i class="fa fa-search"></i> 查询</button>
+					<button class="button button-default" id="btnAccountCancel"  ><i class="fa fa-trash-o"></i> 清空</button>
+					<button class="button button-default" id="btnAccountExportExcel"  ><i class="fa fa-download"></i> 导出</button>
+				</div>
+			</div>
+			<div class="panel-body">
+				<div class="form-horizontal fn-abs-left" id="inorderId">
+					<div >
+						<div class="form-group form-group-sm fn-mt12 fn-abs-left">
+							<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsAccountCriteria',columnCount:2,onlySpecifiedFields: true,
+								  fields: [{field: 'nextSiteCode'},{field: 'createTime'}]">
+							</div>
+						</div>
+					</div> 
+				</div>
+			</div>
+		</div>
+
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<i class="fa fa-list">数据列表</i>
+			</div>
+			<div class="panel-body form-group-sm">
+				<div data-jslet="accountCountTableCfg" style='height: 650px !important'></div>
+			</div>
+		</div>
+	</div>
+	</div>
+	
+	
+	<!-- 签收明细 -->
+	<div class="panel panel-default fn-hide" id="signDetailDialog">
+		<div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnTransitBillDetailExport"><i class="fa fa-download"></i> 导出</button>
+			</div>
+		</div>
+		<div class="panel-body form-horizontal">
+			<div id="dsSignDetailDiv" data-jslet="type:'DBTable', dataset:'dsSignDetail', rowHeight:25"  style="height:390px!important">
+		</div>
+	</div>
+	
+	<!-- 订单明细 -->
+	<div id="accountSheetDetailDialog" class="panel panel-default fn-hide">
+		<div id="accountSheetDetailWin"></div>
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../../sea-config.js"></script>
+	<script>
+		seajs.use("monitorsign");
+	</script>
+</body>
+</html>

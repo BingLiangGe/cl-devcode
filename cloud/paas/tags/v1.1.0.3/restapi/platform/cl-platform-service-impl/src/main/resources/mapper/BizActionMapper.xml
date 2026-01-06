@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.bizobject.dao.IBizActionDao">
+	<!-- 网点map -->
+	<resultMap id="bizActionMap" type="com.chenlai.cloud.paas.bizobject.entity.BizAction">
+		<result column="tenantid" property="tenantId" />
+		<result column="bocode" property="boCode" />
+		<result column="actioncode" property="actionCode" />
+		<result column="actionname" property="actionName" />
+		<result column="remark" property="remark" />
+	</resultMap>
+
+		
+	<!-- 网点查询 -->
+	<select id="findByTenantId" parameterType="Object" resultMap="bizActionMap">
+		SELECT 	tenantid, bocode, actioncode, actionname 
+		FROM bo_bizaction 
+		where tenantid = #{tenantId}
+	</select>
+	
+	
+	<!-- 查询用户,角色,网点所拥有的权限 -->
+	<select id="findByOwner" parameterType="Object" resultMap="bizActionMap">
+		SELECT b.tenantid, b.bocode, b.actioncode, b.actionname 
+		FROM bo_bizaction b
+		inner join auth_permission p on b.tenantid=p.tenantid 
+    	and b.bocode=p.bocode and b.actioncode=p.actioncode
+		where p.state=1 
+    	AND b.tenantid = #{tenantId}
+		AND p.ownertype = #{ownerType}
+		AND p.owner = #{owner};
+	</select>
+	
+			
+	<!-- 根据code批量查询业务动作信息-->
+	<select id="findUserMenuByUserId" parameterType="Object" resultMap="bizActionMap">
+		SELECT 	b.tenantid, b.bocode, b.actioncode, b.actionname 
+		FROM bo_bizaction b ,auth_permission p 
+		WHERE b.tenantid = #{tenantId}
+		AND p.ownerType = 1  AND b.bocode = p.bocode AND b.actioncode = p.actioncode
+		AND p.owner = #{sysUserId}
+		
+		UNION
+		
+		SELECT 	b.tenantid, b.bocode, b.actioncode, b.actionname 
+		FROM bo_bizaction b ,auth_permission p 
+		WHERE b.tenantid = #{tenantId}
+		AND p.ownerType = 2  AND b.bocode = p.bocode AND b.actioncode = p.actioncode
+		AND  EXISTS ( SELECT roleid FROM auth_userrole au WHERE p.owner = au.roleid AND au.userid = #{sysUserId})
+	</select>
+	
+	<!-- 根据租户id和业务编号查询 -->
+	<select id="findByBoCode" parameterType="Object" resultMap="bizActionMap">
+		SELECT 	tenantid, bocode, actioncode, actionname 
+		FROM bo_bizaction 
+		where tenantid = #{tenantId}
+		and bocode = #{boCode}
+	</select>
+	
+	
+	<insert id="insert">
+	    INSERT INTO bo_bizaction 
+			(tenantid, bocode, actioncode, actionname, remark)
+		VALUES
+			(#{tenantId}, #{boCode}, #{actionCode}, #{actionName}, #{remark})
+	</insert>
+	
+</mapper>

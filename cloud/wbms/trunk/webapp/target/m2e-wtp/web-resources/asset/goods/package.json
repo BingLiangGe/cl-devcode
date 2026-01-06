@@ -1,0 +1,10 @@
+{
+    "name": "goods",
+    "family": "wms",
+    "description": "货物明细",
+    "author": "swing.luo",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["goods.js"]
+    }
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="type_amap_location">高德地图(此栏可以点击)</string>
+    <string name="type_baidu_location">百度地图(此栏可以点击)</string>
+    <string name="type_amap">高德地图</string>
+    <string name="type_baidu">百度地图</string>
+    <string name="no_result_amap">高德: 没有搜索到相关数据</string>
+    <string name="error_network_amap">高德: 搜索失败,请检查网络连接</string>
+    <string name="error_key_amap">高德: key验证无效</string>
+    <string name="error_other_amap">高德: 未知错误，请稍后重试!错误码为</string>
+    <string name="hint_location_span">定位间隔时间(单位秒), 定位一次输入0或者不输入</string>
+    <string name="no_result_baidu">百度: 抱歉，未能找到结果</string>
+    <string name="hint_geocode">地理编码地址</string><!-- 地理编码地址 -->
+    <string name="hint_regeocode_lat">经度</string>
+    <string name="hint_regeocode_lng">纬度</string>
+    <string name="btn_start">启动</string>
+    <string name="btn_stop">停止</string>
+    <string name="invalid_num">请输入数字</string>
+    <string name="greater_than_1000">必须大于1秒</string>
+    <string name="tips_location">点击具体栏目可以显示历史列表</string>
+    <string name="today_location">今日定位点</string>
+</resources>

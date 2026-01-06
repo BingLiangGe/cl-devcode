@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stock.stock.dao.IStockDao">
+	<!-- map对象 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.wms.stock.stock.entity.Stock">
+	    <result column="stockid" property="stockId" />
+	    <result column="tenantid" property="tenantId" />
+	    <result column="branchcode" property="branchCode" />
+	    <result column="customerid" property="customerId" />
+	    <result column="goodsid" property="goodsId" />
+	    <result column="prestockinqty" property="preStockinQty" />
+	    <result column="quantity" property="quantity" />
+		<result column="stockoutqty" property="stockoutQty" />
+	</resultMap>
+	
+	<!-- 库位下商品详情hashmap -->
+   	<resultMap id="GoodsStockInMutiParamsResultHashMap" type="java.util.HashMap">
+   	    <result column="totalquantity" property="totalQuantity" />
+   	    <result column="totalvolumn" property="totalVolumn" />	
+	</resultMap>
+	
+	<!-- 根据多条件查询商品库存汇总情况 -->
+	<select id="findGoodsStockCountByMutiParams" resultMap="GoodsStockInMutiParamsResultHashMap">
+		SELECT 
+			COALESCE(sum(IFNULL(s.quantity,0)),0) as totalquantity, 
+			TRUNCATE(COALESCE(sum(IFNULL(p.length,0)*IFNULL(p.width,0)*IFNULL(p.height,0)*IFNULL(quantity,0)),0),2) AS totalvolumn
+		FROM st_stockdetail s 
+			LEFT JOIN pub_goods g ON s.goodsid=g.goodsid
+			LEFT JOIN pub_packagetype p ON g.packagetypeid=p.packagetypeid
+		WHERE 
+			s.tenantid = #{tenantId}
+			
+			<!-- 客户ID判断 -->
+			<if test="customerId != null">
+	        	 AND g.customerid = #{customerId}
+			</if>
+			
+			<!-- 商品ID判断 -->
+			<if test="goodsId != null">
+	        	 AND s.goodsid= #{goodsId}
+			</if>
+			
+			<!-- 商品编码判断 -->
+			<if test="goodsCode != null">
+	        	 AND s.goodscode= #{goodsCode}
+			</if>
+			
+			<!-- 商品名称判断 -->
+			<if test="goodsName != null">
+	        	 AND s.goodsName  LIKE CONCAT('%', #{goodsName}, '%')
+			</if>
+			
+			<!-- 库位编号判断(详细的库位编号，到排、列、层) -->
+			<if test="warehouseCode != null">
+	        	 AND s.warehousecode= #{warehouseCode}
+			</if>
+			
+			<!-- 批次号判断 -->
+			<if test="lotNo != null">
+	        	 AND g.lotno= #{lotNo}
+			</if>
+			
+			<!-- 入库时间 >= 判断 -->
+			<if test="queryStartStockIntime != null">
+			    <![CDATA[
+	        	 AND s.stockintime >= #{queryStartStockIntime}
+	        	 ]]>
+			</if>
+			
+			<!-- 入库时间 <= 判断 -->
+			<if test="queryEndStockIntime != null">
+			    <![CDATA[
+	        	 AND s.stockintime <= #{queryEndStockIntime}
+	        	 ]]>
+			</if>
+			
+			<!-- 订单号判断 -->
+			<if test="orderId != null">
+	        	 AND s.orderid = #{orderId}
+			</if>
+	</select>
+	
+	  <!-- 根据客户id查询库存 -->
+	  <select id="findStockByCustomerId" resultMap="BaseResultMap">
+	      SELECT stockid,tenantid,branchcode,customerid,goodsid,prestockinqty,quantity,stockoutqty
+	      FROM st_stock
+	      WHERE 
+	      tenantid=#{tenantId} AND branchcode=#{branchCode} AND customerid=#{customerId}
+	  </select>
+	  	  <!-- 根据货物id查询库存 -->
+	  <select id="findStockByGoodsId" resultType="com.chenlai.cloud.wms.stock.stock.entity.Stock">
+	      SELECT stockid,tenantid,branchcode,customerid,goodsid,prestockinqty,quantity,stockoutqty
+	      FROM st_stock
+	      WHERE 
+	      tenantid=#{tenantId} AND branchcode=#{branchCode} AND goodsid=#{goodsId}
+	      <if test="customerId!=null">
+	          AND customerid=#{customerId}
+	      </if>
+	  </select>
+	 <!-- 修改入库订单状态 -->
+	<update id="updateStockStateByOrderIds">
+	    UPDATE st_stock
+			SET state = #{state}
+			WHERE
+				tenantid = #{tenantId}
+			AND EXISTS (
+				SELECT
+					1
+				FROM
+					st_stockdetail
+				WHERE
+					st_stock.goodsid = st_stockdetail.goodsid
+					<if test="orderIds != null">
+					   	AND orderid in 
+					    <foreach collection="orderIds" index="index" item="item" open="(" separator="," close=")">
+					        #{item}
+					    </foreach>
+					</if>
+			)
+	</update>
+	<!-- 减去出库数量 -->
+	<update id="reduceStockOutqty">
+	    UPDATE st_stock SET quantity=quantity-#{qty} WHERE tenantid = #{tenantId} AND branchcode=#{branchCode} AND goodsid=#{goodsId}
+	</update>
+	<insert id="addStocks" parameterType="java.util.List">
+	    insert into st_stock(tenantid,branchcode,customerid,goodsid,prestockinqty,quantity,stockoutqty) VALUES
+	    <foreach collection="stocks" item="item" index="index" separator=",">
+	     (#{item.tenantId},#{item.branchCode},#{item.customerId},#{item.goodsId},#{item.preStockinQty},#{item.quantity},#{item.stockoutQty})
+	    </foreach>
+	     ON DUPLICATE KEY UPDATE quantity=quantity+VALUES(quantity)
+	</insert>
+</mapper>

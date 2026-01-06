@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.rule.IRuleDao">
+	<!-- 单号规则map -->
+	<resultMap id="RuleMap" type="com.chenlai.cloud.ems.rule.Rule">
+	    <result column="ruleid"  property="ruleId" />
+		<result column="tenantid"  property="tenantId" />
+		<result column="ruletype"  property="ruleType" />
+		<result column="maxlen"  property="maxLen" />
+		<result column="minlen"  property="minLen" />
+		<result column="prefix"  property="prefix" />
+		<result column="surfix"  property="surfix" />
+		<result column="checksum"  property="checkSum" />
+		<result column="expression"  property="expression" />
+		
+		<result column="tenantname"  property="tenantName" />
+	</resultMap>
+	
+	<!-- 单号规则查询 -->
+	<select id="findRuleListByQueryForm" resultMap="RuleMap">
+	    SELECT r.*,t.tenantname FROM rule r LEFT JOIN tenant t ON r.tenantid=t.tenantid WHERE 1=1
+	    <if test="ruleId != null">
+	        AND r.ruleid = #{ruleId}
+	    </if>
+	    <if test="tenantId != null">
+	        AND r.tenantid = #{tenantId}
+	    </if>
+	    <if test="ruleType != null">
+	        AND r.ruletype = #{ruleType}
+	    </if>
+	</select>
+	
+	<select id="findRuleListByQueryForms" resultMap="RuleMap" parameterType="com.chenlai.cloud.ems.rule.Rule">
+	    SELECT r.*,t.tenantname FROM rule r LEFT JOIN tenant t ON r.tenantid=t.tenantid WHERE 1=1
+	        AND r.tenantid = #{tenantId}
+	        AND r.maxlen = #{maxLen}
+	        AND r.minlen = #{minLen}
+	        <if test="prefix !=null and prefix !=''">
+		        AND r.prefix = #{prefix}
+	        </if>
+	        <if test="prefix ==null or prefix ==''">
+	            AND r.prefix is NULL
+	        </if>
+	        <if test="surfix !=null and surfix !=''">
+	        	AND r.surfix = #{surfix}
+	        </if>
+	        <if test="surfix ==null or surfix ==''">
+	            AND r.surfix is NULL
+	        </if>
+	        <if test="checkSum !=null">
+	        	AND r.checksum = #{checkSum}
+	        </if>
+	        <if test="checkSum ==null or checkSum ==''">
+	            AND r.checksum is NULL
+	        </if>
+	        <if test="expression !=null and expression !=''">
+	       		 AND r.expression = #{expression}
+	        </if>
+	        <if test="expression ==null or expression ==''">
+	            AND r.expression is NULL
+	        </if>
+	</select>
+	
+	<!-- 单号规则新增 -->
+	<insert id="insertRule" parameterType="com.chenlai.cloud.ems.rule.Rule">
+	    INSERT INTO rule(tenantid,ruletype,maxlen,minlen,prefix,surfix,checksum,expression) 
+	    VALUES(#{tenantId},#{ruleType},#{maxLen},#{minLen},#{prefix},#{surfix},#{checkSum},#{expression})
+	</insert>
+	
+	<!-- 单号规则修改 -->
+	<update id="updateRule" parameterType="com.chenlai.cloud.ems.rule.Rule">
+	    UPDATE rule SET 
+	    <trim suffixOverrides=",">
+	    <if test="tenantId != null">
+	        tenantid = #{tenantId},
+	    </if>
+	    <if test="ruleType != null">
+	        ruletype = #{ruleType},
+	    </if>
+	    <if test="maxLen != null">
+	        maxlen = #{maxLen},
+	    </if>
+	    <if test="minLen != null">
+	        minlen = #{minLen},
+	    </if>
+	        prefix = #{prefix},
+	        surfix = #{surfix},
+	        checksum = #{checkSum},
+	        expression = #{expression},
+	    </trim>
+	    WHERE ruleid = #{ruleId}
+	</update>
+</mapper>

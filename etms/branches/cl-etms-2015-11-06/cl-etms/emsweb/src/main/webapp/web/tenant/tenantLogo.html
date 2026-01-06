@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Demeostrate how to use UI widget: SplitPanel">
+    <title>修改租户账户信息 - 辰来科技</title>
+    <style type="text/css">
+    	#fg-thumbnail{display: none}
+    	.ui-thumb{max-width: 200px;max-height: 200px; border: 1px solid #ccc; border-radius: 4px;}
+    	
+    </style>
+    <script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+    <script type="text/javascript">
+    	/***** 页面方法  ******/
+		var Z = function() {
+			var URL = {
+				getTenant : "../../tenant/getAll.do",
+				getLogo : "../../tenant/getLogo.do",
+				save : "../../tenant/uplogo.do"
+			};
+			
+			var C = {
+				ajax : function(_url,data,callback){
+					$.ajax({
+						url:_url,
+						data:data,
+						dataType:'json',
+						type:'post',
+						success:function(data){
+							if($.isFunction(callback)){
+								if(data.status == 9996){
+									window.top.toLoginPage();
+								}else{
+									callback.call(this,data);
+								}
+							}
+						},
+						error:function(){
+							EMSUI.Message.Alert("对不起，系统请求错误。请联系管理员。","error",true);
+						}
+					});
+				}
+			}
+			
+			
+			var M = {
+				//初始化用户信息
+				initTenant : function(){
+					//登录请求
+					C.ajax(URL['getTenant'],null,function(data){
+						if(data.status === "1"){
+							var rows = data.rows;	
+							$.each(rows,function(i,row){
+								var opt = $("<option/>").attr("value",row.tenantId).text(row.tenantName);
+								$("#tenantId").append(opt);
+							});	
+						}else{
+							M.disbleButton();
+							//显示错误消息
+							M.showErrMsg(data.message);
+						}
+					});
+				},
+				
+				//初始化用户按钮
+				initEvent : function(){
+					$("#btn-save").on("click",M.save);
+					$("#btn-reset").on("click",M.reset);
+					
+					$("#tenantId").on("change",M.selectTenant)
+				},
+				//禁用按钮
+				enableButton : function(){
+					$("#btn-save").removeAttr("disabled");
+					$("#btn-reset").removeAttr("disabled");
+				},
+				//启用登录按钮
+				disbleButton : function(){
+					$("#btn-save").attr("disabled",true);
+					$("#btn-reset").attr("disabled",true)
+				},
+				//显示错误信息
+				showErrMsg : function(info){
+					EMSUI.Message.Alert(info,"error",true);
+				},
+				//显示成功信息
+				showSucMsg : function(info){
+					EMSUI.Message.Alert(info,"success",true);
+				},
+				selectTenant : function(){
+					var value = $(this).val();
+					if(value){
+						var param = {"tenantId":value};
+						//登录请求
+						C.ajax(URL['getLogo'],param,function(data){
+							if(data.status === "1"){
+								M.thumbShow(data);
+							}else{
+								//显示错误消息
+								M.showErrMsg(data.message);
+							}
+						});
+					}else{
+						$("#fg-thumbnail").hide();
+					}
+				},
+				//图片显示
+				thumbShow : function(data){
+					//如果两张图片都为空，则隐藏
+					if( !data.homeUrl  && !data.bannerUrl){
+						$("#fg-thumbnail").hide();
+						return;
+					}
+					$("#fg-thumbnail").show();
+					if(data.homeUrl){
+						$("#col-home").show();
+						$("#img-home").attr("src",data.homeUrl)
+					}else{
+						$("#col-home").hide();
+					}
+					if(data.bannerUrl){
+						$("#col-banner").show();
+						$("#img-banner").attr("src",data.bannerUrl)
+					}else{
+						$("#col-banner").hide();
+					}
+				},
+				//保存信息
+				save : function(){
+					//禁用按钮
+					M.disbleButton();
+					var options = {
+						url : URL['save'],
+						dataType : "json",
+						success : function(data){
+							if(data.status == 9996){
+								window.top.toLoginPage();
+								return;
+							}
+							M.enableButton();
+							if(data.status == 1){
+								M.thumbShow(data);
+								//保存成功显示信息
+								M.showSucMsg(data.message);
+							}else{
+								$("#fg-thumbnail").hide();
+								//显示错误消息
+								M.showErrMsg(data.message);
+							}
+						},
+						error : function(){
+							M.enableButton();
+							M.showErrMsg("系统异常，请联系管理员。");
+						}
+					};
+					$("#save-form").ajaxSubmit(options);
+					return false;
+				},
+				//重置表单
+				reset : function(){
+					$("#save-form")[0].reset();
+					$("#fg-thumbnail").hide();
+					$("#img-home").attr("src","");
+					$("#img-banner").attr("src", "");
+					return false;
+				}
+			}
+			
+    		this.init = function(){
+				M.initTenant();
+				M.initEvent();
+    		}
+			return this;
+		}();
+    	
+    	//初始化
+        jslet.require("jslet,jquery-form", function(){
+        	Z.init();
+        });
+    </script>
+
+</head>
+<body onunload="jslet.ui.uninstall()">
+
+<!-- ********************************* 编辑  start ********************************* -->
+<div class="container" style="margin-top:60px;">	
+<div class="panel panel-default">
+<div class="panel-body">
+	<form  class="form-horizontal"  role="form" id="save-form" method="post" enctype="multipart/form-data">
+		  <div class="form-group">
+		    <label class="control-label col-sm-2" for="tenantId">租户</label>
+		    <div class="col-sm-8">
+				<select id="tenantId" name="tenantId"  class="form-control">
+					<option value="">请选择租户</option>
+				</select>
+		    </div>
+		  </div>
+		  
+		  <div class="form-group">
+		     <label class="control-label col-sm-2" for="homeLogo">登录图标</label>
+		     <div class="col-sm-8">
+		     	<input type="file" name="homeLogo" class="form-control" id="homeLogo" >
+		     </div>
+		  </div>
+		  
+		  <div class="form-group">
+		    <label class="control-label col-sm-2"  for="bannerLogo">状态栏图标</label>
+		    <div class="col-sm-8">
+		    	<input type="file"  name="bannerLogo" class="form-control"  id="bannerLogo">
+		    </div>
+		  </div>
+		  
+		   	<div class="form-group" id="fg-thumbnail">
+		   		<label class="control-label col-sm-2"  for="bannerLogo">缩略图</label>
+			    <div class="col-sm-3" id="col-home">
+			    	 <div class="thumbnail" id="thum-home">      	
+			    	 	<img id="img-home" src="" >
+				      	<div class="caption"><h3> <span class="label label-primary">登录图标</span> </h3> </div>
+				      </div>
+			    </div>
+			    <div class="col-sm-3" id="col-banner">
+			    	  <div class="thumbnail" id="thum-banner">      	
+			    	 	<img id="img-banner" src="" >
+				      	<div class="caption"><h3>  <span class="label label-primary">状态栏图标</span> </h3> </div>
+				      </div>
+			    </div>
+		 </div>
+		  
+		  <div class="form-group">
+		    <div class="col-sm-offset-2 col-sm-10">
+		      <button type="submit" id="btn-save" class="btn btn-default">保存</button>
+			  <button type="button" id="btn-reset" class="btn btn-default">清空</button>
+		    </div>
+		  </div>	  
+	</form>
+</div>
+</div>
+</div>
+<!-- ********************************* 编辑 end ********************************* -->
+</body>
+</html>

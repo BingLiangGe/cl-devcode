@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.waybill.IOrderImportSetDao">
+	<!-- 运单导入设置map -->
+	<resultMap id="OrderImportSetMap" type="com.chenlai.cloud.tms.waybill.OrderImportSet">
+	    <result column="setid"  property="setId" />
+		<result column="tenantid"  property="tenantId" />
+		<result column="customerid"  property="customerId" />
+		<result column="ordertype"  property="orderType" />
+		<result column="headname"  property="headName" />
+		<result column="fieldname"  property="fieldName" />
+		<result column="creator"  property="creator" />
+		<result column="createtime"  property="createTime" />
+		<result column="dbHeadName"  property="dbHeadName" />
+		<result column="required"  property="required" />
+		<result column="datatype"  property="dataType" />
+		<result column="displaywidth"  property="displayWidth" />
+		<result column="aggraded"  property="aggraded" />
+	</resultMap>
+	
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="OrderImportSetColumns">
+	    <![CDATA[
+			 setid,
+			    tenantid,
+			    customerid,
+			    ordertype,
+			    headname,
+			    fieldname,
+			    creator,
+			    createtime
+	    ]]>
+	</sql>
+	
+	<!-- 保存模版 -->
+	<insert id="saveImportTemplate" parameterType="Object">
+		insert into wb_orderimportset
+			(tenantid,
+			customerid,
+			ordertype,
+			headname,
+			fieldname,
+			creator,
+			createtime)
+		values
+			(#{tenantId},
+			 #{customerId},
+			 #{orderType},
+			 #{headName},
+			 #{fieldName},
+			 #{userId},
+			 now()
+			)
+	</insert>
+	
+	<!-- 更新模版 -->
+	<update id="updateImportTemplate" parameterType="Object">
+   		update wb_orderimportset set
+   			headName=#{headName},
+   			fieldName=#{fieldName}
+   		where 
+   			setid=#{setId}
+	</update>
+	
+	<!-- 删除模版 -->
+	<delete id="deleteImportTemplate">
+	    delete from wb_orderimportset
+	    where tenantid=#{tenantId}
+	    and customerid=#{customerId}
+	    and ordertype=#{orderType}
+	</delete>
+	
+	<!-- 查询模版 -->
+	<select id="findTemplateList" parameterType="java.util.HashMap" resultMap="OrderImportSetMap">
+	   SELECT
+	   		DISTINCT 
+			b.setid,
+			b.tenantid,
+			b.customerid,
+			b.ordertype,
+			b.headname,
+			b.fieldname,
+			b.creator,
+			b.createtime,
+			a.fieldname AS dbHeadName,
+			a.required
+		FROM
+			view_importexcel a
+				LEFT JOIN
+			wb_orderimportset b ON a.fieldcode = b.fieldname AND b.tenantid = a.tenantid
+		AND a.tenantid = #{tenantId}
+		AND b.setid is not null
+		AND b.tenantid = #{tenantId}
+		<if test="customerId != null">
+	       AND b.customerid = #{customerId}
+	    </if>
+	    <if test="orderType != null">
+	       AND b.ordertype = #{orderType}
+	    </if>
+		WHERE (a.bocode = 'wb_waybill'
+				OR a.bocode = 'wb_waybillgoods')
+		AND a.businesstype=2		
+		ORDER BY a.required DESC,a.bocode ASC,a.tabindex ASC
+	</select>
+
+	<!-- 运单导入时，查询用户的模版 -->
+	<select id="findWaybillImportTemplate" parameterType="java.util.HashMap" resultMap="OrderImportSetMap">
+	SELECT 	DISTINCT    
+	    e.setid,
+	    e.tenantid,
+	    e.customerid,
+	    e.ordertype,
+	    e.headname,
+	    e.fieldname,
+	    e.creator,
+	    e.createtime,
+	    t.datatype,
+	    t.displaywidth,
+	    t.aggraded
+	FROM wb_orderimportset e
+	LEFT JOIN bo_bizfieldmeta t ON e.fieldname=t.fieldcode
+		AND (t.bocode = 'wb_waybill' OR t.bocode = 'wb_waybillgoods')
+		AND t.tenantid = #{tenantId}
+	WHERE e.ordertype = '2' AND e.fieldname != ''
+		AND e.tenantid = #{tenantId}
+	   <if test="customerId != null">
+	       and customerid = #{customerId}
+	   </if>
+	ORDER BY t.required DESC,t.bocode ASC,t.displayorder ASC;   
+	</select>
+	
+	<!-- 查询原始Excel模版 -->
+	<select id="findExcelHead" parameterType="java.util.HashMap" resultType="String">
+	    select 
+	    	headname
+	    from wb_orderimportoriginal e
+	    where e.tenantid=#{tenantId} and e.customerid=#{customerId} and e.ordertype=#{orderType}
+	</select>
+	
+	<!-- 插入原始的Excel模版-->
+	<insert id="saveOriginal">
+	     insert into wb_orderimportoriginal(tenantid,customerid,ordertype,headname) values 
+	    <foreach collection="headerList" item="item" separator=",">
+	       (#{tenantId},#{customerId},#{orderType}, #{item})
+	    </foreach>
+	</insert>
+	
+	<!-- 删除原始的Excel模版 -->
+	<delete id="deleteOriginal">
+	    delete from wb_orderimportoriginal
+	    where tenantid=#{tenantId}
+	    and customerId=#{customerId}
+	    and orderType=#{orderType}
+	</delete>
+	<!-- 查询需要校验的字段 -->
+	<select id="findValidataFieldList" resultType="String">
+	    SELECT a.fieldcode FROM bo_bizfieldmeta a
+		WHERE a.lookupsource IS NOT NULL and lookupsource != '' and lookupsource like 'pub_%' and a.tenantid = #{tenantId}
+	</select>
+	
+	<!-- 查询需要校验字段相关的表和字段,用于拼接sql -->
+	<resultMap type="java.util.HashMap" id="tableInfo">
+		<result column="tableName" property="tableName"/>	    
+		<result column="keyField" property="keyField"/>	    
+		<result column="codeField" property="codeField"/>	    
+		<result column="nameField" property="nameField"/>	    
+	</resultMap>
+	<select id="findTableInfo" resultMap="tableInfo">
+	SELECT 
+	    b.bocode AS tableName,
+	    b.keyfield AS keyField,
+	    b.codefield AS codeField,
+	    b.namefield AS nameField
+	FROM
+	    bo_bizobjectmeta b
+	WHERE
+	    b.tenantid = #{tenantId}
+	        AND b.bocode = (SELECT 
+	            a.lookupsource
+	        FROM
+	            view_importexcel a
+	        WHERE
+	            a.tenantid = #{tenantId}
+            	AND a.businesstype = 2
+                AND (a.bocode = 'wb_waybill'
+                OR a.bocode = 'wb_waybillgoods')
+                AND a.fieldcode = #{fieldName})
+	</select>
+	
+	<resultMap type="java.util.HashMap" id="findTemplateFieldMap">
+	   	<result column="configId" property="configId"/>
+	    <result column="tenantId" property="tenantId"/>
+	    <result column="businessType" property="businessType"/>
+	    <result column="boCode" property="boCode"/>
+	    <result column="fieldCode" property="fieldCode"/>
+	    <result column="required" property="required"/>
+	    <result column="tabIndex" property="tabIndex"/>
+	    <result column="lookupSource" property="lookupSource"/>
+	    <result column="fieldName" property="fieldName"/>
+	</resultMap>
+	<select id="findTemplateField" resultMap="findTemplateFieldMap">
+	    SELECT 
+			DISTINCT
+		    e.configid AS configId,
+		    e.tenantid AS tenantId,
+		    e.businesstype AS businessType,
+		    e.bocode AS boCode,
+		    e.fieldcode AS fieldCode,
+		    e.required AS required,
+		    e.tabindex AS tabIndex,
+		    e.lookupsource AS lookupSource,
+		    t.fieldname AS fieldName
+		FROM
+		    (bo_bizconfig e
+		    LEFT JOIN bo_bizfieldmeta t ON (((e.fieldcode = t.fieldcode)
+		       AND e.tenantid=t.tenantid  AND (t.bocode IN ('wb_waybill' , 'wb_waybillgoods')))))
+		WHERE e.tenantid=#{tenantId}
+		AND e.businesstype=2;
+	</select>
+</mapper>

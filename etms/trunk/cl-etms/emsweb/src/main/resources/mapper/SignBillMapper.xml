@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.signbill.ISignBillDao">
+
+
+	<!-- Result Map-->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.ems.signbill.SignBill" >
+	     <result column="signbillid" property="signBillId"/>
+		 <result column="tenantid" property="tenantId"/>
+	     <result column="billcode" property="billCode"/>
+	     <result column="signname" property="signName"/>
+	     <result column="sitecode" property="siteCode"/>
+	     <result column="staffcode" property="staffCode"/>
+	     <result column="createdate" property="createDate"/>
+	     <result column="deviceno" property="deviceNo"/>
+	     <result column="photograph" property="photoGraph"/>
+	     <result column="status" property="status"/>
+	     <result column="comments"  property="comments" />
+	</resultMap>
+   
+	<resultMap type="com.chenlai.cloud.ems.signbill.SignBill" id="extMap" extends="BaseResultMap">
+	    <result column="sitename"  	property="siteName" />
+	    <result column="username"  	property="userName" />
+	</resultMap>
+	
+	
+	<!-- 新增签收记录-->	
+	<insert id="saveSignBill" parameterType="Object" useGeneratedKeys="true" keyProperty="signBillId">
+		INSERT INTO signbill
+			(signbillid,tenantid,billcode,signname,sitecode,staffcode,createdate,deviceno,photograph,status,comments)
+		VALUES
+			(#{signBillId},#{tenantId},#{billCode},#{signName},#{siteCode},#{staffCode},#{createDate},#{deviceNo},#{photoGraph},#{status},#{comments});
+	</insert>
+	
+	
+	<!-- 查询签收扫描记录-->
+	<select id="getSignBillByStatus" resultMap="extMap">
+	    
+	    SELECT
+		s.tenantid,s.signbillid,s.billcode,t.sitename,u.username,s.createdate,s.deviceno,s.photograph,s.status,s.comments,s.signname,s.sitecode,s.staffcode
+		FROM 
+		signbill s 
+		
+		LEFT JOIN user u ON s.staffcode = u.usercode AND s.tenantid = u.tenantid 
+		LEFT JOIN site t ON  s.sitecode = t.sitecode AND s.tenantid = t.tenantid
+		
+		WHERE s.status =#{status} and s.tenantid = #{tenantId}
+	<!-- 
+	    SELECT
+		tenantid,signbillid,billcode,signname,sitecode,staffcode,createdate,deviceno,photograph,status,comments 
+		FROM 
+		signbill 
+		WHERE status=#{status} and tenantid = #{tenantId} 
+	-->
+	</select>
+	
+	<select id="getSignBillByBillCodeAndStatusAndTenantId" resultMap="extMap">
+	    SELECT *
+		
+		FROM 
+		signbill s 
+		
+		WHERE s.billcode = #{billCode} and s.status =#{status} and s.tenantid = #{tenantId}  
+	   	
+	</select>
+	
+	<select id="getSignBillErrorByBillCodeAndStatusAndTenantId" resultMap="extMap">
+	    SELECT 
+		s.tenantid,
+		s.billcode,
+		t.sitename,
+		u.username,
+		s.status,
+		s.comments,
+		s.signname,
+		s.sitecode,
+		s.staffcode,
+		s.createdate,
+		s.deviceno,
+		s.photograph
+		
+		FROM 
+		signbill_error s 
+		
+		LEFT JOIN user u ON s.staffcode = u.usercode AND s.tenantid = u.tenantid 
+		LEFT JOIN site t ON  s.sitecode = t.sitecode AND s.tenantid = t.tenantid
+		
+		WHERE s.status =#{status} and s.tenantid = #{tenantId} and s.billcode = #{billCode}
+	</select>
+	
+	<!-- 查询签收扫描记录-->
+	<select id="getSignBillByStatusForInsert" resultMap="extMap">
+	    
+	    SELECT
+		s.tenantid,s.signbillid,s.billcode,t.sitename,u.username,s.createdate,s.deviceno,s.photograph,s.status,s.comments,s.signname,s.sitecode,s.staffcode
+		FROM 
+		signbill_error s 
+		
+		LEFT JOIN user u ON s.staffcode = u.usercode AND s.tenantid = u.tenantid 
+		LEFT JOIN site t ON  s.sitecode = t.sitecode AND s.tenantid = t.tenantid
+		
+		WHERE s.status = #{status} and s.tenantid = #{tenantId}
+	</select>
+	
+	
+	
+	
+		<!-- 查询签收扫描记录为了统计而用-->
+	<select id="getSignBillByStatusForStatic" resultMap="extMap">
+	    
+	    SELECT
+		s.tenantid,s.signbillid,s.billcode,t.sitename,u.username,s.createdate,s.deviceno,s.photograph,s.status,s.comments,s.signname,s.sitecode,s.staffcode
+		FROM 
+		signbill_error s 
+		
+		LEFT JOIN user u ON s.staffcode = u.usercode AND s.tenantid = u.tenantid 
+		LEFT JOIN site t ON  s.sitecode = t.sitecode AND s.tenantid = t.tenantid
+		
+		WHERE s.status = #{status} and s.tenantid = #{tenantId}
+	</select>
+	
+			<!-- 查询异常数据 传status为2的数据-->
+	<select id="getSignBillByStatusForStaticForException" resultMap="extMap">
+	    
+	    SELECT
+		s.tenantid,s.signbillid,s.billcode,t.sitename,u.username,s.createdate,s.deviceno,s.photograph,s.status,s.comments,s.signname,s.sitecode,s.staffcode
+		FROM 
+		signbill_error s 
+		
+		LEFT JOIN user u ON s.staffcode = u.usercode AND s.tenantid = u.tenantid 
+		LEFT JOIN site t ON  s.sitecode = t.sitecode AND s.tenantid = t.tenantid
+		
+		WHERE s.status = 2 and s.tenantid = #{tenantId}
+	</select>
+	
+	<update id="updateSignBillStatus">
+	    update signbill set status=#{status},comments=#{comments} where billcode=#{billCode} and tenantid = #{tenantId}
+	</update>
+	<delete id="deleteSignBillErrorStatus">
+	    delete from signbill_error where tenantid = #{tenantId} and status  in (0,2)
+	</delete>
+	
+	<!-- 成功!插入到signbill_history表中 -->
+	<insert id="insertSignBillHistoryStatus" parameterType="com.chenlai.cloud.ems.signbill.SignBill">
+		INSERT INTO signbill_history
+			(tenantid,billcode,signname,sitecode,staffcode,createdate,deviceno,photograph,status,comments)
+		VALUES
+			(#{tenantId},#{billCode},#{signName},#{siteCode},#{staffCode},#{createDate},#{deviceNo},#{photoGraph},#{status},#{comments});
+	</insert>
+	
+	<!-- 成功!删除signbill表中status=0的数据 -->
+	<delete id="deleteSignBillStatus">
+	    delete from signbill where tenantid = #{tenantId} and status  = 0 and billcode = #{billCode}
+	</delete>
+	
+	<!-- 成功!删除signbill_error表中status=2的数据 -->
+	<delete id="deleteSignBillStatusForError">
+	    delete from signbill_error where tenantid = #{tenantId} and status  =2 
+	</delete>
+	
+	
+	
+	
+	<!-- 失败!插入到signbill_error表中 -->
+	<insert id="insertSignBillErrorStatus" parameterType="com.chenlai.cloud.ems.signbill.SignBill">
+		INSERT INTO signbill_error
+			(tenantid,billcode,signname,sitecode,staffcode,createdate,deviceno,photograph,status,comments)
+		VALUES
+			(#{tenantId},#{billCode},#{signName},#{siteCode},#{staffCode},#{createDate},#{deviceNo},#{photoGraph},#{status},#{comments});
+	</insert>
+		<!-- 复杂业务按照执行顺序结束 -->
+	
+	
+	
+	
+	<!-- 查询重复签收扫描记录-->
+	<select id="getRepeatSignBill" resultMap="extMap">
+	    SELECT 
+	   	s.billcode, 
+	   	(SELECT sitename FROM site WHERE sitecode = s.sitecode AND tenantid = s.tenantid) sitename,
+	   	(SELECT username FROM user WHERE usercode = s.staffcode AND tenantid = s.tenantid) username,
+	   	s.deviceno ,s.comments,COUNT(s.sitecode) COUNT,s.status,s.tenantid,s.sitecode
+	    FROM 
+	   	signbill s WHERE s.tenantid = #{tenantId} AND s.status=0 
+	    GROUP BY 
+	   	s.tenantid, s.billcode,s.sitecode
+	    HAVING COUNT > 1
+	   <!-- 
+	    SELECT 
+	   	billcode, sitecode,staffcode,deviceno ,count(sitecode) count 
+	   FROM 
+	   	signbill where tenantid = #{tenantId} and (STATUS=0 or status=2)
+	   GROUP BY 
+	   	tenantid, billcode,sitecode
+	   HAVING count > 1
+	    -->
+	</select>
+	<insert id="signBillInsertBatch" parameterType="java.util.List">
+		insert into signbill(tenantid,billcode,signname,sitecode,staffcode,createdate,deviceno,photograph,status,comments)
+		values	
+		<foreach collection="list" item="item" index="index" separator=",">
+		    (#{item.tenantId},#{item.billCode},#{item.signName},#{item.siteCode},#{item.staffCode},#{item.createDate},#{item.deviceNo},#{item.photoGraph},#{item.status},#{item.comments})
+		</foreach>
+	</insert>		
+	
+	
+<!-- 	
+		根据tenantId和status查询用户信息
+	<select id="findSignBillStatus" resultMap="extMap">
+	    SELECT
+		signbillid,tenantid,billcode,signname,sitecode,staffcode,createdate,deviceno,photograph,status,comments
+		FROM 
+		signbill s 
+		WHERE s.status=#{status} and s.tenantid = #{tenantId}
+	</select> -->
+	
+	
+	
+	
+	
+	
+</mapper>	

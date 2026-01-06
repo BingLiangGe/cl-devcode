@@ -1,0 +1,10 @@
+{
+    "name": "jobschedule",
+    "family": "paas",
+    "description": "任务定义模块",
+    "author": "gavin",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["jobdefination.js"]
+    }
+}

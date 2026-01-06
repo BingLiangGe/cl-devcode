@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>接货维护</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+	<div class="container-fluid">
+		<!--  搜索区域  start -->
+		<div class="clui-search">
+			<div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteria', columnCount:3, fields:[{field:'purchesDate', colSpan:2}]"></div>
+		</div><!--  搜索区域  end -->
+		<!--  展示区域  start -->
+		<div class="clui-display">
+			<div class="btn-toolbar">
+				<div class="btn-group btn-group-sm">
+					<button class="btn btn-sm btn-info" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+					<button class="btn btn-sm btn-warning" id="btnCancle" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+				</div>
+			</div>                                                                     
+			<div id="device_fix" class="clui-display-form form-horizontal" data-jslet="childFldCfg"></div>
+		</div><!--  展示区域  end -->
+	</div>
+	
+	<!-- dialog dom -->
+	<div id="dialogContent" class="fn-hide">
+		<div class="clui-search">
+			<div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'pickupmaintain', columnCount:3, fields:[{field:'purchesDate', colSpan:2}]"></div>
+		</div>
+		<!--  展示区域  start -->
+		<div id="device_fix" class="clui-display-form form-horizontal" data-jslet='type:"DBTable",dataset:"wayBill"' role="form"></div>
+		<!--  展示区域  end -->
+	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>seajs.use("pickupmaintain");</script>
+</body>
+</html>

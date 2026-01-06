@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.advancepay.IAdvanceRecordDao">
+    <resultMap id="AdvanceRecordMap" type="com.chenlai.cloud.advancepay.AdvanceRecord">
+	    <result column="tenantid" property="tenantId" />
+		<result column="recordid" property="recordId" />
+		<result column="bookdate" property="bookDate" />
+		<result column="senddate" property="sendDate" />
+		<result column="waybillno" property="wayBillNo" />
+		<result column="center" property="center" />
+		<result column="branchcode" property="branchCode" />
+		<result column="datafrom" property="dataFrom" />
+		<result column="feecode" property="feeCode" />
+		<result column="beforebalance" property="beforeBalance" />
+		<result column="amount" property="amount" />
+		<result column="afterbalance" property="afterBalance" />
+		<result column="remark" property="remark" />
+		<result column="operator" property="operator" />
+		<result column="centerredstate" property="centerRedState" />
+		<result column="centerredtime" property="centerRedTime" />
+		<result column="centerreduser" property="centerRedUser" />
+		<result column="branchredstate" property="branchRedState" />
+		<result column="branchredtime" property="branchRedTime" />
+		<result column="branchreduser" property="branchRedUser" />
+		<result column="recordno" property="recordNo" />
+		<result column="accountid"  property="accountId" />
+		<result column="accountname"  property="accountName" />
+		<result column="accounttype"  property="accountType" />
+	</resultMap>
+   
+  
+   	<!-- 查询中心网点center -->
+	<select id="findCenter"  resultType="com.chenlai.cloud.paas.branch.Branch">
+	     select * from cl_paas.pub_branch  b where b.tenantid=#{tenantId} and b.branchcode = #{branchCode} 
+	</select>
+	
+    <insert id="save" parameterType="com.chenlai.cloud.advancepay.AdvanceRecord">
+        INSERT INTO fin_advancerecord (tenantid,bookdate,senddate,waybillno,center,branchcode,accounttype,datafrom,feecode,beforebalance,amount,afterbalance,remark,operator,
+        centerredstate,centerredtime,centerreduser,branchredstate,branchredtime,branchreduser,paydate,recordno) 
+        VALUES
+        (#{tenantId}, now(), 
+        <choose>
+            <when test="sendDate != null">
+                #{sendDate},
+            </when>
+            <otherwise>
+		        NULL,
+            </otherwise>
+        </choose>
+        
+        #{wayBillNo},#{center},#{branchCode},#{accountType},#{dataFrom},#{feeCode},	
+        (SELECT f.currentbalance FROM  fin_advanceaccount f WHERE f.accountid=#{accountId}),
+		#{amount},
+        (SELECT d.currentbalance FROM  fin_advanceaccount d WHERE  d.accountid=#{accountId} ) + #{amount},
+        #{remark},#{operator},0,#{centerRedTime},#{centerRedUser},0,#{branchRedTime},#{branchRedUser},#{payDate},#{recordNo})
+    </insert>
+    
+ 	<select id="findByEntity" resultMap="AdvanceRecordMap"  parameterType="Object" >
+ 	    SELECT * FROM fin_advancerecord 
+ 	    WHERE tenantid = #{tenantId}
+ 	    AND (branchcode = #{localBranch} or center = #{localBranch})
+ 	    AND accounttype = #{accountType}
+ 	     <choose>
+		    <when test="wayBillNos != null">
+		        AND waybillno in 
+		        <foreach collection="wayBillNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+		    </when>
+		    <otherwise>
+                 <if test="timeQueryType != null and timeQueryType == 1">
+			        <if test="queryTimeStart != null">
+						<![CDATA[ AND bookdate >= #{queryTimeStart} ]]>
+					</if>
+					<if test="queryTimeEnd != null">
+						<![CDATA[ AND bookdate <= #{queryTimeEnd} ]]>
+					</if>	
+		  	    </if>
+	  	        <if test="timeQueryType != null and timeQueryType == 2">
+			        <if test="queryTimeStart != null">
+						<![CDATA[ AND senddate >= #{queryTimeStart} ]]>
+					</if>
+					<if test="queryTimeEnd != null">
+						<![CDATA[ AND senddate <= #{queryTimeEnd} ]]>
+					</if>	
+		  	    </if>
+			    <if test="feeCode != null">
+			      	AND  feecode = #{feeCode}
+			    </if>
+		        <if test="centerRedState != null">
+			        AND  centerredstate = #{centerRedState}
+			    </if>
+		        <if test="branchRedState != null">
+			        AND  branchredstate = #{branchRedState}
+			    </if>
+		        <if test="dataFrom != null">
+			        AND  datafrom = #{dataFrom}
+			    </if>
+			    <if test="branchCode != null">
+			        AND branchcode = #{branchCode}
+			    </if>
+			     <if test="center != null">
+			         AND center = #{center}
+			    </if>
+			</otherwise>
+		</choose>	
+ 	</select>
+ 	
+ 	<update id="saveRedState" parameterType="Object">
+        		UPDATE fin_advancerecord SET 
+        		centerredstate = #{centerRedState}, centerredtime = #{centerRedTime},
+        		centerreduser = #{centerRedUser}, branchredstate = #{branchRedState}, branchredtime = #{branchRedTime},
+        		branchreduser = #{branchRedUser}
+        		WHERE recordid = #{recordId}
+        		AND tenantid = #{tenantId}
+       		    AND accounttype = #{accountType}
+ 	</update>
+</mapper>

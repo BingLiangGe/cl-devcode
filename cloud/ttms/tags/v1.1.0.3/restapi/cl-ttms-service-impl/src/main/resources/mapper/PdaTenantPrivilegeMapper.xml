@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ttms.privilege.dao.IPdaTenantPrivilegeDao">
+	<!-- map对象 -->
+	<resultMap id="BaseMap" type="com.chenlai.cloud.ttms.privilege.entity.PdaTenantPrivilege">
+	  	<result column="tenantprivilegeid" property="tenantPrivilegeId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="privilegeid" property="privilegeId" />
+		<result column="accessable" property="accessable" />
+	</resultMap>
+
+	<!-- 新增租户权限 -->
+	<insert id="insert" parameterType="Object" useGeneratedKeys="true" >
+		INSERT INTO pda_tenant_privilege
+			 ( tenantid, privilegeid, accessable)
+		VALUES
+			(#{tenantId}, #{privilegeId}, 1)
+	</insert>
+	
+	<!-- 删除租户指定权限 -->
+	<delete id="delete" parameterType="Object">
+		DELETE FROM pda_tenant_privilege WHERE tenantid = #{tenantId} AND privilegeid = #{privilegeId}
+	</delete>
+	
+	
+	<!-- 删除权限 -->
+	<delete id="deleteByPrivilege" parameterType="Object">
+		DELETE FROM pda_tenant_privilege WHERE privilegeid = #{privilegeId}
+	</delete>
+	
+	<!-- 删除权限 -->
+	<delete id="deleteByTenant" parameterType="Object">
+		DELETE FROM pda_tenant_privilege WHERE  tenantid = #{tenantId}
+	</delete>
+	
+	<!-- 查询权限列表 -->
+	<select id="findByTenant" parameterType="Object" resultType="Integer">
+	    select privilegeId  FROM pda_tenant_privilege WHERE  tenantid = #{tenantId}
+	</select>
+</mapper>

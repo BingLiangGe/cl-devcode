@@ -1,0 +1,10 @@
+{
+    "name": "stockoutorder",
+    "family": "wms",
+    "description": "出库订单",
+    "author": "abin.ge",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["stockoutorder.js","importtemplate.js","stockoutorderfind.js","stockoutconfirm.js","storageoutorderaudit.js","packscan.js"]
+    }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>回单监控(网点)</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<div class="container-fluid">
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+			</div>
+		</div>
+		<div class="panel-body form-horizontal">
+		  	<div class="form-group fn-mt5">
+				<div class="col-sm-12">
+					<div class="col-sm-4 col-billno">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [
+							        {field: 'branchCode'},
+							  ]">    
+						</div>
+					</div>
+					<div class="col-sm-8 col-xxs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [							  		
+							  		{field: 'senderTime'},
+							  ]">
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 数据结果</div> 
+		<div class="panel-body">
+			<div class="clui-display">
+				<div class="result"  data-jslet="type:'DBTable',dataset:'dsTable'"></div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div id="backBillDetail" class="fn-hide">
+	<div class="form-group-sm" style="height: 320px;" data-jslet="backbillTblCfg"></div>
+</div>
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>
+    seajs.use("monitorofbranch");
+</script>
+</body>
+</html>

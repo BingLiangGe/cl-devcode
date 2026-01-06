@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>订单监控</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+
+<style>
+#goodsClassId {
+	margin-top: 15px;
+	margin-left: 15px；
+}
+.panel-heading h2 {
+	margin-top: 7px!important;
+}
+</style>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<i class="fa fa-list">订单监控</i>
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="button button-default" id="btnQuery"  ><i class="fa fa-floppy-o"></i> 查询</button>
+					<button class="button button-default" id="btnCancel"  ><i class="fa fa-floppy-o"></i> 清空</button>
+					<button class="button button-default" id="btnExportExcel"  ><i class="fa fa-floppy-o"></i> 导出</button>
+				</div>
+			</div>
+			<div class="panel-body form-horizontal">
+			    <div class="form-group fn-mt10">
+					<div class="col-sm-4 col-xs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [{field: 'senderCustomerId'}]">
+						</div>
+					</div>
+					<div class="col-sm-5 col-billno">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [{field: 'createDate'}]">
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<div class="form-horizontal fn-abs-left" id="inorderId">
+				</div>
+			</div>
+			<div class="panel-body form-group-sm">
+				<div data-jslet="orderTableCfg" style='height: 650px !important'></div>
+			</div>
+		</div>
+	</div>
+	
+	<!-- 订单明细 -->
+	<div id="orderDetailDialog" class="panel panel-default fn-hide">
+		<div id="orderDetailWin"></div>
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../../sea-config.js"></script>
+	<script>
+		seajs.use("monitororder");
+	</script>
+</body>
+</html>

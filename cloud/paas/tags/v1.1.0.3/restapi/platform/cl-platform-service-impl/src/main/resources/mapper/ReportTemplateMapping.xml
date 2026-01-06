@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.report.dao.IReportTemplateDao">
+	<!-- 用户map -->
+	<resultMap id="ReportTemplate" type="com.chenlai.cloud.paas.report.entity.ReportTemplate">
+	    
+		<result column="reporttemplateid" property="reportTemplateId"/>
+		<result column="tenantid"  property="tenantId" />
+		<result column="tempaltename"  property="templateName" />
+		<result column="tablerelationship"  property="tableRelationShip" />
+		<result column="createdby"  property="createdBy" />
+		<result column="createtime"  property="createTime" />
+		<result column="templatexml"  property="templateXml" />
+		
+	</resultMap>
+	
+	<select id="getReportTemplateById" parameterType="Object" resultMap="ReportTemplate">
+		SELECT 
+		    reporttemplateid,
+		    tenantid,
+		    tempaltename,
+		    tablerelationship,
+		    createdby,
+		    createtime,
+		    templatexml
+		FROM
+		    pub_reporttemplate
+		WHERE reporttemplateid=#{templateId} 
+	</select>
+	
+	<select id="getReportTemplateByTenantId" parameterType="Object" resultMap="ReportTemplate">
+		SELECT 
+		    reporttemplateid,
+		    tenantid,
+		    tempaltename,
+		    tablerelationship,
+		    createdby,
+		    createtime,
+		    templatexml
+		FROM
+		    pub_reporttemplate
+		WHERE tenantid=#{tenantId} 
+	</select>
+	
+	
+	<select id="updateReportTemplate" parameterType="Object">
+		UPDATE pub_reporttemplate set templatexml = #{reportTemplate.templateXml}
+		WHERE reporttemplateid=#{reportTemplate.reportTemplateId}
+	</select>	
+	
+	
+</mapper>

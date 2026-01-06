@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.log.dao.ILoginLogDao">
+	<!-- 登录日志 -->
+	<resultMap id="loginLog" type="com.chenlai.cloud.paas.log.entity.LoginLog">
+		<result column="logid" property="logId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="userid" property="userId" />
+		<result column="username" property="userName" />
+		<result column="usercode" property="userCode" />
+		<result column="logintime" property="loginTime" />
+		<result column="logouttime" property="logoutTime" />
+		<result column="productcode" property="productCode" />
+		<result column="token" property="token" />
+		<result column="clientip" property="clientIp" />
+		
+		<result column="branchcode" property="branchCode" />
+		<result column="pushaccount" property="pushAccount" />
+		<result column="clienttype" property="clientType" />
+	</resultMap>
+
+	<!-- 表名 -->
+	<sql id="tableName">log_loginlog</sql>
+	
+	<!-- 表字段 -->
+	<sql id="tableFields">
+	    logid, tenantid, userid, username, usercode, 
+	    logintime, logouttime, productcode, token, clientip,
+	    branchcode,pushaccount,clienttype
+	</sql>
+	
+	<!-- 查询条件 -->
+	<sql id="condition">
+		<trim prefix="AND" suffixOverrides="AND">
+			<if test="userId != null">userid=#{userId} AND</if>
+			<if test="tenantId != null">tenantid=#{tenantId} AND</if>
+			<if test="userName != null">username=#{userName} AND</if>
+			<if test="userCode != null">usercode=#{userCode} AND</if>
+			<if test="beginTime != null">logintime>=#{beginTime} AND</if>
+			<if test="endTime != null">logintime<![CDATA[<]]>=#{endTime} AND</if>
+			<if test="productCode != null">productcode=#{productCode} AND</if>
+			<if test="token != null">token=#{token} AND</if>
+			<if test="clientIp != null">clientip=#{clientIp} AND</if>
+		</trim>
+	</sql>
+	
+	<!-- 查询 -->
+	 <select id="find" resultMap="loginLog">
+		SELECT <include refid="tableFields" /> FROM <include refid="tableName" />
+		WHERE tenantid = #{tenantId}
+		<include refid="condition" />
+		ORDER BY logintime DESC
+	</select> 
+
+	 
+	<!-- 获取各个系统登录日志-->
+	 <select id="getSysLoginLog" resultMap="loginLog">
+		SELECT <include refid="tableFields" /> FROM <include refid="tableName" />
+		WHERE 1 = 1
+		<include refid="condition" />
+		ORDER BY logintime DESC
+	</select> 
+	 
+	<!-- 保存 -->
+	<insert id="save" parameterType="com.chenlai.cloud.paas.log.entity.LoginLog">
+		INSERT INTO <include refid="tableName" /> (
+			logid,
+			tenantid,
+			userid,
+			username,
+			usercode,
+			logintime,
+			<if test="logoutTime != null">logouttime,</if>
+			productcode,
+			token,
+			clientip,
+			branchcode,
+			pushaccount,
+			clienttype
+		)
+		VALUES
+		(
+			#{logId}, 
+			#{tenantId}, 
+			#{userId}, 
+			#{userName}, 
+			#{userCode}, 
+			#{loginTime}, 
+			<if test="logoutTime != null">#{logoutTime},</if>
+			#{productCode}, 
+			#{token}, 
+			#{clientIp},
+			#{branchCode},
+			#{pushAccount},
+			#{clientType}
+		)
+	</insert>
+
+	<!-- 修改 -->
+	<update id="update" parameterType="com.chenlai.cloud.paas.log.entity.LoginLog">
+		UPDATE <include refid="tableName" />
+		<trim prefix="set" suffixOverrides=",">
+			<if test="userId != null">userid=#{userId},</if>
+			<if test="userName != null">username=#{userName},</if>
+			<if test="userCode != null">usercode=#{userCode},</if>
+			<if test="loginTime != null">logintime=#{loginTime},</if>
+			<if test="logoutTime != null">logouttime=#{logoutTime},</if>
+			<if test="productCode != null">productcode=#{productCode},</if>
+			<if test="clientIp != null">clientip=#{clientIp},</if>
+		</trim>
+		WHERE tenantid=#{tenantId}
+			<if test="token != null">AND token=#{token}</if>
+			<if test="logId != null">AND logid=#{logId}</if>
+	</update>
+	
+	<!-- 根据token修改 -->
+	<update id="updateByToken">
+		UPDATE <include refid="tableName" />
+		<trim prefix="set" suffixOverrides=",">
+			<if test="userId != null">userid=#{userId},</if>
+			<if test="userName != null">username=#{userName},</if>
+			<if test="userCode != null">usercode=#{userCode},</if>
+			<if test="loginTime != null">logintime=#{loginTime},</if>
+			<if test="logoutTime != null">logouttime=#{logoutTime},</if>
+			<if test="productCode != null">productcode=#{productCode},</if>
+			<if test="clientIp != null">clientip=#{clientIp},</if>
+			<if test="newToken != null">token=#{newToken},</if>	<!-- 修改token为新值 -->
+		</trim>
+		WHERE tenantid=#{tenantId}
+			AND token=#{token}
+	</update>
+	
+	<!-- 退出登录，修改退出时间 -->
+	<update id="logout">
+		UPDATE <include refid="tableName" /> set logouttime = now() 
+		WHERE tenantid=#{tenantId}
+			<if test="logId != null">AND logid=#{logId}</if>
+			<if test="token != null">AND token=#{token}</if>
+			AND logouttime is null 
+	</update>
+
+	<!-- 查询需要检查在线状态的记录 -->
+	 <select id="findCheckOnlineLogs" resultMap="loginLog">
+		SELECT 
+		  <include refid="tableFields" />
+		FROM
+		  <include refid="tableName" />
+		WHERE logouttime IS NULL 
+		  AND date_add(logintime, INTERVAL #{overdueMinute} MINUTE) <![CDATA[<]]> now() 
+		ORDER BY tenantid,
+		  productcode,
+		  userid,
+		  logintime ASC
+	</select> 
+</mapper>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>单号规则</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+
+<div class="container-fluid">
+	
+	<div class="panel panel-default">
+		<div class="panel-heading"><i class="fa fa-list"></i> 单号规则管理
+			<div class="btn-group btn-group-sm fn-abs-right">
+				<button class="btn btn-sm btn-default" id="btnQuery"><i class="fa fa-search"></i> 查询</button>
+				<button class="btn btn-sm btn-default" id="btnInsert"><i class="fa fa-plus"></i> 新增</button>
+				<button class="btn btn-sm btn-default" id="btnDelete"><i class="fa fa-trash-o"></i> 删除 </button>
+				<button class="btn btn-sm btn-default" id="btnSave"><i class="fa fa-check"></i> 提交</button>
+			</div>
+		</div>
+		
+		
+		<div class="panel-body">
+		    <div class="fn-mt5">
+		    	<div class="col-sm-12">
+		    		<div class="form-horizontal" data-jslet='dataset:"dsCriteria"'  style="margin:0">
+						<div class="form-group form-group-sm">
+							<label class="col-sm-1" data-jslet='type:"DBLabel",field:"tenant"'></label>
+							<div class="col-sm-3">
+								 <input type="text" data-jslet='type:"DBAutoComplete",field:"tenant"' />
+							</div>
+							<label class="col-sm-1" data-jslet='type: "DBLabel", field: "productCode"'></label>
+							<div class="col-sm-3">
+								<select data-jslet='type: "DBSelect", field: "productCode"'></select>
+							</div>
+					   </div>
+				   </div>
+		    	</div>
+			</div>
+	  	</div>
+				  
+		<div class="panel-body">
+			<div class="clui-display">
+				<div class="result" data-jslet="tblCfg"></div>
+			</div>
+		</div>
+	</div>
+	
+	<div class="clui-display-modify form-horizontal" role="form" data-jslet="dataset:'boDs'">
+		<div class="form-group">
+		
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"boCode"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBAutoComplete",field:"boCode",onGetFilterField:"filterBoCode"' />
+			</div>
+			
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"boName"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"boName"' />
+			</div>
+			
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"fieldCode"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBAutoComplete",field:"fieldCode"' />
+			</div>
+			
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"fieldName"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"fieldName"' />
+			</div>
+			
+		</div>
+	</div>
+	
+	
+	<div class="clui-display-modify form-horizontal" role="form" data-jslet="dataset:'sequenceRule'">
+			
+		<div class="form-group">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"itemOrder"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"itemOrder"' />
+			</div>
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"ruleItem"'></label>
+			<div class="col-sm-2">
+				<select data-jslet='type:"DBSelect",field:"ruleItem" '></select>
+			</div>
+			<label class="col-sm-2" data-jslet='type:"DBLabel",field:"itemArg"'></label>
+			<div class="col-sm-4">
+				<input type="text" data-jslet='type:"DBText",field:"itemArg"' />
+			</div>
+		</div>
+		
+		<div class="form-group fieldType">
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"ruleFieldName"'></label>
+			<div class="col-sm-2">
+				<input type="text" data-jslet='type:"DBText",field:"ruleFieldName"' />
+			</div>
+			<label class="col-sm-1" data-jslet='type:"DBLabel",field:"ruleDateFormat"'></label>
+			<div class="col-sm-3">
+				<select data-jslet='type:"DBSelect",field:"ruleDateFormat" '></select>
+			</div>
+		</div>
+		
+	</div>
+</div>
+
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/paas/sea-config.js"></script>
+	<script>
+		seajs.use("sequencerule");
+	</script>
+</body>
+</html>

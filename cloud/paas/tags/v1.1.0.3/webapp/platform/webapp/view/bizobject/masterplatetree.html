@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>基础资料页面</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+	<!--[if lt IE 8]>
+	<p class="chromeframe">Jslet framework only supports IE 8+. <a href="http://browsehappy.com/">Upgrade your browser today</a> or <a href="http://www.google.com/chromeframe/?redirect=true">install Google Chrome Frame</a> to better experience this site.</p>
+	<![endif]-->
+	<div class="container-fluid">
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+		  		<div class="btn-toolbar fn-abs-right">
+					<div class="btn-group btn-group-sm">
+						<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+						<button class="btn btn-sm btn-default" id="btnCancelCriteria" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+					</div>
+			 	</div>
+			</div>
+			<div class="panel-body">
+				<div class="form-horizontal" id="tplQueryBody">
+					<script id="jsQueryBody" type="text/x-handlebars-template">
+						<div data-jslet="{type: 'DBEditPanel', dataset: '{{bocode}}', columnCount: '{{count}}'}"></div>
+					</script>
+				</div>
+			</div>
+		</div>
+		<div class="panel panel-default">
+		  	<div class="panel-heading"><i class="fa"></i> 数据结果
+				<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-default" id="butExpandAll" onclick='jslet("#mainTable").expandAll();'>全部展开</button>
+					<button class="btn btn-default" id="butCollapseAll" onclick='jslet("#mainTable").collapseAll();'>全部折叠</button>&nbsp;
+					
+					<button class="btn btn-default" id="butInsertChild" >新增下级包装</button>
+					<button class="btn btn-default" id="butInsertSibling" >新增同级包装</button>&nbsp;
+					<button class="btn btn-default" id="butDeleteRecord">删除</button>&nbsp;
+					<button class="btn btn-default" id="butConfirm" >保存</button>
+					<button class="btn btn-default" id="butCancel">取消</button>
+					<button class="btn btn-default" id="btnExport">导出</button>
+				</div>
+		  	</div>
+	        
+	        <!--树结构div <div id="mainTable" class="clui-display-form" data-jslet="{type:'DBTreeView', dataset: '{{bocode}}', displayFields: '[packageTypeName]', hasCheckBox: false, expandLevel: 0}"></div> -->
+	        <!--表格树 <div id="mainTable" class="clui-display-form" data-jslet="{type:'DBTable', dataset: '{{bocode}}', treeField: '[packageTypeName]', disableHeadSort: true,readOnly: true}"></div> -->
+		  	<div class="panel-body">
+		  		<div class="form-horizontal" id="tplBody">
+					<script id="jsBody" type="text/x-handlebars-template">
+						<div id="mainTable" class="clui-display-form" data-jslet="{type: 'DBTable', dataset: '{{bocode}}', disableHeadSort: true,readOnly: true,treeField: '{{displayfields}}'}"></div>
+						<div class="clui-display-modify form-horizontal">
+							<div data-jslet="{type: 'DBEditPanel', dataset: '{{bocode}}', columnCount: '{{count}}'}"></div>
+						</div>
+					</script>
+				</div>
+  			</div>
+	 	</div>
+	</div>
+	
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="/paas/sea-config.js"></script>
+	<script>
+	    seajs.use("masterplatetree");
+	</script>
+</body>
+</html>

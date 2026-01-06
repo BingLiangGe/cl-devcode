@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.paas.sequencerule.dao.ISequenceDao">
+    
+	<!-- 属性字段映射关系 -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.paas.sequencerule.entity.Sequence">
+		<result column="tenantid" 	property="tenantId" />
+		<result column="bocode" 	property="boCode" />
+		<result column="fieldcode" 	property="fieldCode" />
+		<result column="maxsequence" 	property="maxSequence" />
+		<result column="prefixstr" 	property="prefixStr" />
+	</resultMap>
+	
+	
+	<update id="increaseMaxNum">
+		update bo_sequence set maxsequence=maxsequence+1
+		where 
+	    tenantid=#{tenantId} and bocode=#{boCode} and fieldcode=#{fieldCode} and prefixstr=#{prefixStr}
+	</update>
+	
+	<select id="find" resultMap="BaseResultMap">
+	    select tenantid,bocode,fieldcode,maxsequence,prefixstr from bo_sequence 
+	    where 
+	    tenantid=#{tenantId} and bocode=#{boCode} and fieldcode=#{fieldCode} and prefixstr=#{prefixStr}
+	</select>
+	
+	<select id="getMaxNum" resultMap="BaseResultMap">
+	    select maxsequence from bo_sequence 
+	    where 
+	    tenantid=#{tenantId} and bocode=#{boCode} and fieldcode=#{fieldCode} and prefixstr=#{prefixStr} limit 1
+	</select>
+	
+	<insert id="save">
+	    insert into bo_sequence(tenantid,bocode,fieldcode,maxsequence,prefixstr)
+	    values(#{tenantId},#{boCode},#{fieldCode},#{maxSequence},#{prefixStr})
+	</insert>
+	
+</mapper>

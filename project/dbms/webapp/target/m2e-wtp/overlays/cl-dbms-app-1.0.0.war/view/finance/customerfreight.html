@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>预分拣管理</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+	<div class="container-fluid" >
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+		  		<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnQuery"><i class="fa fa-search"></i> 查 询</button>
+					<button class="btn btn-sm btn-default" id="btnClear"><i class="fa fa-trash-o"></i> 清 空</button>
+					<button class="btn btn-sm btn-default" id="btnCalFee"><i class="fa fa-trash-o"></i> 运费计算</button>
+					<button class="btn btn-sm btn-default" id="btnSettlement"><i class="fa fa-floppy-o"></i> 运费结算</button>
+					<button class="btn btn-sm btn-default" id="btnSave"><i class="fa fa-floppy-o"></i> 保存</button>
+					<button class="btn btn-sm btn-default" id="btnExport"><i class="fa fa-floppy-o"></i> 导出</button>
+				</div>
+			</div>
+		  	<div class="panel-body form-horizontal">
+				<div class="form-group fn-mt5">
+					<div class="col-sm-4 col-billno-strict" style="height:80px!important;">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'orderCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [{field: 'orderNos'}]">
+						</div>
+					</div>
+					<div class="col-sm-7 col-xs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'orderCriteria',columnCount:3,onlySpecifiedFields: true,
+							  fields: [{field: 'senderCustomerId'}, {field: 'state'},{field: 'settlementState'}]">
+						</div>
+					</div>
+				</div>
+				<div class="form-group fn-mt5"> 
+					<div style="margin-left:28.5%;margin-top:-37px" data-jslet="dataset:'orderCriteria'">
+						<div class="form-group form-group-sm fn-mt5 fn-abs-left">
+							<label class="col-sm-2" data-jslet='type:"DBLabel",field:"dispatchBranch"'></label>
+							<div class="col-sm-2">
+								<input data-jslet="type:'DBAutoComplete',field:'dispatchBranch'">
+							</div>
+							<label class="col-sm-2" style="width:10.5%" data-jslet='type:"DBLabel",field:"queryTimes"'></label>
+							<div class="col-sm-5">
+								<div data-jslet='type:"DBBetweenEdit", field:"queryTimes"' ></div>
+							</div>
+						</div>
+					</div> 
+				</div>
+			</div>
+		</div>
+		
+		
+		<div class="panel panel-default">
+		    <div class="panel-heading"> 数据结果</div>
+		    <div class="panel-body">
+		    	<div class="form-group fn-mt5">
+					<div class="col-sm-6">
+						<div data-jslet="dataset:'sortEditDs'">
+							<div class="form-group form-group-sm fn-mt5 fn-abs-left">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"receiverDestination"'></label>
+								<div class="col-sm-3">
+									<input type="text" data-jslet='type: "DBAutoComplete", field: "receiverDestination"' />
+								</div>
+								<div class="col-sm-2">
+									<button class="button btn-sm btn-default" id="btnReplace"  ><i class="fa fa-floppy-o"></i> 批量替换</button>
+								</div>
+							</div>
+						</div> 
+					</div>
+				</div>
+				<div class="form-group col-sm-12 fn-mt5">
+					<div id="preSortDetailTable" class="result form-group-sm"   data-jslet="type:'DBTable',dataset:'orderDetail',hasSelectCol:true,readOnly:false"></div>
+				</div>
+			
+				
+				<div class="form-group fn-mt5">
+					<div class="col-sm-12">
+						<fieldset data-jslet='type: "FieldSet", caption: "勾选合计"' style="height: 100px">
+							<div data-jslet="dataset:'sortNumDs'">
+									<div class="col-sm-8" style="margin-left: 5%">
+										<label  data-jslet='type:"DBLabel",field:"totalFreight"'></label>
+										<label  data-jslet='type: "DBDataLabel", field: "totalFreight"' style="margin-right: 4%"></label>
+										
+										<label data-jslet='type:"DBLabel",field:"otherFee"'></label>
+										<label data-jslet='type: "DBDataLabel", field: "otherFee"' style="margin-right: 4%"></label>
+									</div>
+							</div> 
+						</fieldset>
+					</div>
+				</div>
+				<!-- 统计信息 -->
+	 		</div>
+		</div>
+	</div>
+					
+					
+	<!-- 其它费用明细 -->
+	<div class="panel panel-default fn-hide" id="otherFeeDetailDialog">
+		<div class="panel-body form-horizontal">
+			<div data-jslet="type:'DBTable', dataset:'otherFeeDs', rowHeight:25"  style="height:210px!important">
+			</div>
+		</div>
+	</div>
+							
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("customerfreight");
+	</script>
+</body>
+</html>

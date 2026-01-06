@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.ems.user.IUserDao">
+	<!-- 用户map -->
+	<resultMap id="UserMap" type="com.chenlai.cloud.ems.user.User">
+	    <result column="USERID" jdbcType="INTEGER" property="userId" />
+		<result column="TENANTID" jdbcType="INTEGER" property="tenantId" />
+		<result column="USERCODE" jdbcType="VARCHAR" property="userCode" />
+		<result column="USERNAME" jdbcType="VARCHAR" property="userName" />
+		<result column="SITECODE" jdbcType="VARCHAR" property="siteCode" />
+		<result column="PHONENO" jdbcType="VARCHAR" property="phoneNo" />
+		<result column="EMAIL" jdbcType="VARCHAR" property="email" />
+		<result column="PASSWORD" jdbcType="VARCHAR" property="password" />
+		<result column="STATUS" jdbcType="INTEGER" property="status" />
+		<result column="PUSHACCOUNT" jdbcType="VARCHAR" property="pushAccount" />
+		<result column="ROLENAME" jdbcType="VARCHAR" property="roleName" />
+		<result column="UPDATED" jdbcType="VARCHAR" property="updated" />
+	</resultMap>
+
+	<!-- 查询所有工单类型信息（名称，编号） -->
+	<select id="getUserById" parameterType="Object"
+		resultMap="UserMap">
+		SELECT USERID,TENANTID,USERCODE,USERNAME,SITECODE,PHONENO,EMAIL,PASSWORD,STATUS,PUSHACCOUNT,ROLENAME,UPDATED
+		FROM
+		user
+		WHERE USERCODE=#{userCode} and TENANTID = #{tenantId} AND ISBARUSER = 1
+	</select>
+	
+	<select id="getUserByName" parameterType="Object"
+		resultMap="UserMap">
+		SELECT 
+			USERID,TENANTID,USERCODE,USERNAME,SITECODE,PHONENO,EMAIL,PASSWORD,STATUS,PUSHACCOUNT,ROLENAME,UPDATED
+		FROM
+			user
+		WHERE USERNAME=#{userName}
+	</select>
+	
+	<select id="getUserPageCount" parameterType="com.chenlai.cloud.ems.user.User" resultType="int">
+	    select count(1) from user
+	    <include refid="User_Query_Where_Clause"/>
+	</select>
+	<!-- 根据条件分页查询数据 -->
+	<select id="getUserPage" resultMap="UserMap" parameterType="com.chenlai.cloud.ems.user.User">
+		SELECT
+		USERID,TENANTID,USERCODE,USERNAME,SITECODE,PHONENO,EMAIL,PASSWORD,STATUS,PUSHACCOUNT,ROLENAME,UPDATED FROM
+		user
+		<include refid="User_Query_Where_Clause" />
+		<if test="pager.orderSQL != null and pager.orderSQL != ''">
+			${pager.orderSQL}
+		</if>
+		<if test="pager.limitSQL != null and pager.limitSQL != ''">
+			${pager.limitSQL}
+		</if>
+	</select>
+	<!-- 根据租户ID查询数据 -->
+	<select id="getUserByTenantId" resultMap="UserMap">
+		SELECT
+		USERID,TENANTID,USERCODE,USERNAME,SITECODE,PHONENO,EMAIL,PASSWORD,STATUS,PUSHACCOUNT,ROLENAME,UPDATED FROM
+		user
+		WHERE tenantid = #{tenantId} AND isbaruser = 0
+	</select>
+	
+	<!-- 添加用户 -->
+	<insert id="addUser" parameterType="com.chenlai.cloud.ems.user.User">
+		INSERT INTO
+		user(TENANTID,USERCODE,USERNAME,SITECODE,PHONENO,EMAIL,PASSWORD,STATUS,PUSHACCOUNT,ROLENAME,UPDATED)
+		VALUES(#{tenantId},#{userCode},#{userName},#{siteCode},#{phoneNo},#{email},#{password},#{status},#{pushAccount},#{roleName},#{updated})
+	</insert>
+	<!-- 修改用户信息 -->
+	<update id="updateUserById" parameterType="com.chenlai.cloud.ems.user.User">
+		UPDATE user
+		SET
+		USERNAME=#{userName},
+		SITECODE=#{siteCode},
+		PHONENO=#{phoneNo},
+		EMAIL=#{email},
+		PASSWORD=#{password},
+		STATUS=#{status}
+		PUSHACCOUNT=#{pushAccount},
+		ROLENAME=#{roleName},
+		UPDATED=#{updated}
+		WHERE
+		TENANTID=#{tenantId}
+		AND USERCODE=#{userCode}
+	</update>
+	<update id="updatePushAccount" parameterType="com.chenlai.cloud.ems.user.User">
+	   UPDATE user
+		SET 
+		PUSHACCOUNT = null
+		WHERE
+		PUSHACCOUNT = #{pushAccount}
+	</update>
+	<update id="updatePushAccountByUserCode" parameterType="com.chenlai.cloud.ems.user.User">
+	   UPDATE user
+		SET 
+		PUSHACCOUNT = #{pushAccount}
+		WHERE
+		USERCODE = #{userCode}
+	</update>
+	<!-- 删除用户信息 -->
+	<delete id="deleteUserById" parameterType="com.chenlai.cloud.ems.user.User">
+		DELETE From user
+		WHERE
+		TENANTID=#{tenantId} AND
+		USERCODE=#{userCode}
+	</delete>
+	
+	<!-- 查询条件 -->
+	<sql id="User_Query_Where_Clause">
+		where 1=1
+		<trim suffixOverrides=",">
+			<if test="userCode != null and userCode != ''">
+				and userCode like CONCAT('%', #{userCode}, '%')
+			</if>
+			<if test="status != null ">
+				and status = #{status}
+			</if>
+		</trim>
+	</sql>
+	
+	<!-- 查询用户登录信息（公司编号，用户名称） -->
+	<select id="getUserByIdAndCode" parameterType="com.chenlai.cloud.ems.user.User"
+		resultMap="UserMap">
+		SELECT USERID,TENANTID,USERCODE,USERNAME,SITECODE,PHONENO,EMAIL,PASSWORD,STATUS,PUSHACCOUNT,ROLENAME,UPDATED FROM user
+		WHERE 
+		TENANTID=#{tenantId}  AND USERCODE=#{userCode} AND isbaruser = 1
+	</select>
+	
+	<!-- 用户多表查询，关联了公司表、网点表（一对一关系表查询）map -->
+	<resultMap id="UserJoinMap" type="com.chenlai.cloud.ems.user.UserJoin">
+		<result column="TENANTID" jdbcType="INTEGER" property="tenantId" />
+		<result column="USERCODE" jdbcType="VARCHAR" property="userCode" />
+		<result column="USERNAME" jdbcType="VARCHAR" property="userName" />
+		<result column="PASSWORD" jdbcType="VARCHAR" property="password" />
+		<result column="TENANTNAME" jdbcType="INTEGER" property="tenantName" />
+		<result column="SITENAME" jdbcType="VARCHAR" property="siteName" />
+		<result column="SITECODE" jdbcType="VARCHAR" property="siteCode" />
+		<result column="UPDATETIME" jdbcType="VARCHAR" property="updateTime" />
+		<result column="ROLENAME" jdbcType="VARCHAR" property="roleName" />
+		<result column="UPDATED" jdbcType="VARCHAR" property="updated" />
+	</resultMap>
+	
+	<!-- 用户信息查询，关联了公司表、网点表（一对一关系表查询） -->
+	<select id="getUserInfoByWhere" parameterType="Object" resultMap="UserJoinMap">
+		SELECT 
+		    t.tenantid,
+		    t.usercode,
+		    t.sitecode,
+		    t.username,
+		    te.tenantname,
+		    t.sitecode,
+		    s.sitename,
+		    t.password,
+		    t.updatetime,
+		    t.rolename,
+		    t.updated
+		FROM
+		    user t
+		        LEFT JOIN
+		    site s ON t.sitecode = s.sitecode
+		        LEFT JOIN
+		    tenant te ON t.tenantid = te.tenantid
+		    <include refid="UserInfo_JoinJQuery_Where_Clause"/>
+	</select>
+	<!-- 员工信息多表查询条件 -->
+	<sql id="UserInfo_JoinJQuery_Where_Clause">
+		where 1=1 
+		<trim suffixOverrides=",">
+			<if test="userCode != null and userCode != ''">
+				and ( t.userCode like CONCAT('%', #{userCode}, '%')
+				or t.userName like CONCAT('%', #{userCode}, '%')
+				)
+			</if>
+			<if test="tenantName != null and tenantName != ''">
+				and te.tenantName like CONCAT('%', #{tenantName}, '%')
+				<!-- and te.tenantName = #{tenantName} -->
+			</if>
+			<if test="tenantId !=null and tenantId!=''"><!-- 权限 -->
+			    and te.tenantId = #{tenantId}
+			</if>
+			
+			<!-- 网点编号 -->
+			<if test="siteCode !=null and siteCode !=''">
+			    and t.siteCode like CONCAT('%', #{siteCode}, '%')
+			</if>
+			
+			<!-- 角色名称 -->
+			<if test="roleName !=null and roleName !=''">
+			    and t.roleName like CONCAT('%', #{roleName}, '%')
+			</if>
+		</trim>
+	</sql>
+	
+	<!-- 用户信息查询，关联了公司表、网点表（一对一关系表查询） -->
+	<!-- <select id="getUserPagerByWhere" parameterType="Object" resultMap="UserMap">
+		SELECT 
+		    t.tenantid,
+		    t.usercode,
+		    t.username,
+		    te.tenantname,
+		    t.sitecode,
+		    s.sitename,
+		    t.password,
+		    t.updatetime
+		FROM
+		    user t
+		        LEFT JOIN
+		    site s ON t.sitecode = s.sitecode
+		        LEFT JOIN
+		    tenant te ON t.tenantid = te.tenantid
+		    <include refid="UserInfo_JoinJQuery_Where_Clause"/>
+		    <if test="pager.orderSQL != null and pager.orderSQL != ''" >
+		      ${pager.orderSQL}
+		    </if>
+		    <if test="pager.limitSQL != null and pager.limitSQL != ''" >
+		       ${pager.limitSQL}
+		    </if>
+	</select> -->
+	
+</mapper>

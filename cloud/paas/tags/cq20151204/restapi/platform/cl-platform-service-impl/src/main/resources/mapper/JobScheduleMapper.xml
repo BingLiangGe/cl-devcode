@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.chenlai.cloud.paas.schedule.dao.IJobScheduleDao" >
+  <resultMap id="BaseResultMap" type="com.chenlai.cloud.paas.schedule.entity.JobSchedule" >
+    <id column="scheduleid" property="scheduleId" jdbcType="INTEGER" />
+    <result column="taskid" property="taskId" jdbcType="INTEGER" />
+    <result column="tenantid" property="tenantId" jdbcType="INTEGER" />
+    <result column="starttimestr" property="startTimeStr" jdbcType="VARCHAR" />
+    <result column="endtimestr" property="endTimeStr" jdbcType="VARCHAR" />
+    <result column="sleeptime" property="sleepTime" jdbcType="VARCHAR" />
+    <result column="customparam" property="customparam" jdbcType="VARCHAR" />
+    <result column="status" property="status" jdbcType="TINYINT" />
+  </resultMap>
+  <sql id="Base_Column_List" >
+    scheduleid, taskid, tenantid,starttimestr,endtimestr, sleeptime,customparam,status
+  </sql>
+   
+  <select id="findJobSchedules" resultMap="BaseResultMap">
+    SELECT 
+     sch.scheduleid, sch.taskid, sch.tenantid,sch.starttimestr,sch.endtimestr, sch.sleeptime,sch.customparam,sch.status
+    FROM job_schedule AS sch LEFT JOIN 
+    job_defination def ON sch.taskid=def.taskid WHERE 1=1 
+    <if test="tenantId!=null">
+         AND sch.tenantid=#{tenantId}
+    </if>
+     AND def.productcode=#{productCode}  
+  </select>
+  
+  <select id="findJobScheduleById" resultType="com.chenlai.cloud.paas.schedule.entity.JobSchedule">
+      select 
+    <include refid="Base_Column_List" />
+    from job_schedule 
+    where scheduleid=#{scheduleId,jdbcType=INTEGER}
+  </select>
+ 
+ <select id="findByTaskIdAndTenantId" resultType="com.chenlai.cloud.paas.schedule.entity.JobSchedule">
+    select 
+    <include refid="Base_Column_List" />
+    from job_schedule 
+    where taskid=#{taskId} and tenantid=#{tenantId}
+    <if test="notJobScheduleId!=null">
+        and scheduleid!=#{notJobScheduleId}
+    </if>
+  </select>
+  
+  <insert id="addJobSchedule" parameterType="com.chenlai.cloud.paas.schedule.entity.JobSchedule" useGeneratedKeys="true" keyProperty="scheduleId">
+    insert into job_schedule (taskid,tenantid,starttimestr,endtimestr,sleeptime,customparam,status)
+    values (#{taskId,jdbcType=INTEGER}, #{tenantId,jdbcType=INTEGER}, #{startTimeStr,jdbcType=VARCHAR}, 
+      #{endTimeStr,jdbcType=VARCHAR}, #{sleepTime,jdbcType=INTEGER},#{customparam,jdbcType=VARCHAR},
+      #{status,jdbcType=TINYINT})
+  </insert>
+  
+  <delete id="delJobScheduleById">
+      DELETE FROM job_schedule WHERE scheduleid=#{scheduleId,jdbcType=INTEGER}
+  </delete>
+  
+  <update id="upJobSchedule" parameterType="com.chenlai.cloud.paas.schedule.entity.JobSchedule" >
+    update job_schedule
+    set 
+      taskid=#{taskId,jdbcType=INTEGER},
+      tenantid = #{tenantId,jdbcType=INTEGER},
+      starttimestr = #{startTimeStr,jdbcType=VARCHAR},
+      endtimestr = #{endTimeStr,jdbcType=VARCHAR},
+      sleeptime = #{sleepTime,jdbcType=INTEGER},
+      status = #{status,jdbcType=TINYINT}
+    where scheduleid = #{scheduleId,jdbcType=INTEGER}
+  </update>
+  <update id="upStatusById">
+    update job_schedule
+    set
+       status = #{newStatus,jdbcType=TINYINT}
+    where scheduleid = #{scheduleId,jdbcType=INTEGER}
+  </update>
+  <select id="findJobScheduleByTaskId" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from job_schedule 
+    where taskid=#{taskId,jdbcType=INTEGER}
+  </select>
+</mapper>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+<title>库存查询</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+	<div class="container-fluid">
+	
+	<div class="panel panel-default">
+	   <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+			  		<div class="btn-toolbar fn-abs-right">
+						<div class="btn-group btn-group-sm">
+							<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查 询</button>
+							<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清 空</button>
+							<!-- <button class="btn btn-sm btn-default" id="btnPrint"><i class="fa fa-print"></i> 打 印</button> -->
+							<button class="btn btn-sm btn-default" id="btnExport" title="导出"><i class="fa fa-download"></i> 导 出</button>
+						</div>
+				 	</div>
+		</div>
+	   <div class="panel-body">
+	    <div class="fn-mt5">
+			<div class="col-sm-6 col-xxs">
+				<div id="criteriaPanel" class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'criteriaDs', columnCount:2"></div>
+			</div>
+		</div>
+	  </div>
+	</div>
+	
+	  <div class="panel panel-default">
+	   <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+	   </div>
+	   <div class="panel-body">
+  			<div class="result" data-jslet="type:'DBTable',dataset:'dataDs', rowHeight: '28'"></div>
+  		</div>
+	 </div>
+ 	</div>
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../../sea-config.js"></script>
+	<script>seajs.use("customerstockinfo");</script>
+</body>
+</html>

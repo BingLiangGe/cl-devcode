@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.bizobject.dao.IBizActionDao">
+	<!-- 网点map -->
+	<resultMap id="bizActionMap" type="com.chenlai.cloud.paas.bizobject.entity.BizAction">
+		<result column="bocode" property="boCode" />
+		<result column="actioncode" property="actionCode" />
+		<result column="actionname" property="actionName" />
+		<result column="remark" property="remark" />
+		<result column="productcode" property="productCode" />
+	</resultMap>
+	
+	<!-- 查询用户,角色,网点所拥有的权限 -->
+	<select id="findByOwner" parameterType="Object" resultMap="bizActionMap">
+		SELECT b.bocode, b.actioncode, b.actionname, b.productcode 
+		FROM bo_bizaction b INNER JOIN auth_permission p on b.bocode=p.bocode AND b.actioncode=p.actioncode
+		where p.state=1 
+    	AND p.tenantid = #{tenantId}
+		AND p.ownertype = #{ownerType}
+		AND p.owner = #{owner}
+		<if test="productCodes != null and productCodes.size > 0">
+		   AND p.productcode IN 
+		   <foreach collection="productCodes" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>		         	     		
+		</if>
+	</select>
+			
+	<!-- 根据用户ID查询用户在某一产品的权限 -->
+	<select id="findUserMenuByUserId" parameterType="Object" resultMap="bizActionMap">
+		SELECT b.bocode, b.actioncode, b.actionname,b.productcode 
+		FROM bo_bizaction b INNER JOIN auth_permission p ON b.bocode = p.bocode 
+															AND b.actioncode = p.actioncode 
+															AND b.productcode = p.productcode
+		WHERE p.tenantid = #{tenantId}
+		AND p.ownerType = 1  
+		AND p.owner = #{sysUserId}
+		<if test="productCodes != null and productCodes.size > 0">
+		   AND p.productcode IN 
+		   <foreach collection="productCodes" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>		         	     		
+		</if>
+		
+		UNION
+		
+		SELECT b.bocode, b.actioncode, b.actionname, b.productcode 
+		FROM bo_bizaction b INNER JOIN auth_permission p ON b.bocode = p.bocode 
+															AND b.actioncode = p.actioncode 
+															AND b.productcode = p.productcode
+		WHERE p.tenantid = #{tenantId}
+		AND p.ownerType = 2 
+		<if test="productCodes != null and productCodes.size > 0">
+		   AND p.productcode IN 
+		   <foreach collection="productCodes" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>		         	     		
+		</if>
+		AND  EXISTS ( SELECT roleid FROM auth_userrole au WHERE p.owner = au.roleid AND au.userid = #{sysUserId})
+	</select>
+	
+	<!-- 根据租户id和业务编号查询 -->
+	<select id="findByBoCode" parameterType="Object" resultMap="bizActionMap">
+		SELECT bocode, actioncode, actionname, productcode 
+		FROM bo_bizaction 
+		WHERE bocode = #{boCode}
+		<if test="productCodes != null and productCodes.size > 0">
+		   AND productcode IN 
+		   <foreach collection="productCodes" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>		         	     		
+		</if>
+	</select>	
+</mapper>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>运单打印</title>
+<link rel="stylesheet"
+	href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+	<div class="container-fluid">
+		<!-- 工具按钮 start -->	
+		<div class="btn-toolbar">
+			<div class="clui-display-modify form-horizontal" data-jslet="{type: 'DBEditPanel', dataset: 'dsOption', columnCount: 4}" role="form">
+				
+			</div>
+			<div class="btn-group btn-group-sm">
+				<input type="file" class="btn"/>
+				<button id="btnImportFile" type="button" class="btn btn-danger"><i class="fa fa-trash-o">导入</i> </button>
+				<button id="btnPrint" type="button" class="btn btn-success"><i class="fa fa-check">打印</i></button>
+			</div>
+		</div>
+		<!-- 工具按钮 end -->
+		<!--  展示区域  start -->
+		<div class="clui-display">
+			<div class="clui-display-form" data-jslet="{type:'DBTable', dataset: 'waybill-print', readOnly: true}"></div>
+		</div>
+		<!--  展示区域  end -->
+	</div>
+
+
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("waybill-print");
+	</script>
+</body>
+</html>

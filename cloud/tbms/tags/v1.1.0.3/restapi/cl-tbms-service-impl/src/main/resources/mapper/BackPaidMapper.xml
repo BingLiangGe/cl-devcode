@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.tms.backpaid.IBackPaidDao">
+	<resultMap type="java.util.HashMap" id="findBackPaidListMap">
+		<result column="backpaidlistid" property="backPaidListId" />
+		<result column="backpaidlistno" property="backPaidListNo" />
+		<result column="customername" property="customerName" />
+		<result column="backpaidamount" property="backPaidAmount" />
+		<result column="paidamount" property="paidAmount" />
+		<result column="createtime" property="createTime" />
+		<result column="collector" property="collector" />
+		<result column="collecttime" property="collectTime" />
+		<result column="verifystate" property="verifyState" />
+		<result column="verifytime" property="verifyTime" />
+		<result column="differencestatus" property="differenceStatus" />
+		<result column="remark" property="remark" />
+		<result column="tenantid" property="tenantId" />
+	</resultMap>
+	<select id="findBackPaidList" resultMap="findBackPaidListMap">
+		SELECT
+		fbl.backpaidlistid,
+		fbl.backpaidlistno,
+		fbl.customername,
+		fbl.backpaidamount,
+		fbl.paidamount,
+		fbl.paidamount collectAmount,
+		fbl.createtime,
+		fbl.verifystate,
+		fbl.verifytime,
+		fbl.differencestatus,
+		fbl.remark,
+		fbl.tenantid,
+		fbl.branchcode,
+		fbl.backpaidamount - ifnull(fbl.paidamount, 0) uncollectedAmount
+		FROM
+		fin_backpaidlist fbl
+
+		WHERE fbl.tenantid = #{tenantId}
+		AND fbl.branchcode = #{branchCode}
+		AND fbl.backpaidamount > 0
+		<if test="customerName != null and customerName !=''">
+			AND fbl.customername=#{customerName}
+		</if>
+		<if test="verifyState != null and verifyState !=''">
+			AND fbl.verifystate=#{verifyState}
+		</if>
+		<if test="cancelTimeStart != null and cancelTimeStart!=''">
+			AND fbl.verifytime >= #{cancelTimeStart}
+		</if>
+		<if test="cancelTimeEnd != null and cancelTimeEnd != ''">
+			AND <![CDATA[ fbl.verifytime <= #{cancelTimeEnd} ]]>
+		</if>
+		<if test="createTimeStart != null and createTimeStart != ''">
+			AND fbl.createtime >= #{createTimeStart}
+		</if>
+		<if test="createTimeEnd != null and createTimeEnd != ''">
+			AND <![CDATA[ fbl.createtime <= #{createTimeEnd} ]]>
+		</if>
+		<if test="backPaidListNo != null and backPaidListNo !=''">
+			AND fbl.backpaidlistno=#{backPaidListNo}
+		</if>
+	</select>
+
+	<select id="findBackPaid" resultMap="findBackPaidListMap">
+		SELECT
+		fbl.backpaidlistid,
+		fbl.backpaidlistno,
+		fbl.customername,
+		fbl.backpaidamount,
+		fbl.paidamount,
+		fbl.createtime,
+		fbl.verifystate,
+		fbl.verifytime,
+		fbl.differencestatus,
+		fbl.remark,
+		fbl.tenantid,
+		fbl.branchcode
+		FROM
+		fin_backpaidlist fbl
+
+		WHERE fbl.tenantid = #{tenantId}
+		<if test="branchCode != null and branchCode !=''">
+			AND fbl.branchcode = #{branchCode}
+		</if>
+		<if test="customerName != null and customerName !=''">
+			AND fbl.customername=#{customerName}
+		</if>
+		<if test="backPaidListNo != null and backPaidListNo !=''">
+			AND fbl.backpaidlistno=#{backPaidListNo}
+		</if>
+		<if test="verifyState != null">
+			AND fbl.verifystate=#{verifyState}
+		</if>
+		<if test="createTimeStart != null and createTimeStart != ''">
+			AND fbl.createtime >= #{createTimeStart}
+		</if>
+		<if test="createTimeEnd != null and createTimeEnd != ''">
+			AND <![CDATA[ fbl.createtime <= #{createTimeEnd} ]]>
+		</if>
+	</select>
+
+	<select id="findBackPaidDetailById" resultType="String">
+		SELECT e.waybillno FROM fin_backpaiddetail e
+		WHERE e.tenantid = #{tenantId}
+		AND e.backpaidlistno = #{backPaidListNo}
+	</select>
+
+	<update id="update">
+		UPDATE fin_backpaidlist
+		SET
+		backpaidamount = #{backPaidAmount},
+		paidamount = #{paidAmount},
+		verifier = #{verifier},
+		verifystate = #{verifyState},
+		verifytime = #{verifyTime},
+		remark = #{remark},
+		differencestatus = #{differenceStatus}
+		WHERE backpaidlistid = #{backPaidListId}
+		and tenantid = #{tenantId}
+	</update>
+
+	<insert id="insert">
+		INSERT INTO fin_backpaidlist
+		(
+		tenantid,
+		backpaidlistno,
+		customername,
+		backpaidamount,
+		branchcode,
+		creator,
+		createtime,
+		paidamount,
+		verifier,
+		verifytime,
+		verifystate,
+		differencestatus,
+		remark)
+		VALUES
+		(
+		#{tenantId},
+		#{backPaidListNo},
+		#{customerName},
+		#{backPaidAmount},
+		#{branchCode},
+		#{creator},
+		#{createTime},
+		#{paidAmount},
+		#{verifier},
+		#{verifyTime},
+		#{verifyState},
+		#{differenceStatus},
+		#{remark})
+	</insert>
+
+	<!-- 运单的map -->
+	<resultMap id="WayBillMap" type="java.util.HashMap">
+		<result column="tenantid" property="tenantId" />
+		<result column="waybillno" property="wayBillNo" />
+		<result column="orderno" property="orderNo" />
+		<result column="senderbranch" property="senderBranch" />
+		<result column="sendercustomerid" property="senderCustomerId" />
+		<result column="sendercustomer" property="senderCustomer" />
+		<result column="sender" property="sender" />
+		<result column="sendertel" property="senderTel" />
+		<result column="senderprovince" property="senderProvince" />
+		<result column="sendercity" property="senderCity" />
+		<result column="pickupaddress" property="pickupAddress" />
+		<result column="pickupuserid" property="pickupUserId" />
+		<result column="receiverbranch" property="receiverBranch" />
+		<result column="receivercustomerid" property="receiverCustomerId" />
+		<result column="receivercustomer" property="receiverCustomer" />
+		<result column="receiver" property="receiver" />
+		<result column="receivertel" property="receiverTel" />
+		<result column="receiverprovince" property="receiverProvince" />
+		<result column="receivercity" property="receiverCity" />
+		<result column="receiveraddress" property="receiverAddress" />
+		<result column="prepaidamount" property="prepaidAmount" />
+		<result column="prepaidpaymethod" property="prepaidPaymethod" />
+		<result column="collectamount" property="collectAmount" />
+		<result column="backpaidamount" property="backpaidAmount" />
+		<result column="totalamount" property="totalAmount" />
+		<result column="transporttypeid" property="transportTypeId" />
+		<result column="shippingmethodid" property="shippingMethodId" />
+		<result column="pickupmethodid" property="pickupMethodId" />
+		<result column="goodspayment" property="goodsPayment" />
+		<result column="releasecondition" property="releasEcondItion" />
+		<result column="smsmobileno" property="smsmobileNo" />
+		<result column="deliverypwd" property="deliveryPwd" />
+		<result column="backbillno" property="backBillNo" />
+		<result column="backbillremark" property="backBillRemark" />
+		<result column="totalquantity" property="totalQuantity" />
+		<result column="totalweight" property="totalWeight" />
+		<result column="totalvolume" property="totalVolume" />
+		<result column="totalgoodsvalue" property="totalGoodsValue" />
+		<result column="totalfreight" property="totalFreight" />
+		<result column="otherfee" property="otherFee" />
+		<result column="remark" property="remark" />
+		<result column="branchcode" property="branchCode" />
+		<result column="creator" property="creator" />
+		<result column="createtime" property="createTime" />
+		<result column="state" property="state" />
+		<result column="auditstate" property="auditState" />
+		<result column="receiverdestination" property="receiverDestination" />
+		<result column="pickupstate" property="pickupState" />
+		<result column="transporttypename" property="transportTypeName" />
+		<result column="releasecondition" property="releaseCondition" />
+		<result column="prepaidauditstate" property="prepaidAuditState" />
+		<result column="collectauditstate" property="collectAuditState" />
+	</resultMap>
+
+	<!-- 用于select查询公用抽取的列 -->
+	<sql id="WayBillColumns">
+	    <![CDATA[
+			wb.tenantid,wb.waybillno,wb.orderno,wb.senderbranch,wb.sendercustomerid,wb.sendercustomer,
+			wb.sender,wb.sendertel,wb.senderprovince,wb.sendercity,wb.pickupaddress,wb.pickupuserid,
+			wb.receiverbranch,wb.receivercustomerid,wb.receivercustomer,wb.receiver,receivertel,
+			wb.receiverprovince,wb.receivercity,wb.receiveraddress,wb.prepaidamount,wb.prepaidpaymethod,
+			wb.collectamount,wb.backpaidamount,wb.totalamount,wb.transporttypeid,
+			wb.shippingmethodid,wb.pickupmethodid,wb.goodspayment,wb.releasecondition,wb.smsmobileno,wb.deliverypwd,
+			wb.backbillno,wb.backbillremark,wb.totalquantity,wb.totalweight,wb.totalvolume,wb.totalgoodsvalue,
+			wb.totalfreight,wb.otherfee,wb.remark,wb.branchcode,wb.creator,wb.createtime,wb.state,wb.auditstate,wb.receiverdestination,
+			wb.pickupstate,wb.releaseCondition,wb.prepaidauditstate,wb.collectauditstate
+	    ]]>
+	</sql>
+
+	<select id="findWaybills" resultMap="WayBillMap">
+		SELECT
+		<include refid="WayBillColumns" />
+		FROM wb_waybill wb
+		LEFT JOIN pub_branch pb ON wb.senderbranch = pb.branchcode AND wb.tenantid
+		= pb.tenantid
+		WHERE wb.tenantid = #{tenantId}
+		AND pb.innercode LIKE CONCAT(#{innerCode},
+		'%')
+		AND wb.backpaidamount>0
+		AND wb.waybillno not in (
+		select e.waybillno from fin_backpaiddetail e
+		where e.tenantid= #{tenantId}
+		)
+		<choose>
+			<when test="billNo != null and billNo.length>0">
+				<if test="queryType == 1">
+					AND wb.backbillno in
+					<foreach collection="billNo" open="(" close=")" separator=","
+						item="s">
+						#{s}
+					</foreach>
+				</if>
+				<if test="queryType == 2">
+					AND wb.waybillno in
+					<foreach collection="billNo" open="(" close=")" separator=","
+						item="s">
+						#{s}
+					</foreach>
+				</if>
+			</when>
+			<otherwise>
+				<if test="customerName != null and customerName != ''">
+					AND wb.sendercustomer = #{customerName}
+				</if>
+				<if test="sendTimeStart !=null and sendTimeStart !=''">
+					AND wb.createtime >= #{sendTimeStart}
+				</if>
+				<if test="sendTimeEnd !=null and sendTimeEnd !=''">
+			        <![CDATA[ AND wb.createtime <= #{sendTimeEnd} ]]>
+				</if>
+			</otherwise>
+		</choose>
+		ORDER BY wb.sendercustomer
+	</select>
+
+	<insert id="insertDetail">
+		INSERT INTO fin_backpaiddetail
+		(tenantid,
+		backpaidlistno,
+		waybillno)
+		VALUES
+		(#{tenantId},
+		#{backPaidListNo},
+		#{wayBillNo})
+	</insert>
+
+	<!-- 回付现金收入确认查询 -->
+	<select id="findBackPaidCash" resultMap="findBackPaidListMap">
+		SELECT
+		fbl.backpaidlistid,
+		fbl.backpaidlistno,
+		fbl.customername,
+		fbl.backpaidamount,
+		fbl.createtime,
+		fbl.verifystate,
+		fbl.tenantid
+		FROM
+		fin_backpaidlist fbl
+		WHERE fbl.tenantid = #{tenantId} AND fbl.branchcode =
+		#{branchCode} AND <![CDATA[ fbl.backpaidamount > 0 ]]>
+		<if test="customerName != null and customerName !=''">
+			AND fbl.customername=#{customerName}
+		</if>
+		<if test="backPaidListNo != null and backPaidListNo !=''">
+			AND fbl.backpaidlistno=#{backPaidListNo}
+		</if>
+		<if test="verifyState != null and verifyState !=''">
+			AND fbl.verifystate=#{verifyState}
+		</if>
+		<if test="createTimeStart != null and createTimeStart != ''">
+			AND fbl.createtime >= #{createTimeStart}
+		</if>
+		<if test="createTimeEnd != null and createTimeEnd != ''">
+			AND <![CDATA[ fbl.createtime <= #{createTimeEnd} ]]>
+		</if>
+	</select>
+
+	<!--收款单Map -->
+	<resultMap id="collectOrderMap" type="java.util.HashMap">
+		<result column="collectorderid" property="collectOrderId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="collectorderno" property="collectOrderNo" />
+		<result column="center" property="center" />
+		<result column="branchcode" property="branchCode" />
+		<result column="collecttype" property="collectType" />
+		<result column="customername" property="customerName" />
+		<result column="billno" property="billNo" />
+		<result column="collectamount" property="collectAmount" />
+		<result column="paymethod" property="payMethod" />
+		<result column="collectbranch" property="collectBranch" />
+		<result column="collector" property="collector" />
+		<result column="collecttime" property="collectTime" />
+		<result column="remark" property="remark" />
+	</resultMap>
+
+	<!-- 收款单信息查询 -->
+	<select id="findCollectOrder" resultMap="collectOrderMap">
+		SELECT
+		collectorderid,tenantid,collectorderno,center,branchcode,
+		collecttype,customername,billno,collectamount,paymethod,
+		collectbranch,collector,collecttime,remark
+		FROM
+		fin_collectorder
+		WHERE tenantid = #{tenantId} AND branchcode = #{branchCode} AND
+		collecttype = #{collectType}
+		<if test="billNo != null and billNo !=''">
+			AND billno=#{billNo}
+		</if>
+	</select>
+
+	<!-- 收款单新增 -->
+	<insert id="insertCollectOrder">
+		INSERT INTO fin_collectorder
+		(
+		tenantid,
+		collectorderno,
+		center,
+		branchcode,
+		collecttype,
+		customername,
+		billno,
+		collectamount,
+		paymethod,
+		collectbranch,
+		collector,
+		collecttime,
+		remark)
+		VALUES
+		(
+		#{tenantId},
+		#{collectOrderNo},
+		#{center},
+		#{branchCode},
+		#{collectType},
+		#{customerName},
+		#{billNo},
+		#{collectAmount},
+		#{payMethod},
+		#{collectBranch},
+		#{collector},
+		#{collectTime},
+		#{remark})
+	</insert>
+
+	<delete id="deleteDetail">
+		DELETE FROM fin_backpaiddetail
+		WHERE tenantid = #{tenantId}
+		AND backpaidlistno
+		= #{backPaidListNo}
+		AND waybillno = #{wayBillNo}
+	</delete>
+
+	<!-- 删除回付主表数据 add-By-Summer -->
+	<delete id="delete">
+		DELETE FROM fin_backpaidlist
+		WHERE tenantid = #{tenantId}
+		AND backpaidlistno =
+		#{backPaidListNo}
+	</delete>
+
+	<select id="findBackPaidModifyList" resultMap="findBackPaidListMap">
+		SELECT e.backpaidlistid,
+		e.tenantid,
+		e.backpaidlistno,
+		e.customername,
+		e.backpaidamount,
+		e.branchcode,
+		e.creator,
+		e.createtime,
+		e.paidamount,
+		e.verifier,
+		e.verifytime,
+		e.verifystate,
+		e.remark,
+		e.differencestatus
+		FROM fin_backpaidlist e
+		WHERE e.tenantid= #{tenantId}
+		AND e.branchcode =
+		#{branchCode}
+		AND e.verifystate != 1
+		AND e.differencestatus != 1
+		<if test="backPaidListNo != null and backPaidListNo !=''">
+			AND e.backpaidlistno = #{backPaidListNo}
+		</if>
+		<if test="customerName != null and customerName !=''">
+			AND e.customername=#{customerName}
+		</if>
+		<if test="createTimeStart != null and createTimeStart != ''">
+			AND e.createtime >= #{createTimeStart}
+		</if>
+		<if test="createTimeEnd != null and createTimeEnd != ''">
+			AND <![CDATA[ e.createtime <= #{createTimeEnd} ]]>
+		</if>
+	</select>
+
+	<resultMap type="java.util.HashMap" id="findCollectorMap">
+		<result column="collectorderno" property="collectOrderNo" />
+		<result column="collectamount" property="collectAmount" />
+		<result column="collector" property="collector" />
+		<result column="collecttime" property="collectTime" />
+	</resultMap>
+	<select id="findCollector" resultMap="findCollectorMap">
+		SELECT fc.collectorderno,fc.collectamount,fc.collector,fc.collecttime
+		FROM fin_collectorder fc
+		left join fin_backpaidlist fbb on
+		fbb.backpaidlistid = #{backPaidListId} and fbb.tenantid = fc.tenantid
+		left join fin_backpaidlist fb on fb.tenantid = fc.tenantid 
+		and fb.backpaidlistid = (select MAX(backpaidlistid) from fin_backpaidlist
+		f where f.backpaidlistno =
+		#{backPaidListNo} and <![CDATA[  f.backpaidlistid < #{backPaidListId} ]]>
+		)
+		WHERE (fc.collecttype = 3 or fc.collecttype = 5)
+		AND fc.tenantid =
+		#{tenantId}
+		AND fc.billno = #{backPaidListNo}
+		AND (CASE WHEN
+		fbb.verifytime IS NULL THEN TRUE ELSE <![CDATA[ fc.collecttime < fbb.verifytime ]]>
+		END)
+		AND (CASE WHEN fb.verifytime IS NULL THEN TRUE ELSE fc.collecttime
+		> fb.verifytime END)
+	</select>
+
+	<select id="findBywayBillNo" resultType="String">
+		select backpaidlistno from fin_backpaiddetail
+		where tenantid = #{tenantId}
+		AND waybillno = #{wayBillNo}
+	</select>
+
+	<select id="findBybackPaidListNo" resultMap="findBackPaidListMap">
+		select * from fin_backpaidlist
+		where tenantid = #{tenantId}
+		and branchcode = #{branchCode}
+		and backpaidlistno =#{backPaidListNo}
+	</select>
+
+	<update id="updatePaidAmount">
+		update fin_backpaidlist set
+		paidamount = #{paidAmount}
+		WHERE backpaidlistid = #{backPaidListId}
+		and tenantid = #{tenantId}
+	</update>
+
+	<!-- 修改未核销月结单金额 -->
+	<update id="calculateUnVerifyPaidAmount" parameterType="java.util.Map">
+		update fin_backpaidlist set
+		paidamount = ifnull(paidamount, 0)+#{paidAmount}
+		WHERE backpaidlistno = #{backPaidListNo}
+		and tenantid = #{tenantId}
+		<if test="branchCode != null and branchCode !=''">
+			AND branchcode = #{branchCode}
+		</if>
+		AND verifystate = 0
+	</update>
+</mapper>

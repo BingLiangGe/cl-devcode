@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.tms.stock.IStockDao">
+
+	<!-- 库存map -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.tms.stock.Stock">
+		<result column="stockid" property="stockId" />
+		<result column="tenantid" property="tenantId" />
+		<result column="branchcode" property="branchCode" />
+		<result column="waybillno" property="wayBillNo" />
+		<result column="billdetailid" property="billDetailId" />
+		<result column="prestowagecount" property="preStowageCount" />
+		<result column="stowagecount" property="stowageCount" />
+		<result column="currstock" property="currStock" />
+		<result column="dispatchedcount" property="dispatchedCount" />
+		<result column="backcount" property="backCount" />
+		<result column="abnormalcount" property="abnormalCount" />
+		<result column="goodsstate" property="goodsState" />
+		<result column="version" property="version" />
+	</resultMap>
+
+	<resultMap type="com.chenlai.cloud.tms.stock.Stock" id="extMap" extends="BaseResultMap">
+	    <result column="goodsname"  	property="goodsName" />
+	    <result column="sendercustomer"  	property="senderCustomer" />
+	    <result column="sendertel"  		property="senderTel" />
+	    <result column="senderprovince"  	property="senderProvince" />
+	    <result column="sendercity"  	property="senderCity" />
+	    <result column="pickupaddress"  	property="pickupAddress" />
+	    <result column="receiver" property="receiver" />
+	    <result column="receivercustomer"  property="receiverCustomer" />
+		<result column="receivertel"  property="receiverTel" />
+		<result column="receiverprovince"  property="receiverProvince" />
+		<result column="receivercity"  property="receiverCity" />
+		<result column="receiveraddress"  property="receiverAddress" />
+	    <result column="senderbranch"  	property="senderBranch" />
+	    <result column="receiverbranch"  	property="receiverBranch" />
+	    <result column="shippingmethod"  	property="shippingMethod" />
+	    <result column="weight"  	property="weight" />
+	    <result column="length"  	property="length" />
+	    <result column="width"  	property="width" />
+	    <result column="height"  	property="height" />
+	    <result column="volume"  	property="volume" />
+	    <result column="calfeemode"  	property="calFeeMode" />
+	    <result column="goodsvalue"  	property="goodsValue" />
+	    <result column="freight"  	property="freight" />
+	    <result column="insurance"  	property="insurance" />
+	    <result column="transferfee"  	property="transferFee" />
+	    <result column="deliveryfee"  	property="deliveryFee" />
+	    <result column="packagetype"  	property="packageType" />
+	    <result column="goodstype"  	property="goodsType" />
+	    <result column="etd"  			property="etd" />
+	    <result column="goodsarrivaldate"  property="goodsArrivalDate" />
+	    <result column="waybillstate"  property="wayBillState" />
+	    <result column="sendtime"  property="sendTime" />
+	    <result column="backbillno"  property="backBillNo" />
+	    <result column="backbillremark"  property="backBillRemark" />
+	    <result column="deliverypwd"  property="deliveryPwd" />
+	    <result column="receiverdestination" property="receiverDestination" />
+	    
+	</resultMap>
+
+	<!-- 此SQL提供库存查询模块使用，寄货库存和到货库存，依据queryType字段判断，queryType 1：寄货库存 2：到货库存 -->
+	<select id="findStock" resultMap="extMap">
+		SELECT 
+		
+		st.stockid,st.tenantid,st.branchcode,st.waybillno, st.billdetailid, st.prestowagecount,st.stowagecount,
+		st.currstock, st.dispatchedcount,st.backcount, st.abnormalcount, st.goodsstate,
+		
+		wb.tenantid, wb.waybillno, wb.orderno, wb.sendercustomerid, wb.sendercustomer, wb.sender, wb.sendertel,
+	 	wb.senderprovince, wb.sendercity, wb.pickupaddress, wb.pickupuserid, wb.receiverbranch, wb.receivercustomerid, wb.receivercustomer,
+		wb.receiver, wb.receivertel, wb.receiverprovince, wb.receivercity, wb.receiveraddress, wb.prepaidamount, wb.prepaidpaymethod,
+		wb.collectamount, wb.backpaidamount, wb.totalamount, wb.transporttypeid, wb.shippingmethodid,
+		wb.pickupmethodid, wb.goodspayment, wb.releasecondition, wb.smsmobileno, wb.deliverypwd, wb.backbillno, wb.backbillremark,
+		wb.totalquantity, wb.totalweight, wb.totalvolume, wb.totalgoodsvalue, wb.totalfreight, wb.otherfee, wb.remark, wb.branchcode, 
+		wb.creator, wb.state,wb.receiverdestination,
+		
+		shmet.shippingmethodname shippingmethod,
+		bgd.billdetailid, bgd.tenantid, bgd.waybillno, bgd.goodsid, bgd.goodsname, bgd.goodstypeid, bgd.packagetypeid ,
+		bgd.quantity, bgd.weight, bgd.length, bgd.width , bgd.height , bgd.volume, bgd.calfeemode ,
+		bgd.goodsvalue, bgd.freight, bgd.insurance, bgd.transferfee, bgd.deliveryfee, bgd.branchcode,
+		gt.goodstypename goodstype,pt.packagetypename packagetype,br.branchname senderbranch
+		
+		<choose>
+		    <when test="goodsArrivalBranch != null and goodsArrivalBranch != ''">
+		        ,gr.operatetime goodsarrivaldate
+		    </when>
+		    <otherwise>
+		        ,wb.createtime goodsarrivaldate
+		    </otherwise>
+		</choose>
+		 
+		FROM st_stock st 
+		
+		LEFT JOIN wb_waybill wb ON st.waybillno = wb.waybillno AND st.tenantid = wb.tenantid
+		LEFT JOIN cl_paas.pub_branch br ON wb.senderbranch = br.branchcode AND wb.tenantid = br.tenantid
+		LEFT JOIN wb_waybillgoods bgd ON st.billdetailid = bgd.billdetailid AND st.tenantid = bgd.tenantid
+		LEFT JOIN cl_paas.pub_shippingmethod shmet ON wb.shippingmethodid = shmet.shippingmethodid AND st.tenantid = shmet.tenantid
+		LEFT JOIN pub_goodstype gt ON bgd.goodstypeid = gt.goodstypeid AND st.tenantid = gt.tenantid
+		LEFT JOIN pub_packagetype pt ON bgd.packagetypeid = pt.packagetypeid AND st.tenantid = pt.tenantid
+		
+		<if test="goodsArrivalBranch != null and goodsArrivalBranch != ''">
+		    INNER JOIN st_goodsarrival gr ON gr.waybillno = st.waybillno AND st.branchcode= gr.branchcode AND gr.tenantid = st.tenantid 
+		    AND gr.billdetailid = bgd.billdetailid
+	    </if>
+	    
+		WHERE 
+		
+		st.tenantid = #{tenantId} and st.branchcode=#{branchCode} AND st.currstock > 0
+		
+		
+		<if test="receiverBranch != null and receiverBranch != ''">
+			and wb.receiverbranch like CONCAT(#{receiverBranch},'%')
+		</if>
+		
+		<if test="senderCustomer != null and senderCustomer != ''">
+			and wb.sendercustomer like CONCAT(#{senderCustomer},'%')
+		</if>
+		
+		<if test="shippingMethod != null and shippingMethod != ''">
+		    and wb.shippingmethodid = #{shippingMethod}
+		</if>
+		
+		<if test="queryType != null and queryType == 1">
+		    
+		    <choose>
+		        <when test="isLike != null and isLike != ''">
+					and br.innercode like CONCAT(#{senderBranch}, '%')
+		        </when>
+		        <otherwise>
+		            AND wb.senderbranch=#{senderBranch}
+		        </otherwise>
+	        </choose>
+		
+		    <if test="receiverDestination != null and receiverDestination != ''">
+			    and wb.receiverdestination = #{receiverDestination}
+			</if>
+		
+		    <if test="etdStart != null and etdEnd != null">
+		        <![CDATA[
+			    	AND wb.createtime >= #{etdStart} AND wb.createtime <= #{etdEnd}
+			    ]]>
+			</if>
+		</if>
+		
+		<if test="queryType != null and queryType == 2">
+		    
+		    <if test="senderBranch != null and senderBranch != ''">
+	            AND wb.senderbranch=#{senderBranch}
+	        </if>
+		        
+		    <if test="etdStart != null and etdEnd != null">
+		        <![CDATA[
+					AND gr.operatetime >= #{etdStart} AND gr.operatetime <= #{etdEnd}
+				]]>
+	        </if>
+		</if>
+		order by wb.waybillno
+	</select>
+
+	
+	<!-- 插入一条库存记录 -->
+	<insert id="insertStock" parameterType="Object">
+		INSERT INTO st_stock
+		(tenantid,branchcode,waybillno,billdetailid,currstock)
+		VALUES(#{tenantId},#{branchCode},#{wayBillNo},#{billDetailId},#{currStock}) 
+	</insert>
+	
+	<!-- 只更新库存 -->
+	<update id="updateCurrStock">
+	    UPDATE st_stock
+		SET
+		currstock=currstock+#{currStock}
+		WHERE
+		tenantid = #{tenantId}
+		AND waybillno = #{wayBillNo}
+		AND branchcode = #{branchCode}
+		AND billdetailid = #{billDetailId}
+	</update>
+	
+	<!--减库存，配载数量增加 -->
+	<update id="updateStockAddStowageCount" parameterType="Object">
+		UPDATE st_stock
+		SET
+		currstock=currstock-#{quantity}, stowagecount = stowagecount + #{quantity}
+		WHERE
+		tenantid = #{tenantId}
+		AND waybillno = #{wayBillNo}
+		AND branchcode = #{branchCode}
+		AND billdetailid = #{billDetailId}
+	</update>
+	
+	<!--减配载数，已派送数量增加 -->
+	<update id="updateStockAddDispatchedCount">
+	    UPDATE st_stock
+		SET
+		stowagecount=stowagecount-#{currStock}, dispatchedcount = dispatchedcount + #{currStock}
+		WHERE
+		tenantid = #{tenantId}
+		AND waybillno = #{wayBillNo}
+		AND branchcode = #{branchCode}
+		AND billdetailid = #{billDetailId}
+	</update>
+	
+	<!--减库存，已派送数量增加 -->
+	<update id="updateCurrStockAddDispatchedCount">
+	    UPDATE st_stock
+		SET
+		currstock=currstock-#{currStock}, dispatchedcount = dispatchedcount + #{currStock}
+		WHERE
+		tenantid = #{tenantId}
+		AND waybillno = #{wayBillNo}
+		AND branchcode = #{branchCode}
+		AND billdetailid = #{billDetailId}
+	</update>
+	
+	<update id="updateDispatchedCount">
+	    UPDATE st_stock
+		SET
+		dispatchedcount = #{quantity}
+		WHERE
+		tenantid = #{tenantId}
+		AND waybillno = #{wayBillNo}
+		AND branchcode = #{branchCode}
+		AND billdetailid = #{billDetailId}
+	</update>
+	
+	<!-- 库存查询 -->
+	<select id="findStockByWayBillNo" parameterType="com.chenlai.cloud.tms.stock.Stock"
+		resultMap="BaseResultMap">
+		select
+		tenantid,stockid,branchcode,waybillno,billdetailid,prestowagecount,stowagecount,dispatchedcount,currstock,backcount,abnormalcount,goodsstate,version
+		from
+		st_stock
+		where
+		tenantid=#{tenantId}
+		and branchcode=#{branchCode}
+		and waybillno=#{wayBillNo}
+		and billdetailid=#{billDetailId}
+	</select>
+
+	<!-- 库存查询 -->
+	<select id="findStockByWayBillNoOnly" resultMap="BaseResultMap">
+		select
+		tenantid,stockid,branchcode,waybillno,billdetailid,prestowagecount,stowagecount,dispatchedcount,currstock,backcount,abnormalcount,goodsstate,version
+		from
+		st_stock
+		where
+		tenantid=#{tenantId}
+		and waybillno=#{wayBillNo}
+		and branchcode=#{branchCode}
+	</select>
+	
+		<!-- 库存查询 -->
+	<select id="findStockByWayBillNoBranchCode" parameterType="com.chenlai.cloud.tms.stock.Stock"
+		resultMap="BaseResultMap">
+		select
+		tenantid,stockid,branchcode,waybillno,billdetailid,prestowagecount,stowagecount,dispatchedcount,currstock,backcount,abnormalcount,goodsstate
+		from
+		st_stock
+		where
+		tenantid=#{tenantId}
+		and branchcode=#{branchCode}
+		and waybillno=#{wayBillNo}
+	</select>
+	
+	<!--  此SQL提供给自提与送货登记模块使用 ，自提数据为运单上送货方式为自提的，依据queryType判断为哪种数据查询，1：自提查询 2送货登记-->
+	<select id="findStockByEntity" resultMap="extMap">
+	    SELECT
+	  	st.stockid,st.tenantid,st.branchcode,st.waybillno, st.billdetailid, st.prestowagecount,st.stowagecount,
+		st.dispatchedcount,st.backcount, st.abnormalcount, st.goodsstate,
+		
+		bgd.billdetailid, bgd.tenantid, bgd.waybillno, bgd.goodsid, bgd.goodsname, bgd.goodstypeid, bgd.packagetypeid ,
+		bgd.quantity, bgd.weight, bgd.length, bgd.width , bgd.height , bgd.volume, bgd.calfeemode ,
+		bgd.goodsvalue, bgd.freight, bgd.insurance, bgd.transferfee, bgd.deliveryfee, bgd.branchcode,
+		
+		wb.tenantid, wb.waybillno, wb.orderno, wb.sendercustomerid, wb.sendercustomer, wb.sender, wb.sendertel,
+	 	wb.senderprovince, wb.sendercity, wb.pickupaddress, wb.pickupuserid, wb.receivercustomerid, wb.receivercustomer,
+		wb.receiver, wb.receivertel, wb.receiverprovince, wb.receivercity, wb.receiveraddress, wb.prepaidamount, wb.prepaidpaymethod,
+		wb.collectamount, wb.backpaidamount, wb.totalamount, wb.transporttypeid, wb.shippingmethodid,
+		wb.pickupmethodid, wb.goodspayment, wb.releasecondition, wb.smsmobileno, wb.deliverypwd, wb.backbillno, wb.backbillremark,
+		wb.totalquantity, wb.totalweight, wb.totalvolume, wb.totalgoodsvalue, wb.totalfreight, wb.otherfee, wb.remark, wb.branchcode, 
+		wb.creator, wb.createtime sendtime, wb.state waybillstate,wb.receiverdestination,
+		
+		br.branchname senderbranch,brch.branchname receiverbranch,gr.operatetime goodsarrivaldate,gr.arrivalcount currstock
+		
+		FROM st_stock st 
+		
+		INNER JOIN  wb_waybillgoods bgd ON bgd.billdetailid = st.billdetailid AND st.tenantid = bgd.tenantid
+		LEFT JOIN  wb_waybill wb ON st.waybillno = wb.waybillno AND st.tenantid = wb.tenantid
+		LEFT JOIN cl_paas.pub_branch br ON wb.senderbranch = br.branchcode AND wb.tenantid = br.tenantid
+		LEFT JOIN cl_paas.pub_branch brch ON wb.receiverbranch = brch.branchcode AND wb.tenantid = brch.tenantid
+		LEFT JOIN st_goodsarrival gr ON gr.waybillno = st.waybillno AND st.branchcode= gr.branchcode AND gr.tenantid = st.tenantid AND gr.billdetailid = st.billdetailid
+		LEFT JOIN sw_stowage sw ON sw.stowageno = gr.stowageno AND sw.tenantid = gr.tenantid
+		LEFT JOIN cl_paas.pub_shippingmethod shmet ON wb.shippingmethodid = shmet.shippingmethodid AND st.tenantid = shmet.tenantid
+		
+		<!-- 自提签收不显示已经做过送货登记的运单 -->
+		<if test="queryType != null and queryType == 1">
+		    LEFT JOIN st_deliverydetail std ON std.waybillno = st.waybillno AND std.billdetailid = st.billdetailid AND std.tenantid = st.tenantid
+		</if>
+				
+		where 
+		
+		st.tenantid = #{tenantId} AND  st.branchcode = #{branchCode}
+		
+		<!-- 只有运单的目的网点为本网点的运单才能签收
+		AND wb.receiverbranch = #{branchCode}
+		 -->
+		 
+		<!-- 自提签收不显示已经做过送货登记的运单 -->
+		<if test="queryType != null and queryType == 1">
+		    AND std.deliveryno IS NULL
+		</if>
+		
+		<if test="ignoreCurStock == null or ignoreCurStock == ''">
+			AND st.currstock != 0
+		</if>
+		
+		<choose>
+		    <when test="wayBillNos != null">
+		        AND wb.waybillno in 
+		        
+		        <foreach collection="wayBillNos" index="index" item="item" open="(" separator="," close=")">
+            		#{item}
+        		</foreach>
+        		
+		        <!-- 单号查询时，如果运单状态为入库那必须库存大于0，如果为已签收则不需要检测库存数量 -->
+			    <if test="queryType == 1">
+			        AND ((wb.state = 10 and st.currstock != 0) or (wb.state = 50))
+			    </if>
+			    
+			    <!-- 送货登记不查询出自提的运单，只查询送货方式为送货的运单 -->
+			    <if test="queryType != null and queryType == 2">
+				    AND shmet.shippingtype = 2 AND (wb.state = 10 or wb.state = 40)
+				</if>
+				
+			     <!-- 送货查询，入库，配送中，已签收的都要查出来-->
+			    <if test="queryType != null and queryType == 3">
+				    AND shmet.shippingtype = 2 AND (wb.state = 10 or wb.state = 40 or wb.state = 50)
+				</if>
+				
+		    </when>
+		    
+		    <otherwise>
+		        
+		        <if test="queryType != null and queryType == 1">
+				    AND (wb.state = 10 or wb.state = 50)
+				</if>
+				
+				<if test="queryType != null and queryType == 2">
+				    AND shmet.shippingtype = 2 AND (wb.state = 10 or wb.state = 40)
+				</if>
+		
+		        <if test="senderBranch != null and senderBranch != ''">
+					AND wb.senderbranch = #{senderBranch}
+				</if>
+				
+				<if test="senderCustomer != null and senderCustomer != ''">
+					AND wb.sendercustomer = #{senderCustomer}
+				</if>
+				
+				<if test="senderTel != null and senderTel != ''">
+					AND wb.sendertel LIKE CONCAT(#{senderTel}, '%')
+				</if>
+				
+				<if test="receiverCustomer != null and receiverCustomer != ''">
+					AND wb.receivercustomer = #{receiverCustomer}
+				</if>
+				
+				<if test="receiverDestination != null and receiverDestination != ''">
+					AND wb.receiverdestination = #{receiverDestination}
+				</if>
+				
+				<if test="receiverTel != null and receiverTel != ''">
+					AND wb.receivertel LIKE CONCAT(#{receiverTel}, '%')
+				</if>
+				
+				<if test="wayBillState != null">
+					AND wb.state = #{wayBillState}
+					<!-- 自提查询时，如果运单状态为入库，则库存数量必须大于0 -->
+					<choose>
+					    <when test="queryType == 1 and wayBillState == 10">
+					        AND st.currstock != 0
+					    </when>
+					</choose>
+				</if>
+				
+				<if test="timeType != null and timeType != '' ">
+				   <choose>
+			    		<when test="timeType == 1">
+			    		    <if test="etdStart != null and etdEnd != null">
+			    		        <![CDATA[ AND sw.etd >= #{etdStart} AND sw.etd <= #{etdEnd} ]]>
+							</if>
+			    		</when>
+			    		<when test="timeType == 2">
+			    		    <if test="etdStart != null and etdEnd != null">
+								<![CDATA[ AND gr.operatetime >=  #{etdStart} AND gr.operatetime <= #{etdEnd} ]]>
+							</if>
+			    		</when>
+			    	</choose>
+				</if>
+				
+		    </otherwise>
+		</choose>
+		ORDER BY st.waybillno
+	</select>
+	
+	<!-- add by terry 2015-02-13 -->
+	<!-- 根据租户ID、运单编号及运单明细ID删除库存信息 -->
+	<delete id="deleteStock" parameterType="com.chenlai.cloud.tms.stock.Stock">
+		DELETE FROM st_stock
+		WHERE tenantid = #{tenantId} 
+			  AND waybillno = #{wayBillNo} 
+			  AND billdetailid = #{billDetailId}
+	</delete>
+	
+	<!-- add by terry.zhong ,update by summer.wu 2014-3-2 -->
+	<!-- 根据租户ID、运单编号及运单明细ID更新库存信息  -->
+	<update id="updateStock" parameterType="com.chenlai.cloud.tms.stock.Stock">
+		update st_stock set currstock = #{currStock}, branchcode=#{branchCode}
+		WHERE tenantid = #{tenantId} 
+			  AND waybillno = #{wayBillNo} 
+			  AND billdetailid = #{billDetailId}
+	</update>
+	
+	<!-- 根据租户ID、运单编号删除库存信息 -->
+	<delete id="deleteStockByTenantIdAndWaybillNo" parameterType="com.chenlai.cloud.tms.stock.Stock">
+		DELETE FROM st_stock
+		WHERE tenantid = #{tenantId} 
+			  AND waybillno = #{wayBillNo}
+	</delete>
+	
+	<!--add by summer.wu  -->
+	<!--根据租户ID、运单编号、运单明细ID查找库存  -->
+	<select id="findStockByBillDetailId" parameterType="com.chenlai.cloud.tms.stock.Stock"
+		resultMap="BaseResultMap">
+		select
+		tenantid,stockid,branchcode,waybillno,billdetailid,prestowagecount,stowagecount,dispatchedcount,currstock,backcount,abnormalcount,goodsstate
+		from
+		st_stock
+		WHERE tenantid = #{tenantId} 
+			  AND waybillno = #{wayBillNo} 
+			  AND billdetailid = #{billDetailId}
+		<if test="branchCode !=null and branchCode !=''">
+			  AND branchcode = #{branchCode}
+		</if>	  
+			  AND currstock !=0
+	</select>
+	
+	<!--add by wolf.lang  -->
+	<!--根据租户ID、运单编号、运单明细ID查找库存  -->
+	<select id="findStockListByBillDetailId" parameterType="com.chenlai.cloud.tms.stock.Stock"
+		resultMap="BaseResultMap">
+		select
+		tenantid,stockid,branchcode,waybillno,billdetailid,prestowagecount,stowagecount,dispatchedcount,currstock,backcount,abnormalcount,goodsstate
+		from
+		st_stock
+		WHERE tenantid = #{tenantId} 
+			  AND waybillno = #{wayBillNo} 
+			  AND billdetailid = #{billDetailId}
+		<if test="branchCode !=null and branchCode !=''">
+			  AND branchcode = #{branchCode}
+		</if>	  
+			  AND currstock !=0
+	</select>
+	
+	<!--预配载数量增加  by summer.wu-->
+	<update id="updateStockAddPreStowageCount" parameterType="Object">
+		UPDATE st_stock
+		SET
+		prestowagecount = prestowagecount + #{quantity}
+		WHERE
+		    tenantid = #{tenantId}
+		    AND billdetailid = #{billDetailId}
+		    AND currstock !=0
+		<if test="stockBranch != null and stockBranch != ''">
+		    AND branchcode = #{stockBranch} 
+		</if>
+	</update>
+	
+	<!-- 查询一个运单存在于几个网点库存 -->
+	<select id="findCountBranchByWayBillNo" parameterType="Object" resultType="Integer">
+	    SELECT 
+		    COUNT(DISTINCT branchcode)
+		FROM
+		    st_stock
+		WHERE
+			tenantid = #{tenantId} AND  waybillno = #{wayBillNo}
+	</select>
+</mapper>

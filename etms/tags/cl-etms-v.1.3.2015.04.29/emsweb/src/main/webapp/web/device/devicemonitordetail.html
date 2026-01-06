@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description"
+	content="Demeostrate how to use UI widget: SplitPanel">
+<title>设备监控</title>
+<script type="text/javascript" src="../../loader/jslet.loader.js"></script>
+<script type="text/javascript">
+	//jslet 登录权限处理
+	jslet.define('filter', '../../js/filter.js');
+	jslet.require("jslet,jquery,filter", initialize);
+	
+	//页面初始化
+	function initialize() {
+		var lkf, dataList;
+	
+		var tenantid=$(window.parent.document).find("#tenantid").val();
+		var sitecode=$(window.parent.document).find("#sitecode").val();
+		var status=$(window.parent.document).find("#status").val();
+		var fixstatus=$(window.parent.document).find("#fixstatus").val();
+		var fldCfg = [ {
+			name : 'deviceNo',
+			type : 'S',
+			length : 10,
+			label : 'PDA编号'
+		},{
+			name : 'getDate',
+			type : 'D',
+			length : 8,
+			label : '领用日期',
+			dateFormat:'yyyy-MM-dd'
+		},{
+			name : 'tenantName',
+			type : 'S',
+			length : 10,
+			label : '所属机构'
+		},{
+			name : 'siteName',
+			type : 'S',
+			length : 10,
+			label : '所属网点'
+		}, {
+			name : 'fixstatuStr',
+			type : 'S',
+			length : 6,
+			label : '状态'
+		}, ];
+
+		var dsDeviceMonitorDetail = jslet.data.createDataset('deviceMonitorDetail', fldCfg, {
+			autoRefreshHostDataset : false
+		});
+
+		dsDeviceMonitorDetail.queryUrl('../../device/getdevicemonitordetail.do?status='+status+'&fixStatus='+fixstatus+'&tenantId='+tenantid+'&siteCode='+sitecode);
+		dsDeviceMonitorDetail.query();
+	}
+</script>
+<style type="text/css">
+	body {
+		padding: 0;
+		margin: 0;
+		overflow: hidden;
+		
+	}
+	#criteriaPanel label {
+		width: 140px;
+	}
+	
+	#criteriaPanel input {
+		width: 180px;
+	}
+	
+	.form-group div {
+		width: 180px;
+	}
+</style>
+</head>
+<body>
+	<div class="userpage">
+		<div data-jslet='type:"DBTable",dataset:"deviceMonitorDetail",readOnly:true,fixedCols:0'
+			style="width: 100%; height: 370px;background:#fff"></div>
+	</div>
+</body>
+</html>

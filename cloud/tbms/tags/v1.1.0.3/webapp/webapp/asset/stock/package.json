@@ -1,0 +1,10 @@
+{
+    "name": "stock",
+    "family": "tms",
+    "description": "库存模块",
+    "author": "jerry",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["stock.js"]
+    }
+}

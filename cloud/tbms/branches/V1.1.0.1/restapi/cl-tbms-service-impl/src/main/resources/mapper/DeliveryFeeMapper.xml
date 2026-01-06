@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chenlai.cloud.tms.delivery.fee.IDeliveryFeeDao">
+    
+    <!-- 送货登记费用明细map -->
+	<resultMap id="BaseResultMap" type="com.chenlai.cloud.tms.delivery.fee.DeliveryFee">
+		<result column="tenantid" property="tenantId" />
+		<result column="deliveryno" property="deliveryNo" />
+		<result column="feeid" property="feeId" />
+		<result column="amount" property="amount" />
+	</resultMap>
+	
+	<insert id="addDeliveryFee">
+	    INSERT INTO st_deliveryfee
+		(tenantid,deliveryno,feeid,amount)
+		 VALUES
+		(#{tenantId},#{deliveryNo},#{feeId},#{amount})
+	</insert>
+
+	<select id="find" resultMap="BaseResultMap">
+	    SELECT tenantid,deliveryno,feeid,amount 
+	    FROM st_deliveryfee
+	    WHERE tenantid = #{tenantId}
+	    <if test="deliveryNo != null and deliveryNo != ''">
+			AND deliveryno = #{deliveryNo}    
+		</if>
+	</select>
+	
+	<select id="findDeliveryFeeByDeliveryNo" resultType="Double">
+	    SELECT SUM(f.amount) FROM st_deliveryfee f 
+		WHERE f.tenantid = #{tenantId} AND deliveryno=#{deliveryNo}
+	</select>
+	
+	<delete id="deleteDeliveryFeeByDeliveryNo">
+	    DELETE FROM st_deliveryfee 
+	    WHERE 
+	    tenantid = #{tenantId} AND deliveryno = #{deliveryNo}
+	</delete>
+</mapper>

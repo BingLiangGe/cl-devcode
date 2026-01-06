@@ -1,0 +1,10 @@
+{
+    "name": "permission",
+    "family": "tms",
+    "description": "功能权限模块",
+    "author": "swing.luo",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["branchauth.js"]
+    }
+}

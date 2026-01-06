@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.chenlai.cloud.wms.goods.packagetype.dao.IPackageTypeDao" >
+  <resultMap id="BaseResultMap" type="com.chenlai.cloud.wms.goods.packagetype.entity.PackageType" >
+    <id column="packagetypeid" property="packageTypeId" jdbcType="INTEGER" />
+    <result column="tenantid" property="tenantId" jdbcType="INTEGER" />
+    <result column="branchcode" property="branchCode" jdbcType="VARCHAR" />
+    <result column="packagetypecode" property="packageTypeCode" jdbcType="VARCHAR" />
+    <result column="packagetypename" property="packageTypeName" jdbcType="VARCHAR" />
+    <result column="parentid" property="parentId" jdbcType="INTEGER" />
+    <result column="goodstypeid" property="goodsTypeId" jdbcType="INTEGER" />
+    <result column="length" property="length" jdbcType="DECIMAL" />
+    <result column="width" property="width" jdbcType="DECIMAL" />
+    <result column="height" property="height" jdbcType="DECIMAL" />
+    <result column="level" property="level" jdbcType="INTEGER" />
+    <result column="packquantity" property="packQuantity" jdbcType="INTEGER" />
+    <result column="remark" property="remark" jdbcType="VARCHAR" />
+    <result column="maxweight" property="maxWeight" jdbcType="DECIMAL" />
+    <result column="inuse" property="inUse"/>
+  </resultMap>
+  <sql id="Base_Column_List" >
+    packagetypeid, tenantid, branchcode, packagetypecode, packagetypename, parentid, 
+    goodstypeid, length, width, height, level, packquantity, maxWeight, remark
+  </sql>
+  <select id="findByPackageTypeId" resultMap="BaseResultMap" >
+    select 
+    <include refid="Base_Column_List" />
+    from pub_packagetype
+    where packagetypeid = #{packageTypeId,jdbcType=INTEGER} and tenantid=#{tenantId,jdbcType=INTEGER}
+  </select>
+  
+  <select id="findByParentId" resultMap="BaseResultMap" >
+    select 
+    <include refid="Base_Column_List" />
+    from pub_packagetype
+    where parentid = #{parentId,jdbcType=INTEGER} and tenantid=#{tenantId,jdbcType=INTEGER}
+  </select>
+	<select id="findAll" resultMap="BaseResultMap">
+      	SELECT
+			p.packagetypeid,
+			p.tenantid,
+			p.branchcode,
+			p.packagetypecode,
+			p.packagetypename,
+			p.parentid,
+			p.goodstypeid,
+			p.length,
+			p.width,
+			p.height,
+			p. LEVEL,
+			p.packquantity,
+			p.maxWeight,
+			p.remark,
+			(
+				CASE
+				WHEN g.packagetypeid IS NOT NULL THEN
+					1
+				ELSE
+					0
+				END
+			) inuse
+		FROM
+			pub_packagetype p
+		LEFT JOIN (
+			SELECT
+				tenantid,
+				packagetypeid
+			FROM
+				pub_goods
+			GROUP BY
+				tenantid,
+				packagetypeid
+		) g ON p.tenantid = g.tenantid
+		AND p.packagetypeid = g.packagetypeid
+		WHERE
+			p.tenantid = #{tenantId}
+	</select>
+</mapper>

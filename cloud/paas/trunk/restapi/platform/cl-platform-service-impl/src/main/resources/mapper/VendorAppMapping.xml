@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.paas.venderapp.IVendorDao">
+	<!-- 用户map -->
+	<resultMap id="VendorApp" type="com.chenlai.cloud.paas.verdorapp.entity.VendorApp">
+		<result column="appcode" property="appCode"/>
+		<result column="appname"  property="appName" />
+		<result column="appversion"  property="appVersion" />
+		<result column="applink"  property="appLink" />
+		<result column="apptype"  property="appType" />
+		<result column="authcode"  property="authCode" />
+		<result column="vendorname"  property="vendorName" />
+		<result column="province"  property="province" />
+		<result column="city"  property="city" />
+		<result column="address"  property="address" />
+		<result column="phone"  property="phone" />
+		<result column="startdate"  property="startDate" />
+		<result column="enddate"  property="endDate" />
+		<result column="status" property="status" />
+		<result column="remark" property="remark" />
+	</resultMap>
+	
+	<select id="getVendorAppByCode" parameterType="Object" resultMap="VendorApp">
+		SELECT 
+		    appcode,
+		    appname,
+		    appversion,
+		    applink,
+		    apptype,
+		    authcode,
+		    vendorname,
+		    province,
+		    city,
+		    address,
+		    phone,
+		    startdate,
+		    enddate,
+		    status,
+		    remark
+		FROM
+		    sys_vendorapp
+		WHERE appcode=#{appCode} 
+	</select>
+	
+	
+</mapper>

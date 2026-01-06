@@ -1,0 +1,10 @@
+{
+    "name": "stockoutconfirm",
+    "family": "wbms",
+    "description": "下架确认",
+    "author": "abin.ge",
+    "version": "1.0.0",
+    "spm": {
+        "output": ["stockoutconfirm.js"]
+    }
+}

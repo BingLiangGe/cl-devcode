@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>客户货款结算</title>
+<link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css" />
+</head>
+<body>
+	<div class="container-fluid" >
+		<div class="panel panel-default">
+			<div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+		  		<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnQuery"><i class="fa fa-search"></i> 查 询</button>
+					<button class="btn btn-sm btn-default" id="btnClear"><i class="fa fa-trash-o"></i> 清 空</button>
+					<button class="btn btn-sm btn-default" id="btnSave"><i class="fa fa-check"></i> 保存</button>
+					<button class="btn btn-sm btn-default" id="btnExport"><i class="fa fa-download"></i> 导出</button>
+				</div>
+			</div>
+		  	
+	 		<div class="panel-body form-horizontal">
+			    <div class="form-group fn-mt5">
+					<div class="col-sm-4 col-billno-strict" style="height:100px!important;">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsQueryCriteria',columnCount:1,onlySpecifiedFields: true,
+							  fields: [{field: 'orderNos'}]">
+						</div>
+					</div>
+					<div class="col-sm-7 col-xs">
+						<div class="clui-search-panel" data-jslet="type:'DBEditPanel',dataset:'dsQueryCriteria',columnCount:3,onlySpecifiedFields: true,
+							  fields: [{field: 'senderCustomerId'},{field: 'receiverDestination'},{field: 'dispatchBranch'},{field: 'state'},{field: 'signState'},{field: 'collectState'}]">
+						</div>
+					</div>
+					<div class="col-sm-12 col-xs">
+						<div style="margin-left:32%;margin-top:-53px" data-jslet="dataset:'dsQueryCriteria'">
+							<div class="form-group form-group-sm fn-mt5 fn-abs-left">
+								<label class="col-sm-2" data-jslet='type:"DBLabel",field:"paymentGoods"'></label>
+								<div class="col-sm-3">
+									<div data-jslet='type:"DBBetweenEdit",field:"paymentGoods"' ></div>
+								</div>
+								
+								<label class="col-sm-1" data-jslet='type:"DBLabel",field:"queryTimes"' style="width: 7.5%!important;"></label>
+								<div class="col-sm-6">
+									<div data-jslet='type:"DBBetweenEdit", field:"queryTimes"'  ></div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+		   </div>
+		</div>
+		
+		<div class="panel panel-default">
+			  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果
+				  	<div class="btn-group btn-group-sm fn-abs-right">
+					<button class="btn btn-sm btn-default" id="btnBack"><i class="fa "></i> 已返客户</button>
+				</div>
+			  </div>
+			  <div class="panel-body">
+			  		<div id="preSortDetailTable" class="result form-group-sm"   data-jslet="goodsPaymentTblCfg"></div>
+			  </div>
+		</div>	
+	</div>
+							
+	<script src="/jslib/seajs/sea.js"></script>
+	<script src="../../sea-config.js"></script>
+	<script>
+		seajs.use("goodspayment");
+	</script>
+</body>
+</html>

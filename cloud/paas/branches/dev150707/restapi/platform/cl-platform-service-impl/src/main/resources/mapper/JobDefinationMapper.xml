@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.chenlai.cloud.paas.schedule.dao.IJobDefinationDao" >
+  <resultMap id="BaseResultMap" type="com.chenlai.cloud.paas.schedule.entity.JobDefination" >
+    <id column="taskid" property="taskId" jdbcType="INTEGER" />
+    <result column="description" property="description" jdbcType="VARCHAR" />
+    <result column="taskname" property="taskName" jdbcType="VARCHAR" />
+    <result column="taskobject" property="taskObject" jdbcType="VARCHAR" />
+    <result column="threadnum" property="threadNum" jdbcType="TINYINT" />
+    <result column="productcode" property="productCode" jdbcType="VARCHAR" />
+    <result column="strategyname" property="strategyName" jdbcType="VARCHAR" />
+    <result column="tasktype" property="taskType" jdbcType="VARCHAR" />
+    <result column="maxthreadgroup" property="maxThreadGroup" jdbcType="TINYINT" />
+    <result column="allmaxthreadgroup" property="allMaxThreadGroup" jdbcType="TINYINT" />
+  </resultMap>
+  <sql id="Base_Column_List" >
+    taskid, description, taskname,taskobject,threadnum, productcode,strategyname,tasktype,maxthreadgroup,allmaxthreadgroup
+  </sql>
+  
+  <!-- 获取任务列表 -->
+  <select id="findTaskList" resultMap="BaseResultMap" parameterType="com.chenlai.cloud.paas.schedule.entity.JobDefination">
+    select <include refid="Base_Column_List" />
+    from job_defination where 1=1
+    <if test="taskName!=null and taskName!=''">
+        and taskname like #{taskName}"%"
+    </if>  
+    <if test="taskObject!=null and taskObject!=''">
+        and taskobject like #{taskObject}"%"
+    </if>
+    <if test="productCode!=null and productCode!=''">
+        and productcode=#{productCode}
+    </if>
+    <if test="productCodes != null and productCodes.size > 0">
+	   AND productcode IN 
+	   <foreach collection="productCodes" index="index" item="item" open="(" separator="," close=")">#{item}</foreach>		         	     		
+	</if>
+  </select>
+  
+  <select id="findTaskById" resultType="com.chenlai.cloud.paas.schedule.entity.JobDefination">
+    select 
+     <include refid="Base_Column_List" />
+    from job_defination where taskid=#{taskId}
+  </select>
+  
+  <select id="findTaskByTaskName" resultType="com.chenlai.cloud.paas.schedule.entity.JobDefination">
+    select 
+     <include refid="Base_Column_List" />
+    from job_defination where taskname=#{taskName} 
+    <if test="noTaskId!=null">
+        and taskid!=#{noTaskId}
+    </if>
+  </select>
+  
+  <insert id="saveTask" parameterType="com.chenlai.cloud.paas.schedule.entity.JobDefination" useGeneratedKeys="true" keyProperty="taskId">
+    insert into job_defination (taskid, description, taskname,taskobject, threadnum, productcode,strategyname,tasktype,maxthreadgroup,allmaxthreadgroup)
+    values (#{taskId,jdbcType=INTEGER}, #{description,jdbcType=VARCHAR}, #{taskName,jdbcType=VARCHAR}, 
+      #{taskObject,jdbcType=VARCHAR}, #{threadNum,jdbcType=TINYINT},#{productCode,jdbcType=VARCHAR},
+      #{strategyName,jdbcType=VARCHAR},#{taskType,jdbcType=VARCHAR},#{maxThreadGroup,jdbcType=TINYINT},
+      #{allMaxThreadGroup,jdbcType=TINYINT})
+  </insert>
+  <delete id="deleteTask">
+      DELETE FROM job_defination WHERE taskid=#{taskId,jdbcType=INTEGER}
+  </delete>
+  <update id="updateStatusById">
+      update job_defination set status=#{status} where  where taskid = #{taskId,jdbcType=INTEGER}
+  </update>
+  <update id="updateByTask" parameterType="com.chenlai.cloud.paas.schedule.entity.JobDefination" >
+    update job_defination
+    set 
+      description = #{description,jdbcType=VARCHAR},
+      taskobject = #{taskObject,jdbcType=VARCHAR},
+      productcode = #{productCode,jdbcType=VARCHAR},
+      tasktype=#{taskType,jdbcType=VARCHAR}
+    where taskid = #{taskId,jdbcType=INTEGER}
+  </update>
+</mapper>

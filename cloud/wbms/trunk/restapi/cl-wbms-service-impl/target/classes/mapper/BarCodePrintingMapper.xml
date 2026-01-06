@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chenlai.cloud.wms.stockin.order.dao.IBarCodePrintDao">
+    <!-- 订单打印数据集-->
+      <resultMap type="java.util.HashMap" id="findBarcodePrintMap">
+       <result column="orderid"  property="orderId"/>
+       <result column="ordercode"  property="orderCode"/>
+       <result column="customerid" property="customerId"/>
+       <result column="customername" property="customerName"/>
+       <result column="totalquantity" property="totalQuantity"/>
+       <result column="totalvolume" property="totalVolume"/>
+       <result column="state" property="state"/>
+       <result column="pickupaddress" property="pickupAddress"/>
+       <result column="orderdate" property="orderDate"/>
+       <result column="contactor" property="contactor"/>
+       <result column="contacttel" property="contactTel"/>
+       <result column="pickupaddress" property="pickupAddress"/>
+       <result column="remark" property="remark"/>
+   </resultMap>
+   
+      <!-- 查询需要打印的 -->
+<select id="findBarCodePrint"  resultMap="findBarcodePrintMap" parameterType="java.util.HashMap">
+	 SELECT 
+	    st.tenantid,
+	    st.branchcode,
+	 	st.orderid,
+	    st.ordercode,
+	    st.customerid,
+	    st.totalquantity,
+	    st.totalvolume,
+	    st.state,
+	    st.pickupaddress,
+	    st.orderdate,
+	    st.contactor,
+	    st.contacttel,
+	    st.remark
+	FROM
+	    in_stockinorder st
+	WHERE
+	 1 = 1
+	    AND tenantid = #{tenantId}
+		AND branchcode = #{branchCode} 
+		  <if test="customerId != null">
+				AND customerid = #{customerId}
+		   </if>
+		   <if test="startTime != null">
+				<![CDATA[ AND orderDate >= #{startTime} ]]>
+		   </if>
+		   <if test="endTime != null">
+			  <![CDATA[ AND orderDate <= #{endTime} ]]>
+		   </if>
+		    <if test="state != null and state != '' and state != 1">
+	            AND state = #{state}
+		   </if> 
+		    <if test="state == 1">
+	            AND (state =2 or state=3 ) 
+		   </if> 
+		    <if test="orderCodes != null and orderCodes.size() > 0">
+            AND ordercode in 
+	        <foreach collection="orderCodes" index="index" item="item" open="(" separator="," close=")">
+	          		#{item}
+	      	</foreach>
+          </if>
+   </select>
+</mapper>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>货物跟踪信息查询</title>
+    <link rel="stylesheet" href="/jslib/asset/common/1.0.0/base.css"/>
+</head>
+<body>
+<div class="container-fluid">
+
+	<div class="panel panel-default">
+	  <div class="panel-heading"><i class="fa fa-search"></i> 搜索条件
+	 	 <div class="btn-group btn-group-sm fn-abs-right">
+			<button class="btn btn-sm btn-default" id="btnSearch"><i class="fa fa-search"></i> 查询</button>
+			<button class="btn btn-sm btn-default" id="btnCancel" title="清空查询条件"><i class="fa fa-trash-o"></i> 清空</button>
+		</div>
+	  </div>
+	  <div class="panel-body">
+	    <div class="fn-mt5">
+			<div class="col-sm-5 col-billno-strict">
+				<div id="criteriaPanel" class="clui-search-panel form-horizontal" data-jslet="dataset:'goodsTrackCriteria', columnCount:1">
+					<label class="col-sm-1" data-jslet='type:"DBLabel",field:"wayBillNos"'></label>
+					<div class="col-sm-11">
+						<textarea rows="5" cols="30" data-jslet="type:'DBTextArea',field:'wayBillNos'" placeholder="每行输入一个运单号，最多输入10个运单编号"></textarea>
+					</div>
+				</div>
+			</div>
+		</div>
+	  </div>
+	</div>
+	<div class="panel panel-default">
+	  <div class="panel-heading"><i class="fa fa-list"></i> 数据结果</div>
+	  <div class="panel-body">
+		<div class="clui-display">
+			<div class="clui-display-form" id="tblField" data-jslet="tableCfg"></div>
+		</div>
+	  </div>
+	</div>
+	
+</div>
+
+<!-- dialog dom -->
+<div id="goodstrackquery" class="fn-hide">
+	<div id="dsDialog" class="clui-display-form form-horizontal" data-jslet='type:"DBTable",dataset:"dsDialog"' role="form"></div>
+</div>
+<script src="/jslib/seajs/sea.js"></script>
+<script src="../../sea-config.js"></script>
+<script>
+    seajs.use("goodstrackquery");
+</script>
+</body>
+</html>
